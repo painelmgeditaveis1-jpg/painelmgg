@@ -6,8 +6,8 @@
 (function() {
     'use strict';
 
-    const SUP_PROJECT_URL = 'https://tkemtrkbsdgpugaeught.supabase.co';
-    const SUP_PUB_KEY = 'sb_publishable_D68_D9poSbhYwCMU9wdV3A_WqSfs9Qd';
+    const SUP_PROJECT_URL = 'https://avlrjrgvkzypueekfyxo.supabase.co';
+    const SUP_PUB_KEY = 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB';
     const LOCAL_KEY = 'happynation_tickets';
     const SYNC_CONFIG_KEY = 'happynation_tickets_sync';
     const BC_CHANNEL_NAME = 'happynation_live_sync';

@@ -792,17 +792,30 @@
         /* Elementos Dinâmicos Transparentes sobre o Fundo Guilhoche */
         .dyn-cin-field {
             position: absolute;
-            color: #000000;
-            font-family: Tahoma, Arial, "Helvetica Neue", Helvetica, sans-serif;
+            color: #22252a;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
             font-weight: 700;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            line-height: 1.1;
+            line-height: 1.15;
             z-index: 5;
             background: transparent !important;
             padding: 0 !important;
             margin: 0 !important;
+            -webkit-font-smoothing: antialiased;
+        }
+        .cin-lbl {
+            position: absolute;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 15.5px;
+            font-weight: 400;
+            color: #2c3035;
+            line-height: 1.1;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 5;
+            -webkit-font-smoothing: antialiased;
         }
 
         /* Foto 3x4 Frente (Escala 1024x709 100% idêntica à referência do usuário) */
@@ -852,16 +865,16 @@
         }
 
         /* Posições dos Campos da Frente (Escala 1024x709 calibrada 100% na referência) */
-        #cfUf { top: 137px; left: 400px; width: 155px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 14px; font-weight: 700; text-align: center; text-transform: uppercase; color: #000000; }
-        #cfSsp { top: 162px; left: 435px; width: 95px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 11.5px; font-weight: 700; text-align: center; text-transform: uppercase; color: #000000; }
-        #cfNome { top: 295px; left: 328px; width: 450px; font-size: 15px; font-weight: 700; letter-spacing: 0.1px; color: #000000; }
-        #cfNomeSocial { top: 365px; left: 328px; width: 450px; font-size: 15px; font-weight: 700; color: #000000; }
-        #cfCpf { top: 435px; left: 328px; width: 250px; font-size: 15px; font-weight: 700; letter-spacing: 0.1px; color: #000000; }
-        #cfSexo { top: 435px; left: 646px; width: 150px; font-size: 15px; font-weight: 700; color: #000000; }
-        #cfNasc { top: 497px; left: 328px; width: 250px; font-size: 15px; font-weight: 700; color: #000000; }
-        #cfNac { top: 497px; left: 646px; width: 150px; font-size: 15px; font-weight: 700; color: #000000; }
-        #cfNat { top: 552px; left: 328px; width: 250px; font-size: 15px; font-weight: 700; color: #000000; }
-        #cfVal { top: 552px; left: 646px; width: 150px; font-size: 15px; font-weight: 700; color: #000000; }
+        #cfUf { top: 135px; left: 375px; width: 220px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 15px; font-weight: 700; text-align: center; text-transform: uppercase; color: #22252a; }
+        #cfSsp { top: 158px; left: 390px; width: 190px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 13px; font-weight: 500; text-align: center; text-transform: uppercase; color: #2a2d32; }
+        #cfNome { top: 288px; left: 346px; width: 450px; font-size: 16.5px; font-weight: 700; letter-spacing: 0px; color: #22252a; }
+        #cfNomeSocial { top: 356px; left: 346px; width: 450px; font-size: 16.5px; font-weight: 700; color: #22252a; }
+        #cfCpf { top: 420px; left: 346px; width: 260px; font-size: 16.5px; font-weight: 700; letter-spacing: 0px; color: #22252a; }
+        #cfSexo { top: 420px; left: 638px; width: 160px; font-size: 16.5px; font-weight: 700; color: #22252a; }
+        #cfNasc { top: 471px; left: 346px; width: 260px; font-size: 16.5px; font-weight: 700; color: #22252a; }
+        #cfNac { top: 471px; left: 638px; width: 160px; font-size: 16.5px; font-weight: 700; color: #22252a; }
+        #cfNat { top: 521px; left: 346px; width: 260px; font-size: 16.5px; font-weight: 700; color: #22252a; }
+        #cfVal { top: 521px; left: 638px; width: 160px; font-size: 16.5px; font-weight: 700; color: #22252a; }
 
         /* Posições do Verso (Escala Oficial 1024x798 calibrada) */
         #cvQrBox {
@@ -879,11 +892,11 @@
             box-sizing: border-box;
         }
         #cvQrBox img, #cvQrBox canvas { height: 100% !important; width: 100% !important; display: block; object-fit: contain; }
-        #cvPai { top: 115px; left: 312px; width: 500px; font-size: 15px; font-weight: 700; color: #000000; letter-spacing: 0px; font-family: Tahoma, Arial, "Helvetica Neue", Helvetica, sans-serif; }
-        #cvMae { top: 150px; left: 312px; width: 500px; font-size: 15px; font-weight: 700; color: #000000; letter-spacing: 0px; font-family: Tahoma, Arial, "Helvetica Neue", Helvetica, sans-serif; }
-        #cvOrgao { top: 298px; left: 312px; width: 350px; font-size: 15px; font-weight: 700; color: #000000; text-transform: uppercase; letter-spacing: 0px; font-family: Tahoma, Arial, "Helvetica Neue", Helvetica, sans-serif; }
-        #cvLocal { top: 412px; left: 312px; width: 350px; font-size: 15px; font-weight: 700; color: #000000; text-transform: uppercase; letter-spacing: 0px; font-family: Tahoma, Arial, "Helvetica Neue", Helvetica, sans-serif; }
-        #cvEmissao { top: 412px; left: 675px; width: 250px; font-size: 15px; font-weight: 700; color: #000000; letter-spacing: 0px; font-family: Tahoma, Arial, "Helvetica Neue", Helvetica, sans-serif; }
+        #cvPai { top: 118px; left: 312px; width: 510px; font-size: 16.5px; font-weight: 700; color: #22252a; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+        #cvMae { top: 145px; left: 312px; width: 510px; font-size: 16.5px; font-weight: 700; color: #22252a; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+        #cvOrgao { top: 298px; left: 312px; width: 380px; font-size: 16.5px; font-weight: 700; color: #22252a; text-transform: uppercase; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+        #cvLocal { top: 418px; left: 312px; width: 340px; font-size: 16.5px; font-weight: 700; color: #22252a; text-transform: uppercase; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+        #cvEmissao { top: 418px; left: 675px; width: 250px; font-size: 16.5px; font-weight: 700; color: #22252a; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
         #cvSigBox {
             position: absolute;
             top: 440px;
@@ -1497,14 +1510,22 @@
                             <div class="dyn-cin-field" id="cfUf">ESTADO DE GOIÁS</div>
                             <div class="dyn-cin-field" id="cfSsp">DETRAN</div>
 
-                            <!-- Campos Textuais com Fundo 100% Transparente sobre o Guilhoche -->
+                            <!-- Rótulos Miúdos Vetoriais Nítidos + Campos Textuais -->
+                            <div class="cin-lbl" style="top:266px; left:346px;">Nome / Name</div>
                             <div class="dyn-cin-field" id="cfNome">joão pereira</div>
+                            <div class="cin-lbl" style="top:334px; left:346px;">Nome Social / Social Name</div>
                             <div class="dyn-cin-field" id="cfNomeSocial" style="display:none;"></div>
+                            <div class="cin-lbl" style="top:400px; left:346px;">Registro Geral - CPF / Personal Number</div>
                             <div class="dyn-cin-field" id="cfCpf">717.718.899-19</div>
-                            <div class="dyn-cin-field" id="cfSexo">MASCULINO</div>
+                            <div class="cin-lbl" style="top:400px; left:638px;">Sexo / Sex</div>
+                            <div class="dyn-cin-field" id="cfSexo">Masculino</div>
+                            <div class="cin-lbl" style="top:451px; left:346px;">Data de Nascimento / Date of Birth</div>
                             <div class="dyn-cin-field" id="cfNasc">11/11/111</div>
+                            <div class="cin-lbl" style="top:451px; left:638px;">Nacionalidade / Nationality</div>
                             <div class="dyn-cin-field" id="cfNac">BRA</div>
+                            <div class="cin-lbl" style="top:501px; left:346px;">Naturalidade / Place of Birth</div>
                             <div class="dyn-cin-field" id="cfNat">sp</div>
+                            <div class="cin-lbl" style="top:501px; left:638px;">Data de Validade / Date of Expiry</div>
                             <div class="dyn-cin-field" id="cfVal">22/22/2</div>
 
                             <!-- Assinatura Oficial do Titular -->
@@ -1512,6 +1533,7 @@
                                 <img id="cfSigImg" src="assets/rg_sig_joao_pereira.png" alt="Assinatura" style="display:block;">
                                 <span id="cfSigText" style="display:none;">joão pereira</span>
                             </div>
+                            <div class="cin-lbl" style="top:604px; left:356px; width:320px; text-align:center;">Assinatura do Titular / Cardholder's Signature</div>
                         </div>
 
                         <!-- ─── 2. PREVIEW: CARTÃO VERSO ULTRA-HD (1024px × 798px) ─── -->
@@ -1521,11 +1543,15 @@
                                 <div id="cvQrInner" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
                             </div>
 
-                            <!-- Filiação e Emissão -->
+                            <!-- Filiação e Emissão com Rótulos Miúdos Vetoriais Nítidos -->
+                            <div class="cin-lbl" style="top:94px; left:312px;">Filiação / Filiation</div>
                             <div class="dyn-cin-field" id="cvPai">rodrigo jose</div>
                             <div class="dyn-cin-field" id="cvMae">marcela jose</div>
+                            <div class="cin-lbl" style="top:274px; left:312px;">Órgão Expedidor / Card Issuer</div>
                             <div class="dyn-cin-field" id="cvOrgao">SSP</div>
+                            <div class="cin-lbl" style="top:396px; left:312px;">Local / Place of Issue</div>
                             <div class="dyn-cin-field" id="cvLocal"></div>
+                            <div class="cin-lbl" style="top:396px; left:675px;">Data de Emissão / Issue Date</div>
                             <div class="dyn-cin-field" id="cvEmissao">11/22/22</div>
 
                             <!-- Assinatura do Expedidor -->
@@ -1533,6 +1559,7 @@
                                 <img id="cvSigImg" src="assets/rg_rubrica_expedidor_oficial.png" alt="Assinatura do Expedidor" style="display:block;">
                                 <span id="cvSigText" style="display:none;"></span>
                             </div>
+                            <div class="cin-lbl" style="top:552px; left:342px; width:330px; text-align:center;">Assinatura do Expedidor / Card Issuer Signature</div>
 
                             <!-- Foto Miniatura verso (canto superior direito) -->
                             <img id="cvPhoto" src="assets/rg_foto_joao_pereira.png" alt="Foto miniatura">
@@ -1869,11 +1896,11 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
                 boxNs.style.display = 'none';
             }
             document.getElementById('cfCpf').textContent = cpf;
-            document.getElementById('cfSexo').textContent = sexLetter === 'M' ? 'MASCULINO' : 'FEMININO';
-            document.getElementById('cfNasc').textContent = nasc;
-            document.getElementById('cfNac').textContent = nac;
-            document.getElementById('cfNat').textContent = nat;
-            document.getElementById('cfVal').textContent = val;
+            document.getElementById('cfSexo').textContent = sexLetter === 'M' ? 'Masculino' : 'Feminino';
+            document.getElementById('cfNasc').textContent = String(nasc || '').replace(/\s*\/\s*/g, '/');
+            document.getElementById('cfNac').textContent = nac.toUpperCase();
+            document.getElementById('cfNat').textContent = nat.toUpperCase();
+            document.getElementById('cfVal').textContent = String(val || '').replace(/\s*\/\s*/g, '/');
 
             document.getElementById('cfUf').textContent = (local.split('/')[0] || local).toUpperCase().trim();
             document.getElementById('cfSsp').textContent = orgao.toUpperCase().trim();
@@ -1885,11 +1912,11 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
             }
 
             // 2. Verso
-            document.getElementById('cvPai').textContent = pai;
-            document.getElementById('cvMae').textContent = mae;
+            document.getElementById('cvPai').textContent = pai.toUpperCase();
+            document.getElementById('cvMae').textContent = mae.toUpperCase();
             document.getElementById('cvOrgao').textContent = orgao.toUpperCase();
             document.getElementById('cvLocal').textContent = local ? local.toUpperCase() : '';
-            document.getElementById('cvEmissao').textContent = emissao;
+            document.getElementById('cvEmissao').textContent = String(emissao || '').replace(/\s*\/\s*/g, '/');
 
             // Foto miniatura verso = mesma foto da frente
             const cvPhotoEl = document.getElementById('cvPhoto');
