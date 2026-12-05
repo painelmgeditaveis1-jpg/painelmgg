@@ -4555,6 +4555,22 @@
             } catch(eRec) {}
 
             let dirtyRecent = false;
+            if (Array.isArray(deletedUsers) && deletedUsers.length > 0) {
+                const activeDbIds = new Set(
+                    sUsers
+                        .filter(u => {
+                            const st = String(u.status || '').toLowerCase().trim();
+                            return st !== 'deleted' && st !== 'excluido' && st !== 'excluida';
+                        })
+                        .map(u => String(u.id))
+                );
+                const nextDeleted = deletedUsers.filter(d => !activeDbIds.has(String(d)));
+                if (nextDeleted.length !== deletedUsers.length) {
+                    deletedUsers = nextDeleted;
+                    try { localStorage.setItem('happynation_deleted_users', JSON.stringify(deletedUsers)); } catch(eD) {}
+                }
+            }
+
             const mapped = sUsers
                 .filter(u => {
                     const uIdStr = String(u.id);

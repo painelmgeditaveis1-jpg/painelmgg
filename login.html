@@ -997,7 +997,6 @@
                                 }
                             }
                         }
-                        if (!lastActTs) lastActTs = window.MGPresenceSystem.parseTimestamp(user.created_at);
                         if (lastActTs && (Date.now() - lastActTs) >= window.MGPresenceSystem.INACTIVITY_LIMIT_MS) {
                             await window.MGPresenceSystem.purgeUserAndAllData(user, { reason: 'auto_7_days_login' });
                             const supPhone = getActiveSupportPhone();

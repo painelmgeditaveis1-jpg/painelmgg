@@ -101,8 +101,8 @@
         return false;
     }
 
-    function getUserLastActivityTs(user, ctx) {
-        if (!user) return null;
+    function getUserLastActivityInfo(user, ctx) {
+        if (!user) return { ts: null, hasRealActivity: false };
         ctx = ctx || {};
         var uId = user.id !== undefined && user.id !== null ? String(user.id).trim() : '';
         var uEmail = (user.email || '').toLowerCase().trim();
@@ -116,10 +116,10 @@
             var curId = curUser && curUser.id ? String(curUser.id).trim() : '';
             var curEmail = curUser && curUser.email ? String(curUser.email).toLowerCase().trim() : '';
             if (isAdminSession && (uId === '1' || uEmail === 'mg' || uNomeClean.includes('administrador'))) {
-                return Date.now();
+                return { ts: Date.now(), hasRealActivity: true };
             }
             if ((curId && curId === uId) || (curEmail && curEmail === uEmail)) {
-                return Date.now();
+                return { ts: Date.now(), hasRealActivity: true };
             }
         } catch (eCur) {}
 
@@ -170,7 +170,9 @@
             }
         }
 
-        // 5. Fallback final: data de cadastro do usuário
+        var hasRealActivity = Boolean(latestTs);
+
+        // 5. Fallback visual apenas (NÃO conta para auto-exclusão se nunca houve presença registrada)
         if (!latestTs && user.created_at) {
             latestTs = pickMaxTs(latestTs, user.created_at);
         }
@@ -178,12 +180,17 @@
         if (latestTs && latestTs > Date.now()) {
             latestTs = Date.now();
         }
-        return latestTs;
+        return { ts: latestTs, hasRealActivity: hasRealActivity };
+    }
+
+    function getUserLastActivityTs(user, ctx) {
+        return getUserLastActivityInfo(user, ctx).ts;
     }
 
     function formatActivityBadge(user, ctx) {
         if (!user) return '';
-        var latestTs = getUserLastActivityTs(user, ctx);
+        var info = getUserLastActivityInfo(user, ctx);
+        var latestTs = info.ts;
         if (!latestTs) {
             return '<span class="presence-badge offline" title="Nenhuma atividade registrada ainda"><span class="presence-dot offline"></span> Nunca acessou</span>';
         }
@@ -194,6 +201,12 @@
         var diffHours = diffMs / 3600000;
         var diffDays = diffMs / 86400000;
         var dateFmt = new Date(latestTs).toLocaleString('pt-BR');
+
+        if (!info.hasRealActivity) {
+            var cadDias = Math.floor(diffDays);
+            var cadLbl = cadDias < 1 ? 'Cadastrado hoje' : (cadDias === 1 ? 'Cadastrado ontem' : 'Sem login (' + cadDias + 'd)');
+            return '<span class="presence-badge offline" title="Sem registro de último acesso desde o cadastro (' + dateFmt + '). Auto-exclusão protegida até o próximo login."><span class="presence-dot offline"></span> ' + cadLbl + '</span>';
+        }
 
         if (diffMs <= ONLINE_WINDOW_MS) {
             return '<span class="presence-badge online" title="Cliente Online agora no painel (Última atividade: ' + dateFmt + ')"><span class="presence-dot online"></span> Online</span>';
@@ -408,7 +421,16 @@
     }
 
     function findExpiredInactiveUsers(usersList, ctx) {
-        if (!Array.isArray(usersList)) return [];
+        if (!Array.isArray(usersList) || usersList.length === 0) return [];
+        ctx = ctx || {};
+        // Proteção contra migração/banco recém-criado sem tabela de presença:
+        // só executa limpeza automática se houver pelo menos 1 registro real de last_seen ou presenceMap.
+        var pMap = ctx.presenceMap || {};
+        var hasAnyPresenceSource = Object.keys(pMap).length > 0 || usersList.some(function (u) {
+            return u && Boolean(u.last_seen);
+        });
+        if (!hasAnyPresenceSource) return [];
+
         var now = Date.now();
         var expired = [];
         for (var i = 0; i < usersList.length; i++) {
@@ -416,10 +438,10 @@
             if (!u || isMasterAdminUser(u)) continue;
             var uId = u.id !== undefined && u.id !== null ? String(u.id).trim() : '';
             if (!uId || _purgedIdsSession.has(uId)) continue;
-            var lastTs = getUserLastActivityTs(u, ctx);
-            if (!lastTs) continue;
-            if ((now - lastTs) >= SEVEN_DAYS_MS) {
-                expired.push({ user: u, lastTs: lastTs, daysAbsent: Math.floor((now - lastTs) / 86400000) });
+            var info = getUserLastActivityInfo(u, ctx);
+            if (!info.hasRealActivity || !info.ts) continue;
+            if ((now - info.ts) >= SEVEN_DAYS_MS) {
+                expired.push({ user: u, lastTs: info.ts, daysAbsent: Math.floor((now - info.ts) / 86400000) });
             }
         }
         return expired;

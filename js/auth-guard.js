@@ -537,8 +537,6 @@
                                 }
                             } catch(ePrChk) {}
                         }
-                        if (!lastActivityTs) lastActivityTs = parsePresenceTs(dbRow.created_at);
-
                         if (lastActivityTs && (Date.now() - lastActivityTs) >= SEVEN_DAYS_MS) {
                             window.__mgSelfPurgeInProgress = true;
                             if (!window.MGPresenceSystem) {

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- SETUP COMPLETO DO NOVO BANCO SUPABASE (ESTRUTURA + RLS + USUÁRIOS + CONFIGS)
--- Cole tudo no SQL Editor do Supabase e clique em RUN
+-- Cole tudo no SQL Editor do novo Supabase e clique em RUN
 -- =====================================================================
 
 -- 1. TABELAS PRINCIPAIS
@@ -21,17 +21,18 @@ CREATE TABLE IF NOT EXISTS public.usuarios (
     plano_ativado_em TIMESTAMPTZ DEFAULT NULL,
     register_ip VARCHAR(64) DEFAULT NULL,
     last_ip VARCHAR(64) DEFAULT NULL,
+    last_seen TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
--- Garante colunas de plano caso a tabela usuarios já exista
 ALTER TABLE public.usuarios
     ADD COLUMN IF NOT EXISTS plano VARCHAR(50) DEFAULT 'Nenhum',
     ADD COLUMN IF NOT EXISTS plano_status VARCHAR(20) DEFAULT 'inativo',
     ADD COLUMN IF NOT EXISTS plano_desconto INT DEFAULT 0,
     ADD COLUMN IF NOT EXISTS plano_comissao INT DEFAULT 0,
     ADD COLUMN IF NOT EXISTS plano_validade VARCHAR(50) DEFAULT 'Vitalício',
-    ADD COLUMN IF NOT EXISTS plano_ativado_em TIMESTAMPTZ DEFAULT NULL;
+    ADD COLUMN IF NOT EXISTS plano_ativado_em TIMESTAMPTZ DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP;
 
 CREATE TABLE IF NOT EXISTS public.configuracoes (
     chave VARCHAR(100) PRIMARY KEY,
@@ -153,6 +154,21 @@ CREATE TABLE IF NOT EXISTS public.ips_bloqueados (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS public.avisos_admin (
+    id TEXT PRIMARY KEY,
+    titulo VARCHAR(180) NOT NULL,
+    mensagem TEXT NOT NULL,
+    tipo VARCHAR(30) NOT NULL DEFAULT 'aviso',
+    autor VARCHAR(120) DEFAULT 'Administração MG',
+    ativo BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_assinantes_user_id ON public.assinantes(user_id);
+CREATE INDEX IF NOT EXISTS idx_assinantes_plano ON public.assinantes(plano);
+CREATE INDEX IF NOT EXISTS idx_assinantes_status ON public.assinantes(status);
+CREATE INDEX IF NOT EXISTS idx_avisos_admin_created_at ON public.avisos_admin (created_at DESC);
+
 -- 2. PERMISSÕES E POLÍTICAS RLS (ACESSO DO FRONTEND)
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO anon, authenticated;
@@ -170,6 +186,7 @@ ALTER TABLE public.indicacoes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.atividades ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.assinantes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ips_bloqueados ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.avisos_admin ENABLE ROW LEVEL SECURITY;
 
 DO $$
 BEGIN
@@ -202,28 +219,51 @@ BEGIN
 
     DROP POLICY IF EXISTS "Anon acesso completo ips_bloqueados" ON public.ips_bloqueados;
     CREATE POLICY "Anon acesso completo ips_bloqueados" ON public.ips_bloqueados FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+
+    DROP POLICY IF EXISTS "Anon acesso completo avisos_admin" ON public.avisos_admin;
+    CREATE POLICY "Anon acesso completo avisos_admin" ON public.avisos_admin FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 END $$;
 
-CREATE INDEX IF NOT EXISTS idx_assinantes_user_id ON public.assinantes(user_id);
-CREATE INDEX IF NOT EXISTS idx_assinantes_plano ON public.assinantes(plano);
-CREATE INDEX IF NOT EXISTS idx_assinantes_status ON public.assinantes(status);
+-- Publicação no Realtime e bucket de mídia da Store (seguro se já existir)
+DO $$
+BEGIN
+    BEGIN
+        ALTER PUBLICATION supabase_realtime ADD TABLE public.avisos_admin;
+    EXCEPTION WHEN OTHERS THEN NULL;
+    END;
+    BEGIN
+        ALTER PUBLICATION supabase_realtime ADD TABLE public.configuracoes;
+    EXCEPTION WHEN OTHERS THEN NULL;
+    END;
+    BEGIN
+        INSERT INTO storage.buckets (id, name, public)
+        VALUES ('store-media', 'store-media', true)
+        ON CONFLICT (id) DO UPDATE SET public = true;
+    EXCEPTION WHEN OTHERS THEN NULL;
+    END;
+END $$;
 
--- 3. INSERÇÃO DOS SEUS USUÁRIOS E SALDOS (limpa os antigos para evitar conflito de e-mail)
-DELETE FROM public.usuarios;
-
+-- 3. IMPORTAÇÃO DOS 19 USUÁRIOS E SALDOS DO BANCO ANTIGO
 INSERT INTO public.usuarios (id, nome, email, senha, phone, saldo, role, status, plano, plano_status, plano_desconto, plano_comissao, plano_validade, plano_ativado_em, register_ip, last_ip, created_at) VALUES
-(1, 'Administrador MG', 'MG', 'Comida12.@', '(21) 99882-1029', '154690.00', 'admin', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, null, '2026-11-17 13:29:19.867885+00'),
-(4, 'Pablo Ariel', 'pabloarielrodrigues06@gmail.com', '12471247Pb.', '51981068710', '50.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:54d0:bb20:e320:3c94:f60c:ed83:c4de', '2a09:bac3:cee:1c8c::2d8:47', '2026-11-19 20:42:20.612177+00'),
-(44, 'Juan brito', '11vitorgomes@gmail.com', 'abrel001', '63992455167', '29850.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:2664:419f:5600:714e:40d2:f201:db17', '45.171.252.72', '2026-11-27 20:22:56.050977+00'),
-(45, 'ADM BR7', 'BR7', 'gustavobr7171', '(71) 99148-9040', '49900.00', 'admin', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, null, '2026-11-28 03:54:11.121955+00'),
-(46, 'Negrini', 'bravosantoszxt@gmail.com', 'BpFYpdY4', '21 99934-4851', '4840.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, null, '2026-11-28 13:28:57.632225+00'),
-(47, 'Kayky Ribeiro', 'ribeirozxs21@gmail.com', 'kbr220113', '62996044235', '50.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '177.223.35.204', '177.223.35.204', '2026-11-28 14:31:47.884102+00'),
-(48, 'Dá Gueixa', 'paulinhobrasil78@gmail.com', 'Silva2020!', '21971940732', '50.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:7a2c:c1f2:d100:4013:aa79:ddc5:7092', '2804:2000:1101:e610:e330:f04:a307:7aa2', '2026-11-28 15:44:43.949824+00'),
-(49, 'Arthur', 'machadoarthur684@gmail.com', '2azinnrlk', '21969036151', '85.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:2780:104:5300:b5de:f9ae:df0e:fb93', '45.229.217.8', '2026-11-29 13:16:37.743827+00'),
-(50, 'prosperidade', 'pedrin.zk03@gmail.com', '81776002', '75983323668', '50.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, '2804:389:8022:edd0:8d18:de70:e722:85ae', '2026-11-30 01:27:19.213713+00'),
-(51, 'Joao guilherme', 'joaoguilherme246@gmail.com', 'jaodnrt157', '86 994912805', '465.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '45.239.190.179', '45.239.190.179', '2026-11-30 11:28:21.471234+00'),
-(52, 'Ronald Menezes', 'ay996380067@gmail.com', '07972796521R', '27992794316', '50.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, null, '2026-12-01 02:10:01.023669+00'),
-(53, 'Caique Victor', 'rdzinn1988@gmail.com', 'Poli514.', '31972216836', '0.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, null, '2026-12-01 09:51:51.479325+00')
+(1, 'Administrador MG', 'MG', 'Comida12.@', '(21) 99882-1029', '153855.00', 'admin', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, null, '2026-11-17 13:29:19.867885+00'),
+(4, 'Pablo Ariel', 'pabloarielrodrigues06@gmail.com', '12471247Pb.', '51981068710', '0.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:54d0:bb20:e320:3c94:f60c:ed83:c4de', '2a09:bac3:cee:1c8c::2d8:47', '2026-11-19 20:42:20.612177+00'),
+(44, 'Juan brito', '11vitorgomes@gmail.com', 'abrel001', '63992455167', '29795.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:2664:419f:5600:714e:40d2:f201:db17', '177.54.238.46', '2026-11-27 20:22:56.050977+00'),
+(45, 'ADM BR7', 'br7', 'gustavobr7171', '(71) 99148-9040', '49900.00', 'admin', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, null, '2026-11-28 03:54:11.121955+00'),
+(46, 'Negrini', 'bravosantoszxt@gmail.com', 'BpFYpdY4', '21 99934-4851', '4755.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '45.180.87.141', '45.180.87.188', '2026-11-28 13:28:57.632225+00'),
+(47, 'Kayky Ribeiro', 'ribeirozxs21@gmail.com', 'kbr220113', '62996044235', '0.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '177.223.35.204', '177.223.35.204', '2026-11-28 14:31:47.884102+00'),
+(48, 'Dá Gueixa', 'paulinhobrasil78@gmail.com', 'Silva2020!', '21971940732', '15.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '181.232.169.75', '2804:2000:110c:9bf0:7376:190b:7dfd:13b1', '2026-11-28 15:44:43.949824+00'),
+(49, 'Arthur', 'machadoarthur684@gmail.com', '2azinnrlk', '21969036151', '85.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:2780:104:5300:b5de:f9ae:df0e:fb93', '45.229.217.115', '2026-11-29 13:16:37.743827+00'),
+(51, 'Joao guilherme', 'joaoguilherme246@gmail.com', 'jaodnrt157', '86 994912805', '0.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '45.239.190.179', '187.68.178.205', '2026-11-30 11:28:21.471234+00'),
+(52, 'Ronald Menezes', 'ay996380067@gmail.com', '07972796521R', '27992794316', '0.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, null, '2026-12-01 02:10:01.023669+00'),
+(53, 'Caique Victor', 'rdzinn1988@gmail.com', 'Poli514.', '31972216836', '0.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, null, '2026-12-01 09:51:51.479325+00'),
+(54, 'Matheus despachante', 'dedei.dedei1007@gmail.com', 'dedei1007', '21966393804', '210.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:388:902a:1f26:0:64:5bf8:fa01', '189.94.66.66', '2026-12-03 00:49:53.696134+00'),
+(55, 'Iaaac', 'slaska785@gmail.com', 'Aquarer09', '13991624945', '230.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, '177.58.213.215', '2026-12-03 01:37:11.212607+00'),
+(56, 'Desmanche Dono', 'desmanchedono@gmail.com', 'santos222', '47992827627', '5000.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:30c:1c71:5c00:40d3:3c97:3a9:6de2', '2804:30c:1c71:5c00:40d3:3c97:3a9:6de2', '2026-12-03 01:44:10.659078+00'),
+(57, 'Andressa  Silva', 'letaetiochico@gmail.com', '@Andressa123', '11981275328', '0.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:1468:8808:cd00:9872:b4f8:b9e0:8e28', '2804:1468:8808:cd00:9872:b4f8:b9e0:8e28', '2026-12-03 16:09:51.784664+00'),
+(58, 'Carlos Roberto', 'brahim4owell@gmail.com', 'Gatinho201@', '74999070286', '0.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, null, null, '2026-12-03 23:37:44.147356+00'),
+(59, 'Kaliana Iara vasconcelos', 'kalianasantana8@gmail.com', 'Issa0407@', '71999610229', '0.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:d47:5b27:0:ac94:df6c:b620:e4b7', '2804:d47:5b27:0:ac94:df6c:b620:e4b7', '2026-12-04 02:31:59.361274+00'),
+(60, 'Matheus Gustavo', 'torres.matheus180@gmail.com', '1122334455Am', '3599092784', '0.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:760:5d09:7a38:950c:d7cb:7a61:bb77', '2804:760:5d09:7a38:950c:d7cb:7a61:bb77', '2026-12-04 22:27:22.283942+00'),
+(61, 'Matheus Gustavo', 'torres.matheus180x@gmail.com', '1122334455Axm', '3599092784', '0.00', 'client', 'approved', 'Nenhum', 'inativo', 0, 0, 'Vitalício', null, '2804:760:5d09:7a38:950c:d7cb:7a61:bb77', '2804:760:5d09:7a38:950c:d7cb:7a61:bb77', '2026-12-04 22:46:45.482565+00')
 ON CONFLICT (id) DO UPDATE SET
     nome = EXCLUDED.nome,
     email = EXCLUDED.email,
@@ -239,9 +279,24 @@ ON CONFLICT (id) DO UPDATE SET
     plano_validade = EXCLUDED.plano_validade,
     plano_ativado_em = EXCLUDED.plano_ativado_em,
     register_ip = EXCLUDED.register_ip,
-    last_ip = EXCLUDED.last_ip;
+    last_ip = EXCLUDED.last_ip,
+    last_seen = COALESCE(public.usuarios.last_seen, NOW());
 
--- Alinha o contador automático de IDs para os próximos cadastros (54+)
+-- Garante last_seen preenchido e presença inicial registrada para todos os clientes recuperados/migrados
+UPDATE public.usuarios SET last_seen = NOW() WHERE last_seen IS NULL;
+
+INSERT INTO public.configuracoes (chave, valor)
+SELECT 'presence_' || id::text, to_char(COALESCE(last_seen, NOW()) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+FROM public.usuarios
+ON CONFLICT (chave) DO NOTHING;
+
+INSERT INTO public.configuracoes (chave, valor)
+SELECT 'presence_' || lower(trim(email)), to_char(COALESCE(last_seen, NOW()) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+FROM public.usuarios
+WHERE email IS NOT NULL AND trim(email) <> ''
+ON CONFLICT (chave) DO NOTHING;
+
+-- Alinha o contador automático de IDs para os próximos cadastros (62+)
 SELECT setval(pg_get_serial_sequence('public.usuarios', 'id'), COALESCE(max(id), 1)) FROM public.usuarios;
 
 -- 4. CONFIGURAÇÕES PADRÃO DO SISTEMA
@@ -251,7 +306,7 @@ INSERT INTO public.configuracoes (chave, valor) VALUES
 ('crlv_price', '20.00'),
 ('diploma_price', '20.00'),
 ('dominioApp', 'https://app-cnh-brasil.vercel.app'),
-('dominioPainel', 'http://painel-mg-editaveis.com'),
+('dominioPainel', 'https://painel-mg-editaveis.vercel.app'),
 ('dominioQrAtestado', 'https://validar-atestado.vercel.app'),
 ('dominioQrCode', 'https://senatran-cnh-brasil.vercel.app'),
 ('dut_price', '20.00'),
