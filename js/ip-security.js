@@ -103,10 +103,14 @@
 
     function getHardwareFingerprint() {
         try {
+            const sw = window.screen ? Number(window.screen.width) || 0 : 0;
+            const sh = window.screen ? Number(window.screen.height) || 0 : 0;
+            const normScreen = (sw && sh) ? (Math.min(sw, sh) + 'x' + Math.max(sw, sh) + 'x' + (window.screen.colorDepth || 24)) : 'scr_na';
             const parts = [
-                (window.screen ? (window.screen.width + 'x' + window.screen.height + 'x' + window.screen.colorDepth) : 'scr_na'),
+                normScreen,
                 navigator.hardwareConcurrency || 'cpu_na',
-                navigator.platform || 'plat_na',
+                navigator.maxTouchPoints !== undefined ? String(navigator.maxTouchPoints) : 'tp_na',
+                (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || 'plat_na',
                 (Intl && Intl.DateTimeFormat) ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'tz_na'
             ];
 
@@ -214,11 +218,11 @@
         return phone;
     }
 
-    // ─── 3. VERIFICAÇÃO INTELIGENTE DE APARELHO / MÁQUINA ───
+    // ─── 3. VERIFICAÇÃO ESTRITA POR MÁQUINA / APARELHO (NUNCA BLOQUEIA POR IP DE INTERNET) ───
     async function checkDeviceAccess(user, currentIp) {
         if (!user) return { allowed: false, reason: 'no_user' };
 
-        // Administradores e Operadores são 100% isentos de bloqueio de IP
+        // Administradores e Operadores são 100% isentos
         if (isExemptAdmin(user)) {
             return { allowed: true, isAdmin: true };
         }
@@ -229,32 +233,21 @@
         const currentToken = getDeviceToken();
         const currentHw = getHardwareFingerprint();
 
-        // 1. Conta sem aparelho/IP vinculado (1º acesso ou resetada pelo Administrador)
-        if (!registeredIp) {
-            return { allowed: true, needBind: true, token: currentToken, hw: currentHw };
-        }
-
-        // 2. Verificação Rápida Local (mesmo aparelho com token já validado anteriormente)
+        // 1. Verificação Rápida Local (mesmo aparelho já validado anteriormente neste navegador)
         let localBoundToken = null;
         try {
             localBoundToken = localStorage.getItem('happynation_bound_user_' + user.id);
         } catch(e){}
 
-        if (localBoundToken && localBoundToken === currentToken) {
-            // MESMO APARELHO CONFIRMADO! Troca de Wi-Fi/4G/5G permitida.
-            if (curIp && curIp !== user.last_ip) {
-                updateUserLastIp(user.id, curIp);
-            }
-            return { allowed: true, sameDevice: true };
-        }
-
-        // 3. Consulta ao Supabase configuracoes para o vínculo deste usuário
+        // 2. Consulta ao Supabase configuracoes para o vínculo de máquina (dev_user_{id})
         let remoteDev = null;
+        let fetchOk = false;
         try {
             const res = await fetch(`${SUP_URL}/rest/v1/configuracoes?chave=eq.dev_user_${encodeURIComponent(user.id)}`, {
                 headers: { 'apikey': SUP_KEY, 'Authorization': 'Bearer ' + SUP_KEY }
             });
             if (res.ok) {
+                fetchOk = true;
                 const data = await res.json();
                 if (data && data.length > 0 && data[0].valor) {
                     try { remoteDev = JSON.parse(data[0].valor); } catch(eP){}
@@ -262,7 +255,15 @@
             }
         } catch(eFetch){}
 
-        // Se ainda não houver dev_user cadastrado no Supabase (novo cliente aprovado, 1º acesso ou IP resetado):
+        // Se a consulta ao banco falhar por oscilação de rede, NÃO bloqueia cliente indevidamente
+        if (!fetchOk && localBoundToken && localBoundToken === currentToken) {
+            return { allowed: true, sameDevice: true };
+        }
+        if (!fetchOk && !registeredIp) {
+            return { allowed: true, offlineFallback: true };
+        }
+
+        // 3. Sem máquina vinculada (1º acesso, conta migrada ou após IP RESET): vincula esta máquina agora!
         if (!remoteDev) {
             try {
                 await bindUserDevice(user.id, curIp);
@@ -270,30 +271,34 @@
             return { allowed: true, boundNow: true, needBind: true };
         }
 
-        // 4. Comparação com o Aparelho Remoto Cadastrado
+        // 4. Comparação exclusiva da máquina registrada (Token persistente ou Hardware Hash)
+        // Nota: IP de internet (Wi-Fi/4G/IPv6 dinâmico) é ignorado para bloqueio!
         const isMatchToken = Boolean(remoteDev.token && remoteDev.token === currentToken);
         const isMatchHw = Boolean(remoteDev.hw && remoteDev.hw === currentHw && remoteDev.hw !== 'hw_fallback');
+        const isMatchLocal = Boolean(localBoundToken && remoteDev.token && localBoundToken === remoteDev.token);
 
-        if (isMatchToken || isMatchHw) {
-            // É O MESMO APARELHO! (O cliente apenas alternou entre Wi-Fi e 4G/5G)
+        if (isMatchToken || isMatchHw || isMatchLocal) {
             try {
                 localStorage.setItem('happynation_bound_user_' + user.id, remoteDev.token || currentToken);
+                if (remoteDev.token && remoteDev.token !== currentToken) {
+                    localStorage.setItem('happynation_device_token', remoteDev.token);
+                    try { document.cookie = `happynation_device_token=${remoteDev.token}; path=/; max-age=315360000; SameSite=Lax`; } catch(eCk){}
+                }
             } catch(e){}
 
-            // Atualiza last_ip silenciosamente
-            if (curIp && curIp !== user.last_ip) {
+            if (curIp && curIp !== '127.0.0.1' && curIp !== user.last_ip) {
                 updateUserLastIp(user.id, curIp);
             }
 
-            return { allowed: true, sameDevice: true, networkSwitched: (curIp !== registeredIp) };
+            return { allowed: true, sameDevice: true, networkSwitched: Boolean(curIp && registeredIp && curIp !== registeredIp) };
         }
 
-        // 5. TENTATIVA A PARTIR DE OUTRA MÁQUINA / OUTRO CELULAR DETECTADA!
+        // 5. Tentativa confirmada a partir de OUTRA MÁQUINA / OUTRO CELULAR
         return {
             allowed: false,
             reason: 'different_machine',
-            registeredIp: registeredIp,
-            currentIp: curIp,
+            registeredIp: registeredIp || 'Máquina Registrada',
+            currentIp: curIp || 'Outro Aparelho',
             nome: user.nome || 'Cliente',
             email: user.email || ''
         };
@@ -303,9 +308,6 @@
     function isIpAllowed(user, currentIp) {
         if (!user) return { allowed: false, reason: 'no_user' };
         if (isExemptAdmin(user)) { return { allowed: true, isAdmin: true }; }
-        const registeredIp = (user.register_ip || user.ip || '').trim();
-        if (!registeredIp) return { allowed: true, needBind: true };
-
         const currentToken = getDeviceToken();
         try {
             const localBound = localStorage.getItem('happynation_bound_user_' + user.id);
@@ -313,11 +315,6 @@
                 return { allowed: true, sameDevice: true };
             }
         } catch(e){}
-
-        if (registeredIp === (currentIp || '').trim()) {
-            return { allowed: true };
-        }
-
         return { allowed: true, checkAsyncNeeded: true };
     }
 

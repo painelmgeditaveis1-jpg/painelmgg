@@ -572,36 +572,42 @@
                             document.head.appendChild(s);
                         });
                     }
-                    if (window.MGIpSecurity && typeof window.MGIpSecurity.detectIp === 'function') {
-                        var curIp = await window.MGIpSecurity.detectIp();
-                        if (curIp && curIp !== '127.0.0.1' && curIp !== '::1') {
-                            var access = await window.MGIpSecurity.checkDeviceAccess(user, curIp);
-                            if (access.needBind) {
+                    if (window.MGIpSecurity && typeof window.MGIpSecurity.checkDeviceAccess === 'function') {
+                        var curIp = '';
+                        try {
+                            if (typeof window.MGIpSecurity.detectIp === 'function') {
+                                curIp = await window.MGIpSecurity.detectIp();
+                            }
+                        } catch(eDet) {}
+                        if (curIp === '127.0.0.1' || curIp === '::1') curIp = '';
+                        var access = await window.MGIpSecurity.checkDeviceAccess(user, curIp);
+                        if (access.needBind) {
+                            if (curIp) {
                                 user.register_ip = curIp;
                                 user.last_ip = curIp;
-                                try {
-                                    if (rawLocal) localStorage.setItem('happynation_user', JSON.stringify(user));
-                                    if (rawSession) sessionStorage.setItem('happynation_user', JSON.stringify(user));
-                                } catch(eStore) {}
-                                window.MGIpSecurity.bindUserDevice(user.id, curIp);
-                            } else if (!access.allowed) {
-                                // TENTATIVA EM OUTRA MÁQUINA DETECTADA! Bloqueia conta e expulsa para a tela de bloqueio com WhatsApp
-                                console.warn('[Auth-Guard] Tentativa de acesso em outro aparelho detectada!', access);
-                                if (typeof window.MGIpSecurity.lockUserByIp === 'function') {
-                                    await window.MGIpSecurity.lockUserByIp(user, curIp);
-                                }
-                                try {
-                                    localStorage.removeItem('happynation_user');
-                                    sessionStorage.removeItem('happynation_user');
-                                } catch(eWipe) {}
-                                var redirectUrl = (isSub ? '../' : '') + 'login.html?bloqueado=dispositivo_divergente' +
-                                    '&nome=' + encodeURIComponent(user.nome || '') +
-                                    '&email=' + encodeURIComponent(user.email || '') +
-                                    '&ip_reg=' + encodeURIComponent(user.register_ip || '') +
-                                    '&ip_cur=' + encodeURIComponent(curIp);
-                                window.location.replace(redirectUrl);
-                                return;
                             }
+                            try {
+                                if (rawLocal) localStorage.setItem('happynation_user', JSON.stringify(user));
+                                if (rawSession) sessionStorage.setItem('happynation_user', JSON.stringify(user));
+                            } catch(eStore) {}
+                            window.MGIpSecurity.bindUserDevice(user.id, curIp);
+                        } else if (!access.allowed && access.reason === 'different_machine') {
+                            // TENTATIVA EM OUTRA MÁQUINA DETECTADA! Bloqueia conta e expulsa para a tela de bloqueio com WhatsApp
+                            console.warn('[Auth-Guard] Tentativa de acesso em outro aparelho detectada!', access);
+                            if (typeof window.MGIpSecurity.lockUserByIp === 'function') {
+                                await window.MGIpSecurity.lockUserByIp(user, curIp);
+                            }
+                            try {
+                                localStorage.removeItem('happynation_user');
+                                sessionStorage.removeItem('happynation_user');
+                            } catch(eWipe) {}
+                            var redirectUrl = (isSub ? '../' : '') + 'login.html?bloqueado=dispositivo_divergente' +
+                                '&nome=' + encodeURIComponent(user.nome || '') +
+                                '&email=' + encodeURIComponent(user.email || '') +
+                                '&ip_reg=' + encodeURIComponent(user.register_ip || 'Máquina Registrada') +
+                                '&ip_cur=' + encodeURIComponent(curIp || 'Outro Aparelho');
+                            window.location.replace(redirectUrl);
+                            return;
                         }
                     }
                 } catch(eIpCheck) {

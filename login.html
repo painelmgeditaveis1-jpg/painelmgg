@@ -903,27 +903,29 @@
                     }
                 }
 
-                if (!isAdminUser && currentClientIp) {
+                if (!isAdminUser) {
                     if (window.MGIpSecurity && typeof window.MGIpSecurity.checkDeviceAccess === 'function') {
                         const devCheck = await window.MGIpSecurity.checkDeviceAccess(user, currentClientIp);
                         if (devCheck.needBind) {
-                            user.register_ip = currentClientIp;
-                            user.last_ip = currentClientIp;
+                            if (currentClientIp) {
+                                user.register_ip = currentClientIp;
+                                user.last_ip = currentClientIp;
+                            }
                             window.MGIpSecurity.bindUserDevice(user.id, currentClientIp);
-                        } else if (!devCheck.allowed) {
+                        } else if (!devCheck.allowed && devCheck.reason === 'different_machine') {
                             // TENTATIVA EM OUTRA MÁQUINA / CELULAR DETECTADA! Bloqueio imediato
                             console.warn('[SECURITY] Bloqueio por tentativa em outro aparelho!', devCheck);
                             if (typeof window.MGIpSecurity.lockUserByIp === 'function') {
                                 await window.MGIpSecurity.lockUserByIp(user, currentClientIp);
                             }
                             user.status = 'blocked';
-                            user.last_ip = currentClientIp;
+                            if (currentClientIp) user.last_ip = currentClientIp;
                             if (window.MGIpSecurity && typeof window.MGIpSecurity.showBlockedModal === 'function') {
                                 window.MGIpSecurity.showBlockedModal({
                                     name: user.nome || 'Cliente',
                                     email: user.email,
-                                    registerIp: user.register_ip,
-                                    currentIp: currentClientIp
+                                    registerIp: user.register_ip || 'Máquina Registrada',
+                                    currentIp: currentClientIp || 'Outro Aparelho'
                                 });
                             } else {
                                 showToast('Acesso bloqueado: Login permitido apenas no aparelho original de cadastro. Contate o suporte.', false);
@@ -949,16 +951,7 @@
                 }
 
                 if (userStatus === 'blocked' || userStatus === 'bloqueado') {
-                    if (user.register_ip && currentClientIp && String(user.register_ip).trim() !== String(currentClientIp).trim() && window.MGIpSecurity) {
-                        window.MGIpSecurity.showBlockedModal({
-                            name: user.nome || 'Cliente',
-                            email: user.email,
-                            registerIp: user.register_ip,
-                            currentIp: currentClientIp
-                        });
-                    } else {
-                        showToast('Sua conta está bloqueada pelo Administrador.', false);
-                    }
+                    showToast('Sua conta está bloqueada pelo Administrador. Contate o suporte.', false);
                     btn.disabled = false;
                     btn.textContent = 'Entrar';
                     return;
