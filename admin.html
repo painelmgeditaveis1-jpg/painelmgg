@@ -5999,10 +5999,20 @@
                     return null;
                 };
 
+                const fetchClearedAt = async () => {
+                    try {
+                        const r = await fetch(`${SUP_PROJECT_URL}/rest/v1/configuracoes?chave=eq.admin_activities_cleared_at&select=valor`, {
+                            headers: { 'apikey': SUP_PUB_KEY, 'Authorization': `Bearer ${SUP_PUB_KEY}` }
+                        });
+                        if (r.ok) return await r.json();
+                    } catch(e) {}
+                    return null;
+                };
+
                 // Executa consultas das tabelas secundárias ao banco SIMULTANEAMENTE em paralelo
                 const [
                     resAssinantes, resRecargas, resCnhs, resExames,
-                    resAtestados, resAtividades, resIps, resIndicacoes, resPres
+                    resAtestados, resAtividades, resIps, resIndicacoes, resPres, resClearedAt
                 ] = await Promise.allSettled([
                     fetchTable('assinantes', 'id', false),
                     fetchTable('recargas', 'data', false),
@@ -6012,7 +6022,8 @@
                     fetchTable('atividades', 'created_at', false, 60),
                     fetchTable('ips_bloqueados', 'data', false),
                     fetchIndicacoes(),
-                    fetchPresenca()
+                    fetchPresenca(),
+                    fetchClearedAt()
                 ]);
 
                 // 2. Assinantes
@@ -6103,6 +6114,14 @@
                 const sAtividades = resAtividades.status === 'fulfilled' ? resAtividades.value : null;
                 if (Array.isArray(sAtividades)) {
                     supabaseAtividades = sAtividades;
+                }
+                const sCleared = resClearedAt && resClearedAt.status === 'fulfilled' ? resClearedAt.value : null;
+                if (Array.isArray(sCleared) && sCleared[0] && sCleared[0].valor) {
+                    const remoteClearedMs = parseSafeDate(sCleared[0].valor);
+                    const localClearedMs = parseSafeDate(localStorage.getItem('happynation_activities_cleared_at'));
+                    if (remoteClearedMs > localClearedMs) {
+                        localStorage.setItem('happynation_activities_cleared_at', sCleared[0].valor);
+                    }
                 }
 
                 // 9. IPs Bloqueados
@@ -6895,15 +6914,18 @@
             const tbody = document.getElementById('adminActivitiesTbody');
             if (!tbody) return;
 
-            // Filtro de limpeza: ignorar itens anteriores ao ultimo clear
+            // Filtro de limpeza: ignorar itens anteriores ou iguais ao ultimo clear (e itens sem data após limpar)
             const clearedAt = localStorage.getItem('happynation_activities_cleared_at');
-            const clearedTime = clearedAt ? new Date(clearedAt).getTime() : 0;
+            const clearedTime = clearedAt ? parseSafeDate(clearedAt) : 0;
 
             const feed = [];
             const seenKeys = new Set();
 
             function addAct(item) {
                 if (!item || !item.descricao) return;
+
+                const t2 = parseSafeDate(item.created_at);
+                if (clearedTime > 0 && (!t2 || t2 <= clearedTime)) return;
 
                 const fam = normalizeDocFamily(item.tipo);
                 const isDoc = ['cnh', 'atestado', 'exame', 'prontuario', 'diploma', 'rg', 'cr', 'crlv', 'certificado'].includes(fam);
@@ -6919,7 +6941,6 @@
                 }
 
                 const dscClean = cleanDocName(item.descricao);
-                const t2 = parseSafeDate(item.created_at);
 
                 // DEDUPLICAÇÃO INTELIGENTE DE DOCUMENTOS (Consolida Supabase logs + tabelas de docs em janela curta de 3 min)
                 if (isDoc && dscClean.length > 2) {
@@ -7473,29 +7494,35 @@
             }).join('');
         }
         function clearAdminActivities() {
-            if (!confirm('Limpar todo o histórico de atividades?')) return;
-            // 1. Marca flag de limpeza para não recriar do histórico antigo
+            if (!confirm('Limpar todo o histórico visual de atividades?\n\nOs documentos e cadastros dos clientes NÃO serão apagados — apenas a linha do tempo será zerada a partir de agora.')) return;
+            // 1. Marca timestamp de limpeza para filtrar qualquer atividade anterior (inclusive do Supabase/cadastros/documentos)
             const clearTime = new Date().toISOString();
             localStorage.setItem('happynation_activities_cleared_at', clearTime);
             localStorage.setItem(ADMIN_ACTS_KEY, '[]');
-            
-            // 2. Limpa também chaves locais antigas de atestados/exames/diplomas que alimentam a lista
+
+            // 2. Persiste timestamp de limpeza em configuracoes no Supabase para manter limpo entre reloads/dispositivos
             try {
-                const keysToRemove = [];
-                for (let i = 0; i < localStorage.length; i++) {
-                    const k = localStorage.key(i);
-                    if (k && (k.startsWith('happynation_atestados_') || k.startsWith('happynation_exames_') || k.startsWith('happynation_prontuarios_') || k.startsWith('happynation_rgs_') || k.startsWith('happynation_diplomas_') || k === 'happynation_admin_diplomas')) {
-                        keysToRemove.push(k);
-                    }
+                if (window.MGSupabase && typeof window.MGSupabase.saveConfig === 'function') {
+                    window.MGSupabase.saveConfig('admin_activities_cleared_at', clearTime).catch(function(){});
+                } else {
+                    fetch(`${SUP_PROJECT_URL}/rest/v1/configuracoes?on_conflict=chave`, {
+                        method: 'POST',
+                        keepalive: true,
+                        headers: {
+                            'apikey': SUP_PUB_KEY,
+                            'Authorization': `Bearer ${SUP_PUB_KEY}`,
+                            'Content-Type': 'application/json',
+                            'Prefer': 'resolution=merge-duplicates,return=minimal'
+                        },
+                        body: JSON.stringify({ chave: 'admin_activities_cleared_at', valor: clearTime })
+                    }).catch(function(){});
                 }
-                keysToRemove.forEach(k => localStorage.removeItem(k));
             } catch(e) {}
 
-            const tbody = document.getElementById('adminActivitiesTbody');
-            if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#475569; padding:24px;">Nenhuma atividade registrada ainda.</td></tr>';
             if (window.MGSync) window.MGSync.api.clear('activities');
             currentActivitiesPage = 1;
             renderAdminActivities();
+            if (typeof showToast === 'function') showToast('Histórico visual de atividades limpo!', true);
         }
 
                 function countAllDocuments() {
