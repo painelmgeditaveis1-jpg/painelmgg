@@ -75,102 +75,191 @@
         ::-webkit-scrollbar-thumb { background: #232729; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #00dc82; }
 
-        /* HEADER */
-        /* Pílula de Saldo */
-        .saldo-pill {
-            background: rgba(0, 220, 130, 0.08);
-            color: #00dc82;
-            border: 1px solid #00dc82;
-            font-weight: 700;
-            font-size: 13px;
-            padding: 6px 14px;
-            border-radius: 20px;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            box-shadow: 0 0 10px rgba(0, 220, 130, 0.15);
-        }
-        .saldo-pill:hover {
-            background: rgba(0, 220, 130, 0.16);
-            box-shadow: 0 0 16px rgba(0, 220, 130, 0.35);
-            transform: translateY(-1px);
-        }
-
+        /* ─── CABEÇALHO OFICIAL PADRÃO MG EDITÁVEIS (62px) ─── */
         .header {
+            height: 62px;
+            background: #141716;
+            border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
-            z-index: 100;
-            background: rgba(20, 23, 24, 0.85);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border);
-            height: 68px;
-            display: flex;
-            align-items: center;
-            padding: 0 24px;
+            z-index: 1000 !important;
         }
         .header-inner {
             max-width: 1600px;
             width: 100%;
+            height: 100%;
             margin: 0 auto;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            padding: 0 24px;
+            box-sizing: border-box;
         }
         .header-brand {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 12px;
             text-decoration: none;
+            color: #ffffff;
+            flex-shrink: 0;
         }
         .brand-logo {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, rgba(0,220,130,0.2), rgba(0,220,130,0.05));
-            border: 1px solid rgba(0,220,130,0.3);
-            display: flex;
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            min-height: 32px;
+            background: #00dc82;
+            border-radius: 9px;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
+            color: #062517;
+            box-shadow: 0 2px 10px rgba(0, 220, 130, 0.3);
+            border: none;
             overflow: hidden;
         }
         .brand-icon-img {
-            width: 24px;
-            height: 24px;
+            width: 22px;
+            height: 22px;
             object-fit: contain;
         }
         .brand-text {
-            font-size: 19px;
+            font-size: 18px;
             font-weight: 800;
-            letter-spacing: -0.5px;
-            background: linear-gradient(to right, #fff, #9ca3af);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+            white-space: nowrap;
         }
-        .header-actions {
+        .header-right {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 16px;
+            position: relative;
         }
-        .btn-header-back {
-            background: var(--surface-card);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 8px 16px;
-            border-radius: 10px;
+        .saldo-pill {
+            background: rgba(0, 220, 130, 0.08) !important;
+            color: #00dc82 !important;
+            border: 1px solid #00dc82 !important;
+            font-weight: 700 !important;
+            font-size: 13px !important;
+            padding: 6px 14px !important;
+            border-radius: 20px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 7px !important;
+            text-decoration: none !important;
+            transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+            cursor: pointer !important;
+            box-shadow: 0 0 10px rgba(0, 220, 130, 0.15) !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+        }
+        .saldo-pill:hover {
+            background: rgba(0, 220, 130, 0.16) !important;
+            box-shadow: 0 0 16px rgba(0, 220, 130, 0.35) !important;
+            transform: translateY(-1px) !important;
+        }
+        .saldo-pill svg { width: 15px !important; height: 15px !important; stroke: #00dc82 !important; stroke-width: 2.2 !important; flex-shrink: 0 !important; }
+        .saldo-pill span { color: #00dc82 !important; font-weight: 700 !important; }
+        .header-link {
+            color: #94a3b8;
             font-size: 13px;
-            font-weight: 700;
             text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .header-link svg { width: 14px; height: 14px; flex-shrink: 0; }
+        .header-link:hover { color: #ffffff; }
+        .header-icon {
+            color: #94a3b8;
+            cursor: pointer;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #191c1d;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .header-icon svg { width: 16px; height: 16px; }
+        .header-icon:hover { color: #ffffff; border-color: #383e3c; }
+        .btn-voltar {
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .btn-voltar:hover { color: #ffffff; }
+        .btn-voltar svg { width: 14px; height: 14px; }
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #00dc82;
+            color: #062517;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            box-shadow: 0 0 10px rgba(0, 220, 130, 0.25);
+        }
+        .avatar-circle:hover { transform: scale(1.05); box-shadow: 0 0 14px rgba(0, 220, 130, 0.45); }
+        .avatar-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: #191c1d;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px;
+            min-width: 200px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 99999 !important;
+        }
+        .avatar-dropdown.show { display: flex; }
+        .dropdown-header { padding: 8px 12px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+        .dropdown-name { font-size: 13px; font-weight: 700; color: #fff; }
+        .dropdown-email { font-size: 11px; color: var(--text-muted); }
+        .dropdown-item {
             display: flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.2s;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.15s;
         }
-        .btn-header-back:hover {
-            background: var(--surface-hover);
-            border-color: rgba(255, 255, 255, 0.2);
-            color: #fff;
+        .dropdown-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+        .dropdown-item:hover { background: #232729; color: #fff; }
+        .dropdown-item.danger { color: #f87171; }
+        .dropdown-item.danger:hover { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+        .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+        @media (max-width: 900px) {
+            .header-link, .header-icon { display: none !important; }
         }
 
         /* LAYOUT PRINCIPAL: 2 COLUNAS */
@@ -197,11 +286,15 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 24px;
+            padding: 22px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+            overflow: hidden;
         }
 
         .form-header {
@@ -242,31 +335,39 @@
 
         .form-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
+            width: 100%;
         }
-        .form-row.single { grid-template-columns: 1fr; }
-        .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+        .form-row.single { grid-template-columns: minmax(0, 1fr); }
+        .form-row.triple { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 
         @media (max-width: 600px) {
-            .form-row, .form-row.triple { grid-template-columns: 1fr; }
+            .form-row, .form-row.triple { grid-template-columns: minmax(0, 1fr); }
         }
 
         .form-field {
             display: flex;
             flex-direction: column;
             gap: 6px;
+            min-width: 0;
         }
         .form-field label {
             font-size: 11.5px;
             font-weight: 700;
             color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .form-field input, .form-field select {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
             background: #0d0f10;
             border: 1.5px solid #232729;
             border-radius: 8px;
-            padding: 10px 12px;
+            padding: 10px 11px;
             font-size: 13px;
             font-weight: 600;
             color: #fff;
@@ -839,23 +940,26 @@
             box-shadow: none;
         }
 
-        /* Assinatura Frente */
+        /* Assinatura Frente (centralizada exatamente no meio da linha 322..722) */
         #cfSigBox {
             position: absolute;
-            top: 552px;
-            left: 332px;
-            width: 385px;
-            height: 50px;
+            top: 544px;
+            left: 342px;
+            width: 360px;
+            height: 54px;
             display: flex;
-            align-items: center;
-            justify-content: flex-start;
+            align-items: flex-end;
+            justify-content: center;
             z-index: 5;
             background: transparent;
+            padding-bottom: 2px;
+            box-sizing: border-box;
         }
         #cfSigImg {
-            max-width: 100%;
-            max-height: 100%;
+            width: 100%;
+            height: 100%;
             object-fit: contain;
+            object-position: center bottom;
             display: none;
         }
         #cfSigText {
@@ -872,8 +976,8 @@
         }
 
         /* Posições dos Campos da Frente (Escala 1024x709 — Fontes idênticas à RG Física em papel) */
-        #cfUf { top: 120px; left: 362px; width: 300px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 16px; font-weight: 700; text-align: center; text-transform: uppercase; color: #22252a; }
-        #cfSsp { top: 142px; left: 362px; width: 300px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 13.5px; font-weight: 500; text-align: center; text-transform: uppercase; color: #2a2d32; }
+        #cfUf { top: 138px; left: 362px; width: 300px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 16px; font-weight: 700; text-align: center; text-transform: uppercase; color: #22252a; }
+        #cfSsp { top: 164px; left: 362px; width: 300px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 13.5px; font-weight: 500; text-align: center; text-transform: uppercase; color: #2a2d32; }
         #cfNome { top: 266px; left: 332px; width: 520px; font-size: 17px; font-weight: 700; letter-spacing: 0px; color: #22252a; }
         #cfNomeSocial { top: 336px; left: 332px; width: 520px; font-size: 17px; font-weight: 700; color: #22252a; }
         #cfCpf { top: 406px; left: 332px; width: 255px; font-size: 17px; font-weight: 700; letter-spacing: 0px; color: #22252a; }
@@ -1259,9 +1363,11 @@
             word-break: break-word;
         }
         .a4-td-sig-img {
-            max-height: 28px;
-            max-width: 185px;
+            height: 32px;
+            width: auto;
+            max-width: 240px;
             object-fit: contain;
+            object-position: left center;
             display: none;
         }
         .a4-td-sig-txt {
@@ -1315,29 +1421,63 @@
 </head>
 <body>
 
-    <!-- CABEÇALHO -->
+    <!-- CABEÇALHO OFICIAL PADRÃO MG EDITÁVEIS -->
     <header class="header">
         <div class="header-inner">
-            <a href="editaveis.html" class="header-brand">
+            <a href="index.html" class="header-brand">
                 <div class="brand-logo">
-                    <img src="logo-icone.png" alt="Logo" class="brand-icon-img">
+                    <img src="logo-icone.png" alt="MG Logo" class="brand-icon-img">
                 </div>
                 <span class="brand-text">MG Editáveis</span>
             </a>
 
-            <div class="header-actions">
+            <div class="header-right">
                 <a href="recargas.html" class="saldo-pill" title="Clique para recarregar saldo">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                     <span id="userHeaderSaldo">Saldo R$ 0,00</span>
                 </a>
-                <a href="index.html" class="btn-header-back" title="Voltar ao Início" style="margin-right:6px;">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+
+                <a href="indicacoes.html" class="header-link" title="Indique e Ganhe">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <span>Indique e Ganhe</span>
+                </a>
+
+                <div class="header-icon" onclick="typeof showToast === 'function' ? showToast('Sem novas notificações no momento.') : alert('Sem novas notificações no momento.')" title="Notificações">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </div>
+
+                <a href="rg.html" class="btn-voltar" title="Voltar aos RGs Emitidos">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                     <span>Voltar</span>
                 </a>
-                <a href="rg.html" class="btn-header-back">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                    <span>Minhas Emissões</span>
-                </a>
+
+                <div class="avatar-circle" id="userHeaderAvatar" onclick="toggleAvatarDropdown(event)" title="Meu Perfil">M</div>
+
+                <div class="avatar-dropdown" id="avatarDropdown">
+                    <div class="dropdown-header">
+                        <div class="dropdown-name" id="dropUserName">MG Editáveis</div>
+                        <div class="dropdown-email" id="dropUserEmail">admin@mgeditaveis.com.br</div>
+                    </div>
+                    <div class="dropdown-menu">
+                        <a href="perfil.html" class="dropdown-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <span>Perfil</span>
+                        </a>
+                        <a href="recargas.html" class="dropdown-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                            <span>Recargas</span>
+                        </a>
+                        <a href="suporte.html" class="dropdown-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <span>Suporte</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="login.html" class="dropdown-item danger" onclick="handleLogout(event)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            <span>Sair</span>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -1574,30 +1714,23 @@
                 </div>
             </div>
 
-            <!-- CARD DE CHECKOUT E EMISSÃO -->
+            <!-- CARD DE CHECKOUT E EMISSÃO (MODELO PADRÃO DOS DEMAIS EDITORES) -->
             <div class="checkout-actions-card">
                 <div class="checkout-price-row">
                     <div>
                         <div class="price-label">Valor da Emissão:</div>
                         <div class="price-value" id="custoRgDisplay">R$ 20,00</div>
                     </div>
+                    <button type="button" class="btn-action-secondary" style="padding:7px 12px; font-size:12px;" onclick="restoreDefaultMellyssa()" title="Restaurar dados padrão">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        <span>Restaurar Padrão</span>
+                    </button>
                 </div>
 
                 <button type="button" class="btn-action-primary" id="btnEmitirCardPdf" onclick="gerarPdfA4()">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><line x1="15" y1="8" x2="17" y2="8"/></svg>
-                    <span>Gerar PDF — Folha A4 Oficial (Gov.br)</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Gerar PDF — RG Digital</span>
                 </button>
-
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                    <button type="button" class="btn-action-secondary" onclick="baixarImagemPng()">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                        <span>Baixar em PNG</span>
-                    </button>
-                    <button type="button" class="btn-action-secondary" onclick="gerarPdfCartao()">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        <span>Cartão Físico (PDF)</span>
-                    </button>
-                </div>
             </div>
 
         </section>
@@ -2936,6 +3069,26 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             }
         }
 
+        function toggleAvatarDropdown(e) {
+            if (e) e.stopPropagation();
+            const drop = document.getElementById('avatarDropdown');
+            if (drop) drop.classList.toggle('show');
+        }
+        function handleLogout(e) {
+            if (e) e.preventDefault();
+            localStorage.removeItem('happynation_user');
+            sessionStorage.removeItem('happynation_user');
+            localStorage.removeItem('happynation_admin_auth');
+            sessionStorage.removeItem('happynation_admin_auth');
+            window.location.href = 'login.html';
+        }
+        document.addEventListener('click', (e) => {
+            const drop = document.getElementById('avatarDropdown');
+            if (drop && drop.classList.contains('show') && !e.target.closest('#avatarDropdown') && !e.target.closest('#userHeaderAvatar')) {
+                drop.classList.remove('show');
+            }
+        });
+
         // Inicialização
         function updateRgPriceDisplay() {
             try {
@@ -2948,6 +3101,17 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
         }
 
         window.addEventListener('DOMContentLoaded', function() {
+            try {
+                const u = JSON.parse(localStorage.getItem('happynation_user') || '{}');
+                const uname = (u && (u.name || u.nome)) ? (u.name || u.nome) : 'MG Editáveis';
+                const uemail = (u && u.email) ? u.email : 'admin@mgeditaveis.com.br';
+                const av = document.getElementById('userHeaderAvatar');
+                const dn = document.getElementById('dropUserName');
+                const de = document.getElementById('dropUserEmail');
+                if (av) av.textContent = uname.trim().charAt(0).toUpperCase() || 'M';
+                if (dn) dn.textContent = uname;
+                if (de) de.textContent = uemail;
+            } catch(e) {}
             updateRgPriceDisplay();
             window.addEventListener('mg_prices_synced', updateRgPriceDisplay);
             window.addEventListener('storage', (e) => { if (!e || !e.key || e.key.includes('price')) updateRgPriceDisplay(); });

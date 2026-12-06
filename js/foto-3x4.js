@@ -300,6 +300,39 @@
         img.src = dataUrl;
     }
 
+    function trimSignatureCanvas(srcCanvas) {
+        try {
+            const w = srcCanvas.width, h = srcCanvas.height;
+            const ctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+            const d = ctx.getImageData(0, 0, w, h).data;
+            let minX = w, minY = h, maxX = -1, maxY = -1;
+            for (let y = 0; y < h; y++) {
+                const row = y * w * 4;
+                for (let x = 0; x < w; x++) {
+                    if (d[row + x * 4 + 3] > 20) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            if (maxX < minX || maxY < minY) return srcCanvas;
+            const pad = 4;
+            const sx = Math.max(0, minX - pad);
+            const sy = Math.max(0, minY - pad);
+            const sw = Math.min(w - sx, (maxX - minX + 1) + pad * 2);
+            const sh = Math.min(h - sy, (maxY - minY + 1) + pad * 2);
+            const out = document.createElement('canvas');
+            out.width = Math.max(1, sw);
+            out.height = Math.max(1, sh);
+            out.getContext('2d').drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+            return out;
+        } catch (e) {
+            return srcCanvas;
+        }
+    }
+
     function processSignature(dataUrl, callback) {
         if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image')) {
             if (typeof callback === 'function') callback(dataUrl);
@@ -308,7 +341,7 @@
         const img = new Image();
         img.onload = function () {
             try {
-                const maxW = 500, maxH = 200;
+                const maxW = 600, maxH = 260;
                 let w = img.width, h = img.height;
                 if (w > maxW || h > maxH) {
                     const ratio = Math.min(maxW / w, maxH / h);
@@ -324,7 +357,8 @@
                 ctx.drawImage(img, 0, 0, w, h);
 
                 if (imageHasTransparency(ctx, w, h)) {
-                    callback(canvas.toDataURL('image/png'));
+                    const trimmed = trimSignatureCanvas(canvas);
+                    callback(trimmed.toDataURL('image/png'));
                     return;
                 }
 
@@ -357,14 +391,15 @@
                         d[i + 3] = Math.round(Math.pow(t, 1.35) * 255);
                     } else {
                         d[i + 3] = 255;
-                        d[i] = Math.max(0, Math.round(r * 0.85));
-                        d[i + 1] = Math.max(0, Math.round(g * 0.85));
-                        d[i + 2] = Math.max(0, Math.round(b * 0.85));
+                        d[i] = Math.max(0, Math.round(r * 0.82));
+                        d[i + 1] = Math.max(0, Math.round(g * 0.82));
+                        d[i + 2] = Math.max(0, Math.round(b * 0.82));
                     }
                 }
 
                 ctx.putImageData(imgData, 0, 0);
-                callback(canvas.toDataURL('image/png'));
+                const trimmed = trimSignatureCanvas(canvas);
+                callback(trimmed.toDataURL('image/png'));
             } catch (e) {
                 callback(dataUrl);
             }
