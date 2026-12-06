@@ -429,7 +429,7 @@
         .preview-canvas-wrap {
             width: 100%;
             display: flex;
-            justify-content: center;
+            justify-content: safe center;
             align-items: flex-start;
             overflow-x: auto;
             padding: 10px 0 20px 0;
@@ -761,7 +761,7 @@
             background-size: 100% 100% !important;
             background-repeat: no-repeat !important;
             background-position: center !important;
-            background-image: url('assets/rg_verso_digital_clean.png?v=2') !important;
+            background-image: url('assets/rg_verso_digital_clean.png?v=3') !important;
             box-shadow: none !important;
             margin: 0 !important;
             border-radius: 0 !important;
@@ -779,7 +779,7 @@
             background-size: 100% 100%;
             background-repeat: no-repeat;
             background-position: center;
-            background-image: url('assets/rg_verso_digital_clean.png?v=2');
+            background-image: url('assets/rg_verso_digital_clean.png?v=3');
             box-shadow: none;
             margin: 0;
             border-radius: 0;
@@ -880,16 +880,16 @@
         /* Posições do Verso (Escala Oficial 1024x760 calibrada no modelo Gov.br sem foto extra) */
         #cvQrBox {
             position: absolute;
-            top: 76px;
-            left: 44px;
-            width: 226px;
-            height: 226px;
+            top: 106px;
+            left: 56px;
+            width: 198px;
+            height: 198px;
             background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 5;
-            padding: 4px;
+            padding: 11px;
             box-sizing: border-box;
         }
         #cvQrBox img, #cvQrBox canvas { height: 100% !important; width: 100% !important; display: block; object-fit: contain; }
@@ -922,26 +922,39 @@
         }
         #cvMrz {
             position: absolute;
-            top: 586px;
-            left: 48px;
-            width: 928px;
-            font-family: 'OCR-B', 'Roboto Mono', 'Courier New', monospace;
-            font-size: 27px;
-            line-height: 44px;
-            letter-spacing: 5.5px;
-            font-weight: 500;
-            color: #1f2937;
-            white-space: pre;
+            top: 584px;
+            left: 68px;
+            width: 888px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
             z-index: 5;
+        }
+        .mrz-row {
+            display: grid;
+            grid-template-columns: repeat(30, 1fr);
+            width: 100%;
+            align-items: center;
+        }
+        .mrz-ch {
+            display: block;
+            text-align: center;
+            font-family: 'Roboto Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 22px;
+            line-height: 27px;
+            font-weight: 500;
+            color: #111827;
+            text-transform: uppercase;
+            user-select: none;
         }
 
         /* Foto miniatura no verso desativada (modelo oficial Gov.br atual) */
         #cvPhoto { display: none !important; }
 
-        /* ─── FORMATO OFICIAL FOLHA DIGITAL GOV.BR (920px × 948px) 100% IDÊNTICA AO MODELO DO USUÁRIO ─── */
+        /* ─── FORMATO OFICIAL FOLHA DIGITAL GOV.BR (920px × 1280px) 100% IDÊNTICA AO MODELO DO USUÁRIO ─── */
         .sheet-a4-view {
             width: 920px;
-            height: 948px;
+            height: 1280px;
             background: #ffffff;
             color: #000000;
             box-shadow: 0 15px 45px rgba(0,0,0,0.7);
@@ -1104,39 +1117,55 @@
         /* ─── TABELA DE ANEXOS GOV.BR INFERIOR ─── */
         .a4-anexos-table-wrap {
             width: 100%;
-            margin-top: auto;
+            margin-top: 22px;
         }
         .a4-anexos-table {
             width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
-            border: 1px solid #d1d5db;
+            border: 1px solid #e5e7eb;
             background: #ffffff;
         }
         .a4-anexos-table td {
-            border: 1px solid #d1d5db;
-            padding: 4px 8px;
+            border: 1px solid #e5e7eb;
+            padding: 7px 11px 8px 11px;
             vertical-align: top;
-            font-size: 10.5px;
-            color: #111827;
+            height: 48px;
+            box-sizing: border-box;
+            background: #ffffff;
         }
         .a4-td-label {
-            font-size: 8.5px;
-            color: #64748b;
-            font-weight: 600;
-            margin-bottom: 1px;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 11px;
+            color: #9ca3af;
+            font-weight: 400;
+            line-height: 1.25;
+            margin-bottom: 3px;
             text-transform: none;
         }
         .a4-td-val {
-            font-size: 10.5px;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 13px;
             font-weight: 700;
-            color: #0f172a;
-            min-height: 14px;
+            color: #111827;
+            line-height: 1.2;
+            min-height: 17px;
+            word-break: break-word;
         }
         .a4-td-sig-img {
-            max-height: 20px;
-            max-width: 130px;
+            max-height: 28px;
+            max-width: 185px;
             object-fit: contain;
+            display: none;
+        }
+        .a4-td-sig-txt {
             display: block;
+            font-family: 'Alex Brush', 'Dancing Script', 'Homemade Apple', cursive;
+            font-size: 22px;
+            font-weight: 600;
+            color: #111827;
+            line-height: 1;
+            white-space: nowrap;
         }
 
         /* ─── SCROLLBAR ELEGANTE DARK NO CRIAR-RG (SEM SCROLL BRANCO) ─── */
@@ -1343,31 +1372,11 @@
                 </div>
             </div>
 
-            <!-- 4. DADOS COMPLEMENTARES (OCULTO NO NOVO MODELO GOV.BR) -->
-            <div class="form-section" style="display:none;">
+            <!-- 4. DADOS COMPLEMENTARES (TABELA INFERIOR GOV.BR) -->
+            <div class="form-section">
                 <div class="section-title">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                    <span>4. Dados Complementares (Folha A4 Gov.br)</span>
-                </div>
-
-                <div class="form-row double">
-                    <div class="form-field">
-                        <label>Estado Civil</label>
-                        <select id="inpEstadoCivil" onchange="syncFields()">
-                            <option value="Casado(a)">Casado(a)</option>
-                            <option value="Solteiro(a)" selected>Solteiro(a)</option>
-                            <option value="Divorciado(a)">Divorciado(a)</option>
-                            <option value="Viúvo(a)">Viúvo(a)</option>
-                            <option value="União Estável">União Estável</option>
-                        </select>
-                    </div>
-                    <div class="form-field">
-                        <label>Doador de Órgãos</label>
-                        <select id="inpDoador" onchange="syncFields()">
-                            <option value="NÃO" selected>NÃO</option>
-                            <option value="SIM">SIM</option>
-                        </select>
-                    </div>
+                    <span>4. Tabela Inferior (Folha A4 Gov.br)</span>
                 </div>
 
                 <div class="form-row double">
@@ -1381,11 +1390,32 @@
                     </div>
                 </div>
 
+                <div class="form-row double">
+                    <div class="form-field">
+                        <label>Estado Civil</label>
+                        <select id="inpEstadoCivil" onchange="syncFields()">
+                            <option value="—" selected>—</option>
+                            <option value="Solteiro(a)">Solteiro(a)</option>
+                            <option value="Casado(a)">Casado(a)</option>
+                            <option value="Divorciado(a)">Divorciado(a)</option>
+                            <option value="Viúvo(a)">Viúvo(a)</option>
+                            <option value="União Estável">União Estável</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Doador de Órgãos</label>
+                        <select id="inpDoador" onchange="syncFields()">
+                            <option value="—" selected>—</option>
+                            <option value="NÃO">NÃO</option>
+                            <option value="SIM">SIM</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="form-row single">
                     <div class="form-field">
-                        <label>Certidão de Nasc / Casamento (Matrícula e Cartório)</label>
-                        <input type="text" id="inpCertidaoMatr" value="Matr.: 144766.01.55.2023.2.00026.033.0002116.41" oninput="syncFields()">
-                        <input type="text" id="inpCertidaoCartorio" value="Brejão - PE 14/04/2023" style="margin-top:6px;" oninput="syncFields()">
+                        <label>Certidão de Nasc/ Casamento/ Averb. Divórcio</label>
+                        <input type="text" id="inpCertidaoMatr" placeholder="Opcional" oninput="syncFields()">
                     </div>
                 </div>
 
@@ -1395,12 +1425,45 @@
                         <input type="text" id="inpCnhNum" placeholder="Opcional" oninput="syncFields()">
                     </div>
                     <div class="form-field">
-                        <label>Cat. CNH</label>
+                        <label>Categoria</label>
                         <input type="text" id="inpCnhCategoria" placeholder="Ex: AB" oninput="syncFields()">
                     </div>
                     <div class="form-field">
                         <label>PIS / PASEP</label>
                         <input type="text" id="inpPis" placeholder="Opcional" oninput="syncFields()">
+                    </div>
+                </div>
+
+                <div class="form-row triple">
+                    <div class="form-field">
+                        <label>NIS</label>
+                        <input type="text" id="inpNis" placeholder="Opcional" oninput="syncFields()">
+                    </div>
+                    <div class="form-field">
+                        <label>NIT</label>
+                        <input type="text" id="inpNit" placeholder="Opcional" oninput="syncFields()">
+                    </div>
+                    <div class="form-field">
+                        <label>Carteira de Trabalho</label>
+                        <input type="text" id="inpCtps" placeholder="Opcional" oninput="syncFields()">
+                    </div>
+                </div>
+
+                <div class="form-row double">
+                    <div class="form-field">
+                        <label>DNI</label>
+                        <input type="text" id="inpDni" value="016491934" oninput="syncFields()">
+                    </div>
+                    <div class="form-field">
+                        <label>CNS</label>
+                        <input type="text" id="inpCns" placeholder="Opcional" oninput="syncFields()">
+                    </div>
+                </div>
+
+                <div class="form-row single">
+                    <div class="form-field">
+                        <label>Observação de Saúde</label>
+                        <input type="text" id="inpObsSaude" placeholder="Opcional" oninput="syncFields()">
                     </div>
                 </div>
             </div>
@@ -1535,7 +1598,7 @@
                         </div>
 
                         <!-- ─── 2. PREVIEW: CARTÃO VERSO ULTRA-HD (1024px × 760px) ─── -->
-                        <div id="viewVersoContainer" class="card-cin-view" style="background-image: url('assets/rg_verso_digital_clean.png?v=2'); margin-top:20px;">
+                        <div id="viewVersoContainer" class="card-cin-view" style="background-image: url('assets/rg_verso_digital_clean.png?v=3'); margin-top:20px;">
                             <!-- QR Code Oficial -->
                             <div id="cvQrBox">
                                 <div id="cvQrInner" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
@@ -1609,6 +1672,99 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                                 </div>
                             </div>
                         </div>
+
+                        <!-- TABELA DE ANEXOS E DADOS COMPLEMENTARES GOV.BR -->
+                        <div class="a4-anexos-table-wrap">
+                            <table class="a4-anexos-table">
+                                <colgroup>
+                                    <col style="width:16.6667%">
+                                    <col style="width:16.6667%">
+                                    <col style="width:16.6667%">
+                                    <col style="width:16.6667%">
+                                    <col style="width:16.6667%">
+                                    <col style="width:16.6667%">
+                                </colgroup>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="3">
+                                            <div class="a4-td-label">Título de eleitor</div>
+                                            <div class="a4-td-val" id="a4ValTitulo"></div>
+                                        </td>
+                                        <td colspan="3">
+                                            <div class="a4-td-label">Tipo sanguíneo/ Fator RH</div>
+                                            <div class="a4-td-val" id="a4ValSangue"></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3">
+                                            <div class="a4-td-label">Estado civil</div>
+                                            <div class="a4-td-val" id="a4ValEstadoCivil">—</div>
+                                        </td>
+                                        <td colspan="3">
+                                            <div class="a4-td-label">Doador de Orgãos</div>
+                                            <div class="a4-td-val" id="a4ValDoador">—</div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3">
+                                            <div class="a4-td-label">Assinatura</div>
+                                            <div class="a4-td-val" style="padding-top:1px;">
+                                                <img id="a4AnexoSigImg" src="" alt="Assinatura" class="a4-td-sig-img">
+                                                <span id="a4AnexoSigTxt" class="a4-td-sig-txt">Gabriel Henrique Mendes Oliveira</span>
+                                            </div>
+                                        </td>
+                                        <td colspan="3">
+                                            <div class="a4-td-label">Certidão de Nasc/ Casamento/ Averb. Divórcio</div>
+                                            <div class="a4-td-val" id="a4ValCertidao"></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2">
+                                            <div class="a4-td-label">CNH</div>
+                                            <div class="a4-td-val" id="a4ValCnh"></div>
+                                        </td>
+                                        <td colspan="2">
+                                            <div class="a4-td-label">Categoria</div>
+                                            <div class="a4-td-val" id="a4ValCat"></div>
+                                        </td>
+                                        <td colspan="2">
+                                            <div class="a4-td-label">PIS / PASEP</div>
+                                            <div class="a4-td-val" id="a4ValPis"></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2">
+                                            <div class="a4-td-label">NIS</div>
+                                            <div class="a4-td-val" id="a4ValNis"></div>
+                                        </td>
+                                        <td colspan="2">
+                                            <div class="a4-td-label">NIT</div>
+                                            <div class="a4-td-val" id="a4ValNit"></div>
+                                        </td>
+                                        <td colspan="2">
+                                            <div class="a4-td-label">Carteira de trabalho</div>
+                                            <div class="a4-td-val" id="a4ValCtps"></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3">
+                                            <div class="a4-td-label">DNI</div>
+                                            <div class="a4-td-val" id="a4ValDni">016491934</div>
+                                        </td>
+                                        <td colspan="3">
+                                            <div class="a4-td-label">CNS</div>
+                                            <div class="a4-td-val" id="a4ValCns"></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="6">
+                                            <div class="a4-td-label">Observação de Saúde</div>
+                                            <div class="a4-td-val" id="a4ValObsSaude"></div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
                 </div>
@@ -1677,13 +1833,16 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             const elVe = document.getElementById('viewVersoContainer'); if (elVe) elVe.style.display = 'none';
             const elA4 = document.getElementById('viewA4Container'); if (elA4) elA4.style.display = 'flex';
             renderA4Content();
-            setFitZoom(0.65);
+            resetPreviewZoom();
         }
 
         // Zoom Controls
         function applyZoom() {
             const wrap = document.getElementById('previewTransformWrapper');
-            if (wrap) wrap.style.transform = `scale(${currentZoomLevel})`;
+            if (wrap) {
+                wrap.style.transform = `scale(${currentZoomLevel})`;
+                wrap.style.marginBottom = Math.round((currentZoomLevel - 1) * 1280) + 'px';
+            }
         }
         function zoomPreview(delta) {
             currentZoomLevel = Math.min(1.4, Math.max(0.35, currentZoomLevel + delta));
@@ -1694,7 +1853,10 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             applyZoom();
         }
         function resetPreviewZoom() {
-            setFitZoom(0.65);
+            const container = document.querySelector('.preview-canvas-wrap');
+            const avail = container ? Math.max(320, container.clientWidth - 24) : 600;
+            const autoFit = Math.min(0.66, Math.max(0.36, +(avail / 920).toFixed(3)));
+            setFitZoom(autoFit);
         }
 
         // Sincronização em Tempo Real de Todos os Campos
@@ -1828,15 +1990,15 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             document.getElementById('cvLocal').textContent = local ? local.toUpperCase() : '';
             document.getElementById('cvEmissao').textContent = String(emissao || '').replace(/\s*\/\s*/g, '/');
 
-            // MRZ 3 Linhas Dinâmicas
-            document.getElementById('cvMrz').textContent = generateMrz(cpf, nome, nasc, sexo, val);
+            // MRZ 3 Linhas Dinâmicas (grade fixa 30 colunas alinhadas)
+            renderMrzHtml(generateMrz(cpf, nome, nasc, sexo, val));
 
             // QR Code do Verso
             renderQrVerso(cpf);
 
             const elVerso = document.getElementById('viewVersoContainer');
             if (elVerso) {
-                elVerso.style.backgroundImage = "url('assets/rg_verso_digital_clean.png?v=2')";
+                elVerso.style.backgroundImage = "url('assets/rg_verso_digital_clean.png?v=3')";
                 document.querySelectorAll('#viewVersoContainer .dyn-cin-field, #cvQrBox, #cvSigBox, #cvMrz').forEach(el => el.style.opacity = '1');
             }
 
@@ -1845,24 +2007,53 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             const sTxt = document.getElementById('cfSigText');
             const compSigImg = document.getElementById('compSigImg');
             const compSigTxt = document.getElementById('compSigText');
+            const anexoSigImg = document.getElementById('a4AnexoSigImg');
+            const anexoSigTxt = document.getElementById('a4AnexoSigTxt');
 
             if (isUserCustomSig && sImg && sImg.getAttribute('src') && sImg.getAttribute('src').startsWith('data:')) {
                 sImg.style.display = 'block';
                 if (sTxt) sTxt.style.display = 'none';
                 if (compSigImg) { compSigImg.src = sImg.src; compSigImg.style.display = 'block'; }
                 if (compSigTxt) compSigTxt.style.display = 'none';
+                if (anexoSigImg) { anexoSigImg.src = sImg.src; anexoSigImg.style.display = 'block'; }
+                if (anexoSigTxt) anexoSigTxt.style.display = 'none';
             } else {
+                const sigFormatted = formatSignature(nome);
                 if (sImg) sImg.style.display = 'none';
                 if (sTxt) {
-                    sTxt.textContent = formatSignature(nome);
+                    sTxt.textContent = sigFormatted;
                     sTxt.style.display = 'block';
                 }
                 if (compSigTxt) {
-                    compSigTxt.textContent = formatSignature(nome);
+                    compSigTxt.textContent = sigFormatted;
                     compSigTxt.style.display = 'block';
                     if (compSigImg) compSigImg.style.display = 'none';
                 }
+                if (anexoSigImg) anexoSigImg.style.display = 'none';
+                if (anexoSigTxt) {
+                    anexoSigTxt.textContent = sigFormatted;
+                    anexoSigTxt.style.display = 'block';
+                }
             }
+
+            // Tabela Inferior Gov.br
+            const gv = (id) => (document.getElementById(id)?.value || '').trim();
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('a4ValTitulo', gv('inpTituloEleitor'));
+            setTxt('a4ValSangue', gv('inpTipoSanguineo'));
+            setTxt('a4ValEstadoCivil', gv('inpEstadoCivil') || '—');
+            setTxt('a4ValDoador', gv('inpDoador') || '—');
+            setTxt('a4ValCertidao', gv('inpCertidaoMatr'));
+            setTxt('a4ValCnh', gv('inpCnhNum'));
+            setTxt('a4ValCat', gv('inpCnhCategoria').toUpperCase());
+            setTxt('a4ValPis', gv('inpPis'));
+            setTxt('a4ValNis', gv('inpNis'));
+            setTxt('a4ValNit', gv('inpNit'));
+            setTxt('a4ValCtps', gv('inpCtps'));
+            setTxt('a4ValDni', gv('inpDni'));
+            setTxt('a4ValCns', gv('inpCns'));
+            setTxt('a4ValObsSaude', gv('inpObsSaude'));
+
             mirrorSigVerso();
             renderA4Content();
         }
@@ -1942,18 +2133,33 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             return `${l1Raw}\n${l2Raw}\n${l3Raw}`;
         }
 
+        function renderMrzHtml(mrzStr) {
+            const box = document.getElementById('cvMrz');
+            if (!box) return;
+            const lines = String(mrzStr || '').split('\n').slice(0, 3);
+            while (lines.length < 3) lines.push('<'.repeat(30));
+            box.innerHTML = lines.map(line => {
+                const padded = (line + '<'.repeat(30)).slice(0, 30);
+                const cells = Array.from(padded).map(ch => {
+                    const esc = ch === '<' ? '&lt;' : ch;
+                    return `<span class="mrz-ch">${esc}</span>`;
+                }).join('');
+                return `<div class="mrz-row">${cells}</div>`;
+            }).join('');
+        }
+
         // Renderiza o QR Code do Verso
         function renderQrVerso(cpf) {
             const inner = document.getElementById('cvQrInner');
             if (!inner) return;
-            const cleanCpf = (cpf || '').replace(/\D/g, '');
-            const qrUrl = `https://gov.br/validar/cin?cpf=${cleanCpf}&auth=VALIDO`;
+            const cleanCpf = (cpf || '').replace(/\D/g, '').padEnd(11, '0');
+            const qrUrl = `https://servicos.serpro.gov.br/vio/?d=${cleanCpf}&t=CIN&v=2&auth=VALIDO&ref=GOVBR${cleanCpf.slice(-4)}`;
             inner.innerHTML = '';
             if (window.QRCode) {
                 new QRCode(inner, {
                     text: qrUrl,
-                    width: 195,
-                    height: 195,
+                    width: 176,
+                    height: 176,
                     colorDark: '#000000',
                     colorLight: '#ffffff',
                     correctLevel: QRCode.CorrectLevel.M
@@ -2090,6 +2296,22 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             document.getElementById('inpOrgao').value = DEFAULT_RAYSON.orgao;
             document.getElementById('inpLocal').value = DEFAULT_RAYSON.local;
             document.getElementById('inpEmissao').value = DEFAULT_RAYSON.emissao;
+
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            setVal('inpTituloEleitor', '');
+            setVal('inpTipoSanguineo', '');
+            setVal('inpEstadoCivil', '—');
+            setVal('inpDoador', '—');
+            setVal('inpCertidaoMatr', '');
+            setVal('inpCnhNum', '');
+            setVal('inpCnhCategoria', '');
+            setVal('inpPis', '');
+            setVal('inpNis', '');
+            setVal('inpNit', '');
+            setVal('inpCtps', '');
+            setVal('inpDni', '016491934');
+            setVal('inpCns', '');
+            setVal('inpObsSaude', '');
 
             document.getElementById('thumbPhoto').src = DEFAULT_RAYSON.foto;
             document.getElementById('cfPhoto').src = DEFAULT_RAYSON.foto;
@@ -2265,19 +2487,19 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             }
         }
 
-        // 2. GERAR PDF DA FOLHA OFICIAL GOV.BR (920x948)
+        // 2. GERAR PDF DA FOLHA OFICIAL GOV.BR (920x1280)
         async function gerarPdfA4() {
             if (!await deductRgBalance()) return;
 
             syncFields();
             try {
                 const elA4 = document.getElementById('viewA4Container');
-                const canvas = await captureElementClean(elA4, 920, 948);
+                const canvas = await captureElementClean(elA4, 920, 1280);
 
                 const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF('portrait', 'px', [920, 948]);
+                const pdf = new jsPDF('portrait', 'px', [920, 1280]);
                 const imgData = canvas.toDataURL('image/jpeg', 0.98);
-                pdf.addImage(imgData, 'JPEG', 0, 0, 920, 948);
+                pdf.addImage(imgData, 'JPEG', 0, 0, 920, 1280);
 
                 const cpfClean = (document.getElementById('inpCpf').value || 'CIN').replace(/\D/g, '');
                 const a4Name = `CIN_Digital_Oficial_${cpfClean}.pdf`;
@@ -2298,7 +2520,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             try {
                 syncFields();
                 let el = document.getElementById('viewA4Container');
-                let w = 920, h = 948;
+                let w = 920, h = 1280;
                 if (currentActiveTab === 'frente') {
                     el = document.getElementById('viewFrenteContainer');
                     w = 1024; h = 709;
@@ -2355,6 +2577,20 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                     orgao: document.getElementById('inpOrgao').value || '',
                     local: document.getElementById('inpLocal').value || '',
                     emissao: document.getElementById('inpEmissao').value || '',
+                    tituloEleitor: document.getElementById('inpTituloEleitor')?.value || '',
+                    tipoSanguineo: document.getElementById('inpTipoSanguineo')?.value || '',
+                    estadoCivil: document.getElementById('inpEstadoCivil')?.value || '—',
+                    doador: document.getElementById('inpDoador')?.value || '—',
+                    certidaoMatr: document.getElementById('inpCertidaoMatr')?.value || '',
+                    cnhNum: document.getElementById('inpCnhNum')?.value || '',
+                    cnhCategoria: document.getElementById('inpCnhCategoria')?.value || '',
+                    pis: document.getElementById('inpPis')?.value || '',
+                    nis: document.getElementById('inpNis')?.value || '',
+                    nit: document.getElementById('inpNit')?.value || '',
+                    ctps: document.getElementById('inpCtps')?.value || '',
+                    dni: document.getElementById('inpDni')?.value || '',
+                    cns: document.getElementById('inpCns')?.value || '',
+                    obsSaude: document.getElementById('inpObsSaude')?.value || '',
                     created_at: new Date().toISOString(),
                     status: 'Regular / Oficial'
                 };
@@ -2479,6 +2715,21 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                     if (d.orgao) document.getElementById('inpOrgao').value = d.orgao;
                     if (d.local) document.getElementById('inpLocal').value = d.local;
                     if (d.emissao) document.getElementById('inpEmissao').value = d.emissao;
+                    const loadField = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+                    loadField('inpTituloEleitor', d.tituloEleitor);
+                    loadField('inpTipoSanguineo', d.tipoSanguineo);
+                    loadField('inpEstadoCivil', d.estadoCivil);
+                    loadField('inpDoador', d.doador);
+                    loadField('inpCertidaoMatr', d.certidaoMatr);
+                    loadField('inpCnhNum', d.cnhNum);
+                    loadField('inpCnhCategoria', d.cnhCategoria);
+                    loadField('inpPis', d.pis);
+                    loadField('inpNis', d.nis);
+                    loadField('inpNit', d.nit);
+                    loadField('inpCtps', d.ctps);
+                    loadField('inpDni', d.dni);
+                    loadField('inpCns', d.cns);
+                    loadField('inpObsSaude', d.obsSaude);
 
                     if (d.foto) {
                         document.getElementById('thumbPhoto').src = d.foto;
