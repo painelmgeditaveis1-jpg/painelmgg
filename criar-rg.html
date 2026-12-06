@@ -726,7 +726,7 @@
             background-size: 100% 100% !important;
             background-repeat: no-repeat !important;
             background-position: center !important;
-            background-image: url('assets/rg_frente_digital_clean.png?v=2') !important;
+            background-image: url('assets/rg_frente_digital_clean.png?v=3') !important;
             box-shadow: none !important;
             margin: 0 !important;
             border-radius: 0 !important;
@@ -744,7 +744,7 @@
             background-size: 100% 100%;
             background-repeat: no-repeat;
             background-position: center;
-            background-image: url('assets/rg_frente_digital_clean.png?v=2');
+            background-image: url('assets/rg_frente_digital_clean.png?v=3');
             box-shadow: none;
             margin: 0;
             border-radius: 0;
@@ -822,10 +822,10 @@
         /* Foto 3x4 Frente (Escala 1024x709 alinhada com rg_frente_digital_clean.png) */
         #cfPhoto {
             position: absolute;
-            top: 226px;
-            left: 84px;
-            width: 206px;
-            height: 302px;
+            top: 262px;
+            left: 90px;
+            width: 200px;
+            height: 283px;
             object-fit: cover;
             object-position: center top;
             z-index: 5;
@@ -1330,7 +1330,7 @@
 
                 <div class="upload-grid">
                     <label class="upload-card">
-                        <img id="thumbPhoto" src="assets/rg_foto_joao_pereira.png" alt="Foto" class="upload-thumb">
+                        <img id="thumbPhoto" src="assets/rg_foto_joao_pereira.png?v=3" alt="Foto" class="upload-thumb">
                         <span style="font-size:11px; font-weight:700; color:#fff;">Trocar Foto 3x4</span>
                         <input type="file" accept="image/*" onchange="handleFotoUpload(event)">
                     </label>
@@ -1459,7 +1459,7 @@
                                 <!-- Camada Dinâmica (ativada quando o usuário edita dados) -->
                                 <div id="compCardDynamicLayer" class="comp-card-inner" style="display:none; position:relative; z-index:2; width:100%; height:100%;">
                                     <!-- Foto 3x4 Oficial -->
-                                    <img id="compPhoto" src="assets/rg_foto_joao_pereira.png" alt="Foto">
+                                    <img id="compPhoto" src="assets/rg_foto_joao_pereira.png?v=3" alt="Foto">
 
                                     <!-- Cabeçalho Estado e Órgão (já gravados no guilhoche oficial) -->
                                     <div id="compHeaderUf" class="comp-field-header" style="display:none;"></div>
@@ -1500,9 +1500,9 @@
                         </div>
 
                         <!-- ─── 1. PREVIEW: CARTÃO FRENTE ULTRA-HD (1024px × 709px) ─── -->
-                        <div id="viewFrenteContainer" class="card-cin-view" style="background-image: url('assets/rg_frente_digital_clean.png?v=2');">
+                        <div id="viewFrenteContainer" class="card-cin-view" style="background-image: url('assets/rg_frente_digital_clean.png?v=3');">
                             <!-- Foto 3x4 do Titular -->
-                            <img id="cfPhoto" src="assets/rg_foto_joao_pereira.png" alt="Foto">
+                            <img id="cfPhoto" src="assets/rg_foto_joao_pereira.png?v=3" alt="Foto">
 
                             <!-- UF e Órgão no Topo -->
                             <div class="dyn-cin-field" id="cfUf">GOIÁS</div>
@@ -1633,7 +1633,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             orgao: 'SSP-GO',
             local: 'GOIÁS',
             emissao: '04/12/2026',
-            foto: 'assets/rg_foto_joao_pereira.png',
+            foto: 'assets/rg_foto_joao_pereira.png?v=3',
             sig: 'assets/rg_sig_joao_pereira.png'
         };
         const DEFAULT_MELLYSSA = DEFAULT_RAYSON;
@@ -1817,7 +1817,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
 
             const elFrente = document.getElementById('viewFrenteContainer');
             if (elFrente) {
-                elFrente.style.backgroundImage = "url('assets/rg_frente_digital_clean.png?v=2')";
+                elFrente.style.backgroundImage = "url('assets/rg_frente_digital_clean.png?v=3')";
                 document.querySelectorAll('#viewFrenteContainer .dyn-cin-field, #cfPhoto, #cfSigBox').forEach(el => el.style.opacity = '1');
             }
 
