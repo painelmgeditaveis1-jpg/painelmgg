@@ -11,8 +11,8 @@
     if (window.__MGAvisosSyncInitialized) return;
     window.__MGAvisosSyncInitialized = true;
 
-    var SUP_URL = 'https://avlrjrgvkzypueekfyxo.supabase.co';
-    var SUP_KEY = 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB';
+    var SUP_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
+    var SUP_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
     var CONFIG_KEY = 'mg_avisos_globais';
     var LOCAL_CACHE_KEY = 'mg_avisos_globais_cache';
     var BC_NAME = 'happynation_live_sync';

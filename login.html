@@ -685,8 +685,8 @@
         // Carrega configurações atualizadas do Supabase em background
         async function fetchDynamicWhatsapp() {
             try {
-                const SUP_URL = 'https://avlrjrgvkzypueekfyxo.supabase.co';
-                const SUP_KEY = 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB';
+                const SUP_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
+                const SUP_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
                 const res = await fetch(`${SUP_URL}/rest/v1/configuracoes?chave=eq.whatsapp&select=valor`, {
                     headers: { 'apikey': SUP_KEY, 'Authorization': 'Bearer ' + SUP_KEY }
                 });
@@ -852,10 +852,10 @@
                 // Fallback REST nativo direto no Supabase (funciona mesmo se a CDN falhar)
                 if (!users) {
                     try {
-                        const res = await fetch(`https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/usuarios?email=ilike.${encodeURIComponent(email)}&limit=1`, {
+                        const res = await fetch(`https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/usuarios?email=ilike.${encodeURIComponent(email)}&limit=1`, {
                             headers: {
-                                'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                                'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB'
+                                'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                                'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF'
                             }
                         });
                         if (res.ok) {
@@ -974,10 +974,10 @@
                         if (!lastActTs && user.id) {
                             const emClean = String(user.email || email || '').toLowerCase().trim();
                             const chaves = emClean ? `presence_${user.id},presence_${emClean}` : `presence_${user.id}`;
-                            const rPr = await fetch(`https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/configuracoes?chave=in.(${chaves})&select=valor`, {
+                            const rPr = await fetch(`https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/configuracoes?chave=in.(${chaves})&select=valor`, {
                                 headers: {
-                                    'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                                    'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB'
+                                    'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                                    'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF'
                                 }
                             });
                             if (rPr.ok) {
@@ -1024,11 +1024,11 @@
                         tag_class: 'badge-login',
                         tag_text: 'LOGIN'
                     };
-                    fetch('https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/atividades', {
+                    fetch('https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/atividades', {
                         method: 'POST',
                         headers: {
-                            'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                            'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
+                            'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                            'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
                             'Content-Type': 'application/json'
                         },
                         body: JSON.stringify(loginActPayload)
@@ -1040,11 +1040,11 @@
                     const nowIso = new Date().toISOString();
                     if (user.id) {
                         localStorage.setItem('happynation_presence_' + user.id, nowIso);
-                        fetch('https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/configuracoes', {
+                        fetch('https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/configuracoes', {
                             method: 'POST',
                             headers: {
-                                'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                                'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
+                                'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                                'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
                                 'Content-Type': 'application/json',
                                 'Prefer': 'resolution=merge-duplicates'
                             },
@@ -1054,11 +1054,11 @@
                     if (user.email) {
                         const em = String(user.email).toLowerCase().trim();
                         localStorage.setItem('happynation_presence_' + em, nowIso);
-                        fetch('https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/configuracoes', {
+                        fetch('https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/configuracoes', {
                             method: 'POST',
                             headers: {
-                                'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                                'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
+                                'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                                'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
                                 'Content-Type': 'application/json',
                                 'Prefer': 'resolution=merge-duplicates'
                             },
@@ -1161,8 +1161,8 @@
             }
 
             try {
-                const SUP_URL = 'https://avlrjrgvkzypueekfyxo.supabase.co';
-                const SUP_KEY = 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB';
+                const SUP_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
+                const SUP_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
                 const client = window.supabaseInstance || window.supabaseClient;
 
                 // 1. Verifica duplicidade de e-mail

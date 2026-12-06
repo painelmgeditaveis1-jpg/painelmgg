@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="assets/ocrb.css">
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&family=Homemade+Apple&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&family=Homemade+Apple&display=swap');
 
         :root {
             --bg-color: #0b0d0e;
@@ -726,7 +726,7 @@
             background-size: 100% 100% !important;
             background-repeat: no-repeat !important;
             background-position: center !important;
-            background-image: url('assets/rg_frente_template_clean.png') !important;
+            background-image: url('assets/rg_frente_digital_clean.png?v=2') !important;
             box-shadow: none !important;
             margin: 0 !important;
             border-radius: 0 !important;
@@ -744,7 +744,7 @@
             background-size: 100% 100%;
             background-repeat: no-repeat;
             background-position: center;
-            background-image: url('assets/rg_frente_template_clean.png');
+            background-image: url('assets/rg_frente_digital_clean.png?v=2');
             box-shadow: none;
             margin: 0;
             border-radius: 0;
@@ -756,12 +756,12 @@
         #a4_clone_verso,
         .a4-card-inner-scale-verso .card-cin-view {
             width: 1024px !important;
-            height: 798px !important;
+            height: 760px !important;
             background-color: #ffffff !important;
             background-size: 100% 100% !important;
             background-repeat: no-repeat !important;
             background-position: center !important;
-            background-image: url('assets/rg_verso_template_clean.png') !important;
+            background-image: url('assets/rg_verso_digital_clean.png?v=2') !important;
             box-shadow: none !important;
             margin: 0 !important;
             border-radius: 0 !important;
@@ -774,12 +774,12 @@
         /* viewVersoContainer: oculto por padrão, JS controla display */
         #viewVersoContainer {
             width: 1024px;
-            height: 798px;
+            height: 760px;
             background-color: #ffffff;
             background-size: 100% 100%;
             background-repeat: no-repeat;
             background-position: center;
-            background-image: url('assets/rg_verso_template_clean.png');
+            background-image: url('assets/rg_verso_digital_clean.png?v=2');
             box-shadow: none;
             margin: 0;
             border-radius: 0;
@@ -789,7 +789,7 @@
             opacity: 1;
         }
 
-        /* Elementos Dinâmicos Transparentes sobre o Fundo Guilhoche */
+        /* Elementos Dinâmicos Transparentes sobre o Fundo Guilhoche (Mesmas fontes da RG Física em papel) */
         .dyn-cin-field {
             position: absolute;
             color: #22252a;
@@ -798,7 +798,8 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            line-height: 1.15;
+            line-height: 1.2;
+            letter-spacing: 0px;
             z-index: 5;
             background: transparent !important;
             padding: 0 !important;
@@ -808,7 +809,7 @@
         .cin-lbl {
             position: absolute;
             font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
-            font-size: 15.5px;
+            font-size: 15px;
             font-weight: 400;
             color: #2c3035;
             line-height: 1.1;
@@ -818,13 +819,13 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Foto 3x4 Frente (Escala 1024x709 100% idêntica à referência do usuário) */
+        /* Foto 3x4 Frente (Escala 1024x709 alinhada com rg_frente_digital_clean.png) */
         #cfPhoto {
             position: absolute;
-            top: 250px;
-            left: 74px;
-            width: 222px;
-            height: 310px;
+            top: 226px;
+            left: 84px;
+            width: 206px;
+            height: 302px;
             object-fit: cover;
             object-position: center top;
             z-index: 5;
@@ -835,13 +836,13 @@
         /* Assinatura Frente */
         #cfSigBox {
             position: absolute;
-            top: 580px;
-            left: 356px;
-            width: 320px;
-            height: 46px;
+            top: 552px;
+            left: 332px;
+            width: 385px;
+            height: 50px;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             z-index: 5;
             background: transparent;
         }
@@ -853,9 +854,9 @@
         }
         #cfSigText {
             display: block;
-            font-family: 'Homemade Apple', cursive;
-            font-size: 26px;
-            color: #193c8c;
+            font-family: 'Alex Brush', 'Dancing Script', 'Homemade Apple', cursive;
+            font-size: 30px;
+            color: #111827;
             font-weight: 600;
             line-height: 1;
             margin: 0;
@@ -864,91 +865,88 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Posições dos Campos da Frente (Escala 1024x709 calibrada 100% na referência) */
-        #cfUf { top: 135px; left: 375px; width: 220px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 15px; font-weight: 700; text-align: center; text-transform: uppercase; color: #22252a; }
-        #cfSsp { top: 158px; left: 390px; width: 190px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 13px; font-weight: 500; text-align: center; text-transform: uppercase; color: #2a2d32; }
-        #cfNome { top: 288px; left: 346px; width: 450px; font-size: 16.5px; font-weight: 700; letter-spacing: 0px; color: #22252a; }
-        #cfNomeSocial { top: 356px; left: 346px; width: 450px; font-size: 16.5px; font-weight: 700; color: #22252a; }
-        #cfCpf { top: 420px; left: 346px; width: 260px; font-size: 16.5px; font-weight: 700; letter-spacing: 0px; color: #22252a; }
-        #cfSexo { top: 420px; left: 638px; width: 160px; font-size: 16.5px; font-weight: 700; color: #22252a; }
-        #cfNasc { top: 471px; left: 346px; width: 260px; font-size: 16.5px; font-weight: 700; color: #22252a; }
-        #cfNac { top: 471px; left: 638px; width: 160px; font-size: 16.5px; font-weight: 700; color: #22252a; }
-        #cfNat { top: 521px; left: 346px; width: 260px; font-size: 16.5px; font-weight: 700; color: #22252a; }
-        #cfVal { top: 521px; left: 638px; width: 160px; font-size: 16.5px; font-weight: 700; color: #22252a; }
+        /* Posições dos Campos da Frente (Escala 1024x709 — Fontes idênticas à RG Física em papel) */
+        #cfUf { top: 120px; left: 362px; width: 300px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 16px; font-weight: 700; text-align: center; text-transform: uppercase; color: #22252a; }
+        #cfSsp { top: 142px; left: 362px; width: 300px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 13.5px; font-weight: 500; text-align: center; text-transform: uppercase; color: #2a2d32; }
+        #cfNome { top: 266px; left: 332px; width: 520px; font-size: 17px; font-weight: 700; letter-spacing: 0px; color: #22252a; }
+        #cfNomeSocial { top: 336px; left: 332px; width: 520px; font-size: 17px; font-weight: 700; color: #22252a; }
+        #cfCpf { top: 406px; left: 332px; width: 255px; font-size: 17px; font-weight: 700; letter-spacing: 0px; color: #22252a; }
+        #cfSexo { top: 406px; left: 604px; width: 190px; font-size: 17px; font-weight: 700; color: #22252a; }
+        #cfNasc { top: 468px; left: 332px; width: 255px; font-size: 17px; font-weight: 700; color: #22252a; }
+        #cfNac { top: 468px; left: 604px; width: 190px; font-size: 17px; font-weight: 700; color: #22252a; }
+        #cfNat { top: 530px; left: 332px; width: 255px; font-size: 17px; font-weight: 700; color: #22252a; }
+        #cfVal { top: 530px; left: 604px; width: 190px; font-size: 17px; font-weight: 700; color: #22252a; }
 
-        /* Posições do Verso (Escala Oficial 1024x798 calibrada) */
+        /* Posições do Verso (Escala Oficial 1024x760 calibrada no modelo Gov.br sem foto extra) */
         #cvQrBox {
             position: absolute;
-            top: 115px;
-            left: 62px;
-            width: 215px;
-            height: 215px;
+            top: 76px;
+            left: 44px;
+            width: 226px;
+            height: 226px;
             background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 5;
-            padding: 0;
+            padding: 4px;
             box-sizing: border-box;
         }
         #cvQrBox img, #cvQrBox canvas { height: 100% !important; width: 100% !important; display: block; object-fit: contain; }
-        #cvPai { top: 118px; left: 312px; width: 510px; font-size: 16.5px; font-weight: 700; color: #22252a; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
-        #cvMae { top: 145px; left: 312px; width: 510px; font-size: 16.5px; font-weight: 700; color: #22252a; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
-        #cvOrgao { top: 298px; left: 312px; width: 380px; font-size: 16.5px; font-weight: 700; color: #22252a; text-transform: uppercase; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
-        #cvLocal { top: 418px; left: 312px; width: 340px; font-size: 16.5px; font-weight: 700; color: #22252a; text-transform: uppercase; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
-        #cvEmissao { top: 418px; left: 675px; width: 250px; font-size: 16.5px; font-weight: 700; color: #22252a; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+        #cvPai { top: 86px; left: 294px; width: 650px; font-size: 17px; font-weight: 700; color: #22252a; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; text-transform: uppercase; }
+        #cvMae { top: 132px; left: 294px; width: 650px; font-size: 17px; font-weight: 700; color: #22252a; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; text-transform: uppercase; }
+        #cvOrgao { top: 256px; left: 294px; width: 520px; font-size: 17px; font-weight: 700; color: #22252a; text-transform: uppercase; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+        #cvLocal { top: 366px; left: 294px; width: 320px; font-size: 17px; font-weight: 700; color: #22252a; text-transform: uppercase; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+        #cvEmissao { top: 366px; left: 622px; width: 260px; font-size: 17px; font-weight: 700; color: #22252a; letter-spacing: 0px; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
         #cvSigBox {
             position: absolute;
-            top: 440px;
-            left: 470px;
-            width: 220px;
-            height: 50px;
+            top: 442px;
+            left: 294px;
+            width: 326px;
+            height: 62px;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             z-index: 5;
             background: transparent;
         }
         #cvSigImg { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-        #cvSigText { display: none; }
+        #cvSigText {
+            display: none;
+            font-family: 'Alex Brush', 'Dancing Script', 'Homemade Apple', cursive;
+            font-size: 28px;
+            color: #111827;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+        }
         #cvMrz {
             position: absolute;
-            top: 646px;
-            left: 63px;
-            width: 890px;
-            font-family: 'OCR-B', 'Courier New', monospace;
-            font-size: 26px;
-            line-height: 38px;
-            letter-spacing: 4.5px;
+            top: 586px;
+            left: 48px;
+            width: 928px;
+            font-family: 'OCR-B', 'Roboto Mono', 'Courier New', monospace;
+            font-size: 27px;
+            line-height: 44px;
+            letter-spacing: 5.5px;
             font-weight: 500;
-            color: #222222;
+            color: #1f2937;
             white-space: pre;
             z-index: 5;
         }
 
-        /* Foto miniatura no verso (canto superior direito) */
-        #cvPhoto {
-            position: absolute;
-            top: 80px;
-            left: 855px;
-            width: 105px;
-            height: 135px;
-            object-fit: cover;
-            object-position: center top;
-            z-index: 5;
-            border: none;
-            box-shadow: none;
-        }
+        /* Foto miniatura no verso desativada (modelo oficial Gov.br atual) */
+        #cvPhoto { display: none !important; }
 
-        /* ─── FORMATO 2: FOLHA A4 OFICIAL COMPLETA GOV.BR (794px × 1123px) 100% IDÊNTICA AO NOVO MODELO ─── */
+        /* ─── FORMATO OFICIAL FOLHA DIGITAL GOV.BR (920px × 948px) 100% IDÊNTICA AO MODELO DO USUÁRIO ─── */
         .sheet-a4-view {
-            width: 794px;
-            height: 1123px;
+            width: 920px;
+            height: 948px;
             background: #ffffff;
             color: #000000;
             box-shadow: 0 15px 45px rgba(0,0,0,0.7);
             border-radius: 2px;
-            padding: 26px 32px 28px 32px;
+            padding: 24px 32px 26px 32px;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
@@ -956,59 +954,58 @@
             position: relative;
             user-select: none;
             flex-shrink: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
         }
 
         .a4-gov-header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-end;
-            padding-bottom: 6px;
+            align-items: center;
+            padding-bottom: 8px;
         }
         .a4-gov-doc-title {
-            font-size: 15.5px;
-            font-weight: 800;
-            color: #000000;
+            font-size: 22px;
+            font-weight: 500;
+            color: #111827;
             letter-spacing: -0.2px;
             line-height: 1.2;
             margin: 0;
         }
         .a4-gov-doc-sub {
-            font-size: 11px;
-            color: #111827;
-            margin-top: 4px;
+            font-size: 13.5px;
+            color: #1f2937;
+            margin-top: 3px;
             font-weight: 400;
         }
         .a4-gov-doc-sub strong {
             font-weight: 700;
         }
         .a4-gov-logo {
-            height: 24px;
+            height: 30px;
             object-fit: contain;
         }
         .a4-gov-divider {
             width: 100%;
             height: 1px;
-            background: #e5e7eb;
-            margin: 6px 0 14px 0;
+            background: #d1d5db;
+            margin: 6px 0 18px 0;
         }
 
         /* ─── CORPO COM DUAS COLUNAS ─── */
         .a4-gov-body {
             display: flex;
-            gap: 20px;
+            gap: 24px;
             align-items: flex-start;
             justify-content: space-between;
-            margin-bottom: 12px;
         }
         .a4-gov-col-cards {
-            width: 440px;
+            width: 560px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
         }
         .a4-card-box {
-            width: 440px;
+            width: 560px;
             border: 1px solid #d1d5db;
             background: #ffffff;
             border-radius: 1px;
@@ -1017,15 +1014,15 @@
             box-sizing: border-box;
         }
         .a4-card-box-frente {
-            height: 304px;
+            height: 388px;
         }
         .a4-card-box-verso {
-            height: 342px;
+            height: 416px;
         }
         .a4-card-inner-scale-frente {
             width: 1024px;
             height: 709px;
-            transform: scale(0.4297);
+            transform: scale(0.546875);
             transform-origin: top left;
             position: absolute;
             top: 0;
@@ -1033,8 +1030,8 @@
         }
         .a4-card-inner-scale-verso {
             width: 1024px;
-            height: 798px;
-            transform: scale(0.4297);
+            height: 760px;
+            transform: scale(0.546875);
             transform-origin: top left;
             position: absolute;
             top: 0;
@@ -1043,64 +1040,65 @@
 
         /* ─── COLUNA QR CODE (DIREITA) ─── */
         .a4-gov-col-qr {
-            width: 250px;
+            width: 268px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            padding-top: 6px;
         }
         .a4-qr-title {
             width: 100%;
-            font-size: 13.5px;
-            font-weight: 800;
-            color: #000000;
-            text-align: left;
-            margin-bottom: 6px;
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #111827;
+            text-align: center;
+            margin-bottom: 10px;
         }
         .a4-qr-box {
-            width: 250px;
-            height: 250px;
+            width: 256px;
+            height: 256px;
             border: 1px solid #d1d5db;
             background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 10px;
+            padding: 14px;
             box-sizing: border-box;
         }
-        .a4-qr-img {
-            width: 226px;
-            height: 226px;
+        .a4-qr-img, #a4QrBox canvas, #a4QrBox img {
+            width: 224px !important;
+            height: 224px !important;
             object-fit: contain;
             display: block;
         }
         .a4-qr-caption {
-            font-size: 10.5px;
+            font-size: 12.5px;
             color: #1f2937;
             text-align: center;
-            line-height: 1.35;
-            margin-top: 14px;
-            padding: 0 4px;
-            font-weight: 500;
+            line-height: 1.4;
+            margin-top: 16px;
+            padding: 0 2px;
+            font-weight: 400;
         }
         .a4-yellow-badge {
             background: #facc15;
-            color: #713f12;
-            font-size: 11px;
+            color: #111827;
+            font-size: 13px;
             font-weight: 700;
             text-align: center;
-            padding: 5px 12px;
-            border-radius: 4px;
+            padding: 8px 16px;
+            border-radius: 999px;
             width: 100%;
-            margin-top: 16px;
+            margin-top: 18px;
             box-sizing: border-box;
         }
         .a4-legal-text {
-            font-size: 9.5px;
+            font-size: 12px;
             color: #374151;
             text-align: center;
-            line-height: 1.38;
-            margin-top: 12px;
-            padding: 0 2px;
+            line-height: 1.42;
+            margin-top: 14px;
+            padding: 0 4px;
         }
 
         /* ─── TABELA DE ANEXOS GOV.BR INFERIOR ─── */
@@ -1238,7 +1236,7 @@
                 <div class="form-row single">
                     <div class="form-field">
                         <label>Nome Completo do Titular</label>
-                        <input type="text" id="inpNome" value="joão pereira" oninput="syncFields()">
+                        <input type="text" id="inpNome" value="Gabriel Henrique Mendes Oliveira" oninput="syncFields()">
                     </div>
                 </div>
 
@@ -1252,13 +1250,13 @@
                 <div class="form-row">
                     <div class="form-field">
                         <label>CPF / Registro Geral Único</label>
-                        <input type="text" id="inpCpf" value="717.718.899-19" maxlength="14" oninput="mascaraCpf(this); syncFields();">
+                        <input type="text" id="inpCpf" value="482.915.730-18" maxlength="14" oninput="mascaraCpf(this); syncFields();">
                     </div>
                     <div class="form-field">
                         <label>Sexo</label>
                         <select id="inpSexo" onchange="syncFields()">
-                            <option value="MASCULINO" selected>M (Masculino)</option>
-                            <option value="FEMININO">F (Feminino)</option>
+                            <option value="Masculino" selected>Masculino</option>
+                            <option value="Feminino">Feminino</option>
                         </select>
                     </div>
                 </div>
@@ -1266,7 +1264,7 @@
                 <div class="form-row">
                     <div class="form-field">
                         <label>Data de Nascimento</label>
-                        <input type="text" id="inpNasc" value="11/11/111" maxlength="10" oninput="mascaraData(this); syncFields();">
+                        <input type="text" id="inpNasc" value="14/07/1996" maxlength="10" oninput="mascaraData(this); syncFields();">
                     </div>
                     <div class="form-field">
                         <label>Nacionalidade</label>
@@ -1277,11 +1275,11 @@
                 <div class="form-row">
                     <div class="form-field">
                         <label>Naturalidade</label>
-                        <input type="text" id="inpNaturalidade" value="sp" oninput="syncFields()">
+                        <input type="text" id="inpNaturalidade" value="GOIÂNIA - GOIÁS" oninput="syncFields()">
                     </div>
                     <div class="form-field">
                         <label>Data de Validade</label>
-                        <input type="text" id="inpValidade" value="22/22/2" maxlength="10" oninput="mascaraData(this); syncFields();">
+                        <input type="text" id="inpValidade" value="14/07/2036" maxlength="10" oninput="mascaraData(this); syncFields();">
                     </div>
                 </div>
             </div>
@@ -1296,29 +1294,29 @@
                 <div class="form-row single">
                     <div class="form-field">
                         <label>Filiação 1 (Nome do Pai)</label>
-                        <input type="text" id="inpPai" value="rodrigo jose" oninput="syncFields()">
+                        <input type="text" id="inpPai" value="ROBERTO CARLOS MENDES OLIVEIRA" oninput="syncFields()">
                     </div>
                 </div>
 
                 <div class="form-row single">
                     <div class="form-field">
                         <label>Filiação 2 (Nome da Mãe)</label>
-                        <input type="text" id="inpMae" value="marcela jose" oninput="syncFields()">
+                        <input type="text" id="inpMae" value="MARIA CLARA DE SOUZA OLIVEIRA" oninput="syncFields()">
                     </div>
                 </div>
 
                 <div class="form-row triple">
                     <div class="form-field">
                         <label>Órgão Expedidor</label>
-                        <input type="text" id="inpOrgao" value="DETRAN" oninput="syncFields()">
+                        <input type="text" id="inpOrgao" value="SSP-GO" oninput="syncFields()">
                     </div>
                     <div class="form-field">
                         <label>Local / UF</label>
-                        <input type="text" id="inpLocal" value="ESTADO DE GOIÁS" oninput="syncFields()">
+                        <input type="text" id="inpLocal" value="GOIÁS" oninput="syncFields()">
                     </div>
                     <div class="form-field">
                         <label>Data de Emissão</label>
-                        <input type="text" id="inpEmissao" value="11/22/22" maxlength="10" oninput="mascaraData(this); syncFields();">
+                        <input type="text" id="inpEmissao" value="04/12/2026" maxlength="10" oninput="mascaraData(this); syncFields();">
                     </div>
                 </div>
             </div>
@@ -1345,8 +1343,8 @@
                 </div>
             </div>
 
-            <!-- 4. DADOS COMPLEMENTARES DA FOLHA A4 (GOV.BR) -->
-            <div class="form-section">
+            <!-- 4. DADOS COMPLEMENTARES (OCULTO NO NOVO MODELO GOV.BR) -->
+            <div class="form-section" style="display:none;">
                 <div class="section-title">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     <span>4. Dados Complementares (Folha A4 Gov.br)</span>
@@ -1502,89 +1500,85 @@
                         </div>
 
                         <!-- ─── 1. PREVIEW: CARTÃO FRENTE ULTRA-HD (1024px × 709px) ─── -->
-                        <div id="viewFrenteContainer" class="card-cin-view" style="background-image: url('assets/rg_frente_template_clean.png');">
-                            <!-- Foto 3x4 do Condutor -->
+                        <div id="viewFrenteContainer" class="card-cin-view" style="background-image: url('assets/rg_frente_digital_clean.png?v=2');">
+                            <!-- Foto 3x4 do Titular -->
                             <img id="cfPhoto" src="assets/rg_foto_joao_pereira.png" alt="Foto">
 
                             <!-- UF e Órgão no Topo -->
-                            <div class="dyn-cin-field" id="cfUf">ESTADO DE GOIÁS</div>
-                            <div class="dyn-cin-field" id="cfSsp">DETRAN</div>
+                            <div class="dyn-cin-field" id="cfUf">GOIÁS</div>
+                            <div class="dyn-cin-field" id="cfSsp">SSP-GO</div>
 
-                            <!-- Rótulos Miúdos Vetoriais Nítidos + Campos Textuais -->
-                            <div class="cin-lbl" style="top:266px; left:346px;">Nome / Name</div>
-                            <div class="dyn-cin-field" id="cfNome">joão pereira</div>
-                            <div class="cin-lbl" style="top:334px; left:346px;">Nome Social / Social Name</div>
+                            <!-- Rótulos Miúdos Vetoriais Nítidos + Campos Textuais (mesmas fontes da RG Física em papel) -->
+                            <div class="cin-lbl" style="top:245px; left:332px;">Nome / Name</div>
+                            <div class="dyn-cin-field" id="cfNome">Gabriel Henrique Mendes Oliveira</div>
+                            <div class="cin-lbl" style="top:315px; left:332px;">Nome Social / Social Name</div>
                             <div class="dyn-cin-field" id="cfNomeSocial" style="display:none;"></div>
-                            <div class="cin-lbl" style="top:400px; left:346px;">Registro Geral - CPF / Personal Number</div>
-                            <div class="dyn-cin-field" id="cfCpf">717.718.899-19</div>
-                            <div class="cin-lbl" style="top:400px; left:638px;">Sexo / Sex</div>
+                            <div class="cin-lbl" style="top:385px; left:332px;">Registro Geral - CPF / Personal Number</div>
+                            <div class="dyn-cin-field" id="cfCpf">482.915.730-18</div>
+                            <div class="cin-lbl" style="top:385px; left:604px;">Sexo / Sex</div>
                             <div class="dyn-cin-field" id="cfSexo">Masculino</div>
-                            <div class="cin-lbl" style="top:451px; left:346px;">Data de Nascimento / Date of Birth</div>
-                            <div class="dyn-cin-field" id="cfNasc">11/11/111</div>
-                            <div class="cin-lbl" style="top:451px; left:638px;">Nacionalidade / Nationality</div>
+                            <div class="cin-lbl" style="top:447px; left:332px;">Data de Nascimento / Date of Birth</div>
+                            <div class="dyn-cin-field" id="cfNasc">14/07/1996</div>
+                            <div class="cin-lbl" style="top:447px; left:604px;">Nacionalidade / Nationality</div>
                             <div class="dyn-cin-field" id="cfNac">BRA</div>
-                            <div class="cin-lbl" style="top:501px; left:346px;">Naturalidade / Place of Birth</div>
-                            <div class="dyn-cin-field" id="cfNat">sp</div>
-                            <div class="cin-lbl" style="top:501px; left:638px;">Data de Validade / Date of Expiry</div>
-                            <div class="dyn-cin-field" id="cfVal">22/22/2</div>
+                            <div class="cin-lbl" style="top:509px; left:332px;">Naturalidade / Place of Birth</div>
+                            <div class="dyn-cin-field" id="cfNat">GOIÂNIA - GOIÁS</div>
+                            <div class="cin-lbl" style="top:509px; left:604px;">Data de Validade / Date of Expiry</div>
+                            <div class="dyn-cin-field" id="cfVal">14/07/2036</div>
 
                             <!-- Assinatura Oficial do Titular -->
                             <div id="cfSigBox">
-                                <img id="cfSigImg" src="assets/rg_sig_joao_pereira.png" alt="Assinatura" style="display:block;">
-                                <span id="cfSigText" style="display:none;">joão pereira</span>
+                                <img id="cfSigImg" src="assets/rg_sig_joao_pereira.png" alt="Assinatura" style="display:none;">
+                                <span id="cfSigText" style="display:block;">Gabriel Henrique Mendes Oliveira</span>
                             </div>
-                            <div class="cin-lbl" style="top:604px; left:356px; width:320px; text-align:center;">Assinatura do Titular / Cardholder's Signature</div>
+                            <div class="cin-lbl" style="top:610px; left:332px; width:385px; text-align:center;">Assinatura do Titular / Cardholder's Signature</div>
                         </div>
 
-                        <!-- ─── 2. PREVIEW: CARTÃO VERSO ULTRA-HD (1024px × 798px) ─── -->
-                        <div id="viewVersoContainer" class="card-cin-view" style="background-image: url('assets/rg_verso_template_clean.png'); margin-top:20px;">
+                        <!-- ─── 2. PREVIEW: CARTÃO VERSO ULTRA-HD (1024px × 760px) ─── -->
+                        <div id="viewVersoContainer" class="card-cin-view" style="background-image: url('assets/rg_verso_digital_clean.png?v=2'); margin-top:20px;">
                             <!-- QR Code Oficial -->
                             <div id="cvQrBox">
                                 <div id="cvQrInner" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
                             </div>
 
                             <!-- Filiação e Emissão com Rótulos Miúdos Vetoriais Nítidos -->
-                            <div class="cin-lbl" style="top:94px; left:312px;">Filiação / Filiation</div>
-                            <div class="dyn-cin-field" id="cvPai">rodrigo jose</div>
-                            <div class="dyn-cin-field" id="cvMae">marcela jose</div>
-                            <div class="cin-lbl" style="top:274px; left:312px;">Órgão Expedidor / Card Issuer</div>
-                            <div class="dyn-cin-field" id="cvOrgao">SSP</div>
-                            <div class="cin-lbl" style="top:396px; left:312px;">Local / Place of Issue</div>
-                            <div class="dyn-cin-field" id="cvLocal"></div>
-                            <div class="cin-lbl" style="top:396px; left:675px;">Data de Emissão / Issue Date</div>
-                            <div class="dyn-cin-field" id="cvEmissao">11/22/22</div>
+                            <div class="cin-lbl" style="top:64px; left:294px;">Filiação / Filiation</div>
+                            <div class="dyn-cin-field" id="cvPai">ROBERTO CARLOS MENDES OLIVEIRA</div>
+                            <div class="dyn-cin-field" id="cvMae">MARIA CLARA DE SOUZA OLIVEIRA</div>
+                            <div class="cin-lbl" style="top:234px; left:294px;">Órgão Expedidor / Card Issuer</div>
+                            <div class="dyn-cin-field" id="cvOrgao">SSP-GO</div>
+                            <div class="cin-lbl" style="top:344px; left:294px;">Local / Place of Issue</div>
+                            <div class="dyn-cin-field" id="cvLocal">GOIÁS</div>
+                            <div class="cin-lbl" style="top:344px; left:622px;">Data de Emissão / Issue Date</div>
+                            <div class="dyn-cin-field" id="cvEmissao">04/12/2026</div>
 
                             <!-- Assinatura do Expedidor -->
                             <div id="cvSigBox">
                                 <img id="cvSigImg" src="assets/rg_rubrica_expedidor_oficial.png" alt="Assinatura do Expedidor" style="display:block;">
                                 <span id="cvSigText" style="display:none;"></span>
                             </div>
-                            <div class="cin-lbl" style="top:552px; left:342px; width:330px; text-align:center;">Assinatura do Expedidor / Card Issuer Signature</div>
-
-                            <!-- Foto Miniatura verso (canto superior direito) -->
-                            <img id="cvPhoto" src="assets/rg_foto_joao_pereira.png" alt="Foto miniatura">
+                            <div class="cin-lbl" style="top:512px; left:294px; width:326px; text-align:center; font-size:13.5px;">Assinatura do Expedidor / Card Issuer Signature</div>
 
                             <!-- MRZ 3 Linhas -->
-                            <div id="cvMrz">IDBRA8359518231983595182319&lt;&lt;0
-111111M22222BRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;2
-D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
+                            <div id="cvMrz">IDBRA4829157301848291573018&lt;&lt;&lt;
+960714M360714BRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                         </div>
                     </div>
 
-                    <!-- ─── 3. PREVIEW: FOLHA A4 OFICIAL COMPLETA GOV.BR (794px × 1123px) ─── -->
-                    <!-- ─── 3. PREVIEW: FOLHA A4 OFICIAL COMPLETA GOV.BR (794px × 1123px) 100% IDÊNTICA AO NOVO MODELO ─── -->
+                    <!-- ─── 3. PREVIEW: FOLHA OFICIAL DIGITAL GOV.BR (920px × 948px) 100% IDÊNTICA AO MODELO ENVIADO ─── -->
                     <div id="viewA4Container" class="sheet-a4-view" style="display:flex;">
                         <!-- CABEÇALHO OFICIAL GOV.BR -->
                         <div class="a4-gov-header">
                             <div>
                                 <h1 class="a4-gov-doc-title">Carteira de Identidade</h1>
-                                <div class="a4-gov-doc-sub">Compartilhado pelo aplicativo <strong>gov.br</strong> em <span id="a4ShareDate">23/11/2026</span></div>
+                                <div class="a4-gov-doc-sub">Compartilhado pelo aplicativo <strong>gov.br</strong></div>
                             </div>
                             <img src="assets/rg_logo_gov.png" alt="gov.br" class="a4-gov-logo">
                         </div>
                         <div class="a4-gov-divider"></div>
 
-                        <!-- CORPO PRINCIPAL COM DUAS COLUNAS LADO A LADO -->
+                        <!-- CORPO PRINCIPAL COM DUAS COLUNAS LADO A LADO (SEM TABELA INFERIOR) -->
                         <div class="a4-gov-body">
                             <!-- Coluna Esquerda: Frente + Verso escalados -->
                             <div class="a4-gov-col-cards">
@@ -1601,11 +1595,11 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
                             <!-- Coluna Direita: QR Code Vio + Textos Legais e Pílula Amarela -->
                             <div class="a4-gov-col-qr">
                                 <div class="a4-qr-title">QR Code</div>
-                                <div class="a4-qr-box">
+                                <div class="a4-qr-box" id="a4QrBox">
                                     <img id="a4QrImg" src="assets/rayson_qr_vio.png" alt="QR Code Vio" class="a4-qr-img">
                                 </div>
                                 <div class="a4-qr-caption">
-                                    Verifique a autenticidade da Carteira de Identidade Nacional lendo o QR code com o aplicativo Carteira Identidade Nacional.
+                                    Verifique a autenticidade do documento lendo o QR code com o aplicativo Vio.
                                 </div>
                                 <div class="a4-yellow-badge">
                                     Documento de Identificação
@@ -1614,98 +1608,6 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
                                     Este documento digital pode ser utilizado para sua identificação, não sendo necessária a apresentação de documento complementar, conforme Decreto nº 10.977, de 23 de fevereiro de 2022.
                                 </div>
                             </div>
-                        </div>
-
-                        <!-- TABELA INFERIOR DE ANEXOS / DOCUMENTOS COMPLEMENTARES -->
-                        <div class="a4-anexos-table-wrap">
-                            <table class="a4-anexos-table">
-                                <tr>
-                                    <td style="width: 55%;">
-                                        <div class="a4-td-label">Título de eleitor</div>
-                                        <div class="a4-td-val" id="a4ValTitulo">—</div>
-                                    </td>
-                                    <td style="width: 45%;">
-                                        <div class="a4-td-label">Tipo sanguíneo/ Fator RH</div>
-                                        <div class="a4-td-val" id="a4ValTipoSanguineo">—</div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="a4-td-label">Estado civil</div>
-                                        <div class="a4-td-val" id="a4ValEstadoCivil">Casado(a)</div>
-                                    </td>
-                                    <td>
-                                        <div class="a4-td-label">Doador de Órgãos</div>
-                                        <div class="a4-td-val" id="a4ValDoador">NÃO</div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="a4-td-label">Assinatura</div>
-                                        <div class="a4-td-val" style="display:flex; align-items:center;">
-                                            <img id="a4ValSigImg" src="assets/rg_sig_joao_pereira.png" alt="Assinatura" class="a4-td-sig-img">
-                                            <span id="a4ValSigText" style="display:none; font-family:'Playball', cursive; font-size:16px;">joão pereira</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="a4-td-label">Certidão de Nasc/ Casamento/ Averb. Divórcio</div>
-                                        <div class="a4-td-val" style="font-size:9.5px; line-height:1.3;" id="a4ValCertidao">
-                                            Matr.: 144766.01.55.2023.2.00026.033.0002116.41<br>
-                                            Brejão - PE 14/04/2023
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2" style="padding: 0;">
-                                        <table style="width:100%; border-collapse:collapse; margin:-1px;">
-                                            <tr>
-                                                <td style="width: 33.33%; border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 4px 8px;">
-                                                    <div class="a4-td-label">CNH</div>
-                                                    <div class="a4-td-val" id="a4ValCnh">—</div>
-                                                </td>
-                                                <td style="width: 25%; border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 4px 8px;">
-                                                    <div class="a4-td-label">Categoria</div>
-                                                    <div class="a4-td-val" id="a4ValCnhCat">—</div>
-                                                </td>
-                                                <td style="width: 41.67%; border-bottom: 1px solid #d1d5db; padding: 4px 8px;">
-                                                    <div class="a4-td-label">PIS / PASEP</div>
-                                                    <div class="a4-td-val" id="a4ValPis">—</div>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td style="border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 4px 8px;">
-                                                    <div class="a4-td-label">NIS</div>
-                                                    <div class="a4-td-val" id="a4ValNis">—</div>
-                                                </td>
-                                                <td style="border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 4px 8px;">
-                                                    <div class="a4-td-label">NIT</div>
-                                                    <div class="a4-td-val" id="a4ValNit">—</div>
-                                                </td>
-                                                <td style="border-bottom: 1px solid #d1d5db; padding: 4px 8px;">
-                                                    <div class="a4-td-label">Carteira de trabalho</div>
-                                                    <div class="a4-td-val" id="a4ValCtps">—</div>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td colspan="2" style="border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 4px 8px;">
-                                                    <div class="a4-td-label">DNI</div>
-                                                    <div class="a4-td-val" id="a4ValDni">—</div>
-                                                </td>
-                                                <td style="border-bottom: 1px solid #d1d5db; padding: 4px 8px;">
-                                                    <div class="a4-td-label">CNS</div>
-                                                    <div class="a4-td-val" id="a4ValCns">—</div>
-                                                </td>
-                                            </tr>
-                                        </table>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2" style="padding: 4px 8px;">
-                                        <div class="a4-td-label">Observação de Saúde</div>
-                                        <div class="a4-td-val" id="a4ValObsSaude" style="min-height: 16px;">—</div>
-                                    </td>
-                                </tr>
-                            </table>
                         </div>
                     </div>
 
@@ -1716,25 +1618,33 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
     </main>
 
     <script>
-        // Dados Padrão Oficiais (Referência do Usuário - João Pereira)
+        // Dados Padrão Oficiais (Fontes da RG Física em Papel + Modelo Digital Gov.br)
         const DEFAULT_RAYSON = {
-            nome: 'joão pereira',
+            nome: 'Gabriel Henrique Mendes Oliveira',
             nomeSocial: '',
-            cpf: '717.718.899-19',
-            sexo: 'MASCULINO',
-            nasc: '11/11/111',
+            cpf: '482.915.730-18',
+            sexo: 'Masculino',
+            nasc: '14/07/1996',
             nac: 'BRA',
-            nat: 'sp',
-            val: '22/22/2',
-            pai: 'rodrigo jose',
-            mae: 'marcela jose',
-            orgao: 'DETRAN',
-            local: 'ESTADO DE GOIÁS',
-            emissao: '11/22/22',
+            nat: 'GOIÂNIA - GOIÁS',
+            val: '14/07/2036',
+            pai: 'ROBERTO CARLOS MENDES OLIVEIRA',
+            mae: 'MARIA CLARA DE SOUZA OLIVEIRA',
+            orgao: 'SSP-GO',
+            local: 'GOIÁS',
+            emissao: '04/12/2026',
             foto: 'assets/rg_foto_joao_pereira.png',
             sig: 'assets/rg_sig_joao_pereira.png'
         };
         const DEFAULT_MELLYSSA = DEFAULT_RAYSON;
+
+        function formatSignature(raw) {
+            return String(raw || '')
+                .trim()
+                .replace(/\s+/g, ' ')
+                .toLowerCase()
+                .replace(/(?:^|\s)\S/g, ch => ch.toUpperCase());
+        }
 
         let currentActiveTab = 'oficial';
         let currentZoomLevel = 0.72;
@@ -1907,21 +1817,16 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
 
             const elFrente = document.getElementById('viewFrenteContainer');
             if (elFrente) {
-                elFrente.style.backgroundImage = "url('assets/rg_frente_template_clean.png')";
+                elFrente.style.backgroundImage = "url('assets/rg_frente_digital_clean.png?v=2')";
                 document.querySelectorAll('#viewFrenteContainer .dyn-cin-field, #cfPhoto, #cfSigBox').forEach(el => el.style.opacity = '1');
             }
 
-            // 2. Verso
+            // 2. Verso (sem foto miniatura, idêntico ao modelo oficial Gov.br)
             document.getElementById('cvPai').textContent = pai.toUpperCase();
             document.getElementById('cvMae').textContent = mae.toUpperCase();
             document.getElementById('cvOrgao').textContent = orgao.toUpperCase();
             document.getElementById('cvLocal').textContent = local ? local.toUpperCase() : '';
             document.getElementById('cvEmissao').textContent = String(emissao || '').replace(/\s*\/\s*/g, '/');
-
-            // Foto miniatura verso = mesma foto da frente
-            const cvPhotoEl = document.getElementById('cvPhoto');
-            const cfPhotoEl = document.getElementById('cfPhoto');
-            if (cvPhotoEl && cfPhotoEl) cvPhotoEl.src = cfPhotoEl.src;
 
             // MRZ 3 Linhas Dinâmicas
             document.getElementById('cvMrz').textContent = generateMrz(cpf, nome, nasc, sexo, val);
@@ -1931,22 +1836,17 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
 
             const elVerso = document.getElementById('viewVersoContainer');
             if (elVerso) {
-                elVerso.style.backgroundImage = "url('assets/rg_verso_template_clean.png')";
-                document.querySelectorAll('#viewVersoContainer .dyn-cin-field, #cvQrBox, #cvSigBox, #cvMrz, #cvPhoto').forEach(el => el.style.opacity = '1');
+                elVerso.style.backgroundImage = "url('assets/rg_verso_digital_clean.png?v=2')";
+                document.querySelectorAll('#viewVersoContainer .dyn-cin-field, #cvQrBox, #cvSigBox, #cvMrz').forEach(el => el.style.opacity = '1');
             }
 
-            // Assinatura
+            // Assinatura do Titular (imagem enviada pelo usuário ou assinatura cursiva dinâmica pelo nome)
             const sImg = document.getElementById('cfSigImg');
             const sTxt = document.getElementById('cfSigText');
             const compSigImg = document.getElementById('compSigImg');
             const compSigTxt = document.getElementById('compSigText');
 
             if (isUserCustomSig && sImg && sImg.getAttribute('src') && sImg.getAttribute('src').startsWith('data:')) {
-                sImg.style.display = 'block';
-                if (sTxt) sTxt.style.display = 'none';
-                if (compSigImg) { compSigImg.src = sImg.src; compSigImg.style.display = 'block'; }
-                if (compSigTxt) compSigTxt.style.display = 'none';
-            } else if (sImg && sImg.src && (sImg.src.includes('sig') || sImg.src.includes('joao_pereira'))) {
                 sImg.style.display = 'block';
                 if (sTxt) sTxt.style.display = 'none';
                 if (compSigImg) { compSigImg.src = sImg.src; compSigImg.style.display = 'block'; }
@@ -1967,27 +1867,35 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
             renderA4Content();
         }
 
-        // Renderiza o QR Code do Documento Oficial
+        // Renderiza o QR Code Oficial (sincronizado para composite e Folha Digital Gov.br)
         function renderQrOficial(cpf, nome) {
-            const inner = document.getElementById('compQrInner');
-            if (!inner) return;
             const cleanCpf = (cpf || '').replace(/\D/g, '');
-            if (cleanCpf === '70709490658') {
-                inner.innerHTML = '<img id="compQrImg" src="assets/rayson_qr_vio.png" alt="QR Code Vio" style="width:224px; height:224px; object-fit:contain; display:block;">';
-                return;
-            }
             const qrUrl = `https://servicos.serpro.gov.br/vio/?d=${cleanCpf}&t=CIN&auth=1`;
-            inner.innerHTML = '';
-            if (window.QRCode) {
-                new QRCode(inner, {
-                    text: qrUrl,
-                    width: 224,
-                    height: 224,
-                    colorDark: '#000000',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-            }
+
+            const renderInto = (boxEl, sizePx) => {
+                if (!boxEl) return;
+                boxEl.innerHTML = '';
+                if (window.QRCode) {
+                    new QRCode(boxEl, {
+                        text: qrUrl,
+                        width: sizePx,
+                        height: sizePx,
+                        colorDark: '#000000',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                    const cvs = boxEl.querySelector('canvas');
+                    if (cvs) {
+                        try {
+                            const dataUrl = cvs.toDataURL('image/png');
+                            boxEl.innerHTML = `<img src="${dataUrl}" alt="QR Code Vio" class="a4-qr-img" style="width:${sizePx}px; height:${sizePx}px; object-fit:contain; display:block;">`;
+                        } catch(e) {}
+                    }
+                }
+            };
+
+            renderInto(document.getElementById('compQrInner'), 224);
+            renderInto(document.getElementById('a4QrBox'), 224);
         }
 
         // Assinatura do Expedidor no Verso (Rubrica Oficial de Órgão Emissor)
@@ -2062,7 +1970,7 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
             }
         }
 
-        // Renderiza a Folha A4 Oficial Gov.br (100% idêntica ao modelo oficial)
+        // Renderiza a Folha Digital Oficial Gov.br (920x948 idêntica ao modelo oficial)
         function renderA4Content() {
             const fWrap = document.getElementById('a4CardFrenteWrap');
             const vWrap = document.getElementById('a4CardVersoWrap');
@@ -2098,62 +2006,16 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
             vWrap.innerHTML = '';
             vWrap.appendChild(versoClone);
 
-            // Força reload das imagens no clone para garantir que html2canvas as capture
-            [frenteClone, versoClone].forEach(clone => {
-                clone.querySelectorAll('img').forEach(img => {
-                    const s = img.getAttribute('src');
-                    if (s && !s.startsWith('data:')) {
-                        const sep = s.includes('?') ? '&' : '?';
-                        img.src = s.split('?')[0] + sep + '_r=' + Date.now();
-                    }
-                });
-            });
-
-            // Sincroniza a data do cabeçalho
-            const shareDate = document.getElementById('a4ShareDate');
-            if (shareDate) shareDate.textContent = new Date().toLocaleDateString('pt-BR');
-
-            // Sincroniza o QR Code Vio
-            const compQrImg = document.getElementById('compQrImg');
-            const a4QrImg = document.getElementById('a4QrImg');
-            if (compQrImg && a4QrImg) {
-                a4QrImg.src = compQrImg.src || 'assets/rayson_qr_vio.png';
-            }
-
-            // Sincroniza assinatura na tabela
-            const cfSigImg = document.getElementById('cfSigImg');
-            const a4SigImg = document.getElementById('a4ValSigImg');
-            const a4SigTxt = document.getElementById('a4ValSigText');
-            if (isUserCustomSig && cfSigImg && cfSigImg.src && cfSigImg.src.startsWith('data:')) {
-                if (a4SigImg) { a4SigImg.src = cfSigImg.src; a4SigImg.style.display = 'block'; }
-                if (a4SigTxt) a4SigTxt.style.display = 'none';
-            } else {
-                if (a4SigImg && a4SigImg.src && a4SigImg.src.includes('sig')) {
-                    a4SigImg.style.display = 'block';
-                    if (a4SigTxt) a4SigTxt.style.display = 'none';
-                } else if (a4SigTxt) {
-                    a4SigTxt.textContent = formatSignature(document.getElementById('inpNome')?.value || '');
-                    a4SigTxt.style.display = 'block';
-                    if (a4SigImg) a4SigImg.style.display = 'none';
+            // Copia eventuais canvases (QR Code) para o clone se ainda nao tiverem virado PNG
+            const origVCanvases = elVerso.querySelectorAll('canvas');
+            const cloneVCanvases = versoClone.querySelectorAll('canvas');
+            origVCanvases.forEach((origC, idx) => {
+                if (cloneVCanvases[idx]) {
+                    try {
+                        cloneVCanvases[idx].getContext('2d').drawImage(origC, 0, 0);
+                    } catch(e) {}
                 }
-            }
-
-            // Sincroniza campos da tabela de anexos
-            const gv = (id, def = '—') => (document.getElementById(id)?.value || def).trim() || def;
-            if (document.getElementById('a4ValEstadoCivil')) document.getElementById('a4ValEstadoCivil').textContent = gv('inpEstadoCivil', 'Solteiro(a)');
-            if (document.getElementById('a4ValDoador')) document.getElementById('a4ValDoador').textContent = gv('inpDoador', 'NÃO');
-            if (document.getElementById('a4ValTitulo')) document.getElementById('a4ValTitulo').textContent = gv('inpTituloEleitor', '—');
-            if (document.getElementById('a4ValTipoSanguineo')) document.getElementById('a4ValTipoSanguineo').textContent = gv('inpTipoSanguineo', '—');
-            if (document.getElementById('a4ValCnh')) document.getElementById('a4ValCnh').textContent = gv('inpCnhNum', '—');
-            if (document.getElementById('a4ValCnhCat')) document.getElementById('a4ValCnhCat').textContent = gv('inpCnhCategoria', '—');
-            if (document.getElementById('a4ValPis')) document.getElementById('a4ValPis').textContent = gv('inpPis', '—');
-
-            const matr = gv('inpCertidaoMatr', '');
-            const cart = gv('inpCertidaoCartorio', '');
-            const certEl = document.getElementById('a4ValCertidao');
-            if (certEl) {
-                certEl.innerHTML = `${matr ? matr + '<br>' : ''}${cart || ''}`;
-            }
+            });
         }
 
         // Upload de Foto 3x4 (remoção automática de fundo -> 3x4 fundo branco)
@@ -2171,6 +2033,7 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
                     const cPhoto = document.getElementById('compPhoto');
                     if (cPhoto) cPhoto.src = b64;
                     isUserCustomPhoto = true;
+                    syncFields();
                 };
                 applyPhoto(raw);
                 if (window.MGFoto3x4 && typeof window.MGFoto3x4.processPhoto === 'function') {
@@ -2201,6 +2064,7 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
                     if (compSigTxt) compSigTxt.style.display = 'none';
 
                     isUserCustomSig = true;
+                    syncFields();
                 };
                 applySig(raw);
                 if (window.MGFoto3x4 && typeof window.MGFoto3x4.processSignature === 'function') {
@@ -2234,13 +2098,13 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
 
             document.getElementById('thumbSig').src = DEFAULT_RAYSON.sig;
             const cfSigImgReset = document.getElementById('cfSigImg');
-            if (cfSigImgReset) { cfSigImgReset.src = DEFAULT_RAYSON.sig; cfSigImgReset.style.display = 'block'; }
+            if (cfSigImgReset) { cfSigImgReset.src = DEFAULT_RAYSON.sig; cfSigImgReset.style.display = 'none'; }
             const cfSigTxtReset = document.getElementById('cfSigText');
-            if (cfSigTxtReset) cfSigTxtReset.style.display = 'none';
+            if (cfSigTxtReset) { cfSigTxtReset.textContent = formatSignature(DEFAULT_RAYSON.nome); cfSigTxtReset.style.display = 'block'; }
             const compSigImg = document.getElementById('compSigImg');
-            if (compSigImg) { compSigImg.src = DEFAULT_RAYSON.sig; compSigImg.style.display = 'block'; }
+            if (compSigImg) { compSigImg.src = DEFAULT_RAYSON.sig; compSigImg.style.display = 'none'; }
             const compSigTxt = document.getElementById('compSigText');
-            if (compSigTxt) compSigTxt.style.display = 'none';
+            if (compSigTxt) { compSigTxt.textContent = formatSignature(DEFAULT_RAYSON.nome); compSigTxt.style.display = 'block'; }
 
             isUserCustomPhoto = false;
             isUserCustomSig = false;
@@ -2260,7 +2124,7 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
             clone.style.margin = '0';
             clone.style.boxShadow = 'none';
             clone.style.transform = 'none';
-            clone.style.display = 'block';
+            clone.style.display = (element && element.id === 'viewA4Container') ? 'flex' : 'block';
             clone.style.position = 'relative';
 
             const container = document.createElement('div');
@@ -2362,28 +2226,28 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
                 const elVerso = document.getElementById('viewVersoContainer');
 
                 const canvasFrente = await captureElementClean(elFrente, 1024, 709);
-                const canvasVerso = await captureElementClean(elVerso, 1024, 798);
+                const canvasVerso = await captureElementClean(elVerso, 1024, 760);
 
                 const { jsPDF } = window.jspdf;
                 const pdf = new jsPDF({
                     orientation: 'portrait',
                     unit: 'px',
-                    format: [1064, 1560],
+                    format: [1064, 1525],
                     hotfixes: ['px_scaling']
                 });
 
                 pdf.setFillColor(255, 255, 255);
-                pdf.rect(0, 0, 1064, 1560, 'F');
+                pdf.rect(0, 0, 1064, 1525, 'F');
                 const imgFrente = canvasFrente.toDataURL('image/jpeg', 0.98);
                 pdf.addImage(imgFrente, 'JPEG', 20, 25, 1024, 709);
                 const imgVerso = canvasVerso.toDataURL('image/jpeg', 0.98);
-                pdf.addImage(imgVerso, 'JPEG', 20, 750, 1024, 798);
+                pdf.addImage(imgVerso, 'JPEG', 20, 748, 1024, 760);
 
                 // Moldura fina cinza idêntica ao modelo de referência oficial
                 pdf.setDrawColor(210, 210, 210);
                 pdf.setLineWidth(1);
                 pdf.rect(19, 24, 1026, 711);
-                pdf.rect(19, 749, 1026, 800);
+                pdf.rect(19, 747, 1026, 762);
 
                 const cpfClean = (document.getElementById('inpCpf').value || 'CIN').replace(/\D/g, '');
                 const fileName = `CIN_Cartao_${cpfClean}.pdf`;
@@ -2401,22 +2265,22 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
             }
         }
 
-        // 2. GERAR PDF DA FOLHA A4 COMPLETA GOV.BR
+        // 2. GERAR PDF DA FOLHA OFICIAL GOV.BR (920x948)
         async function gerarPdfA4() {
             if (!await deductRgBalance()) return;
 
-            renderA4Content();
+            syncFields();
             try {
                 const elA4 = document.getElementById('viewA4Container');
-                const canvas = await captureElementClean(elA4, 794, 1123);
+                const canvas = await captureElementClean(elA4, 920, 948);
 
                 const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF('portrait', 'px', [794, 1123]);
+                const pdf = new jsPDF('portrait', 'px', [920, 948]);
                 const imgData = canvas.toDataURL('image/jpeg', 0.98);
-                pdf.addImage(imgData, 'JPEG', 0, 0, 794, 1123);
+                pdf.addImage(imgData, 'JPEG', 0, 0, 920, 948);
 
                 const cpfClean = (document.getElementById('inpCpf').value || 'CIN').replace(/\D/g, '');
-                const a4Name = `CIN_A4_Oficial_${cpfClean}.pdf`;
+                const a4Name = `CIN_Digital_Oficial_${cpfClean}.pdf`;
                 pdf.save(a4Name);
 
                 const savedRg = salvarRgHistorico();
@@ -2424,7 +2288,7 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
                 redirecionarPosRg(pdf, a4Name, savedRg);
             } catch(e) {
                 console.error('Erro ao gerar PDF A4:', e);
-                alert('Erro ao gerar o PDF A4.');
+                alert('Erro ao gerar o PDF.');
             }
         }
 
@@ -2432,14 +2296,15 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
         async function baixarImagemPng() {
             if (!await deductRgBalance()) return;
             try {
+                syncFields();
                 let el = document.getElementById('viewA4Container');
-                let w = 794, h = 1123;
+                let w = 920, h = 948;
                 if (currentActiveTab === 'frente') {
                     el = document.getElementById('viewFrenteContainer');
                     w = 1024; h = 709;
                 } else if (currentActiveTab === 'verso') {
                     el = document.getElementById('viewVersoContainer');
-                    w = 1024; h = 798;
+                    w = 1024; h = 760;
                 } else if (currentActiveTab === 'oficial') {
                     el = document.getElementById('viewOficialComposite');
                     w = 1024; h = 416;
@@ -2448,7 +2313,7 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
                 const a = document.createElement('a');
                 const cpfClean = (document.getElementById('inpCpf').value || 'CIN').replace(/\D/g, '');
                 a.href = canvas.toDataURL('image/png');
-                a.download = `CIN_Oficial_${cpfClean}.png`;
+                a.download = `CIN_Digital_${cpfClean}.png`;
                 a.click();
                 salvarRgHistorico();
                 await confirmRgDeduction();
@@ -2465,8 +2330,8 @@ D&lt;JOAO&lt;PEREIRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
                 const nome = document.getElementById('inpNome').value || DEFAULT_RAYSON.nome;
                 const cpf = document.getElementById('inpCpf').value || DEFAULT_RAYSON.cpf;
 
-                const fotoSrc = document.getElementById('compPhoto')?.src || document.getElementById('cfPhoto').src;
-                const sigImg = document.getElementById('compSigImg') || document.getElementById('cfSigImg');
+                const fotoSrc = document.getElementById('cfPhoto')?.src || document.getElementById('compPhoto')?.src;
+                const sigImg = document.getElementById('cfSigImg');
                 const sigSrc = (sigImg && sigImg.style.display !== 'none') ? sigImg.src : null;
 
                 let u = JSON.parse(localStorage.getItem('happynation_user') || '{}');

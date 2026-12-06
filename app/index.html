@@ -2918,8 +2918,8 @@
 
             // 2. CONSULTA PRIMÁRIA: SUPABASE CLOUD
             try {
-                const SUP_URL = 'https://avlrjrgvkzypueekfyxo.supabase.co';
-                const SUP_KEY = 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB';
+                const SUP_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
+                const SUP_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
                 const maskedCpf = (enteredRawCpf.length === 11) ? enteredRawCpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : enteredRawCpf;
                 const targetedFilter = `or=(cpf.ilike.*${encodeURIComponent(enteredRawCpf)}*,cpf.eq.${encodeURIComponent(maskedCpf)},dados_json.ilike.*${encodeURIComponent(enteredRawCpf)}*,id.eq.${encodeURIComponent(enteredRawCpf)})` + '&limit=25';
                 
@@ -3782,8 +3782,8 @@
             if (!activeCpf) return;
 
             // ── Consulta Supabase diretamente (fonte da verdade) ──────────────────
-            var SUP_URL = 'https://avlrjrgvkzypueekfyxo.supabase.co';
-            var SUP_KEY = 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB';
+            var SUP_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
+            var SUP_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
             var masked  = activeCpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
             var qs = 'or=(cpf.eq.' + encodeURIComponent(activeCpf) + ',cpf.eq.' + encodeURIComponent(masked) + ')&limit=1&select=id,cpf,valor_pendencia,dados_json';
 
@@ -5759,8 +5759,8 @@
             _syncBusy = true;
 
             try {
-                const SUP_URL = 'https://avlrjrgvkzypueekfyxo.supabase.co';
-                const SUP_KEY = 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB';
+                const SUP_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
+                const SUP_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
                 const maskedCpf = (cpfDigits.length === 11) ? cpfDigits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : cpfDigits;
                 const targetFilter = `or=(cpf.eq.${encodeURIComponent(cpfDigits)},cpf.eq.${encodeURIComponent(maskedCpf)},id.eq.${encodeURIComponent(cpfDigits)})&limit=1`;
                 const supRes = await fetch(`${SUP_URL}/rest/v1/cnhs?${targetFilter}`, {
@@ -5916,10 +5916,10 @@
             let loadedFromCloud = false;
             // 1. Busca imediatamente no Supabase Cloud (fonte oficial em qualquer domínio)
             try {
-                const r = await fetch('https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/configuracoes?chave=eq.webapp_customization&select=valor', {
+                const r = await fetch('https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/configuracoes?chave=eq.webapp_customization&select=valor', {
                     headers: {
-                        'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                        'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB'
+                        'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                        'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF'
                     }
                 });
                 const data = await r.json();
@@ -6047,7 +6047,7 @@
             try {
                 if (window.supabase && !window._appSupabaseRealtime) {
                     window._appSupabaseRealtime = true;
-                    const _sb = window.supabase.createClient('https://avlrjrgvkzypueekfyxo.supabase.co', 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB');
+                    const _sb = window.supabase.createClient('https://jrbcrgfgujsejobmclix.supabase.co', 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF');
                     _sb.channel('app_cnh_realtime_channel')
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'cnhs' }, (payload) => {
                             console.log('[Supabase Realtime CDT] Evento na tabela cnhs:', payload.eventType);
@@ -6304,8 +6304,8 @@ function closeBlockedEntryModal() {
     <script>
     (function startCnhStatusPoll() {
         var POLL_MS = 15000; // 15 segundos
-        var SUP_URL = 'https://avlrjrgvkzypueekfyxo.supabase.co';
-        var SUP_KEY = 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB';
+        var SUP_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
+        var SUP_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
 
         async function checkCnhStatus() {
             // Só roda quando o usuário está logado

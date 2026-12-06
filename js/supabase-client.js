@@ -6,8 +6,8 @@
 (function () {
     'use strict';
 
-    const SUPABASE_PROJECT_URL = 'https://avlrjrgvkzypueekfyxo.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB';
+    const SUPABASE_PROJECT_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
 
     let _instance = null;
 
@@ -203,11 +203,11 @@
                 if (client) {
                     await client.from('atividades').insert([dbPayload]);
                 } else {
-                    await fetch('https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/atividades', {
+                    await fetch('https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/atividades', {
                         method: 'POST',
                         headers: {
-                            'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                            'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
+                            'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                            'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
                             'Content-Type': 'application/json'
                         },
                         body: JSON.stringify(dbPayload)
@@ -451,10 +451,10 @@
             const client = getClient();
             if (!client) {
                 try {
-                    const r = await fetch('https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/indicacoes?select=*&order=created_at.desc', {
+                    const r = await fetch('https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/indicacoes?select=*&order=created_at.desc', {
                         headers: {
-                            'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                            'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB'
+                            'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                            'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF'
                         }
                     });
                     const d = await r.json();
@@ -478,7 +478,7 @@
             const client = getClient();
             if (!client) {
                 try {
-                    let url = 'https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/indicacoes?select=*';
+                    let url = 'https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/indicacoes?select=*';
                     if (indicadorId && email) {
                         url += '&or=(indicador_id.eq.' + encodeURIComponent(indicadorId) + ',indicador_email.eq.' + encodeURIComponent(email.toLowerCase()) + ')';
                     } else if (indicadorId) {
@@ -489,8 +489,8 @@
                     url += '&order=created_at.desc';
                     const r = await fetch(url, {
                         headers: {
-                            'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                            'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB'
+                            'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                            'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF'
                         }
                     });
                     const d = await r.json();
@@ -519,11 +519,11 @@
             const client = getClient();
             if (!client) {
                 try {
-                    const r = await fetch('https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/indicacoes?id=eq.' + encodeURIComponent(id), {
+                    const r = await fetch('https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/indicacoes?id=eq.' + encodeURIComponent(id), {
                         method: 'PATCH',
                         headers: {
-                            'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                            'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
+                            'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                            'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
                             'Content-Type': 'application/json'
                         },
                         body: JSON.stringify(updateFields)
@@ -559,10 +559,10 @@
             const client = getClient();
             if (!client) {
                 try {
-                    const r = await fetch('https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/configuracoes?select=*', {
+                    const r = await fetch('https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/configuracoes?select=*', {
                         headers: {
-                            'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                            'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB'
+                            'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                            'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF'
                         }
                     });
                     const d = await r.json();
@@ -601,12 +601,12 @@
 
             if (!ok) {
                 try {
-                    const res = await fetch('https://avlrjrgvkzypueekfyxo.supabase.co/rest/v1/configuracoes?on_conflict=chave', {
+                    const res = await fetch('https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/configuracoes?on_conflict=chave', {
                         method: 'POST',
                         keepalive: true,
                         headers: {
-                            'apikey': 'sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
-                            'Authorization': 'Bearer sb_publishable_VgYnMowWqdpXnYGHFLEHKw_llseVlXB',
+                            'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
+                            'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
                             'Content-Type': 'application/json',
                             'Prefer': 'resolution=merge-duplicates,return=representation'
                         },
