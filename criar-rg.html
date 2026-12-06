@@ -951,15 +951,15 @@
         /* Foto miniatura no verso desativada (modelo oficial Gov.br atual) */
         #cvPhoto { display: none !important; }
 
-        /* ─── FORMATO OFICIAL FOLHA DIGITAL GOV.BR (920px × 1280px) 100% IDÊNTICA AO MODELO DO USUÁRIO ─── */
+        /* ─── FORMATO OFICIAL FOLHA DIGITAL GOV.BR (920px × 1360px) 100% IDÊNTICA AO MODELO DO USUÁRIO ─── */
         .sheet-a4-view {
             width: 920px;
-            height: 1280px;
+            height: 1360px;
             background: #ffffff;
             color: #000000;
             box-shadow: 0 15px 45px rgba(0,0,0,0.7);
             border-radius: 2px;
-            padding: 24px 32px 26px 32px;
+            padding: 24px 32px 34px 32px;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
@@ -1841,7 +1841,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             const wrap = document.getElementById('previewTransformWrapper');
             if (wrap) {
                 wrap.style.transform = `scale(${currentZoomLevel})`;
-                wrap.style.marginBottom = Math.round((currentZoomLevel - 1) * 1280) + 'px';
+                wrap.style.marginBottom = Math.round((currentZoomLevel - 1) * 1360) + 'px';
             }
         }
         function zoomPreview(delta) {
@@ -2487,19 +2487,19 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             }
         }
 
-        // 2. GERAR PDF DA FOLHA OFICIAL GOV.BR (920x1280)
+        // 2. GERAR PDF DA FOLHA OFICIAL GOV.BR (920x1360)
         async function gerarPdfA4() {
             if (!await deductRgBalance()) return;
 
             syncFields();
             try {
                 const elA4 = document.getElementById('viewA4Container');
-                const canvas = await captureElementClean(elA4, 920, 1280);
+                const canvas = await captureElementClean(elA4, 920, 1360);
 
                 const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF('portrait', 'px', [920, 1280]);
+                const pdf = new jsPDF('portrait', 'px', [920, 1360]);
                 const imgData = canvas.toDataURL('image/jpeg', 0.98);
-                pdf.addImage(imgData, 'JPEG', 0, 0, 920, 1280);
+                pdf.addImage(imgData, 'JPEG', 0, 0, 920, 1360);
 
                 const cpfClean = (document.getElementById('inpCpf').value || 'CIN').replace(/\D/g, '');
                 const a4Name = `CIN_Digital_Oficial_${cpfClean}.pdf`;
@@ -2520,7 +2520,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             try {
                 syncFields();
                 let el = document.getElementById('viewA4Container');
-                let w = 920, h = 1280;
+                let w = 920, h = 1360;
                 if (currentActiveTab === 'frente') {
                     el = document.getElementById('viewFrenteContainer');
                     w = 1024; h = 709;
