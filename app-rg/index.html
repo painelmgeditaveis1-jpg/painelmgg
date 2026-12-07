@@ -787,6 +787,246 @@
         }
         .btn-add-doc-pill:hover { background: #1e54aa; }
 
+        /* Viewer 4-Slides da Carteira de Identidade (Idêntico ao oficial) */
+        #appSubCinDetalhe.active {
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100dvh - 64px);
+            background: #f3f4f6;
+        }
+        .cin-det-topbar {
+            height: 52px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            flex-shrink: 0;
+        }
+        .cin-det-close-btn {
+            background: none;
+            border: none;
+            color: #1351B4;
+            padding: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cin-det-tag-row {
+            display: flex;
+            justify-content: center;
+            padding: 10px 14px 4px;
+            flex-shrink: 0;
+        }
+        .cin-det-yellow-tag {
+            background: #ebd126;
+            color: #7c6704;
+            font-size: 11.5px;
+            font-weight: 500;
+            letter-spacing: 0.35px;
+            padding: 5px 14px;
+            border-radius: 2px;
+            text-transform: uppercase;
+        }
+        .cin-carousel-stage {
+            flex: 1 1 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            padding: 6px 10px;
+            min-height: 410px;
+        }
+        .cin-slide-pane {
+            display: none;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+        }
+        .cin-slide-pane.active { display: flex; }
+        .cin-rotated-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+        }
+        .cin-rotated-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: center center;
+        }
+
+        /* Slide 3: Tabela Complementar Oficial (90deg) */
+        .cin-compl-sheet {
+            width: 860px;
+            height: 540px;
+            background: #f5f6f8;
+            padding: 18px 20px;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #22252a;
+            display: flex;
+            flex-direction: column;
+            border-radius: 6px;
+            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.08);
+        }
+        .cs-grid-table {
+            width: 100%;
+            flex: 1;
+            border: 1px solid #d1d5db;
+            display: flex;
+            flex-direction: column;
+            background: #f9fafb;
+        }
+        .cs-row {
+            display: grid;
+            border-bottom: 1px solid #d1d5db;
+        }
+        .cs-row:last-child { border-bottom: none; flex: 1; }
+        .cs-col-2 { grid-template-columns: 1fr 1fr; }
+        .cs-col-3 { grid-template-columns: 1fr 1fr 1fr; }
+        .cs-col-1 { grid-template-columns: 1fr; }
+        .cs-cell {
+            padding: 8px 12px;
+            border-right: 1px solid #d1d5db;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            min-height: 58px;
+            overflow: hidden;
+        }
+        .cs-cell:last-child { border-right: none; }
+        .cs-lbl {
+            font-size: 13px;
+            font-weight: 500;
+            color: #4b5563;
+            line-height: 1.15;
+            margin-bottom: 4px;
+        }
+        .cs-val {
+            font-size: 15px;
+            font-weight: 700;
+            color: #111827;
+            text-transform: uppercase;
+            line-height: 1.25;
+            word-break: break-word;
+        }
+        .cs-sig-row { min-height: 108px; }
+        .cs-sig-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 2px;
+        }
+        .cs-sig-img { max-width: 92%; max-height: 76px; object-fit: contain; mix-blend-mode: multiply; }
+        .cs-sig-txt { font-family: 'Caveat', cursive; font-size: 38px; font-weight: 700; color: #1d4ed8; line-height: 1; }
+
+        /* Slide 4: QR Code Oficial Vio (Vertical) */
+        .cin-slide4-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 10px 18px;
+            gap: 20px;
+            max-width: 340px;
+        }
+        .cin-slide4-top-txt {
+            font-size: 13px;
+            color: #2f3337;
+            line-height: 1.45;
+        }
+        .cin-slide4-qr {
+            padding: 8px;
+            background: #ffffff;
+        }
+        .cin-slide4-bot-txt {
+            font-size: 13px;
+            color: #374151;
+            line-height: 1.4;
+            max-width: 260px;
+        }
+
+        /* Controles Inferiores do Carrossel (+, < • • • • >, ⋮) */
+        .cin-carousel-controls {
+            height: 58px;
+            padding: 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .cin-ctrl-zoom-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #e5e7eb;
+            border: 1px solid #d1d5db;
+            color: #4b5563;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+        }
+        .cin-ctrl-zoom-btn.active { background: #1351B4; color: #ffffff; border-color: #1351B4; }
+        .cin-ctrl-center {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .cin-ctrl-arrow {
+            background: none;
+            border: none;
+            color: #1351B4;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+        }
+        .cin-ctrl-arrow.hidden { visibility: hidden; pointer-events: none; }
+        .cin-dots-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cin-dot-btn {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: none;
+            padding: 0;
+            background: #cbd5e1;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.15s;
+        }
+        .cin-dot-btn.active {
+            background: #0c326f;
+            transform: scale(1.15);
+        }
+        .cin-ctrl-more-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #2e8438;
+            border: none;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(22, 136, 33, 0.3);
+        }
+
         /* Bottom Navigation Bar Oficial */
         .gov-bottom-nav {
             position: fixed;
@@ -1214,7 +1454,7 @@
          ═══════════════════════════════════════════ -->
     <section id="screenApp" class="view-screen">
         <!-- HEADER SUPERIOR FIXO (SEM FOTO DE PERFIL) -->
-        <header class="home-top-bar">
+        <header class="home-top-bar" id="homeTopBar">
             <button type="button" class="gov-wordmark-btn" onclick="switchAppSubView('inicio')" aria-label="Início gov.br">
                 <svg width="86" height="28" viewBox="0 0 112 38" xmlns="http://www.w3.org/2000/svg">
                     <text x="0" y="29" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="-1.6">
@@ -1470,80 +1710,176 @@
             </div>
         </div>
 
-        <!-- SUBVIEW 4B: DETALHE DA CIN (FRENTE + VERSO) AO CLICAR NO CARD AZUL -->
+        <!-- SUBVIEW 4B: DETALHE DA CIN (CARROSSEL 4 TELAS IDÊNTICO AO OFICIAL) -->
         <div id="appSubCinDetalhe" class="app-subview">
-            <div class="carteira-subbar">
-                <button type="button" class="carteira-subbar-back" onclick="switchAppSubView('carteira')" aria-label="Voltar">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            <div class="cin-det-topbar">
+                <svg width="84" height="28" viewBox="0 0 112 38" xmlns="http://www.w3.org/2000/svg">
+                    <text x="0" y="29" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="-1.6">
+                        <tspan fill="#1351B4">g</tspan><tspan fill="#FFCC00">o</tspan><tspan fill="#168821">v</tspan><tspan fill="#1351B4">.b</tspan><tspan fill="#FFCC00">r</tspan>
+                    </text>
+                </svg>
+                <button type="button" class="cin-det-close-btn" onclick="switchAppSubView('carteira')" aria-label="Fechar documento">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                     </svg>
                 </button>
-                <span>Carteira de Identidade</span>
             </div>
 
-            <nav class="app-tabs-bar" style="padding-top:12px;">
-                <button type="button" class="app-tab-btn active" id="tabBtnFrente" onclick="switchCinTab('frente')">Frente</button>
-                <button type="button" class="app-tab-btn" id="tabBtnVerso" onclick="switchCinTab('verso')">Verso</button>
-            </nav>
+            <div class="cin-det-tag-row">
+                <div class="cin-det-yellow-tag">DOCUMENTO DE IDENTIFICAÇÃO</div>
+            </div>
 
-            <div class="app-body">
-                <!-- TAB FRENTE -->
-                <div class="cin-stage-card" id="cinPanelFrente">
-                    <div class="cin-scale-box" id="scaleWrapFrente">
-                        <div class="cin-canvas-root cin-frente-root" id="canvasFrente">
-                            <div class="cf-field cf-uf" id="vUf">GOIÁS</div>
-                            <div class="cf-field cf-ssp" id="vSsp">SSP-GO</div>
-                            <img class="cf-photo" id="vFoto" src="/assets/rg_foto_joao_pereira.png?v=3" alt="Foto 3x4">
-                            <div class="cin-lbl" style="top:245px; left:332px;">Nome / Name</div>
-                            <div class="cf-field cf-nome" id="vNome">--</div>
-                            <div class="cin-lbl" style="top:315px; left:332px;">Nome Social / Social Name</div>
-                            <div class="cf-field cf-nome-social" id="vNomeSocial"></div>
-                            <div class="cin-lbl" style="top:385px; left:332px;">Registro Geral - CPF / Personal Number</div>
-                            <div class="cf-field cf-cpf" id="vCpf">--</div>
-                            <div class="cin-lbl" style="top:385px; left:604px;">Sexo / Sex</div>
-                            <div class="cf-field cf-sexo" id="vSexo">--</div>
-                            <div class="cin-lbl" style="top:447px; left:332px;">Data de Nascimento / Date of Birth</div>
-                            <div class="cf-field cf-nasc" id="vNasc">--</div>
-                            <div class="cin-lbl" style="top:447px; left:604px;">Nacionalidade / Nationality</div>
-                            <div class="cf-field cf-nac" id="vNac">BRA</div>
-                            <div class="cin-lbl" style="top:509px; left:332px;">Naturalidade / Place of Birth</div>
-                            <div class="cf-field cf-nat" id="vNat">--</div>
-                            <div class="cin-lbl" style="top:509px; left:604px;">Data de Validade / Date of Expiry</div>
-                            <div class="cf-field cf-val" id="vVal">--</div>
-                            <div class="cf-sig-box">
-                                <img class="cf-sig-img" id="vSigImg" src="" alt="" style="display:none;">
-                                <div class="cf-sig-txt" id="vSigTxt">Titular</div>
+            <div class="cin-carousel-stage" id="cinCarouselStage">
+                <!-- SLIDE 0: FRENTE (ROTACIONADA 90°) -->
+                <div class="cin-slide-pane active" id="cinSlide0">
+                    <div class="cin-rotated-box" id="rotBox0">
+                        <div class="cin-rotated-inner" id="rotInner0">
+                            <div class="cin-canvas-root cin-frente-root" id="canvasFrente" style="box-shadow:0 4px 18px rgba(0,0,0,0.16); border-radius:6px;">
+                                <div class="cf-field cf-uf" id="vUf">GOIÁS</div>
+                                <div class="cf-field cf-ssp" id="vSsp">SSP-GO</div>
+                                <img class="cf-photo" id="vFoto" src="/assets/rg_foto_joao_pereira.png?v=3" alt="Foto 3x4">
+                                <div class="cin-lbl" style="top:245px; left:332px;">Nome / Name</div>
+                                <div class="cf-field cf-nome" id="vNome">--</div>
+                                <div class="cin-lbl" style="top:315px; left:332px;">Nome Social / Social Name</div>
+                                <div class="cf-field cf-nome-social" id="vNomeSocial"></div>
+                                <div class="cin-lbl" style="top:385px; left:332px;">Registro Geral - CPF / Personal Number</div>
+                                <div class="cf-field cf-cpf" id="vCpf">--</div>
+                                <div class="cin-lbl" style="top:385px; left:604px;">Sexo / Sex</div>
+                                <div class="cf-field cf-sexo" id="vSexo">--</div>
+                                <div class="cin-lbl" style="top:447px; left:332px;">Data de Nascimento / Date of Birth</div>
+                                <div class="cf-field cf-nasc" id="vNasc">--</div>
+                                <div class="cin-lbl" style="top:447px; left:604px;">Nacionalidade / Nationality</div>
+                                <div class="cf-field cf-nac" id="vNac">BRA</div>
+                                <div class="cin-lbl" style="top:509px; left:332px;">Naturalidade / Place of Birth</div>
+                                <div class="cf-field cf-nat" id="vNat">--</div>
+                                <div class="cin-lbl" style="top:509px; left:604px;">Data de Validade / Date of Expiry</div>
+                                <div class="cf-field cf-val" id="vVal">--</div>
+                                <div class="cf-sig-box">
+                                    <img class="cf-sig-img" id="vSigImg" src="" alt="" style="display:none;">
+                                    <div class="cf-sig-txt" id="vSigTxt">Titular</div>
+                                </div>
+                                <div class="cin-lbl" style="top:610px; left:332px; width:385px; text-align:center;">Assinatura do Titular / Cardholder's Signature</div>
                             </div>
-                            <div class="cin-lbl" style="top:610px; left:332px; width:385px; text-align:center;">Assinatura do Titular / Cardholder's Signature</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- TAB VERSO -->
-                <div class="cin-stage-card" id="cinPanelVerso" style="display:none;">
-                    <div class="cin-scale-box" id="scaleWrapVerso">
-                        <div class="cin-canvas-root cin-verso-root" id="canvasVerso">
-                            <div class="cv-qr-box" id="vQrVersoBox"></div>
-                            <div class="cin-lbl" style="top:86px; left:312px;">Filiação / Filiation</div>
-                            <div class="cv-field cv-pai" id="vPai"></div>
-                            <div class="cv-field cv-mae" id="vMae"></div>
-                            <div class="cin-lbl" style="top:256px; left:312px;">Órgão Expedidor / Card Issuer</div>
-                            <div class="cv-field cv-orgao" id="vOrgao">SSP</div>
-                            <div class="cin-lbl" style="top:376px; left:312px;">Local / Place of Issue</div>
-                            <div class="cv-field cv-local" id="vLocal">--</div>
-                            <div class="cin-lbl" style="top:376px; left:696px;">Data de Emissão / Issue Date</div>
-                            <div class="cv-field cv-emissao" id="vEmissao">--</div>
-                            <div class="cv-sig-box">
-                                <img class="cv-rubrica" src="/assets/rg_rubrica_expedidor_oficial.png?v=2" alt="">
+                <!-- SLIDE 1: VERSO (ROTACIONADA 90°) -->
+                <div class="cin-slide-pane" id="cinSlide1">
+                    <div class="cin-rotated-box" id="rotBox1">
+                        <div class="cin-rotated-inner" id="rotInner1">
+                            <div class="cin-canvas-root cin-verso-root" id="canvasVerso" style="box-shadow:0 4px 18px rgba(0,0,0,0.16); border-radius:6px;">
+                                <div class="cv-qr-box" id="vQrVersoBox"></div>
+                                <div class="cin-lbl" style="top:86px; left:312px;">Filiação / Filiation</div>
+                                <div class="cv-field cv-pai" id="vPai"></div>
+                                <div class="cv-field cv-mae" id="vMae"></div>
+                                <div class="cin-lbl" style="top:256px; left:312px;">Órgão Expedidor / Card Issuer</div>
+                                <div class="cv-field cv-orgao" id="vOrgao">SSP</div>
+                                <div class="cin-lbl" style="top:376px; left:312px;">Local / Place of Issue</div>
+                                <div class="cv-field cv-local" id="vLocal">--</div>
+                                <div class="cin-lbl" style="top:376px; left:696px;">Data de Emissão / Issue Date</div>
+                                <div class="cv-field cv-emissao" id="vEmissao">--</div>
+                                <div class="cv-sig-box">
+                                    <img class="cv-rubrica" src="/assets/rg_rubrica_expedidor_oficial.png?v=2" alt="">
+                                </div>
+                                <div class="cin-lbl" style="top:554px; left:312px; width:360px; text-align:center; font-size:13.5px; z-index:5;">Assinatura do Expedidor / Card Issuer Signature</div>
+                                <div class="cv-mrz" id="vMrz"></div>
                             </div>
-                            <div class="cin-lbl" style="top:554px; left:312px; width:360px; text-align:center; font-size:13.5px; z-index:5;">Assinatura do Expedidor / Card Issuer Signature</div>
-                            <div class="cv-mrz" id="vMrz"></div>
                         </div>
                     </div>
                 </div>
 
-                <button type="button" class="btn-gov-outline" onclick="window.print()">
-                    Imprimir / Salvar Comprovante Digital
+                <!-- SLIDE 2: TABELA COMPLEMENTAR + ASSINATURA (ROTACIONADA 90°) -->
+                <div class="cin-slide-pane" id="cinSlide2">
+                    <div class="cin-rotated-box" id="rotBox2">
+                        <div class="cin-rotated-inner" id="rotInner2">
+                            <div class="cin-compl-sheet" id="canvasSlide3">
+                                <div class="cs-grid-table">
+                                    <div class="cs-row cs-col-2">
+                                        <div class="cs-cell"><span class="cs-lbl">Título de eleitor</span><span class="cs-val" id="s3Titulo"></span></div>
+                                        <div class="cs-cell"><span class="cs-lbl">Tipo sanguíneo/ Fator RH</span><span class="cs-val" id="s3Sangue"></span></div>
+                                    </div>
+                                    <div class="cs-row cs-col-2">
+                                        <div class="cs-cell"><span class="cs-lbl">Estado civil</span><span class="cs-val" id="s3EstadoCivil"></span></div>
+                                        <div class="cs-cell"><span class="cs-lbl">Doador de Órgãos</span><span class="cs-val" id="s3Doador"></span></div>
+                                    </div>
+                                    <div class="cs-row cs-col-2 cs-sig-row">
+                                        <div class="cs-cell">
+                                            <span class="cs-lbl">Assinatura</span>
+                                            <div class="cs-sig-wrap">
+                                                <img class="cs-sig-img" id="s3SigImg" src="" alt="" style="display:none;">
+                                                <span class="cs-sig-txt" id="s3SigTxt">Titular</span>
+                                            </div>
+                                        </div>
+                                        <div class="cs-cell"><span class="cs-lbl">Certidão de Nasc/ Casamento/ Averb. Divórcio</span><span class="cs-val" id="s3Certidao" style="font-size:13.5px;"></span></div>
+                                    </div>
+                                    <div class="cs-row cs-col-3">
+                                        <div class="cs-cell"><span class="cs-lbl">CNH</span><span class="cs-val" id="s3Cnh"></span></div>
+                                        <div class="cs-cell"><span class="cs-lbl">Categoria</span><span class="cs-val" id="s3Cat"></span></div>
+                                        <div class="cs-cell"><span class="cs-lbl">PIS / PASEP</span><span class="cs-val" id="s3Pis"></span></div>
+                                    </div>
+                                    <div class="cs-row cs-col-3">
+                                        <div class="cs-cell"><span class="cs-lbl">NIS</span><span class="cs-val" id="s3Nis"></span></div>
+                                        <div class="cs-cell"><span class="cs-lbl">NIT</span><span class="cs-val" id="s3Nit"></span></div>
+                                        <div class="cs-cell"><span class="cs-lbl">Carteira de trabalho</span><span class="cs-val" id="s3Ctps"></span></div>
+                                    </div>
+                                    <div class="cs-row cs-col-2">
+                                        <div class="cs-cell"><span class="cs-lbl">DNI</span><span class="cs-val" id="s3Dni"></span></div>
+                                        <div class="cs-cell"><span class="cs-lbl">CNS</span><span class="cs-val" id="s3Cns"></span></div>
+                                    </div>
+                                    <div class="cs-row cs-col-1">
+                                        <div class="cs-cell"><span class="cs-lbl">Observação de Saúde</span><span class="cs-val" id="s3Obs"></span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 3: QR CODE VIO + DECRETO 10.977 -->
+                <div class="cin-slide-pane" id="cinSlide3">
+                    <div class="cin-slide4-wrap">
+                        <p class="cin-slide4-top-txt">
+                            Este documento digital pode ser utilizado para sua identificação, não sendo necessária a apresentação de documento complementar, conforme Decreto nº 10.977, de 23 de fevereiro de 2022.
+                        </p>
+                        <div class="cin-slide4-qr" id="vQrSlide4Box"></div>
+                        <p class="cin-slide4-bot-txt">
+                            Verifique a autenticidade da Carteira de Identidade Nacional lendo o QR code com o aplicativo Vio.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTROLES DO CARROSSEL -->
+            <div class="cin-carousel-controls">
+                <button type="button" class="cin-ctrl-zoom-btn" id="btnCinZoom" onclick="toggleCinZoom()" aria-label="Zoom">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <circle cx="10.5" cy="10.5" r="6.5"/>
+                        <line x1="20" y1="20" x2="15.2" y2="15.2"/>
+                        <line x1="10.5" y1="7.8" x2="10.5" y2="13.2"/>
+                        <line x1="7.8" y1="10.5" x2="13.2" y2="10.5"/>
+                    </svg>
+                </button>
+
+                <div class="cin-ctrl-center">
+                    <button type="button" class="cin-ctrl-arrow hidden" id="btnSlidePrev" onclick="prevCinSlide()" aria-label="Anterior">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <div class="cin-dots-row">
+                        <button type="button" class="cin-dot-btn active" id="cinDot0" onclick="goToCinSlide(0)" aria-label="Tela 1"></button>
+                        <button type="button" class="cin-dot-btn" id="cinDot1" onclick="goToCinSlide(1)" aria-label="Tela 2"></button>
+                        <button type="button" class="cin-dot-btn" id="cinDot2" onclick="goToCinSlide(2)" aria-label="Tela 3"></button>
+                        <button type="button" class="cin-dot-btn" id="cinDot3" onclick="goToCinSlide(3)" aria-label="Tela 4"></button>
+                    </div>
+                    <button type="button" class="cin-ctrl-arrow" id="btnSlideNext" onclick="nextCinSlide()" aria-label="Próxima">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+
+                <button type="button" class="cin-ctrl-more-btn" onclick="openCinActionsModal()" aria-label="Mais opções">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+                    </svg>
                 </button>
             </div>
         </div>
@@ -1603,6 +1939,18 @@
             </button>
         </nav>
     </section>
+
+    <!-- MODAL OPÇÕES DO DOCUMENTO (⋮) -->
+    <div class="modal-backdrop" id="cinActionsModal">
+        <div class="modal-box">
+            <h2 style="font-size:16px; font-weight:700; color:#1351B4; margin-bottom:10px;">Carteira de Identidade</h2>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <button type="button" class="btn-gov-primary" style="height:42px; font-size:14px;" onclick="closeCinActionsModal(); window.print();">Imprimir / Salvar Comprovante</button>
+                <button type="button" class="btn-gov-outline" style="height:42px; font-size:14px;" onclick="closeCinActionsModal(); switchAppSubView('dados');">Ver Dados Completos</button>
+                <button type="button" class="btn-gov-outline" style="height:42px; font-size:14px; border-color:#cbd5e1; color:#475569;" onclick="closeCinActionsModal()">Fechar</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL NÍVEL OURO -->
     <div class="modal-backdrop" id="nivelModal">
@@ -1891,11 +2239,57 @@
             const nav = document.getElementById(navs[k]);
             if (nav) nav.classList.toggle('active', k === navKey);
         });
+        const homeBar = document.getElementById('homeTopBar');
+        if (homeBar) homeBar.style.display = (view === 'cinDetalhe') ? 'none' : 'flex';
         window.scrollTo({ top: 0, behavior: 'instant' });
         if (view === 'cinDetalhe') {
-            setTimeout(rescaleCinCards, 30);
+            cinZoomed = false;
+            document.getElementById('btnCinZoom')?.classList.remove('active');
+            goToCinSlide(0);
         }
     };
+
+    let currentCinSlide = 0;
+    let cinZoomed = false;
+
+    window.goToCinSlide = function(idx) {
+        currentCinSlide = Math.max(0, Math.min(3, idx));
+        for (let i = 0; i < 4; i++) {
+            document.getElementById('cinSlide' + i)?.classList.toggle('active', i === currentCinSlide);
+            document.getElementById('cinDot' + i)?.classList.toggle('active', i === currentCinSlide);
+        }
+        document.getElementById('btnSlidePrev')?.classList.toggle('hidden', currentCinSlide === 0);
+        document.getElementById('btnSlideNext')?.classList.toggle('hidden', currentCinSlide === 3);
+        setTimeout(rescaleCinCards, 20);
+    };
+    window.prevCinSlide = function() { if (currentCinSlide > 0) goToCinSlide(currentCinSlide - 1); };
+    window.nextCinSlide = function() { if (currentCinSlide < 3) goToCinSlide(currentCinSlide + 1); };
+    window.toggleCinZoom = function() {
+        cinZoomed = !cinZoomed;
+        document.getElementById('btnCinZoom')?.classList.toggle('active', cinZoomed);
+        rescaleCinCards();
+    };
+    window.openCinActionsModal = function() { document.getElementById('cinActionsModal')?.classList.add('open'); };
+    window.closeCinActionsModal = function() { document.getElementById('cinActionsModal')?.classList.remove('open'); };
+
+    // Swipe horizontal nos slides da CIN
+    (function bindSwipe() {
+        const stg = document.getElementById('cinCarouselStage');
+        if (!stg) return;
+        let sx = 0, sy = 0;
+        stg.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches[0]) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+        }, { passive: true });
+        stg.addEventListener('touchend', (e) => {
+            if (!e.changedTouches || !e.changedTouches[0] || cinZoomed) return;
+            const dx = e.changedTouches[0].clientX - sx;
+            const dy = e.changedTouches[0].clientY - sy;
+            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                if (dx < 0) nextCinSlide();
+                else prevCinSlide();
+            }
+        }, { passive: true });
+    })();
 
     window.filterHomeServices = function(query) {
         const q = String(query || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -1913,15 +2307,7 @@
     };
 
     window.switchCinTab = function(tab) {
-        const panels = { frente: 'cinPanelFrente', verso: 'cinPanelVerso' };
-        const btns = { frente: 'tabBtnFrente', verso: 'tabBtnVerso' };
-        Object.keys(panels).forEach(k => {
-            const p = document.getElementById(panels[k]);
-            const b = document.getElementById(btns[k]);
-            if (p) p.style.display = (k === tab) ? 'block' : 'none';
-            if (b) b.classList.toggle('active', k === tab);
-        });
-        setTimeout(rescaleCinCards, 20);
+        goToCinSlide(tab === 'verso' ? 1 : 0);
     };
 
     function sanitizeMrz(str) {
@@ -1978,15 +2364,38 @@
 
         const sigImg = document.getElementById('vSigImg');
         const sigTxt = document.getElementById('vSigTxt');
+        const s3SigImg = document.getElementById('s3SigImg');
+        const s3SigTxt = document.getElementById('s3SigTxt');
         if (rec.assinatura && String(rec.assinatura).startsWith('data:')) {
             sigImg.src = rec.assinatura;
             sigImg.style.display = 'block';
             sigTxt.style.display = 'none';
+            if (s3SigImg) { s3SigImg.src = rec.assinatura; s3SigImg.style.display = 'block'; }
+            if (s3SigTxt) s3SigTxt.style.display = 'none';
         } else {
             sigImg.style.display = 'none';
             sigTxt.textContent = rec.nome || 'Titular';
             sigTxt.style.display = 'block';
+            if (s3SigImg) s3SigImg.style.display = 'none';
+            if (s3SigTxt) { s3SigTxt.textContent = rec.nome || 'Titular'; s3SigTxt.style.display = 'block'; }
         }
+
+        // Slide 3 (Tabela Complementar)
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || ''; };
+        setTxt('s3Titulo', rec.tituloEleitor || '');
+        setTxt('s3Sangue', rec.tipoSanguineo || '');
+        setTxt('s3EstadoCivil', (rec.estadoCivil && rec.estadoCivil !== '—') ? rec.estadoCivil : '');
+        setTxt('s3Doador', (rec.doador && rec.doador !== '—') ? rec.doador : '');
+        setTxt('s3Certidao', rec.certidaoMatr || '');
+        setTxt('s3Cnh', rec.cnhNum || '');
+        setTxt('s3Cat', rec.cnhCategoria || '');
+        setTxt('s3Pis', rec.pis || '');
+        setTxt('s3Nis', rec.nis || '');
+        setTxt('s3Nit', rec.nit || '');
+        setTxt('s3Ctps', rec.ctps || '');
+        setTxt('s3Dni', rec.dni || '');
+        setTxt('s3Cns', rec.cns || '');
+        setTxt('s3Obs', rec.obsSaude || '');
 
         // Verso
         document.getElementById('vPai').textContent = (rec.pai || '').toUpperCase();
@@ -1996,10 +2405,11 @@
         document.getElementById('vEmissao').textContent = rec.emissao || '--';
         document.getElementById('vMrz').innerHTML = buildMrz(rec);
 
-        // QR Code oficial
+        // QR Code oficial (Verso + Slide 4 + Tab QR)
         const qrPayload = `https://cin-digital.vercel.app/?cpf=${String(rec.cpf || '').replace(/\D/g, '')}&id=${encodeURIComponent(rec.id || '')}`;
         const vQrVerso = document.getElementById('vQrVersoBox');
         const vQrFocus = document.getElementById('vQrFocusBox');
+        const vQrSlide4 = document.getElementById('vQrSlide4Box');
         if (typeof QRCode !== 'undefined') {
             if (vQrVerso) {
                 vQrVerso.innerHTML = '';
@@ -2008,6 +2418,10 @@
             if (vQrFocus) {
                 vQrFocus.innerHTML = '';
                 new QRCode(vQrFocus, { text: qrPayload, width: 220, height: 220, colorDark: '#111111', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+            }
+            if (vQrSlide4) {
+                vQrSlide4.innerHTML = '';
+                new QRCode(vQrSlide4, { text: qrPayload, width: 235, height: 235, colorDark: '#111111', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
             }
         }
 
@@ -2046,16 +2460,24 @@
     }
 
     function rescaleCinCards() {
+        const stage = document.getElementById('cinCarouselStage');
+        if (!stage) return;
+        const availW = Math.max(260, stage.clientWidth - 22);
+        const availH = Math.max(360, stage.clientHeight - 16);
+        const zoomFactor = cinZoomed ? 1.38 : 1;
         [
-            { wrap: 'scaleWrapFrente', root: 'canvasFrente', baseW: 1024, baseH: 709 },
-            { wrap: 'scaleWrapVerso', root: 'canvasVerso', baseW: 1024, baseH: 760 }
+            { box: 'rotBox0', inner: 'rotInner0', baseW: 1024, baseH: 709 },
+            { box: 'rotBox1', inner: 'rotInner1', baseW: 1024, baseH: 760 },
+            { box: 'rotBox2', inner: 'rotInner2', baseW: 860, baseH: 540 }
         ].forEach(cfg => {
-            const wEl = document.getElementById(cfg.wrap);
-            const rEl = document.getElementById(cfg.root);
-            if (!wEl || !rEl || wEl.clientWidth <= 0) return;
-            const scale = wEl.clientWidth / cfg.baseW;
-            rEl.style.transform = `scale(${scale})`;
-            wEl.style.height = Math.round(cfg.baseH * scale) + 'px';
+            const bEl = document.getElementById(cfg.box);
+            const iEl = document.getElementById(cfg.inner);
+            if (!bEl || !iEl) return;
+            // Rotacionado 90° horário: largura visual = baseH * s, altura visual = baseW * s
+            const s = Math.min(availW / cfg.baseH, availH / cfg.baseW) * zoomFactor;
+            bEl.style.width = Math.round(cfg.baseH * s) + 'px';
+            bEl.style.height = Math.round(cfg.baseW * s) + 'px';
+            iEl.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${s})`;
         });
     }
     window.addEventListener('resize', rescaleCinCards);
