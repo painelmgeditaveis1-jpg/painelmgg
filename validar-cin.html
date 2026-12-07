@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#83b955">
+    <title>Vio — Detalhamento | RG Digital</title>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="RG Digital — Validação GovBr / Vio">
+    <meta property="og:description" content="Conferência oficial de autenticidade da Carteira de Identidade Nacional (CIN / RG Digital).">
+    <meta property="og:image" content="https://cin-digital.vercel.app/govbr-share.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            background: #e5e7eb;
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #111827;
+        }
+        .vio-shell {
+            width: 100%;
+            max-width: 440px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background: #ffffff;
+            box-shadow: 0 0 28px rgba(0, 0, 0, 0.12);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Green Vio Bar */
+        .vio-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            height: 56px;
+            background: #83b955;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px 0 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+        }
+        .vio-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .vio-back-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            padding: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .vio-top-title {
+            font-size: 20px;
+            font-weight: 400;
+            letter-spacing: 0.15px;
+        }
+        .vio-info-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #83b955;
+            border: none;
+            font-family: Georgia, serif;
+            font-size: 15px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Light Gray Banner (RG Digital / GovBr) */
+        .vio-doc-banner {
+            background: #f3f4f6;
+            padding: 20px 16px 16px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .vio-doc-banner h1 {
+            font-size: 21px;
+            font-weight: 400;
+            color: #262626;
+            line-height: 1.2;
+        }
+        .vio-doc-banner p {
+            font-size: 16px;
+            font-weight: 400;
+            color: #757575;
+            margin-top: 6px;
+        }
+
+        /* Main Details Content */
+        .vio-content {
+            padding: 20px 18px 40px;
+            background: #ffffff;
+            flex: 1;
+        }
+        .vio-photo-frame {
+            width: 98px;
+            height: 104px;
+            margin: 2px auto 22px;
+            border: 3px solid #cfcfcf;
+            background: #f3f4f6;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .vio-photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+
+        .vio-field {
+            padding: 12px 0 8px;
+            border-bottom: 1px solid #d1d5db;
+        }
+        .vio-field-lbl {
+            font-size: 13px;
+            font-weight: 500;
+            color: #6b9740;
+            line-height: 1.25;
+            margin-bottom: 4px;
+        }
+        .vio-field-val {
+            font-size: 18px;
+            font-weight: 500;
+            color: #111111;
+            line-height: 1.32;
+            min-height: 24px;
+            word-break: break-word;
+        }
+        .vio-field-hash {
+            font-size: 17.5px;
+            font-weight: 500;
+            color: #111111;
+            line-height: 1.32;
+            word-break: break-all;
+            letter-spacing: 0.1px;
+        }
+
+        /* Loading / Error State */
+        .vio-status-box {
+            padding: 28px 18px;
+            text-align: center;
+            color: #4b5563;
+            font-size: 14.5px;
+            line-height: 1.5;
+        }
+        .vio-lookup-card {
+            margin: 18px auto 0;
+            padding: 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+            max-width: 340px;
+        }
+        .vio-inp {
+            width: 100%;
+            height: 42px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 0 12px;
+            font-size: 15px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+        .vio-btn {
+            width: 100%;
+            height: 42px;
+            border: none;
+            border-radius: 6px;
+            background: #6b9740;
+            color: #ffffff;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Info Modal */
+        .vio-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.48);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 999;
+        }
+        .vio-modal-backdrop.open { display: flex; }
+        .vio-modal-card {
+            width: 100%;
+            max-width: 340px;
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+        }
+    </style>
+</head>
+<body>
+<div class="vio-shell">
+    <header class="vio-topbar">
+        <div class="vio-topbar-left">
+            <button type="button" class="vio-back-btn" onclick="handleVioBack()" aria-label="Voltar">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                </svg>
+            </button>
+            <span class="vio-top-title">Detalhamento</span>
+        </div>
+        <button type="button" class="vio-info-btn" onclick="openVioInfo()" aria-label="Informações">i</button>
+    </header>
+
+    <div class="vio-doc-banner">
+        <h1>RG Digital</h1>
+        <p>GovBr</p>
+    </div>
+
+    <main class="vio-content" id="vioMainContent">
+        <div class="vio-status-box" id="vioLoadingBox">
+            Verificando assinatura digital do documento...
+        </div>
+    </main>
+</div>
+
+<div class="vio-modal-backdrop" id="vioInfoModal" onclick="if(event.target===this) closeVioInfo()">
+    <div class="vio-modal-card">
+        <h2 style="font-size:17px; font-weight:700; color:#4f792a; margin-bottom:8px;">Validação Digital Vio / GovBr</h2>
+        <p style="font-size:13.5px; color:#374151; line-height:1.45; margin-bottom:14px;">
+            Assinatura criptográfica verificada com sucesso para a Carteira de Identidade Nacional (CIN / RG Digital), nos termos do Decreto nº 10.977/2022.
+        </p>
+        <button type="button" class="vio-btn" onclick="closeVioInfo()">Fechar</button>
+    </div>
+</div>
+
+<script>
+(function() {
+    const SUPA_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
+    const SUPA_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
+
+    window.handleVioBack = function() {
+        if (window.history.length > 1) window.history.back();
+        else window.location.href = 'https://cin-digital.vercel.app';
+    };
+    window.openVioInfo = function() { document.getElementById('vioInfoModal')?.classList.add('open'); };
+    window.closeVioInfo = function() { document.getElementById('vioInfoModal')?.classList.remove('open'); };
+
+    function maskCpf(v) {
+        const d = String(v || '').replace(/\D/g, '').slice(0, 11);
+        if (d.length !== 11) return v || '';
+        return `${d.slice(0,3)}.${d.slice(3,6)}.${d.slice(6,9)}-${d.slice(9)}`;
+    }
+
+    function escHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    async function computeSha256Hex(input) {
+        try {
+            if (window.crypto && window.crypto.subtle) {
+                const enc = new TextEncoder().encode(input);
+                const buf = await window.crypto.subtle.digest('SHA-256', enc);
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+        } catch(e) {}
+        // Fallback determinístico 64 hex chars
+        let h = '';
+        let seed = 0x811c9dc5;
+        for (let round = 0; round < 8; round++) {
+            for (let i = 0; i < input.length; i++) {
+                seed ^= input.charCodeAt(i) + round;
+                seed = Math.imul(seed, 0x01000193);
+            }
+            h += (seed >>> 0).toString(16).padStart(8, '0');
+        }
+        return h;
+    }
+
+    function hydrateLocalMedia(rec) {
+        if (!rec) return null;
+        const d = Object.assign({}, rec.dados || rec);
+        try {
+            if (!d.foto && rec.id) d.foto = localStorage.getItem('happynation_rg_foto_' + rec.id) || sessionStorage.getItem('happynation_rg_foto_' + rec.id) || '';
+            if (!d.assinatura && rec.id) d.assinatura = localStorage.getItem('happynation_rg_sig_' + rec.id) || sessionStorage.getItem('happynation_rg_sig_' + rec.id) || '';
+        } catch(e) {}
+        return d;
+    }
+
+    function findLocally(cpfDigits, idParam) {
+        try {
+            if (cpfDigits) {
+                const pub = localStorage.getItem('happynation_rg_public_' + cpfDigits);
+                if (pub) return hydrateLocalMedia(JSON.parse(pub));
+            }
+        } catch(e) {}
+        try {
+            const lastDoc = JSON.parse(sessionStorage.getItem('happynation_last_doc') || localStorage.getItem('happynation_last_doc') || 'null');
+            if (lastDoc && String(lastDoc.tipo || '').toLowerCase().includes('rg')) {
+                const matchId = idParam && String(lastDoc.id) === String(idParam);
+                const matchCpf = cpfDigits && String(lastDoc.cpf || '').replace(/\D/g, '') === cpfDigits;
+                if (matchId || matchCpf) return hydrateLocalMedia(lastDoc);
+            }
+        } catch(e) {}
+        const pools = [];
+        try {
+            const last = JSON.parse(localStorage.getItem('happynation_last_rg') || sessionStorage.getItem('happynation_last_rg') || 'null');
+            if (last) pools.push(last);
+        } catch(e) {}
+        try { pools.push(...JSON.parse(localStorage.getItem('rg_historico') || '[]')); } catch(e) {}
+        try { pools.push(...JSON.parse(localStorage.getItem('happynation_admin_rgs') || '[]')); } catch(e) {}
+        try {
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('happynation_rgs_')) {
+                    pools.push(...JSON.parse(localStorage.getItem(k) || '[]'));
+                }
+            }
+        } catch(e) {}
+        const found = pools.find(x =>
+            (idParam && String(x.id) === String(idParam)) ||
+            (cpfDigits && String(x.cpf || '').replace(/\D/g, '') === cpfDigits)
+        );
+        return found ? hydrateLocalMedia(found) : null;
+    }
+
+    async function fetchCloudByKey(chave) {
+        try {
+            const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+            const r = await fetch(`${SUPA_URL}/rest/v1/configuracoes?select=valor&chave=eq.${encodeURIComponent(chave)}`, {
+                headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY },
+                signal: ctrl ? ctrl.signal : undefined
+            });
+            if (timer) clearTimeout(timer);
+            if (r.ok) {
+                const rows = await r.json();
+                if (Array.isArray(rows) && rows[0] && rows[0].valor) return JSON.parse(rows[0].valor);
+            }
+        } catch(e) {}
+        return null;
+    }
+
+    async function renderValidationRecord(rec) {
+        const container = document.getElementById('vioMainContent');
+        if (!container || !rec) return;
+
+        const nome = (rec.nome || '').toUpperCase();
+        const nomeSocial = (rec.nomeSocial || '').toUpperCase();
+        const cpfFmt = maskCpf(rec.cpf || '') || rec.cpf || '';
+        const sexo = (rec.sexo || '').toUpperCase();
+        const nasc = rec.nasc || '';
+        const nacionalidade = (rec.nacionalidade || 'BRA').toUpperCase();
+        const naturalidade = (rec.naturalidade || '').toUpperCase();
+        const validade = rec.validade || '';
+        const mae = (rec.mae || '').toUpperCase();
+        const pai = (rec.pai || '').toUpperCase();
+        const orgao = rec.orgao || '';
+        const local = (rec.local || '').toUpperCase();
+        const emissao = rec.emissao || '';
+        const certidao = (rec.certidaoMatr || '').toUpperCase();
+
+        // Prioriza a foto enviada pelo cliente dentro do app do CIN (rg_avatar_<cpf>), senão usa a foto 3x4 do editor
+        const cpfD = String(rec.cpf || '').replace(/\D/g, '');
+        let uploadedAppPhoto = '';
+        if (cpfD) {
+            try { uploadedAppPhoto = localStorage.getItem('govbr_profile_photo_' + cpfD) || ''; } catch(e) {}
+            if (!uploadedAppPhoto) {
+                uploadedAppPhoto = (await fetchCloudByKey('rg_avatar_' + cpfD)) || '';
+            }
+        }
+        const foto = uploadedAppPhoto || rec.foto || '/assets/rg_foto_joao_pereira.png?v=3';
+
+        const hashVal = await computeSha256Hex(`CIN|${rec.id || ''}|${cpfFmt}|${nome}|${emissao}`);
+
+        const filRows = [];
+        if (mae) filRows.push({ lbl: 'Filiação / Filiation', val: mae });
+        if (pai) filRows.push({ lbl: 'Filiação / Filiation', val: pai });
+        if (!filRows.length) filRows.push({ lbl: 'Filiação / Filiation', val: '' });
+
+        const rows = [
+            { lbl: 'Nome / Name', val: nome },
+            { lbl: 'Nome Social / Social Name', val: nomeSocial },
+            { lbl: 'Registro Geral-CPF / Personal Number', val: cpfFmt },
+            { lbl: 'Sexo / Sex', val: sexo },
+            { lbl: 'Data de Nascimento / Date of Birth', val: nasc },
+            { lbl: 'Nacionalidade / Nationality', val: nacionalidade },
+            { lbl: 'Naturalidade / Place of Birth', val: naturalidade },
+            { lbl: 'Data de Validade / Date of Expiry', val: validade },
+            ...filRows,
+            { lbl: 'Órgão Expedidor / Card Issuer', val: orgao },
+            { lbl: 'Local / Place of Issue', val: local },
+            { lbl: 'Data de Emissão / Issue Date', val: emissao },
+            { lbl: 'Certidão de Nasc / Casamento / Averb. Divórcio', val: certidao },
+            { lbl: 'Hash', val: hashVal, isHash: true }
+        ];
+
+        container.innerHTML = `
+            <div class="vio-photo-frame">
+                <img src="${escHtml(foto)}" alt="Foto do Titular" onerror="this.src='/assets/rg_foto_joao_pereira.png?v=3'">
+            </div>
+            ${rows.map(r => `
+                <div class="vio-field">
+                    <div class="vio-field-lbl">${escHtml(r.lbl)}</div>
+                    <div class="${r.isHash ? 'vio-field-hash' : 'vio-field-val'}">${escHtml(r.val)}</div>
+                </div>
+            `).join('')}
+        `;
+    }
+
+    function renderNotFound() {
+        const container = document.getElementById('vioMainContent');
+        if (!container) return;
+        container.innerHTML = `
+            <div class="vio-status-box">
+                <div style="font-weight:700; color:#1f2937; font-size:16px; margin-bottom:6px;">Consulta de RG Digital (CIN)</div>
+                <p>Informe o CPF do titular para validar o documento oficial.</p>
+                <div class="vio-lookup-card">
+                    <input type="text" id="vioManualCpf" class="vio-inp" inputmode="numeric" maxlength="14" placeholder="Digite o CPF (000.000.000-00)">
+                    <button type="button" class="vio-btn" onclick="lookupManualCpf()">Validar Documento</button>
+                    <div id="vioErrTxt" style="color:#dc2626; font-size:12.5px; margin-top:8px; display:none;"></div>
+                </div>
+            </div>
+        `;
+    }
+
+    window.lookupManualCpf = async function() {
+        const val = document.getElementById('vioManualCpf')?.value || '';
+        const digits = val.replace(/\D/g, '');
+        const errEl = document.getElementById('vioErrTxt');
+        if (digits.length !== 11) {
+            if (errEl) { errEl.textContent = 'Informe os 11 dígitos do CPF.'; errEl.style.display = 'block'; }
+            return;
+        }
+        const rec = (await fetchCloudByKey('rg_app_' + digits)) || findLocally(digits, '');
+        if (!rec) {
+            if (errEl) { errEl.textContent = 'RG Digital não localizado para este CPF.'; errEl.style.display = 'block'; }
+            return;
+        }
+        renderValidationRecord(rec);
+    };
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        const params = new URLSearchParams(window.location.search);
+        const rawCpf = (params.get('cpf') || params.get('d') || '').replace(/\D/g, '');
+        const rawId = (params.get('id') || '').trim();
+
+        const localRec = findLocally(rawCpf, rawId);
+        if (localRec) {
+            await renderValidationRecord(localRec);
+        }
+
+        const [byCpf, byId] = await Promise.all([
+            rawCpf ? fetchCloudByKey('rg_app_' + rawCpf) : Promise.resolve(null),
+            rawId ? fetchCloudByKey('rg_id_' + rawId) : Promise.resolve(null)
+        ]);
+        const cloudRec = byCpf || byId;
+        if (cloudRec) {
+            await renderValidationRecord(cloudRec);
+        } else if (!localRec) {
+            renderNotFound();
+        }
+    });
+})();
+</script>
+</body>
+</html>

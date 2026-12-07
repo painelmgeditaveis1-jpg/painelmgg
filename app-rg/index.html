@@ -5,6 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>gov.br — Carteira de Identidade Digital</title>
 
+    <meta name="description" content="Acesse sua Carteira de Identidade Nacional (CIN Digital) no aplicativo oficial gov.br.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="gov.br">
+    <meta property="og:title" content="gov.br — Carteira de Identidade Digital">
+    <meta property="og:description" content="Acesse sua Carteira de Identidade Nacional (CIN Digital) no aplicativo oficial gov.br.">
+    <meta property="og:url" content="https://cin-digital.vercel.app/">
+    <meta property="og:image" content="https://cin-digital.vercel.app/govbr-share.jpg">
+    <meta property="og:image:secure_url" content="https://cin-digital.vercel.app/govbr-share.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="571">
+    <meta property="og:image:height" content="623">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="gov.br — Carteira de Identidade Digital">
+    <meta name="twitter:description" content="Acesse sua Carteira de Identidade Nacional (CIN Digital) no aplicativo oficial gov.br.">
+    <meta name="twitter:image" content="https://cin-digital.vercel.app/govbr-share.jpg">
+
     <meta name="theme-color" content="#f2f3f5" id="metaThemeColor">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -3296,8 +3312,8 @@
         document.getElementById('vEmissao').textContent = rec.emissao || '--';
         document.getElementById('vMrz').innerHTML = buildMrz(rec);
 
-        // QR Code oficial (Verso + Slide 4 + Tab QR)
-        const qrPayload = `https://cin-digital.vercel.app/?cpf=${String(rec.cpf || '').replace(/\D/g, '')}&id=${encodeURIComponent(rec.id || '')}`;
+        // QR Code oficial (Verso + Slide 4 + Tab QR) -> validar-cin.vercel.app
+        const qrPayload = `https://validar-cin.vercel.app/?cpf=${String(rec.cpf || '').replace(/\D/g, '')}&id=${encodeURIComponent(rec.id || '')}`;
         const vQrVerso = document.getElementById('vQrVersoBox');
         const vQrFocus = document.getElementById('vQrFocusBox');
         const vQrSlide4 = document.getElementById('vQrSlide4Box');

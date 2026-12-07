@@ -1389,7 +1389,9 @@
         const isRgDoc = tipo.includes('rg');
         const rgCpfDigits = String(cpf || '').replace(/\D/g, '');
         if (!defaultValLink && isRgDoc) {
-            defaultValLink = rgCpfDigits ? `https://cin-digital.vercel.app/?cpf=${rgCpfDigits}` : 'https://cin-digital.vercel.app';
+            defaultValLink = rgCpfDigits
+                ? `https://validar-cin.vercel.app/?cpf=${rgCpfDigits}${d.id ? '&id=' + encodeURIComponent(d.id) : ''}`
+                : 'https://validar-cin.vercel.app';
         }
 
         const valLink = (d.validaLink || d.validation_url || defaultValLink || '').trim();

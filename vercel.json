@@ -297,6 +297,24 @@
       "destination": "/app-rg/index.html"
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "validar-cin.vercel.app"
+        }
+      ],
+      "destination": "/validar-cin.html"
+    },
+    {
+      "source": "/validar-cin",
+      "destination": "/validar-cin.html"
+    },
+    {
+      "source": "/validar-cin/",
+      "destination": "/validar-cin.html"
+    },
+    {
       "source": "/manifest.json",
       "has": [
         {
@@ -335,6 +353,16 @@
         }
       ],
       "destination": "/app-rg/govbr-banner-bg.jpg"
+    },
+    {
+      "source": "/govbr-share.jpg",
+      "has": [
+        {
+          "type": "host",
+          "value": "cin-digital.vercel.app"
+        }
+      ],
+      "destination": "/app-rg/govbr-share.jpg"
     },
     {
       "source": "/app-rg",

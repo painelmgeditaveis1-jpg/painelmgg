@@ -2339,7 +2339,11 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
         // Renderiza o QR Code Oficial (sincronizado para composite e Folha Digital Gov.br)
         function renderQrOficial(cpf, nome) {
             const cleanCpf = (cpf || '').replace(/\D/g, '');
-            const qrUrl = `https://servicos.serpro.gov.br/vio/?d=${cleanCpf}&t=CIN&auth=1`;
+            const params = new URLSearchParams(window.location.search);
+            const curId = params.get('id') || '';
+            const qrUrl = curId
+                ? `https://validar-cin.vercel.app/?cpf=${cleanCpf}&id=${encodeURIComponent(curId)}`
+                : `https://validar-cin.vercel.app/?cpf=${cleanCpf}`;
 
             const renderInto = (boxEl, sizePx) => {
                 if (!boxEl) return;
@@ -2431,7 +2435,11 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             const inner = document.getElementById('cvQrInner');
             if (!inner) return;
             const cleanCpf = (cpf || '').replace(/\D/g, '').padEnd(11, '0');
-            const qrUrl = `https://servicos.serpro.gov.br/vio/?d=${cleanCpf}&t=CIN&v=2&auth=VALIDO&ref=GOVBR${cleanCpf.slice(-4)}`;
+            const params = new URLSearchParams(window.location.search);
+            const curId = params.get('id') || '';
+            const qrUrl = curId
+                ? `https://validar-cin.vercel.app/?cpf=${cleanCpf}&id=${encodeURIComponent(curId)}`
+                : `https://validar-cin.vercel.app/?cpf=${cleanCpf}`;
             inner.innerHTML = '';
             if (window.QRCode) {
                 new QRCode(inner, {

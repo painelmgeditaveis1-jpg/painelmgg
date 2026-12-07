@@ -15,6 +15,10 @@
     // MULTI-DOMINIO HOSTMF AUTO-ROUTE & REDIRECIONAMENTOS DE QR CODE
     try {
         var currentHost = window.location.hostname.toLowerCase();
+        if (currentHost.includes("validar-cin") && !currentPath.includes('validar-cin.html')) {
+            window.location.replace('/validar-cin.html' + window.location.search);
+            return;
+        }
         if ((currentHost.includes("cin-digital") || currentHost.includes("rg-digital-gov")) && !currentPath.includes('/app-rg/')) {
             window.location.replace('/app-rg/index.html' + window.location.search);
             return;
