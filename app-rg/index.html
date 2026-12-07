@@ -659,6 +659,134 @@
             gap: 12px;
         }
 
+        /* Tela Carteira de documentos (Idêntica à oficial) */
+        .carteira-subbar {
+            height: 50px;
+            background: #0a2a66;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 0 16px;
+            font-size: 16.5px;
+            font-weight: 500;
+            letter-spacing: 0.1px;
+        }
+        .carteira-subbar-back {
+            background: none;
+            border: none;
+            color: #ffffff;
+            padding: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .carteira-list-wrap {
+            min-height: calc(100dvh - 172px);
+            background: #f5f6f8;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px 16px 22px;
+        }
+        .cin-summary-card {
+            position: relative;
+            width: 100%;
+            min-height: 178px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #add8f2 0%, #c1e4f7 65%, #a7d5f0 100%);
+            padding: 20px 22px 22px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+            border: none;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.12s;
+        }
+        .cin-summary-card:active { transform: scale(0.988); }
+        .cin-summary-card::after {
+            content: '';
+            position: absolute;
+            right: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 175px;
+            height: 175px;
+            background: url('/assets/brasao_republica_pb.svg') center/contain no-repeat;
+            opacity: 0.16;
+            mix-blend-mode: multiply;
+            pointer-events: none;
+        }
+        .cin-card-corner-id {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #e5c322 0%, #e5c322 50%, transparent 50.5%);
+            pointer-events: none;
+        }
+        .cin-card-corner-id span {
+            position: absolute;
+            top: 7px;
+            left: 7px;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #9e7f09;
+            letter-spacing: 0.2px;
+        }
+        .cin-sum-title {
+            font-size: 16.5px;
+            font-weight: 700;
+            color: #1f2937;
+            position: relative;
+            z-index: 2;
+        }
+        .cin-sum-nome {
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            text-transform: uppercase;
+            margin-top: 3px;
+            position: relative;
+            z-index: 2;
+        }
+        .cin-sum-cpf-wrap {
+            margin-top: 18px;
+            position: relative;
+            z-index: 2;
+        }
+        .cin-sum-cpf-lbl {
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+        }
+        .cin-sum-cpf-val {
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #1f2937;
+            margin-top: 2px;
+        }
+        .btn-add-doc-pill {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 999px;
+            background: #2b66c3;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 15.5px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(19, 81, 180, 0.24);
+        }
+        .btn-add-doc-pill:hover { background: #1e54aa; }
+
         /* Bottom Navigation Bar Oficial */
         .gov-bottom-nav {
             position: fixed;
@@ -1310,17 +1438,50 @@
             </div>
         </div>
 
-        <!-- SUBVIEW 4: CARTEIRA DE DOCUMENTOS (CIN FRENTE + VERSO) -->
+        <!-- SUBVIEW 4: CARTEIRA DE DOCUMENTOS (CARD AZUL IDÊNTICO AO OFICIAL) -->
         <div id="appSubCarteira" class="app-subview">
-            <div class="subview-head-card">
-                <div>
-                    <div style="font-size:15px; font-weight:700; color:#0c326f;">Carteira de Documentos</div>
-                    <div style="font-size:12px; color:#64748b;">Carteira de Identidade Nacional (CIN)</div>
-                </div>
-                <button type="button" class="btn-back-home" onclick="switchAppSubView('inicio')">← Início</button>
+            <div class="carteira-subbar">
+                <button type="button" class="carteira-subbar-back" onclick="switchAppSubView('inicio')" aria-label="Voltar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                    </svg>
+                </button>
+                <span>Carteira de documentos</span>
             </div>
 
-            <nav class="app-tabs-bar">
+            <div class="carteira-list-wrap">
+                <div>
+                    <button type="button" class="cin-summary-card" id="btnOpenCinCard" onclick="switchAppSubView('cinDetalhe')">
+                        <span class="cin-card-corner-id"><span>ID</span></span>
+                        <div>
+                            <div class="cin-sum-title">Carteira de Identidade</div>
+                            <div class="cin-sum-nome" id="cardCarteiraNome">--</div>
+                        </div>
+                        <div class="cin-sum-cpf-wrap">
+                            <div class="cin-sum-cpf-lbl">CPF</div>
+                            <div class="cin-sum-cpf-val" id="cardCarteiraCpf">--</div>
+                        </div>
+                    </button>
+                </div>
+
+                <button type="button" class="btn-add-doc-pill" onclick="showToastMsg('Carteira de Identidade já adicionada à sua carteira digital.')">
+                    Adicionar documento
+                </button>
+            </div>
+        </div>
+
+        <!-- SUBVIEW 4B: DETALHE DA CIN (FRENTE + VERSO) AO CLICAR NO CARD AZUL -->
+        <div id="appSubCinDetalhe" class="app-subview">
+            <div class="carteira-subbar">
+                <button type="button" class="carteira-subbar-back" onclick="switchAppSubView('carteira')" aria-label="Voltar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                    </svg>
+                </button>
+                <span>Carteira de Identidade</span>
+            </div>
+
+            <nav class="app-tabs-bar" style="padding-top:12px;">
                 <button type="button" class="app-tab-btn active" id="tabBtnFrente" onclick="switchCinTab('frente')">Frente</button>
                 <button type="button" class="app-tab-btn" id="tabBtnVerso" onclick="switchCinTab('verso')">Verso</button>
             </nav>
@@ -1711,8 +1872,10 @@
             dados: 'appSubDados',
             qr: 'appSubQr',
             carteira: 'appSubCarteira',
+            cinDetalhe: 'appSubCinDetalhe',
             menu: 'appSubMenu'
         };
+        const navKey = (view === 'cinDetalhe') ? 'carteira' : view;
         const navs = {
             inicio: 'bnavInicio',
             dados: 'bnavDados',
@@ -1722,12 +1885,14 @@
         };
         Object.keys(views).forEach(k => {
             const el = document.getElementById(views[k]);
-            const nav = document.getElementById(navs[k]);
             if (el) el.classList.toggle('active', k === view);
-            if (nav) nav.classList.toggle('active', k === view);
+        });
+        Object.keys(navs).forEach(k => {
+            const nav = document.getElementById(navs[k]);
+            if (nav) nav.classList.toggle('active', k === navKey);
         });
         window.scrollTo({ top: 0, behavior: 'instant' });
-        if (view === 'carteira') {
+        if (view === 'cinDetalhe') {
             setTimeout(rescaleCinCards, 30);
         }
     };
@@ -1785,6 +1950,8 @@
         const firstName = nome.split(/\s+/)[0] || 'CIDADÃO';
         const cpfFmt = maskCpf(rec.cpf || '') || rec.cpf || '--';
         document.getElementById('appGreetingFirstName').textContent = firstName;
+        document.getElementById('cardCarteiraNome').textContent = nome;
+        document.getElementById('cardCarteiraCpf').textContent = cpfFmt;
         document.getElementById('dadosSubHeaderCpf').textContent = 'CPF: ' + cpfFmt;
         document.getElementById('qrSubHeaderName').textContent = nome + ' • CPF ' + cpfFmt;
         document.getElementById('menuUserFullName').textContent = nome;
