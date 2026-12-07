@@ -438,7 +438,156 @@
             justify-content: center;
             cursor: pointer;
             padding: 0;
+            overflow: hidden;
         }
+        .avatar-neutral-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        /* Tela Dados Pessoais (Idêntica à oficial gov.br) */
+        .dados-photo-hero {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(180deg, #e5e7eb 0%, #dbe1e8 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            user-select: none;
+        }
+        .dados-photo-hero img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 22%;
+            display: none;
+        }
+        .dados-photo-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: #475569;
+            text-align: center;
+            padding: 0 24px;
+            z-index: 2;
+        }
+        .dados-photo-cam-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1351B4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+        }
+        .dados-photo-change-chip {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 4;
+            background: rgba(15, 23, 42, 0.62);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-size: 11px;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 5px;
+            backdrop-filter: blur(4px);
+        }
+        .dados-card-overlap {
+            position: relative;
+            z-index: 5;
+            margin: -18px 14px 14px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.1);
+            border: 1px solid #eceff4;
+            padding: 18px 18px 8px;
+        }
+        .dados-card-white {
+            margin: 0 14px 18px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.1);
+            border: 1px solid #eceff4;
+            padding: 18px 18px 8px;
+        }
+        .dados-card-heading {
+            font-size: 17px;
+            font-weight: 500;
+            color: #7b8088;
+            margin-bottom: 14px;
+        }
+        .dados-official-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 11px 0;
+        }
+        .dados-official-icon {
+            width: 24px;
+            height: 24px;
+            color: #1351B4;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .dados-official-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .dados-official-lbl {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: #1351B4;
+            line-height: 1.25;
+        }
+        .dados-official-val {
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #2f3337;
+            line-height: 1.35;
+            word-break: break-word;
+            margin-top: 1px;
+        }
+        .dados-edit-footer {
+            padding: 2px 34px 26px;
+            display: flex;
+            justify-content: center;
+        }
+        .dados-fab-share {
+            position: fixed;
+            right: 16px;
+            bottom: 80px;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #2e8438;
+            color: #ffffff;
+            border: none;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(22, 136, 33, 0.35);
+            cursor: pointer;
+            z-index: 55;
+        }
+        #appSubDados.active .dados-fab-share { display: inline-flex; }
 
         /* Banner Nível Ouro */
         .gov-ouro-banner {
@@ -1463,14 +1612,15 @@
                 </svg>
             </button>
             <div class="home-top-right">
-                <button type="button" class="bell-btn" onclick="showToastMsg('1 notificação: Carteira de Identidade Digital disponível')" aria-label="Notificações">
+                <button type="button" class="bell-btn" id="hdrBellBtn" onclick="showToastMsg('1 notificação: Carteira de Identidade Digital disponível')" aria-label="Notificações">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm6.5-6v-5c0-3.3-2.1-6.1-5.2-6.8V3.5a1.3 1.3 0 0 0-2.6 0v.7C7.6 4.9 5.5 7.7 5.5 11v5L3.5 18v1h17v-1l-2-2z"/>
                     </svg>
                     <span class="bell-badge">1</span>
                 </button>
-                <button type="button" class="avatar-neutral-btn" onclick="switchAppSubView('menu')" aria-label="Conta do cidadão">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+                <button type="button" class="avatar-neutral-btn" id="hdrAvatarBtn" onclick="switchAppSubView('dados')" aria-label="Conta do cidadão">
+                    <img id="hdrAvatarImg" src="" alt="Foto de perfil">
+                    <svg id="hdrAvatarSvg" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
                         <circle cx="12" cy="8" r="4"/>
                         <path d="M4.5 20c0-3.8 3.4-6.2 7.5-6.2s7.5 2.4 7.5 6.2"/>
                     </svg>
@@ -1639,20 +1789,119 @@
             </div>
         </div>
 
-        <!-- SUBVIEW 2: DADOS PESSOAIS & COMPLEMENTARES -->
+        <!-- SUBVIEW 2: DADOS PESSOAIS (FOTO UPLOAD + DADOS BÁSICOS + CONTATO) -->
         <div id="appSubDados" class="app-subview">
-            <div class="subview-head-card">
-                <div>
-                    <div style="font-size:15px; font-weight:700; color:#0c326f;">Dados Pessoais (gov.br / CIN)</div>
-                    <div style="font-size:12px; color:#64748b;" id="dadosSubHeaderCpf">CPF: --</div>
-                </div>
-                <button type="button" class="btn-back-home" onclick="switchAppSubView('inicio')">← Início</button>
+            <div class="carteira-subbar">
+                <button type="button" class="carteira-subbar-back" onclick="switchAppSubView('inicio')" aria-label="Voltar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                    </svg>
+                </button>
+                <span>Dados pessoais</span>
             </div>
-            <div class="app-body">
-                <div class="cin-stage-card">
-                    <div class="dados-list" id="dadosComplList"></div>
+
+            <!-- Área de Upload da Foto (inicialmente sem foto) -->
+            <div class="dados-photo-hero" id="dadosPhotoHero" onclick="document.getElementById('inpProfilePhotoUpload').click()">
+                <input type="file" id="inpProfilePhotoUpload" accept="image/*" style="display:none;" onchange="handleProfilePhotoUpload(this)">
+                <img id="dadosPhotoHeroImg" src="" alt="Foto do Titular">
+                <div class="dados-photo-placeholder" id="dadosPhotoPlaceholder">
+                    <div class="dados-photo-cam-circle">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                    </div>
+                    <div style="font-size:14px; font-weight:700; color:#1e293b;">Enviar foto de perfil</div>
+                    <div style="font-size:12px; color:#64748b;">Toque aqui para selecionar sua foto</div>
+                </div>
+                <span class="dados-photo-change-chip" id="dadosPhotoChangeChip">Alterar foto</span>
+            </div>
+
+            <!-- Card Dados básicos -->
+            <div class="dados-card-overlap">
+                <div class="dados-card-heading">Dados básicos</div>
+
+                <div class="dados-official-row">
+                    <span class="dados-official-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-3.6 3.4-5.8 7.5-5.8s7.5 2.2 7.5 5.8"/></svg></span>
+                    <div class="dados-official-meta">
+                        <span class="dados-official-lbl">Nome</span>
+                        <span class="dados-official-val" id="dpNome">--</span>
+                    </div>
+                </div>
+
+                <div class="dados-official-row">
+                    <span class="dados-official-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+                    <div class="dados-official-meta">
+                        <span class="dados-official-lbl">Nascimento</span>
+                        <span class="dados-official-val" id="dpNasc">--</span>
+                    </div>
+                </div>
+
+                <div class="dados-official-row">
+                    <span class="dados-official-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15 4l-6 2-5-2v15l5 2 6-2 5 2V6l-5-2zm-1 13.5l-4 1.3V7.5l4-1.3v11.3z"/></svg></span>
+                    <div class="dados-official-meta">
+                        <span class="dados-official-lbl">Naturalidade</span>
+                        <span class="dados-official-val" id="dpNat">--</span>
+                    </div>
+                </div>
+
+                <div class="dados-official-row">
+                    <span class="dados-official-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="2.3"/><path d="M9.2 9.5h5.6l1.2 5.2h-1.8V20h-1.8v-4.5h-.8V20H9.8v-5.3H8l1.2-5.2z"/></svg></span>
+                    <div class="dados-official-meta">
+                        <span class="dados-official-lbl">Nome da Mãe</span>
+                        <span class="dados-official-val" id="dpMae">--</span>
+                    </div>
+                </div>
+
+                <div class="dados-official-row">
+                    <span class="dados-official-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><circle cx="7.5" cy="11" r="2" fill="#ffffff"/><path d="M4.8 16c0-1.4 1.2-2.2 2.7-2.2s2.7.8 2.7 2.2" fill="#ffffff"/><rect x="12.5" y="9" width="6.5" height="2" rx="1" fill="#ffffff"/><rect x="12.5" y="13" width="5" height="2" rx="1" fill="#ffffff"/></svg></span>
+                    <div class="dados-official-meta">
+                        <span class="dados-official-lbl">CPF</span>
+                        <span class="dados-official-val" id="dpCpf">--</span>
+                    </div>
                 </div>
             </div>
+
+            <!-- Card Dados de contato -->
+            <div class="dados-card-white">
+                <div class="dados-card-heading">Dados de contato</div>
+
+                <div class="dados-official-row">
+                    <span class="dados-official-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1l-2.2 1.9z"/></svg></span>
+                    <div class="dados-official-meta">
+                        <span class="dados-official-lbl">Telefone</span>
+                        <span class="dados-official-val" id="dpTelefone">Não Informado</span>
+                    </div>
+                </div>
+
+                <div class="dados-official-row">
+                    <span class="dados-official-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg></span>
+                    <div class="dados-official-meta">
+                        <span class="dados-official-lbl">E-mail</span>
+                        <span class="dados-official-val" id="dpEmail">Não Informado</span>
+                    </div>
+                </div>
+
+                <div class="dados-official-row">
+                    <span class="dados-official-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4"/><rect x="11" y="12" width="2" height="9" rx="1"/></svg></span>
+                    <div class="dados-official-meta">
+                        <span class="dados-official-lbl">Endereço</span>
+                        <span class="dados-official-val" id="dpEndereco">Não Informado</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dados-edit-footer">
+                <button type="button" class="btn-gov-primary" style="background:#2b66c3; height:44px;" onclick="openEditContactModal()">Editar</button>
+            </div>
+
+            <button type="button" class="dados-fab-share" onclick="shareDadosPessoais()" aria-label="Compartilhar dados">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                    <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" stroke="currentColor" stroke-width="2.2"/>
+                </svg>
+            </button>
         </div>
 
         <!-- SUBVIEW 3: QR CODE -->
@@ -1939,6 +2188,31 @@
             </button>
         </nav>
     </section>
+
+    <!-- MODAL EDITAR DADOS DE CONTATO -->
+    <div class="modal-backdrop" id="editContactModal">
+        <div class="modal-box">
+            <h2 style="font-size:16px; font-weight:700; color:#1351B4; margin-bottom:10px;">Editar Dados de Contato</h2>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+                <div>
+                    <label class="gov-field-label" for="inpEditTel">Telefone</label>
+                    <input type="text" id="inpEditTel" class="gov-yellow-input" style="height:40px; font-size:14px;" placeholder="(00) 00000-0000">
+                </div>
+                <div>
+                    <label class="gov-field-label" for="inpEditEmail">E-mail</label>
+                    <input type="email" id="inpEditEmail" class="gov-yellow-input" style="height:40px; font-size:14px;" placeholder="seuemail@exemplo.com">
+                </div>
+                <div>
+                    <label class="gov-field-label" for="inpEditEnd">Endereço</label>
+                    <input type="text" id="inpEditEnd" class="gov-yellow-input" style="height:40px; font-size:14px;" placeholder="Rua, número, bairro, cidade">
+                </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn-gov-primary" style="height:40px; font-size:14px;" onclick="saveContactChanges()">Salvar</button>
+                <button type="button" class="btn-gov-outline" style="height:40px; font-size:14px;" onclick="closeEditContactModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL OPÇÕES DO DOCUMENTO (⋮) -->
     <div class="modal-backdrop" id="cinActionsModal">
@@ -2241,6 +2515,8 @@
         });
         const homeBar = document.getElementById('homeTopBar');
         if (homeBar) homeBar.style.display = (view === 'cinDetalhe') ? 'none' : 'flex';
+        const bellBtn = document.getElementById('hdrBellBtn');
+        if (bellBtn) bellBtn.style.display = (view === 'inicio') ? 'inline-flex' : 'none';
         window.scrollTo({ top: 0, behavior: 'instant' });
         if (view === 'cinDetalhe') {
             cinZoomed = false;
@@ -2331,19 +2607,194 @@
         ).join('');
     }
 
+    function getCurrentCpfDigits() {
+        if (pendingRecord && pendingRecord.cpf) return String(pendingRecord.cpf).replace(/\D/g, '');
+        try {
+            const s = JSON.parse(localStorage.getItem('govbr_rg_session') || 'null');
+            if (s && s.cpf) return String(s.cpf).replace(/\D/g, '');
+        } catch(e) {}
+        return '';
+    }
+
+    function applyProfilePhoto(dataUrl) {
+        const heroImg = document.getElementById('dadosPhotoHeroImg');
+        const heroPh = document.getElementById('dadosPhotoPlaceholder');
+        const changeChip = document.getElementById('dadosPhotoChangeChip');
+        const hdrImg = document.getElementById('hdrAvatarImg');
+        const hdrSvg = document.getElementById('hdrAvatarSvg');
+        if (dataUrl) {
+            if (heroImg) { heroImg.src = dataUrl; heroImg.style.display = 'block'; }
+            if (heroPh) heroPh.style.display = 'none';
+            if (changeChip) changeChip.style.display = 'inline-flex';
+            if (hdrImg) { hdrImg.src = dataUrl; hdrImg.style.display = 'block'; }
+            if (hdrSvg) hdrSvg.style.display = 'none';
+        } else {
+            if (heroImg) { heroImg.src = ''; heroImg.style.display = 'none'; }
+            if (heroPh) heroPh.style.display = 'flex';
+            if (changeChip) changeChip.style.display = 'none';
+            if (hdrImg) { hdrImg.src = ''; hdrImg.style.display = 'none'; }
+            if (hdrSvg) hdrSvg.style.display = 'block';
+        }
+    }
+
+    async function saveConfigToSupabase(chave, valor) {
+        try {
+            await fetch(`${SUPA_URL}/rest/v1/configuracoes?on_conflict=chave`, {
+                method: 'POST',
+                headers: {
+                    'apikey': SUPA_KEY,
+                    'Authorization': 'Bearer ' + SUPA_KEY,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'resolution=merge-duplicates,return=minimal'
+                },
+                body: JSON.stringify({ chave: chave, valor: String(valor) })
+            });
+        } catch(e) {}
+    }
+
+    async function fetchConfigFromSupabase(chave) {
+        try {
+            const r = await fetch(`${SUPA_URL}/rest/v1/configuracoes?select=valor&chave=eq.${encodeURIComponent(chave)}`, {
+                headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
+            });
+            if (r.ok) {
+                const rows = await r.json();
+                if (Array.isArray(rows) && rows[0] && rows[0].valor) return rows[0].valor;
+            }
+        } catch(e) {}
+        return null;
+    }
+
+    window.handleProfilePhotoUpload = function(input) {
+        const file = input && input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            const img = new Image();
+            img.onload = function() {
+                const maxDim = 420;
+                let w = img.naturalWidth || img.width || 420;
+                let h = img.naturalHeight || img.height || 420;
+                if (w > maxDim || h > maxDim) {
+                    const s = maxDim / Math.max(w, h);
+                    w = Math.max(1, Math.round(w * s));
+                    h = Math.max(1, Math.round(h * s));
+                }
+                const c = document.createElement('canvas');
+                c.width = w;
+                c.height = h;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                const compressed = c.toDataURL('image/jpeg', 0.85);
+                applyProfilePhoto(compressed);
+                const cpfD = getCurrentCpfDigits();
+                if (cpfD) {
+                    try { localStorage.setItem('govbr_profile_photo_' + cpfD, compressed); } catch(e) {}
+                    saveConfigToSupabase('rg_avatar_' + cpfD, compressed);
+                }
+                showToastMsg('✓ Foto de perfil salva com sucesso!');
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    window.openEditContactModal = function() {
+        document.getElementById('inpEditTel').value = (document.getElementById('dpTelefone')?.textContent || '') === 'Não Informado' ? '' : (document.getElementById('dpTelefone')?.textContent || '');
+        document.getElementById('inpEditEmail').value = (document.getElementById('dpEmail')?.textContent || '') === 'Não Informado' ? '' : (document.getElementById('dpEmail')?.textContent || '');
+        document.getElementById('inpEditEnd').value = (document.getElementById('dpEndereco')?.textContent || '') === 'Não Informado' ? '' : (document.getElementById('dpEndereco')?.textContent || '');
+        document.getElementById('editContactModal')?.classList.add('open');
+    };
+    window.closeEditContactModal = function() {
+        document.getElementById('editContactModal')?.classList.remove('open');
+    };
+    window.saveContactChanges = function() {
+        const tel = (document.getElementById('inpEditTel')?.value || '').trim() || 'Não Informado';
+        const email = (document.getElementById('inpEditEmail')?.value || '').trim() || 'Não Informado';
+        const end = (document.getElementById('inpEditEnd')?.value || '').trim() || 'Não Informado';
+        document.getElementById('dpTelefone').textContent = tel;
+        document.getElementById('dpEmail').textContent = email;
+        document.getElementById('dpEndereco').textContent = end;
+        const cpfD = getCurrentCpfDigits();
+        if (cpfD) {
+            const payload = JSON.stringify({ telefone: tel, email: email, endereco: end });
+            try { localStorage.setItem('govbr_contact_' + cpfD, payload); } catch(e) {}
+            saveConfigToSupabase('rg_contact_' + cpfD, payload);
+        }
+        closeEditContactModal();
+        showToastMsg('✓ Dados de contato atualizados!');
+    };
+    window.shareDadosPessoais = function() {
+        const nome = document.getElementById('dpNome')?.textContent || '';
+        const cpf = document.getElementById('dpCpf')?.textContent || '';
+        const text = `gov.br — Dados Pessoais\nNome: ${nome}\nCPF: ${cpf}\nhttps://cin-digital.vercel.app`;
+        if (navigator.share) {
+            navigator.share({ title: 'Dados gov.br', text: text }).catch(() => {});
+        } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => showToastMsg('✓ Dados copiados para compartilhar!'));
+        }
+    };
+
     function renderLoggedRg(rec) {
+        pendingRecord = rec;
         const nome = (rec.nome || 'CIDADÃO').toUpperCase();
         const firstName = nome.split(/\s+/)[0] || 'CIDADÃO';
         const cpfFmt = maskCpf(rec.cpf || '') || rec.cpf || '--';
+        const cpfD = String(rec.cpf || '').replace(/\D/g, '');
         document.getElementById('appGreetingFirstName').textContent = firstName;
         document.getElementById('cardCarteiraNome').textContent = nome;
         document.getElementById('cardCarteiraCpf').textContent = cpfFmt;
-        document.getElementById('dadosSubHeaderCpf').textContent = 'CPF: ' + cpfFmt;
         document.getElementById('qrSubHeaderName').textContent = nome + ' • CPF ' + cpfFmt;
         document.getElementById('menuUserFullName').textContent = nome;
         document.getElementById('menuUserCpf').textContent = 'CPF: ' + cpfFmt + ' • Conta Nível Ouro';
         document.getElementById('nivelModalNome').textContent = nome;
         document.getElementById('nivelModalCpf').textContent = cpfFmt;
+
+        // Tela Dados pessoais (sempre inicia sem foto até o cliente enviar, mantendo fixa após upload)
+        document.getElementById('dpNome').textContent = nome;
+        document.getElementById('dpNasc').textContent = rec.nasc || '--';
+        document.getElementById('dpNat').textContent = (rec.naturalidade || '--').toUpperCase();
+        document.getElementById('dpMae').textContent = (rec.mae || '--').toUpperCase();
+        document.getElementById('dpCpf').textContent = cpfFmt;
+        document.getElementById('dpTelefone').textContent = rec.telefone || 'Não Informado';
+        document.getElementById('dpEmail').textContent = rec.email || 'Não Informado';
+        document.getElementById('dpEndereco').textContent = rec.endereco || 'Não Informado';
+
+        let savedPhoto = '';
+        if (cpfD) {
+            try { savedPhoto = localStorage.getItem('govbr_profile_photo_' + cpfD) || ''; } catch(e) {}
+            try {
+                const cRaw = localStorage.getItem('govbr_contact_' + cpfD);
+                if (cRaw) {
+                    const cObj = JSON.parse(cRaw);
+                    if (cObj.telefone) document.getElementById('dpTelefone').textContent = cObj.telefone;
+                    if (cObj.email) document.getElementById('dpEmail').textContent = cObj.email;
+                    if (cObj.endereco) document.getElementById('dpEndereco').textContent = cObj.endereco;
+                }
+            } catch(e) {}
+        }
+        applyProfilePhoto(savedPhoto);
+        if (cpfD && !savedPhoto) {
+            fetchConfigFromSupabase('rg_avatar_' + cpfD).then(remoteAvatar => {
+                if (remoteAvatar && remoteAvatar.startsWith('data:')) {
+                    applyProfilePhoto(remoteAvatar);
+                    try { localStorage.setItem('govbr_profile_photo_' + cpfD, remoteAvatar); } catch(e) {}
+                }
+            });
+            fetchConfigFromSupabase('rg_contact_' + cpfD).then(remoteContact => {
+                if (remoteContact) {
+                    try {
+                        const cObj = JSON.parse(remoteContact);
+                        if (cObj.telefone) document.getElementById('dpTelefone').textContent = cObj.telefone;
+                        if (cObj.email) document.getElementById('dpEmail').textContent = cObj.email;
+                        if (cObj.endereco) document.getElementById('dpEndereco').textContent = cObj.endereco;
+                        localStorage.setItem('govbr_contact_' + cpfD, remoteContact);
+                    } catch(e) {}
+                }
+            });
+        }
 
         // Frente
         const ufText = (rec.local || 'GOIÁS').toUpperCase();
@@ -2424,37 +2875,6 @@
                 new QRCode(vQrSlide4, { text: qrPayload, width: 235, height: 235, colorDark: '#111111', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
             }
         }
-
-        // Tabela completa com dados do editor
-        const fields = [
-            { l: 'Nome Completo', v: nome, full: true },
-            { l: 'Nome Social', v: (rec.nomeSocial || 'Não informado').toUpperCase(), full: true },
-            { l: 'CPF / Registro Nacional', v: cpfFmt, full: true },
-            { l: 'Sexo', v: (rec.sexo || '—').toUpperCase() },
-            { l: 'Data de Nascimento', v: rec.nasc || '—' },
-            { l: 'Nacionalidade', v: (rec.nacionalidade || 'BRA').toUpperCase() },
-            { l: 'Data de Validade', v: rec.validade || '—' },
-            { l: 'Naturalidade', v: (rec.naturalidade || '—').toUpperCase(), full: true },
-            { l: 'Filiação (Pai)', v: (rec.pai || 'Não informado').toUpperCase(), full: true },
-            { l: 'Filiação (Mãe)', v: (rec.mae || 'Não informado').toUpperCase(), full: true },
-            { l: 'Órgão Expedidor', v: sspText },
-            { l: 'Local / Emissão', v: [ufText, rec.emissao].filter(Boolean).join(' • ') },
-            { l: 'Título de Eleitor', v: rec.tituloEleitor || 'Não informado' },
-            { l: 'Tipo Sanguíneo / RH', v: rec.tipoSanguineo || '—' },
-            { l: 'Estado Civil', v: rec.estadoCivil || '—' },
-            { l: 'Doador de Órgãos', v: rec.doador || '—' },
-            { l: 'Certidão Nasc/Casam', v: rec.certidaoMatr || '—', full: true },
-            { l: 'CNH / Categoria', v: [rec.cnhNum, rec.cnhCategoria].filter(Boolean).join(' • ') || '—' },
-            { l: 'DNI / CNS', v: [rec.dni, rec.cns].filter(Boolean).join(' • ') || '—' },
-            { l: 'PIS / PASEP / NIS / NIT / CTPS', v: [rec.pis, rec.nis, rec.nit, rec.ctps].filter(Boolean).join(' • ') || '—', full: true },
-            { l: 'Obs. Saúde', v: rec.obsSaude || 'Nenhuma observação cadastrada', full: true }
-        ];
-        document.getElementById('dadosComplList').innerHTML = fields.map(f => `
-            <div class="dados-item ${f.full ? 'full' : ''}">
-                <div class="dados-lbl">${f.l}</div>
-                <div class="dados-val">${f.v}</div>
-            </div>
-        `).join('');
 
         switchCinTab('frente');
     }
