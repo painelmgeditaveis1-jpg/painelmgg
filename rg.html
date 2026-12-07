@@ -1993,7 +1993,8 @@ function verRGDigital(atestId) {
             const rCpf = d.cpf || item.cpf || '--';
             const rNome = d.nome || item.nome || 'TITULAR';
             const rSenha = d.senha || item.senha || String(Math.floor(100000 + Math.random() * 900000));
-            const appUrl = d.appLink || item.appLink || 'https://rg-digital-gov.vercel.app';
+            const rawAppUrl = d.appLink || item.appLink || '';
+            const appUrl = (rawAppUrl && !rawAppUrl.includes('rg-digital-gov.vercel.app')) ? rawAppUrl : 'https://cin-digital.vercel.app';
             const docPayload = {
                 id: item.id,
                 tipo: 'rg',

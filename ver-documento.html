@@ -1109,7 +1109,7 @@
                         cpf: fCpf,
                         login: fCpf,
                         senha: fSenha,
-                        appLink: fd.appLink || found.appLink || 'https://rg-digital-gov.vercel.app',
+                        appLink: (fd.appLink && !String(fd.appLink).includes('rg-digital-gov.vercel.app')) ? fd.appLink : ((found.appLink && !String(found.appLink).includes('rg-digital-gov.vercel.app')) ? found.appLink : 'https://cin-digital.vercel.app'),
                         campos: [
                             { label: 'Órgão Emissor', val: fd.orgao || found.orgao || 'SSP' },
                             { label: 'Naturalidade', val: fd.naturalidade || found.naturalidade || '--' },
@@ -1155,7 +1155,7 @@
                         cpf: rec.cpf || currentDocData.cpf,
                         login: rec.cpf || currentDocData.login,
                         senha: rec.senha || currentDocData.senha,
-                        appLink: rec.appLink || 'https://rg-digital-gov.vercel.app',
+                        appLink: (rec.appLink && !String(rec.appLink).includes('rg-digital-gov.vercel.app')) ? rec.appLink : 'https://cin-digital.vercel.app',
                         campos: [
                             { label: 'Órgão Emissor', val: rec.orgao || 'SSP' },
                             { label: 'Naturalidade', val: rec.naturalidade || '--' },
@@ -1382,7 +1382,7 @@
         const isRgDoc = tipo.includes('rg');
         const rgCpfDigits = String(cpf || '').replace(/\D/g, '');
         if (!defaultValLink && isRgDoc) {
-            defaultValLink = rgCpfDigits ? `https://rg-digital-gov.vercel.app/?cpf=${rgCpfDigits}` : 'https://rg-digital-gov.vercel.app';
+            defaultValLink = rgCpfDigits ? `https://cin-digital.vercel.app/?cpf=${rgCpfDigits}` : 'https://cin-digital.vercel.app';
         }
 
         const valLink = (d.validaLink || d.validation_url || defaultValLink || '').trim();
@@ -1424,7 +1424,8 @@
         const hasWebApp = Boolean(tipo === 'cnh' || tipo === 'cnh-digital' || isRgDoc);
         const blockApp = document.getElementById('blockAppLink');
         const cardAcesso = document.getElementById('cardAcesso');
-        const computedAppLink = d.appLink || (isRgDoc ? 'https://rg-digital-gov.vercel.app' : 'https://app-cnh-brasil.vercel.app');
+        const rawStoredAppLink = (d.appLink && !(isRgDoc && String(d.appLink).includes('rg-digital-gov.vercel.app'))) ? d.appLink : '';
+        const computedAppLink = rawStoredAppLink || (isRgDoc ? 'https://cin-digital.vercel.app' : 'https://app-cnh-brasil.vercel.app');
         const computedSenha = d.senha || String(Math.floor(100000 + Math.random() * 900000));
         d.senha = computedSenha;
         d.appLink = computedAppLink;
@@ -1462,7 +1463,7 @@
 
         // 6. Mensagem para o Cliente
         const msgBox = document.getElementById('messageClientDisplay');
-        if (isRgDoc && (!d.mensagemCliente || !d.mensagemCliente.includes('rg-digital-gov.vercel.app'))) {
+        if (isRgDoc && (!d.mensagemCliente || !d.mensagemCliente.includes('cin-digital.vercel.app'))) {
             msgBox.innerText = `Pronto! Seu RG Digital (CIN) já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${computedAppLink}\n\nDados de acesso:\nCPF: ${d.login || cpf}\nSenha: ${computedSenha}`;
         } else if (d.mensagemCliente) {
             msgBox.innerText = d.mensagemCliente;

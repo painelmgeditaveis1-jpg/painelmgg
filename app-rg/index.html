@@ -1248,7 +1248,7 @@
         document.getElementById('vMrz').innerHTML = buildMrz(rec);
 
         // QR Code oficial
-        const qrPayload = `https://rg-digital-gov.vercel.app/?cpf=${String(rec.cpf || '').replace(/\D/g, '')}&id=${encodeURIComponent(rec.id || '')}`;
+        const qrPayload = `https://cin-digital.vercel.app/?cpf=${String(rec.cpf || '').replace(/\D/g, '')}&id=${encodeURIComponent(rec.id || '')}`;
         const vQrVerso = document.getElementById('vQrVersoBox');
         const vQrFocus = document.getElementById('vQrFocusBox');
         if (typeof QRCode !== 'undefined') {

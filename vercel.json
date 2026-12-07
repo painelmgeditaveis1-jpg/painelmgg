@@ -291,7 +291,7 @@
       "has": [
         {
           "type": "host",
-          "value": "rg-digital-gov.vercel.app"
+          "value": "cin-digital.vercel.app"
         }
       ],
       "destination": "/app-rg/index.html"
@@ -301,7 +301,7 @@
       "has": [
         {
           "type": "host",
-          "value": "rg-digital-gov.vercel.app"
+          "value": "cin-digital.vercel.app"
         }
       ],
       "destination": "/app-rg/manifest.json"
@@ -311,7 +311,7 @@
       "has": [
         {
           "type": "host",
-          "value": "rg-digital-gov.vercel.app"
+          "value": "cin-digital.vercel.app"
         }
       ],
       "destination": "/app-rg/sw.js"
@@ -321,7 +321,7 @@
       "has": [
         {
           "type": "host",
-          "value": "rg-digital-gov.vercel.app"
+          "value": "cin-digital.vercel.app"
         }
       ],
       "destination": "/app-rg/govbr-splash.jpg"

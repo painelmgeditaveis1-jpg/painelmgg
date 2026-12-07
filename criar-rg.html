@@ -2869,7 +2869,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                     existingRec = prevList.find(x => String(x.id) === String(rgId) || (cpfDigits && String(x.cpf || '').replace(/\D/g, '') === cpfDigits)) || null;
                 } catch(ePrev) {}
                 const rgSenha = (existingRec && existingRec.senha) ? String(existingRec.senha) : String(Math.floor(100000 + Math.random() * 900000));
-                const appLink = 'https://rg-digital-gov.vercel.app';
+                const appLink = 'https://cin-digital.vercel.app';
 
                 const fullDados = {
                     id: rgId,
@@ -2950,7 +2950,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                 if (cpfDigits) {
                     try { localStorage.setItem('happynation_rg_public_' + cpfDigits, JSON.stringify(record)); } catch(ePub) {}
                 }
-                // Sincroniza registro completo comprimido para acesso remoto via rg-digital-gov.vercel.app
+                // Sincroniza registro completo comprimido para acesso remoto via cin-digital.vercel.app
                 syncRgRecordToCloud(record);
                 return record;
             } catch(e) {
@@ -3028,7 +3028,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                 const rNome = (rec && rec.nome) ? rec.nome : (document.getElementById('inpNome')?.value || 'TITULAR');
                 const rCpf = (rec && rec.cpf) ? rec.cpf : (document.getElementById('inpCpf')?.value || '--');
                 const rSenha = (rec && rec.senha) ? rec.senha : String(Math.floor(100000 + Math.random() * 900000));
-                const appUrl = (rec && rec.appLink) ? rec.appLink : 'https://rg-digital-gov.vercel.app';
+                const appUrl = (rec && rec.appLink && !String(rec.appLink).includes('rg-digital-gov.vercel.app')) ? rec.appLink : 'https://cin-digital.vercel.app';
                 const docPayload = {
                     id: rId,
                     tipo: 'rg',
