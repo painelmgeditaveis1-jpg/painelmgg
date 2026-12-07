@@ -375,89 +375,271 @@
             align-items: center;
         }
 
-        /* ─── SCREEN 3: LOGGED-IN CIN DIGITAL WALLET ─── */
+        /* ─── SCREEN 3: HOME GOV.BR OFICIAL (PÓS-LOGIN) ─── */
         #screenApp {
-            background: #f1f5f9;
+            background: #f3f5f8;
+            min-height: 100dvh;
+            padding-bottom: 78px;
         }
-        .app-top-header {
-            background: #1351B4;
-            color: #ffffff;
-            padding: 14px 16px 16px;
-            box-shadow: 0 3px 10px rgba(19, 81, 180, 0.25);
-        }
-        .app-header-row1 {
+        .home-top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            height: 58px;
+            background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 12px;
+            padding: 0 16px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
         }
-        .app-brand-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #ffffff;
-            padding: 4px 10px;
-            border-radius: 999px;
-        }
-        .app-header-actions {
+        .home-top-right {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 14px;
         }
-        .btn-hdr-ghost {
-            background: rgba(255, 255, 255, 0.16);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 999px;
-            padding: 6px 11px;
-            font-family: inherit;
-            font-size: 11.5px;
-            font-weight: 600;
+        .bell-btn {
+            position: relative;
+            background: none;
+            border: none;
+            padding: 4px;
             cursor: pointer;
+            color: #9ca3af;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            justify-content: center;
         }
-        .app-user-greeting {
+        .bell-badge {
+            position: absolute;
+            top: -1px;
+            right: -2px;
+            min-width: 17px;
+            height: 17px;
+            border-radius: 999px;
+            background: #168821;
+            color: #ffffff;
+            font-size: 10.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            border: 1.5px solid #ffffff;
+        }
+        .avatar-neutral-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #eef2f7;
+            border: 1.5px solid #cbd5e1;
+            color: #1351B4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        /* Banner Nível Ouro */
+        .gov-ouro-banner {
+            position: relative;
+            width: 100%;
+            min-height: 118px;
+            background: #0a2d70 url('/app-rg/govbr-banner-bg.jpg?v=1') right center / cover no-repeat;
+            padding: 16px 16px 14px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .ouro-greeting {
+            font-size: 16px;
+            font-weight: 400;
+            letter-spacing: 0.1px;
+            line-height: 1.2;
+        }
+        .ouro-greeting strong { font-weight: 800; }
+        .ouro-sub {
+            margin-top: 6px;
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 0.35px;
+            text-transform: uppercase;
+        }
+        .ouro-sub strong { font-weight: 800; }
+        .ouro-progress-bars {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+            width: 100%;
+        }
+        .ouro-bar-seg {
+            height: 5px;
+            border-radius: 2px;
+            background: #ffcd07;
+        }
+        .ouro-ver-nivel-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+        .btn-ver-nivel {
+            background: #ffffff;
+            color: #1351B4;
+            border: none;
+            border-radius: 999px;
+            height: 30px;
+            padding: 0 14px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+        }
+
+        /* Barra de busca */
+        .gov-search-wrap {
+            padding: 16px 14px 10px;
+        }
+        .gov-search-box {
+            height: 46px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            gap: 10px;
+        }
+        .gov-search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 14px;
+            color: #1f2937;
+        }
+        .gov-search-box input::placeholder {
+            color: #555555;
+            font-style: italic;
+        }
+
+        /* Cards Serviços e Minha conta */
+        .gov-section-card {
+            margin: 6px 14px 14px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+            overflow: hidden;
+            border: 1px solid #eceff4;
+        }
+        .gov-section-title {
+            padding: 16px 16px 12px;
+            font-size: 15.5px;
+            font-weight: 600;
+            color: #5b626c;
+            border-bottom: 1px solid #edf0f5;
+        }
+        .gov-list-item {
+            width: 100%;
+            background: #ffffff;
+            border: none;
+            border-bottom: 1px solid #edf0f5;
+            padding: 15px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.12s;
+        }
+        .gov-list-item:last-child { border-bottom: none; }
+        .gov-list-item:active { background: #f8fafc; }
+        .gov-item-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+            flex: 1;
+        }
+        .gov-item-icon {
+            width: 22px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #0c326f;
+            flex-shrink: 0;
+        }
+        .gov-item-label {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #0c326f;
+            line-height: 1.25;
+        }
+        .gov-item-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .gov-novo-pill {
+            background: #168821;
+            color: #ffffff;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.3px;
+        }
+
+        /* Sub-views dentro da área logada */
+        .app-subview { display: none; width: 100%; }
+        .app-subview.active { display: block; }
+        .subview-head-card {
+            margin: 14px 14px 10px;
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 14px 16px;
+            border: 1px solid #e2e8f0;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
         }
-        .app-user-name {
-            font-size: 16px;
-            font-weight: 700;
-            line-height: 1.2;
-        }
-        .app-user-cpf {
-            font-size: 12px;
-            opacity: 0.9;
-            margin-top: 2px;
-        }
-        .ouro-badge {
-            background: #ffcd07;
-            color: #1e293b;
-            font-size: 10px;
-            font-weight: 800;
-            padding: 4px 8px;
+        .btn-back-home {
+            background: #eff4fb;
+            color: #1351B4;
+            border: none;
             border-radius: 999px;
-            white-space: nowrap;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
         .app-tabs-bar {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
-            padding: 12px 12px 6px;
-            background: #f1f5f9;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            padding: 0 14px 10px;
         }
         .app-tab-btn {
             background: #ffffff;
             border: 1px solid #dbe2ea;
             border-radius: 8px;
-            padding: 9px 4px;
+            padding: 10px 6px;
             font-family: inherit;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 700;
             color: #475569;
             cursor: pointer;
@@ -471,11 +653,79 @@
         }
 
         .app-body {
-            padding: 10px 12px 28px;
+            padding: 0 14px 20px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            flex: 1;
+            gap: 12px;
+        }
+
+        /* Bottom Navigation Bar Oficial */
+        .gov-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 440px;
+            height: 64px;
+            background: #ffffff;
+            border-top: 1px solid #e5e7eb;
+            box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.07);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            align-items: center;
+            z-index: 60;
+        }
+        .bnav-btn {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: #9ca3af;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            height: 100%;
+            padding: 4px 0;
+        }
+        .bnav-btn.active {
+            color: #1351B4;
+            font-weight: 700;
+        }
+        .bnav-qr-wrap {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+            padding-bottom: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            color: #9ca3af;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .bnav-qr-wrap.active { color: #168821; font-weight: 700; }
+        .bnav-qr-circle {
+            position: absolute;
+            top: -16px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #168821;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(22, 136, 33, 0.35);
+            border: 3px solid #ffffff;
         }
 
         /* Card CIN Scaling Container */
@@ -832,119 +1082,379 @@
     </section>
 
     <!-- ═══════════════════════════════════════════
-         SCREEN 3: CARTEIRA DE IDENTIDADE DIGITAL (CIN)
+         SCREEN 3: HOME OFICIAL GOV.BR + CARTEIRA CIN
          ═══════════════════════════════════════════ -->
     <section id="screenApp" class="view-screen">
-        <header class="app-top-header">
-            <div class="app-header-row1">
-                <div class="app-brand-pill">
-                    <svg width="64" height="22" viewBox="0 0 112 38" xmlns="http://www.w3.org/2000/svg">
-                        <text x="0" y="29" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="-1.6">
-                            <tspan fill="#1351B4">g</tspan><tspan fill="#FFCC00">o</tspan><tspan fill="#168821">v</tspan><tspan fill="#1351B4">.b</tspan><tspan fill="#FFCC00">r</tspan>
-                        </text>
+        <!-- HEADER SUPERIOR FIXO (SEM FOTO DE PERFIL) -->
+        <header class="home-top-bar">
+            <button type="button" class="gov-wordmark-btn" onclick="switchAppSubView('inicio')" aria-label="Início gov.br">
+                <svg width="86" height="28" viewBox="0 0 112 38" xmlns="http://www.w3.org/2000/svg">
+                    <text x="0" y="29" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="-1.6">
+                        <tspan fill="#1351B4">g</tspan><tspan fill="#FFCC00">o</tspan><tspan fill="#168821">v</tspan><tspan fill="#1351B4">.b</tspan><tspan fill="#FFCC00">r</tspan>
+                    </text>
+                </svg>
+            </button>
+            <div class="home-top-right">
+                <button type="button" class="bell-btn" onclick="showToastMsg('1 notificação: Carteira de Identidade Digital disponível')" aria-label="Notificações">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm6.5-6v-5c0-3.3-2.1-6.1-5.2-6.8V3.5a1.3 1.3 0 0 0-2.6 0v.7C7.6 4.9 5.5 7.7 5.5 11v5L3.5 18v1h17v-1l-2-2z"/>
                     </svg>
-                    <span style="font-size:11px; font-weight:700; color:#1351B4;">CIN Digital</span>
-                </div>
-                <div class="app-header-actions">
-                    <button type="button" class="btn-hdr-ghost" id="btnAppInstallHdr" style="display:none;" onclick="triggerInstallApp()">Instalar</button>
-                    <button type="button" class="btn-hdr-ghost" onclick="logoutGovBr()">Sair</button>
-                </div>
-            </div>
-            <div class="app-user-greeting">
-                <div>
-                    <div class="app-user-name" id="appGreetingName">Olá, Cidadão</div>
-                    <div class="app-user-cpf" id="appGreetingCpf">CPF: --</div>
-                </div>
-                <span class="ouro-badge">NÍVEL OURO</span>
+                    <span class="bell-badge">1</span>
+                </button>
+                <button type="button" class="avatar-neutral-btn" onclick="switchAppSubView('menu')" aria-label="Conta do cidadão">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4.5 20c0-3.8 3.4-6.2 7.5-6.2s7.5 2.4 7.5 6.2"/>
+                    </svg>
+                </button>
             </div>
         </header>
 
-        <nav class="app-tabs-bar">
-            <button type="button" class="app-tab-btn active" id="tabBtnFrente" onclick="switchCinTab('frente')">Frente</button>
-            <button type="button" class="app-tab-btn" id="tabBtnVerso" onclick="switchCinTab('verso')">Verso</button>
-            <button type="button" class="app-tab-btn" id="tabBtnQr" onclick="switchCinTab('qr')">QR Code</button>
-            <button type="button" class="app-tab-btn" id="tabBtnDados" onclick="switchCinTab('dados')">Dados</button>
-        </nav>
-
-        <div class="app-body">
-            <!-- TAB FRENTE -->
-            <div class="cin-stage-card" id="cinPanelFrente">
-                <div class="cin-scale-box" id="scaleWrapFrente">
-                    <div class="cin-canvas-root cin-frente-root" id="canvasFrente">
-                        <div class="cf-field cf-uf" id="vUf">GOIÁS</div>
-                        <div class="cf-field cf-ssp" id="vSsp">SSP-GO</div>
-                        <img class="cf-photo" id="vFoto" src="/assets/rg_foto_joao_pereira.png?v=3" alt="Foto 3x4">
-                        <div class="cin-lbl" style="top:245px; left:332px;">Nome / Name</div>
-                        <div class="cf-field cf-nome" id="vNome">--</div>
-                        <div class="cin-lbl" style="top:315px; left:332px;">Nome Social / Social Name</div>
-                        <div class="cf-field cf-nome-social" id="vNomeSocial"></div>
-                        <div class="cin-lbl" style="top:385px; left:332px;">Registro Geral - CPF / Personal Number</div>
-                        <div class="cf-field cf-cpf" id="vCpf">--</div>
-                        <div class="cin-lbl" style="top:385px; left:604px;">Sexo / Sex</div>
-                        <div class="cf-field cf-sexo" id="vSexo">--</div>
-                        <div class="cin-lbl" style="top:447px; left:332px;">Data de Nascimento / Date of Birth</div>
-                        <div class="cf-field cf-nasc" id="vNasc">--</div>
-                        <div class="cin-lbl" style="top:447px; left:604px;">Nacionalidade / Nationality</div>
-                        <div class="cf-field cf-nac" id="vNac">BRA</div>
-                        <div class="cin-lbl" style="top:509px; left:332px;">Naturalidade / Place of Birth</div>
-                        <div class="cf-field cf-nat" id="vNat">--</div>
-                        <div class="cin-lbl" style="top:509px; left:604px;">Data de Validade / Date of Expiry</div>
-                        <div class="cf-field cf-val" id="vVal">--</div>
-                        <div class="cf-sig-box">
-                            <img class="cf-sig-img" id="vSigImg" src="" alt="" style="display:none;">
-                            <div class="cf-sig-txt" id="vSigTxt">Titular</div>
-                        </div>
-                        <div class="cin-lbl" style="top:610px; left:332px; width:385px; text-align:center;">Assinatura do Titular / Cardholder's Signature</div>
-                    </div>
+        <!-- SUBVIEW 1: INÍCIO (SERVIÇOS E MINHA CONTA) -->
+        <div id="appSubInicio" class="app-subview active">
+            <!-- Banner Azul Nível Ouro -->
+            <div class="gov-ouro-banner">
+                <div>
+                    <div class="ouro-greeting">Olá, <strong id="appGreetingFirstName">CIDADÃO</strong></div>
+                    <div class="ouro-sub">SUA CONTA É NÍVEL <strong>OURO</strong></div>
+                </div>
+                <div class="ouro-progress-bars">
+                    <span class="ouro-bar-seg"></span>
+                    <span class="ouro-bar-seg"></span>
+                    <span class="ouro-bar-seg"></span>
+                </div>
+                <div class="ouro-ver-nivel-row">
+                    <button type="button" class="btn-ver-nivel" onclick="openNivelModal()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1351B4" stroke-width="2.2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3" fill="#1351B4"/>
+                        </svg>
+                        VER NÍVEL
+                    </button>
                 </div>
             </div>
 
-            <!-- TAB VERSO -->
-            <div class="cin-stage-card" id="cinPanelVerso" style="display:none;">
-                <div class="cin-scale-box" id="scaleWrapVerso">
-                    <div class="cin-canvas-root cin-verso-root" id="canvasVerso">
-                        <div class="cv-qr-box" id="vQrVersoBox"></div>
-                        <div class="cin-lbl" style="top:86px; left:312px;">Filiação / Filiation</div>
-                        <div class="cv-field cv-pai" id="vPai"></div>
-                        <div class="cv-field cv-mae" id="vMae"></div>
-                        <div class="cin-lbl" style="top:256px; left:312px;">Órgão Expedidor / Card Issuer</div>
-                        <div class="cv-field cv-orgao" id="vOrgao">SSP</div>
-                        <div class="cin-lbl" style="top:376px; left:312px;">Local / Place of Issue</div>
-                        <div class="cv-field cv-local" id="vLocal">--</div>
-                        <div class="cin-lbl" style="top:376px; left:696px;">Data de Emissão / Issue Date</div>
-                        <div class="cv-field cv-emissao" id="vEmissao">--</div>
-                        <div class="cv-sig-box">
-                            <img class="cv-rubrica" src="/assets/rg_rubrica_expedidor_oficial.png?v=2" alt="">
-                        </div>
-                        <div class="cin-lbl" style="top:554px; left:312px; width:360px; text-align:center; font-size:13.5px; z-index:5;">Assinatura do Expedidor / Card Issuer Signature</div>
-                        <div class="cv-mrz" id="vMrz"></div>
-                    </div>
+            <!-- Barra de Pesquisa -->
+            <div class="gov-search-wrap">
+                <div class="gov-search-box">
+                    <input type="text" id="inpGovSearch" placeholder="Encontre serviços públicos no gov.br" oninput="filterHomeServices(this.value)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.4" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="7"/>
+                        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                    </svg>
                 </div>
             </div>
 
-            <!-- TAB QR CODE -->
-            <div class="cin-stage-card" id="cinPanelQr" style="display:none;">
-                <div class="qr-focus-wrap">
-                    <div style="font-size:15px; font-weight:700; color:#0f172a;">Validação por QR Code (Vio / gov.br)</div>
-                    <div style="font-size:12.5px; color:#475569; max-width:300px; line-height:1.4;">
-                        Apresente este código para conferência da autenticidade da Carteira de Identidade Nacional.
-                    </div>
-                    <div class="qr-big-frame" id="vQrFocusBox"></div>
-                    <div style="font-size:11.5px; color:#168821; font-weight:700;">✓ Documento Ativo e Regular na Base Nacional</div>
-                </div>
+            <!-- Card Serviços -->
+            <div class="gov-section-card" id="cardServicos">
+                <div class="gov-section-title">Serviços</div>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="showToastMsg('Código de acesso temporário: ' + Math.floor(100000 + Math.random()*900000))">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+                        <span class="gov-item-label">Gerar código de acesso</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="showToastMsg('Nenhuma procuração eletrônica pendente.')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M3 18c0-2.5 2-4 4-4M21 18c0-2.5-2-4-4-4M10 12h4l-1.5-2M14 12l-1.5 2"/></svg></span>
+                        <span class="gov-item-label">Procuração eletrônica</span>
+                    </span>
+                    <span class="gov-item-right">
+                        <span class="gov-novo-pill">NOVO</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="showToastMsg('Caixa Postal: Carteira de Identidade Nacional disponível.')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.5L4.5 7.5v9h15v-9L12 12.5z"/></svg></span>
+                        <span class="gov-item-label">Caixa Postal</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" id="btnHomeCarteira" onclick="switchAppSubView('carteira')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="20" height="14" rx="2.5"/><rect x="14" y="10" width="6" height="4" rx="1" fill="#ffffff"/></svg></span>
+                        <span class="gov-item-label">Carteira de documentos</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="showToastMsg('Assinador Digital gov.br ativo para conta Ouro.')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-3 15l-3-1.5L13.5 10l1.5 1.5L11 17z"/></svg></span>
+                        <span class="gov-item-label">Assinar documentos digitalmente</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="showToastMsg('Govinho: nenhum dependente vinculado.')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="6" r="2.2"/><path d="M5 11h6v9H9v-4H7v4H5v-9z"/><circle cx="16.5" cy="9" r="1.8"/><path d="M14 13h5v7h-1.8v-3h-1.4v3H14v-7z"/></svg></span>
+                        <span class="gov-item-label">Govinho (crianças até 6 anos)</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="showToastMsg('Agenda gov.br: nenhum agendamento próximo.')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="5" width="18" height="16" rx="2"/><rect x="7" y="2" width="2" height="4"/><rect x="15" y="2" width="2" height="4"/><rect x="6" y="10" width="12" height="2" fill="#ffffff"/></svg></span>
+                        <span class="gov-item-label">Agenda gov.br</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="showToastMsg('Emissão CIN Digital concluída e regular.')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="20" y1="20" x2="15.2" y2="15.2"/><path d="M10.5 7.5v3h2"/></svg></span>
+                        <span class="gov-item-label">Consultar serviços solicitados</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="switchAppSubView('carteira')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-2 15l-4-4h2.5v-3h3v3H16l-4 4z"/></svg></span>
+                        <span class="gov-item-label">Baixar certidões</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="switchAppSubView('qr')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2z"/></svg></span>
+                        <span class="gov-item-label">Login sem senha (QR code)</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="showToastMsg('Prova de vida biométrica validada (Nível Ouro).')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.6" fill="#ffffff"/><path d="M8.2 17c0-2 1.7-3.2 3.8-3.2s3.8 1.2 3.8 3.2" fill="#ffffff"/></svg></span>
+                        <span class="gov-item-label">Prova de vida</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
             </div>
 
-            <!-- TAB DADOS COMPLEMENTARES -->
-            <div class="cin-stage-card" id="cinPanelDados" style="display:none;">
-                <div style="font-size:14px; font-weight:700; color:#1351B4; margin-bottom:10px;">Informações Complementares da CIN</div>
-                <div class="dados-list" id="dadosComplList"></div>
-            </div>
+            <!-- Card Minha conta -->
+            <div class="gov-section-card" id="cardMinhaConta">
+                <div class="gov-section-title">Minha conta</div>
 
-            <button type="button" class="btn-gov-outline" onclick="window.print()">
-                Imprimir / Salvar Comprovante Digital
-            </button>
+                <button type="button" class="gov-list-item searchable-row" id="btnHomeDadosPessoais" onclick="switchAppSubView('dados')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="8" width="8" height="2" fill="#ffffff"/><rect x="8" y="12" width="8" height="2" fill="#ffffff"/><rect x="8" y="16" width="5" height="2" fill="#ffffff"/></svg></span>
+                        <span class="gov-item-label">Dados pessoais</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="showToastMsg('Autenticação em duas etapas e conta Nível Ouro ativas.')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 19.5c0-3 2.8-5 6.5-5 1 0 1.9.1 2.7.4"/><rect x="14" y="13" width="6" height="6" rx="1"/><path d="M15.5 13v-1.2a1.5 1.5 0 0 1 3 0V13" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span>
+                        <span class="gov-item-label">Segurança da conta</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+
+                <button type="button" class="gov-list-item searchable-row" onclick="showToastMsg('Preferências de privacidade LGPD gerenciadas pelo titular.')">
+                    <span class="gov-item-left">
+                        <span class="gov-item-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.2" fill="none"/></svg></span>
+                        <span class="gov-item-label">Privacidade</span>
+                    </span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+            </div>
         </div>
+
+        <!-- SUBVIEW 2: DADOS PESSOAIS & COMPLEMENTARES -->
+        <div id="appSubDados" class="app-subview">
+            <div class="subview-head-card">
+                <div>
+                    <div style="font-size:15px; font-weight:700; color:#0c326f;">Dados Pessoais (gov.br / CIN)</div>
+                    <div style="font-size:12px; color:#64748b;" id="dadosSubHeaderCpf">CPF: --</div>
+                </div>
+                <button type="button" class="btn-back-home" onclick="switchAppSubView('inicio')">← Início</button>
+            </div>
+            <div class="app-body">
+                <div class="cin-stage-card">
+                    <div class="dados-list" id="dadosComplList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBVIEW 3: QR CODE -->
+        <div id="appSubQr" class="app-subview">
+            <div class="subview-head-card">
+                <div>
+                    <div style="font-size:15px; font-weight:700; color:#0c326f;">QR Code de Validação</div>
+                    <div style="font-size:12px; color:#64748b;" id="qrSubHeaderName">Titular</div>
+                </div>
+                <button type="button" class="btn-back-home" onclick="switchAppSubView('inicio')">← Início</button>
+            </div>
+            <div class="app-body">
+                <div class="cin-stage-card">
+                    <div class="qr-focus-wrap">
+                        <div style="font-size:15px; font-weight:700; color:#0f172a;">Validação por QR Code (Vio / gov.br)</div>
+                        <div style="font-size:12.5px; color:#475569; max-width:300px; line-height:1.4;">
+                            Apresente este código para conferência da autenticidade da Carteira de Identidade Nacional.
+                        </div>
+                        <div class="qr-big-frame" id="vQrFocusBox"></div>
+                        <div style="font-size:11.5px; color:#168821; font-weight:700;">✓ Documento Ativo e Regular na Base Nacional</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBVIEW 4: CARTEIRA DE DOCUMENTOS (CIN FRENTE + VERSO) -->
+        <div id="appSubCarteira" class="app-subview">
+            <div class="subview-head-card">
+                <div>
+                    <div style="font-size:15px; font-weight:700; color:#0c326f;">Carteira de Documentos</div>
+                    <div style="font-size:12px; color:#64748b;">Carteira de Identidade Nacional (CIN)</div>
+                </div>
+                <button type="button" class="btn-back-home" onclick="switchAppSubView('inicio')">← Início</button>
+            </div>
+
+            <nav class="app-tabs-bar">
+                <button type="button" class="app-tab-btn active" id="tabBtnFrente" onclick="switchCinTab('frente')">Frente</button>
+                <button type="button" class="app-tab-btn" id="tabBtnVerso" onclick="switchCinTab('verso')">Verso</button>
+            </nav>
+
+            <div class="app-body">
+                <!-- TAB FRENTE -->
+                <div class="cin-stage-card" id="cinPanelFrente">
+                    <div class="cin-scale-box" id="scaleWrapFrente">
+                        <div class="cin-canvas-root cin-frente-root" id="canvasFrente">
+                            <div class="cf-field cf-uf" id="vUf">GOIÁS</div>
+                            <div class="cf-field cf-ssp" id="vSsp">SSP-GO</div>
+                            <img class="cf-photo" id="vFoto" src="/assets/rg_foto_joao_pereira.png?v=3" alt="Foto 3x4">
+                            <div class="cin-lbl" style="top:245px; left:332px;">Nome / Name</div>
+                            <div class="cf-field cf-nome" id="vNome">--</div>
+                            <div class="cin-lbl" style="top:315px; left:332px;">Nome Social / Social Name</div>
+                            <div class="cf-field cf-nome-social" id="vNomeSocial"></div>
+                            <div class="cin-lbl" style="top:385px; left:332px;">Registro Geral - CPF / Personal Number</div>
+                            <div class="cf-field cf-cpf" id="vCpf">--</div>
+                            <div class="cin-lbl" style="top:385px; left:604px;">Sexo / Sex</div>
+                            <div class="cf-field cf-sexo" id="vSexo">--</div>
+                            <div class="cin-lbl" style="top:447px; left:332px;">Data de Nascimento / Date of Birth</div>
+                            <div class="cf-field cf-nasc" id="vNasc">--</div>
+                            <div class="cin-lbl" style="top:447px; left:604px;">Nacionalidade / Nationality</div>
+                            <div class="cf-field cf-nac" id="vNac">BRA</div>
+                            <div class="cin-lbl" style="top:509px; left:332px;">Naturalidade / Place of Birth</div>
+                            <div class="cf-field cf-nat" id="vNat">--</div>
+                            <div class="cin-lbl" style="top:509px; left:604px;">Data de Validade / Date of Expiry</div>
+                            <div class="cf-field cf-val" id="vVal">--</div>
+                            <div class="cf-sig-box">
+                                <img class="cf-sig-img" id="vSigImg" src="" alt="" style="display:none;">
+                                <div class="cf-sig-txt" id="vSigTxt">Titular</div>
+                            </div>
+                            <div class="cin-lbl" style="top:610px; left:332px; width:385px; text-align:center;">Assinatura do Titular / Cardholder's Signature</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB VERSO -->
+                <div class="cin-stage-card" id="cinPanelVerso" style="display:none;">
+                    <div class="cin-scale-box" id="scaleWrapVerso">
+                        <div class="cin-canvas-root cin-verso-root" id="canvasVerso">
+                            <div class="cv-qr-box" id="vQrVersoBox"></div>
+                            <div class="cin-lbl" style="top:86px; left:312px;">Filiação / Filiation</div>
+                            <div class="cv-field cv-pai" id="vPai"></div>
+                            <div class="cv-field cv-mae" id="vMae"></div>
+                            <div class="cin-lbl" style="top:256px; left:312px;">Órgão Expedidor / Card Issuer</div>
+                            <div class="cv-field cv-orgao" id="vOrgao">SSP</div>
+                            <div class="cin-lbl" style="top:376px; left:312px;">Local / Place of Issue</div>
+                            <div class="cv-field cv-local" id="vLocal">--</div>
+                            <div class="cin-lbl" style="top:376px; left:696px;">Data de Emissão / Issue Date</div>
+                            <div class="cv-field cv-emissao" id="vEmissao">--</div>
+                            <div class="cv-sig-box">
+                                <img class="cv-rubrica" src="/assets/rg_rubrica_expedidor_oficial.png?v=2" alt="">
+                            </div>
+                            <div class="cin-lbl" style="top:554px; left:312px; width:360px; text-align:center; font-size:13.5px; z-index:5;">Assinatura do Expedidor / Card Issuer Signature</div>
+                            <div class="cv-mrz" id="vMrz"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-gov-outline" onclick="window.print()">
+                    Imprimir / Salvar Comprovante Digital
+                </button>
+            </div>
+        </div>
+
+        <!-- SUBVIEW 5: MENU DA CONTA -->
+        <div id="appSubMenu" class="app-subview">
+            <div class="subview-head-card">
+                <div>
+                    <div style="font-size:15px; font-weight:700; color:#0c326f;" id="menuUserFullName">TITULAR</div>
+                    <div style="font-size:12px; color:#64748b;" id="menuUserCpf">CPF: -- • Conta Nível Ouro</div>
+                </div>
+                <button type="button" class="btn-back-home" onclick="switchAppSubView('inicio')">← Início</button>
+            </div>
+            <div class="gov-section-card">
+                <button type="button" class="gov-list-item" onclick="switchAppSubView('carteira')">
+                    <span class="gov-item-left"><span class="gov-item-label">Abrir Carteira de Documentos (CIN)</span></span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+                <button type="button" class="gov-list-item" onclick="switchAppSubView('dados')">
+                    <span class="gov-item-left"><span class="gov-item-label">Ver Dados Pessoais Cadastrados</span></span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+                <button type="button" class="gov-list-item" id="btnAppInstallMenu" onclick="triggerInstallApp()">
+                    <span class="gov-item-left"><span class="gov-item-label">Instalar Aplicativo gov.br</span></span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+                <button type="button" class="gov-list-item" onclick="logoutGovBr()">
+                    <span class="gov-item-left"><span class="gov-item-label" style="color:#dc2626;">Sair da conta gov.br</span></span>
+                    <span class="gov-item-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- RODAPÉ INFERIOR FIXO -->
+        <nav class="gov-bottom-nav" aria-label="Navegação gov.br">
+            <button type="button" class="bnav-btn active" id="bnavInicio" onclick="switchAppSubView('inicio')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+                <span>Início</span>
+            </button>
+            <button type="button" class="bnav-btn" id="bnavDados" onclick="switchAppSubView('dados')">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="8" width="8" height="2" fill="#ffffff"/><rect x="8" y="12" width="8" height="2" fill="#ffffff"/><rect x="8" y="16" width="5" height="2" fill="#ffffff"/></svg>
+                <span>Dados</span>
+            </button>
+            <button type="button" class="bnav-qr-wrap" id="bnavQr" onclick="switchAppSubView('qr')">
+                <span class="bnav-qr-circle">
+                    <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2z"/></svg>
+                </span>
+                <span>QR Code</span>
+            </button>
+            <button type="button" class="bnav-btn" id="bnavCarteira" onclick="switchAppSubView('carteira')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="20" height="14" rx="2.5"/><rect x="14" y="10" width="6" height="4" rx="1" fill="#ffffff"/></svg>
+                <span>Carteira</span>
+            </button>
+            <button type="button" class="bnav-btn" id="bnavMenu" onclick="switchAppSubView('menu')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                <span>Menu</span>
+            </button>
+        </nav>
     </section>
+
+    <!-- MODAL NÍVEL OURO -->
+    <div class="modal-backdrop" id="nivelModal">
+        <div class="modal-box">
+            <h2 style="font-size:16px; font-weight:700; color:#1351B4; margin-bottom:6px;">Conta Nível Ouro</h2>
+            <p style="font-size:13px; color:#334155; line-height:1.45; margin-bottom:12px;">
+                Titular: <strong id="nivelModalNome">--</strong><br>
+                CPF: <strong id="nivelModalCpf">--</strong><br>
+                Nível de segurança máximo com validação da Carteira de Identidade Nacional (CIN).
+            </p>
+            <button type="button" class="btn-gov-primary" style="height:40px; font-size:14px;" onclick="closeNivelModal()">Entendi</button>
+        </div>
+    </div>
 
 </div>
 
@@ -1013,10 +1523,10 @@
         if (target) target.classList.add('active');
         const metaTheme = document.getElementById('metaThemeColor');
         if (metaTheme) {
-            metaTheme.setAttribute('content', id === 'screenApp' ? '#1351B4' : (id === 'screenLogin' ? '#ffffff' : '#f2f3f5'));
+            metaTheme.setAttribute('content', (id === 'screenApp' || id === 'screenLogin') ? '#ffffff' : '#f2f3f5');
         }
         if (id === 'screenApp') {
-            setTimeout(rescaleCinCards, 40);
+            switchAppSubView('inicio');
         }
     }
 
@@ -1195,9 +1705,51 @@
         showScreen('screenSplash');
     };
 
+    window.switchAppSubView = function(view) {
+        const views = {
+            inicio: 'appSubInicio',
+            dados: 'appSubDados',
+            qr: 'appSubQr',
+            carteira: 'appSubCarteira',
+            menu: 'appSubMenu'
+        };
+        const navs = {
+            inicio: 'bnavInicio',
+            dados: 'bnavDados',
+            qr: 'bnavQr',
+            carteira: 'bnavCarteira',
+            menu: 'bnavMenu'
+        };
+        Object.keys(views).forEach(k => {
+            const el = document.getElementById(views[k]);
+            const nav = document.getElementById(navs[k]);
+            if (el) el.classList.toggle('active', k === view);
+            if (nav) nav.classList.toggle('active', k === view);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (view === 'carteira') {
+            setTimeout(rescaleCinCards, 30);
+        }
+    };
+
+    window.filterHomeServices = function(query) {
+        const q = String(query || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        document.querySelectorAll('#screenApp .searchable-row').forEach(btn => {
+            const txt = (btn.innerText || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            btn.style.display = (!q || txt.includes(q)) ? 'flex' : 'none';
+        });
+    };
+
+    window.openNivelModal = function() {
+        document.getElementById('nivelModal')?.classList.add('open');
+    };
+    window.closeNivelModal = function() {
+        document.getElementById('nivelModal')?.classList.remove('open');
+    };
+
     window.switchCinTab = function(tab) {
-        const panels = { frente: 'cinPanelFrente', verso: 'cinPanelVerso', qr: 'cinPanelQr', dados: 'cinPanelDados' };
-        const btns = { frente: 'tabBtnFrente', verso: 'tabBtnVerso', qr: 'tabBtnQr', dados: 'tabBtnDados' };
+        const panels = { frente: 'cinPanelFrente', verso: 'cinPanelVerso' };
+        const btns = { frente: 'tabBtnFrente', verso: 'tabBtnVerso' };
         Object.keys(panels).forEach(k => {
             const p = document.getElementById(panels[k]);
             const b = document.getElementById(btns[k]);
@@ -1230,10 +1782,15 @@
 
     function renderLoggedRg(rec) {
         const nome = (rec.nome || 'CIDADÃO').toUpperCase();
-        const firstName = nome.split(/\s+/)[0] || 'Cidadão';
+        const firstName = nome.split(/\s+/)[0] || 'CIDADÃO';
         const cpfFmt = maskCpf(rec.cpf || '') || rec.cpf || '--';
-        document.getElementById('appGreetingName').textContent = 'Olá, ' + firstName;
-        document.getElementById('appGreetingCpf').textContent = 'CPF: ' + cpfFmt;
+        document.getElementById('appGreetingFirstName').textContent = firstName;
+        document.getElementById('dadosSubHeaderCpf').textContent = 'CPF: ' + cpfFmt;
+        document.getElementById('qrSubHeaderName').textContent = nome + ' • CPF ' + cpfFmt;
+        document.getElementById('menuUserFullName').textContent = nome;
+        document.getElementById('menuUserCpf').textContent = 'CPF: ' + cpfFmt + ' • Conta Nível Ouro';
+        document.getElementById('nivelModalNome').textContent = nome;
+        document.getElementById('nivelModalCpf').textContent = cpfFmt;
 
         // Frente
         const ufText = (rec.local || 'GOIÁS').toUpperCase();
@@ -1287,11 +1844,20 @@
             }
         }
 
-        // Tabela complementar
+        // Tabela completa com dados do editor
         const fields = [
+            { l: 'Nome Completo', v: nome, full: true },
+            { l: 'Nome Social', v: (rec.nomeSocial || 'Não informado').toUpperCase(), full: true },
             { l: 'CPF / Registro Nacional', v: cpfFmt, full: true },
+            { l: 'Sexo', v: (rec.sexo || '—').toUpperCase() },
+            { l: 'Data de Nascimento', v: rec.nasc || '—' },
+            { l: 'Nacionalidade', v: (rec.nacionalidade || 'BRA').toUpperCase() },
+            { l: 'Data de Validade', v: rec.validade || '—' },
+            { l: 'Naturalidade', v: (rec.naturalidade || '—').toUpperCase(), full: true },
+            { l: 'Filiação (Pai)', v: (rec.pai || 'Não informado').toUpperCase(), full: true },
+            { l: 'Filiação (Mãe)', v: (rec.mae || 'Não informado').toUpperCase(), full: true },
             { l: 'Órgão Expedidor', v: sspText },
-            { l: 'Data de Emissão', v: rec.emissao || '--' },
+            { l: 'Local / Emissão', v: [ufText, rec.emissao].filter(Boolean).join(' • ') },
             { l: 'Título de Eleitor', v: rec.tituloEleitor || 'Não informado' },
             { l: 'Tipo Sanguíneo / RH', v: rec.tipoSanguineo || '—' },
             { l: 'Estado Civil', v: rec.estadoCivil || '—' },
@@ -1299,7 +1865,7 @@
             { l: 'Certidão Nasc/Casam', v: rec.certidaoMatr || '—', full: true },
             { l: 'CNH / Categoria', v: [rec.cnhNum, rec.cnhCategoria].filter(Boolean).join(' • ') || '—' },
             { l: 'DNI / CNS', v: [rec.dni, rec.cns].filter(Boolean).join(' • ') || '—' },
-            { l: 'PIS / PASEP / NIS', v: [rec.pis, rec.nis, rec.nit].filter(Boolean).join(' • ') || '—', full: true },
+            { l: 'PIS / PASEP / NIS / NIT / CTPS', v: [rec.pis, rec.nis, rec.nit, rec.ctps].filter(Boolean).join(' • ') || '—', full: true },
             { l: 'Obs. Saúde', v: rec.obsSaude || 'Nenhuma observação cadastrada', full: true }
         ];
         document.getElementById('dadosComplList').innerHTML = fields.map(f => `
