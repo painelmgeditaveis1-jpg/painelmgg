@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>gov.br — Carteira de Identidade Digital</title>
 
-    <meta name="theme-color" content="#1351B4">
+    <meta name="theme-color" content="#f2f3f5" id="metaThemeColor">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -54,33 +54,51 @@
 
         /* ─── SCREEN 1: SPLASH GOV.BR (3.9.0) ─── */
         #screenSplash {
-            justify-content: space-between;
+            justify-content: flex-start;
             background: #ffffff;
             position: relative;
             overflow: hidden;
+            height: 100dvh;
+            min-height: 100dvh;
         }
         .splash-top-media {
             width: 100%;
             position: relative;
             background: #ffffff;
-            flex-shrink: 0;
+            flex: 1 1 auto;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            overflow: hidden;
         }
         .splash-hero-img {
             width: 100%;
-            height: auto;
-            max-height: 57dvh;
+            height: 100%;
+            max-height: 100%;
             object-fit: cover;
             object-position: center bottom;
             display: block;
             user-select: none;
             -webkit-user-drag: none;
         }
+        .splash-top-media::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 58px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, #ffffff 100%);
+            pointer-events: none;
+        }
         .splash-cta-area {
-            padding: 18px 28px 10px;
+            padding: 8px 8.1% 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
+            flex-shrink: 0;
+            background: #ffffff;
         }
         .btn-gov-primary {
             width: 100%;
@@ -90,15 +108,15 @@
             background: #1351B4;
             color: #ffffff;
             font-family: inherit;
-            font-size: 16px;
-            font-weight: 500;
+            font-size: 15.5px;
+            font-weight: 400;
             letter-spacing: 0.1px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 5px;
-            box-shadow: 0 4px 12px rgba(19, 81, 180, 0.25);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
             transition: background 0.15s, transform 0.1s;
         }
         .btn-gov-primary:hover { background: #0d3f91; }
@@ -106,24 +124,25 @@
         .btn-gov-primary strong { font-weight: 700; }
 
         .splash-hint {
-            margin-top: 10px;
-            font-size: 12.5px;
-            color: #555555;
-            line-height: 1.4;
+            margin-top: 9px;
+            font-size: 12px;
+            color: #777777;
+            line-height: 1.35;
         }
-        .splash-hint strong { color: #333333; font-weight: 700; }
+        .splash-hint strong { color: #555555; font-weight: 700; }
 
         .btn-ler-qr {
-            margin-top: 34px;
+            margin-top: clamp(28px, 5.8dvh, 58px);
+            margin-bottom: clamp(12px, 2.5dvh, 26px);
             background: transparent;
             border: none;
             color: #1351B4;
             font-family: inherit;
-            font-size: 15px;
-            font-weight: 700;
+            font-size: 14.5px;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
-            gap: 9px;
+            gap: 8px;
             padding: 8px 14px;
             border-radius: 8px;
             cursor: pointer;
@@ -131,12 +150,14 @@
         .btn-ler-qr:hover { background: rgba(19, 81, 180, 0.06); }
 
         .splash-footer-ver {
-            padding: 10px 20px 18px;
+            padding: 0 18px 14px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-end;
             font-size: 13px;
-            color: #4b5563;
+            color: #333333;
+            flex-shrink: 0;
+            background: #ffffff;
         }
         .splash-install-link {
             color: #1351B4;
@@ -653,7 +674,7 @@
          ═══════════════════════════════════════════ -->
     <section id="screenSplash" class="view-screen active">
         <div class="splash-top-media">
-            <img src="/app-rg/govbr-splash.jpg?v=1" alt="gov.br" class="splash-hero-img">
+            <img src="/app-rg/govbr-splash.jpg?v=2" alt="gov.br" class="splash-hero-img">
         </div>
 
         <div class="splash-cta-area">
@@ -990,6 +1011,10 @@
         document.querySelectorAll('.view-screen').forEach(el => el.classList.remove('active'));
         const target = document.getElementById(id);
         if (target) target.classList.add('active');
+        const metaTheme = document.getElementById('metaThemeColor');
+        if (metaTheme) {
+            metaTheme.setAttribute('content', id === 'screenApp' ? '#1351B4' : (id === 'screenLogin' ? '#ffffff' : '#f2f3f5'));
+        }
         if (id === 'screenApp') {
             setTimeout(rescaleCinCards, 40);
         }

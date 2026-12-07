@@ -1,9 +1,9 @@
 // Service Worker PWA gov.br - RG Digital (CIN)
-const CACHE_NAME = 'rg-digital-govbr-v1';
+const CACHE_NAME = 'rg-digital-govbr-v2';
 const ASSETS_TO_CACHE = [
     '/app-rg/index.html',
     '/app-rg/manifest.json?v=1',
-    '/app-rg/govbr-splash.jpg?v=1',
+    '/app-rg/govbr-splash.jpg?v=2',
     '/app-rg/icon-192.png?v=1',
     '/app-rg/icon-512.png?v=1',
     '/app-rg/favicon.png?v=1'
