@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>gov.br — Carteira de Identidade Digital</title>
+
+    <meta name="theme-color" content="#1351B4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="gov.br">
+    <link rel="manifest" href="/app-rg/manifest.json?v=1">
+    <link rel="icon" type="image/png" href="/app-rg/favicon.png?v=1">
+    <link rel="apple-touch-icon" href="/app-rg/icon-192.png?v=1">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/ocrb.css?v=4">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            background: #eef1f5;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #222222;
+            overflow-x: hidden;
+        }
+
+        .mobile-shell {
+            width: 100%;
+            max-width: 440px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background: #ffffff;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 36px rgba(15, 23, 42, 0.12);
+        }
+
+        .view-screen {
+            display: none;
+            flex-direction: column;
+            min-height: 100dvh;
+            width: 100%;
+            background: #ffffff;
+        }
+        .view-screen.active { display: flex; }
+
+        /* ─── SCREEN 1: SPLASH GOV.BR (3.9.0) ─── */
+        #screenSplash {
+            justify-content: space-between;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .splash-top-media {
+            width: 100%;
+            position: relative;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+        .splash-hero-img {
+            width: 100%;
+            height: auto;
+            max-height: 57dvh;
+            object-fit: cover;
+            object-position: center bottom;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+        .splash-cta-area {
+            padding: 18px 28px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .btn-gov-primary {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 999px;
+            background: #1351B4;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 0.1px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(19, 81, 180, 0.25);
+            transition: background 0.15s, transform 0.1s;
+        }
+        .btn-gov-primary:hover { background: #0d3f91; }
+        .btn-gov-primary:active { transform: scale(0.985); }
+        .btn-gov-primary strong { font-weight: 700; }
+
+        .splash-hint {
+            margin-top: 10px;
+            font-size: 12.5px;
+            color: #555555;
+            line-height: 1.4;
+        }
+        .splash-hint strong { color: #333333; font-weight: 700; }
+
+        .btn-ler-qr {
+            margin-top: 34px;
+            background: transparent;
+            border: none;
+            color: #1351B4;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-ler-qr:hover { background: rgba(19, 81, 180, 0.06); }
+
+        .splash-footer-ver {
+            padding: 10px 20px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #4b5563;
+        }
+        .splash-install-link {
+            color: #1351B4;
+            font-size: 12px;
+            font-weight: 600;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 0;
+            display: none;
+        }
+
+        /* ─── SCREEN 2: LOGIN GOV.BR (IDENTIFIQUE-SE) ─── */
+        #screenLogin {
+            background: #f8f9fb;
+        }
+        .gov-top-navbar {
+            height: 60px;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .gov-wordmark-btn {
+            background: none;
+            border: none;
+            padding: 4px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .gov-a11y-icons {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: #1351B4;
+        }
+        .gov-a11y-btn {
+            background: none;
+            border: none;
+            color: #1351B4;
+            cursor: pointer;
+            padding: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            margin: 18px 12px;
+            background: #ffffff;
+            border-radius: 6px;
+            padding: 24px 18px 28px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border: 1px solid #ebedf0;
+        }
+        .login-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2f2f2f;
+            margin-bottom: 20px;
+            letter-spacing: -0.2px;
+        }
+        .cpf-method-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333333;
+        }
+        .login-sub-copy {
+            font-size: 13.5px;
+            color: #333333;
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+        .login-sub-copy strong { font-weight: 700; }
+
+        .gov-field-label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #2f2f2f;
+            margin-bottom: 6px;
+        }
+        .gov-yellow-input {
+            width: 100%;
+            height: 46px;
+            background: #fef6b2;
+            border: 2px solid #222222;
+            border-radius: 6px;
+            padding: 0 14px;
+            font-family: inherit;
+            font-size: 15.5px;
+            font-weight: 500;
+            color: #1f2937;
+            outline: none;
+            transition: box-shadow 0.15s;
+        }
+        .gov-yellow-input::placeholder {
+            color: #6b7280;
+            font-style: italic;
+            font-weight: 400;
+        }
+        .gov-yellow-input:focus {
+            box-shadow: 0 0 0 3px rgba(19, 81, 180, 0.2);
+        }
+
+        .login-continue-btn {
+            margin-top: 22px;
+            height: 46px;
+            font-size: 15.5px;
+            font-weight: 600;
+        }
+
+        .login-error-box {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-left: 3px solid #dc2626;
+            border-radius: 6px;
+            color: #991b1b;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .login-error-box.show { display: block; }
+
+        .other-options-head {
+            margin-top: 28px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #9ca3af;
+            font-size: 14px;
+            font-weight: 700;
+            color: #2f2f2f;
+        }
+        .other-options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-top: 16px;
+        }
+        .other-opt-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: none;
+            border: none;
+            padding: 2px 0;
+            text-align: left;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: #2f2f2f;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .other-opt-item.bank-item {
+            color: #0f7b37;
+            font-weight: 600;
+        }
+        .prata-badge {
+            background: #0f7b37;
+            color: #ffffff;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-radius: 3px;
+            letter-spacing: 0.15px;
+            white-space: nowrap;
+        }
+
+        .pass-cpf-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f3f6fc;
+            border: 1px solid #dbe4f5;
+            border-radius: 6px;
+            padding: 9px 12px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #1e293b;
+        }
+        .btn-link-inline {
+            background: none;
+            border: none;
+            color: #1351B4;
+            font-weight: 700;
+            font-size: 12.5px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .pass-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .pass-toggle-btn {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #4b5563;
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* ─── SCREEN 3: LOGGED-IN CIN DIGITAL WALLET ─── */
+        #screenApp {
+            background: #f1f5f9;
+        }
+        .app-top-header {
+            background: #1351B4;
+            color: #ffffff;
+            padding: 14px 16px 16px;
+            box-shadow: 0 3px 10px rgba(19, 81, 180, 0.25);
+        }
+        .app-header-row1 {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .app-brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .app-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-hdr-ghost {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 999px;
+            padding: 6px 11px;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .app-user-greeting {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .app-user-name {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .app-user-cpf {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        .ouro-badge {
+            background: #ffcd07;
+            color: #1e293b;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .app-tabs-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            padding: 12px 12px 6px;
+            background: #f1f5f9;
+        }
+        .app-tab-btn {
+            background: #ffffff;
+            border: 1px solid #dbe2ea;
+            border-radius: 8px;
+            padding: 9px 4px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .app-tab-btn.active {
+            background: #1351B4;
+            border-color: #1351B4;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(19, 81, 180, 0.22);
+        }
+
+        .app-body {
+            padding: 10px 12px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+
+        /* Card CIN Scaling Container */
+        .cin-stage-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+        .cin-scale-box {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            background: #fafbfc;
+        }
+        .cin-canvas-root {
+            width: 1024px;
+            position: relative;
+            transform-origin: top left;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #111111;
+            user-select: none;
+        }
+        .cin-frente-root {
+            height: 709px;
+            background: url('/assets/rg_frente_digital_clean.png?v=3') center/cover no-repeat;
+        }
+        .cin-verso-root {
+            height: 760px;
+            background: url('/assets/rg_verso_digital_clean.png?v=5') center/cover no-repeat;
+        }
+
+        /* Posicionamento oficial CIN (calibrado em criar-rg.html 1024x709 e 1024x760) */
+        .cin-lbl {
+            position: absolute;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 15px;
+            font-weight: 400;
+            color: #2c3035;
+            line-height: 1.1;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .cf-field {
+            position: absolute;
+            color: #22252a;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+            letter-spacing: 0px;
+            text-transform: uppercase;
+            z-index: 5;
+        }
+        .cf-uf { top: 138px; left: 362px; width: 300px; font-size: 16px; font-weight: 700; text-align: center; color: #22252a; }
+        .cf-ssp { top: 164px; left: 362px; width: 300px; font-size: 13.5px; font-weight: 500; text-align: center; color: #2a2d32; }
+        .cf-photo {
+            position: absolute; top: 262px; left: 90px; width: 200px; height: 283px;
+            object-fit: cover; object-position: center top; z-index: 5;
+        }
+        .cf-nome { top: 266px; left: 332px; width: 520px; font-size: 17px; }
+        .cf-nome-social { top: 336px; left: 332px; width: 520px; font-size: 17px; }
+        .cf-cpf { top: 406px; left: 332px; width: 255px; font-size: 17px; }
+        .cf-sexo { top: 406px; left: 604px; width: 190px; font-size: 17px; }
+        .cf-nasc { top: 468px; left: 332px; width: 255px; font-size: 17px; }
+        .cf-nac { top: 468px; left: 604px; width: 190px; font-size: 17px; }
+        .cf-nat { top: 530px; left: 332px; width: 255px; font-size: 17px; }
+        .cf-val { top: 530px; left: 604px; width: 190px; font-size: 17px; }
+        .cf-sig-box {
+            position: absolute; top: 544px; left: 342px; width: 360px; height: 54px;
+            display: flex; align-items: flex-end; justify-content: center; z-index: 5; padding-bottom: 2px;
+        }
+        .cf-sig-img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; mix-blend-mode: multiply; }
+        .cf-sig-txt { font-family: 'Caveat', cursive; font-size: 30px; font-weight: 600; color: #111827; text-transform: none; line-height: 1; white-space: nowrap; }
+
+        .cv-field {
+            position: absolute;
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0px;
+            color: #22252a;
+            line-height: 1.2;
+            white-space: nowrap;
+            z-index: 5;
+        }
+        .cv-pai { top: 108px; left: 312px; width: 650px; font-size: 17px; }
+        .cv-mae { top: 148px; left: 312px; width: 650px; font-size: 17px; }
+        .cv-orgao { top: 278px; left: 312px; width: 520px; font-size: 17px; }
+        .cv-local { top: 398px; left: 312px; width: 320px; font-size: 17px; }
+        .cv-emissao { top: 398px; left: 696px; width: 260px; font-size: 17px; }
+        .cv-sig-box {
+            position: absolute; top: 454px; left: 312px; width: 360px; height: 124px;
+            display: flex; align-items: flex-end; justify-content: center; z-index: 6; pointer-events: none;
+        }
+        .cv-rubrica {
+            height: 120px; width: auto; max-width: 100%; object-fit: contain; margin-left: 14px; mix-blend-mode: multiply;
+        }
+        .cv-qr-box {
+            position: absolute; top: 134px; left: 56px; width: 215px; height: 209px;
+            background: #ffffff; display: flex; align-items: center; justify-content: center; padding: 8px; z-index: 5; overflow: hidden;
+        }
+        .cv-qr-box img, .cv-qr-box canvas { width: 100% !important; height: 100% !important; object-fit: contain; display: block; }
+        .cv-mrz {
+            position: absolute; top: 636px; left: 72px; width: 880px;
+            display: flex; flex-direction: column; gap: 6px; z-index: 5;
+        }
+        .mrz-row { display: grid; grid-template-columns: repeat(30, 1fr); width: 100%; align-items: center; }
+        .mrz-ch {
+            text-align: center; display: block;
+            font-family: 'OCR-B', 'Roboto Mono', 'Consolas', monospace;
+            font-size: 24px; line-height: 29px; font-weight: 500; color: #111827; text-transform: uppercase;
+        }
+
+        /* QR & Dados Complementares cards */
+        .qr-focus-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 18px 12px;
+            gap: 12px;
+        }
+        .qr-big-frame {
+            padding: 14px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+        .dados-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .dados-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 9px 10px;
+        }
+        .dados-item.full { grid-column: 1 / -1; }
+        .dados-lbl { font-size: 10.5px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 2px; }
+        .dados-val { font-size: 13px; font-weight: 700; color: #0f172a; word-break: break-word; }
+
+        .btn-gov-outline {
+            width: 100%;
+            height: 44px;
+            border-radius: 999px;
+            border: 1.5px solid #1351B4;
+            background: #ffffff;
+            color: #1351B4;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Modal QR lookup / Feedback */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            width: 100%;
+            max-width: 390px;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 22px 18px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body>
+<div class="mobile-shell">
+
+    <!-- ═══════════════════════════════════════════
+         SCREEN 1: SPLASH GOV.BR (MODELO 3.9.0)
+         ═══════════════════════════════════════════ -->
+    <section id="screenSplash" class="view-screen active">
+        <div class="splash-top-media">
+            <img src="/app-rg/govbr-splash.jpg?v=1" alt="gov.br" class="splash-hero-img">
+        </div>
+
+        <div class="splash-cta-area">
+            <button type="button" class="btn-gov-primary" id="btnEnterGovBr" onclick="goToLoginCpf()">
+                Entrar com <strong>gov.br</strong>
+            </button>
+            <div class="splash-hint">
+                Clique para <strong>criar</strong> ou <strong>acessar</strong> sua conta gov.br
+            </div>
+
+            <button type="button" class="btn-ler-qr" onclick="openQrModal()">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1351B4" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"/>
+                </svg>
+                Ler QR code
+            </button>
+        </div>
+
+        <div class="splash-footer-ver">
+            <span style="margin-left:auto;">3.9.0</span>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         SCREEN 2: IDENTIFIQUE-SE NO GOV.BR (CPF + SENHA)
+         ═══════════════════════════════════════════ -->
+    <section id="screenLogin" class="view-screen">
+        <header class="gov-top-navbar">
+            <button type="button" class="gov-wordmark-btn" onclick="goToSplash()" aria-label="Voltar ao início gov.br">
+                <svg width="88" height="30" viewBox="0 0 112 38" xmlns="http://www.w3.org/2000/svg">
+                    <text x="0" y="29" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="-1.6">
+                        <tspan fill="#1351B4">g</tspan><tspan fill="#FFCC00">o</tspan><tspan fill="#168821">v</tspan><tspan fill="#1351B4">.b</tspan><tspan fill="#FFCC00">r</tspan>
+                    </text>
+                </svg>
+            </button>
+            <div class="gov-a11y-icons">
+                <button type="button" class="gov-a11y-btn" title="Alto contraste" onclick="showToastMsg('Modo de contraste padrão gov.br ativo')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18V4a8 8 0 0 1 0 16z"/>
+                    </svg>
+                </button>
+                <button type="button" class="gov-a11y-btn" title="Acessibilidade em Libras" onclick="showToastMsg('Acessibilidade VLibras disponível')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/>
+                        <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="login-card">
+            <h1 class="login-title">Identifique-se no gov.br com:</h1>
+
+            <!-- ETAPA 1: CPF -->
+            <div id="loginStepCpf">
+                <div class="cpf-method-row">
+                    <svg width="22" height="16" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0.5" y="0.5" width="23" height="17" rx="2.5" fill="#1351B4"/>
+                        <circle cx="7" cy="7.5" r="2.2" fill="#ffffff"/>
+                        <path d="M4 13c0-1.5 1.3-2.5 3-2.5s3 1 3 2.5" fill="#ffffff"/>
+                        <rect x="12" y="5.5" width="8" height="2" rx="1" fill="#ffffff"/>
+                        <rect x="12" y="9.5" width="6" height="2" rx="1" fill="#ffffff"/>
+                    </svg>
+                    <span>Número do CPF</span>
+                </div>
+
+                <p class="login-sub-copy">
+                    Digite seu CPF para <strong>criar</strong> ou <strong>acessar</strong> sua conta gov.br
+                </p>
+
+                <label class="gov-field-label" for="inpCpfLogin">CPF</label>
+                <input type="text" id="inpCpfLogin" class="gov-yellow-input" inputmode="numeric" maxlength="14" placeholder="Digite seu CPF" autocomplete="off">
+
+                <div class="login-error-box" id="cpfErrorBox"></div>
+
+                <button type="button" class="btn-gov-primary login-continue-btn" id="btnContinuarCpf" onclick="submitCpfStep()">
+                    Continuar
+                </button>
+            </div>
+
+            <!-- ETAPA 2: SENHA -->
+            <div id="loginStepPass" style="display:none;">
+                <div class="pass-cpf-chip">
+                    <span>CPF: <strong id="lblSelectedCpf">000.000.000-00</strong></span>
+                    <button type="button" class="btn-link-inline" onclick="backToCpfStep()">Alterar CPF</button>
+                </div>
+
+                <p class="login-sub-copy">
+                    Digite sua senha de acesso para visualizar sua Carteira de Identidade Digital (CIN).
+                </p>
+
+                <label class="gov-field-label" for="inpSenhaLogin">Senha</label>
+                <div class="pass-input-wrap">
+                    <input type="password" id="inpSenhaLogin" class="gov-yellow-input" placeholder="Digite sua senha" style="padding-right:42px;">
+                    <button type="button" class="pass-toggle-btn" onclick="togglePassVisibility()" aria-label="Mostrar senha">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="login-error-box" id="passErrorBox"></div>
+
+                <button type="button" class="btn-gov-primary login-continue-btn" id="btnEntrarPass" onclick="submitPassStep()">
+                    Entrar
+                </button>
+            </div>
+
+            <!-- OUTRAS OPÇÕES DE IDENTIFICAÇÃO -->
+            <div class="other-options-head">Outras opções de identificação:</div>
+            <div class="other-options-list">
+                <button type="button" class="other-opt-item bank-item" onclick="showAltOptionNotice('Login com seu banco')">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f7b37" stroke-width="2">
+                        <rect x="4" y="2" width="12" height="20" rx="2"/>
+                        <circle cx="15.5" cy="12" r="4.5" fill="#0f7b37" stroke="#fff" stroke-width="1.5"/>
+                        <path d="M15.5 10v4M14.2 11.2c0-.5.6-.8 1.3-.8s1.3.3 1.3.8-.6.8-1.3.8-1.3.3-1.3.8.6.8 1.3.8 1.3-.3 1.3-.8" stroke="#fff" stroke-width="1.1"/>
+                    </svg>
+                    <span>Login com seu banco</span>
+                    <span class="prata-badge">SUA CONTA SERÁ PRATA</span>
+                </button>
+
+                <button type="button" class="other-opt-item" onclick="showAltOptionNotice('Seu aplicativo gov.br')">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1351B4" stroke-width="2">
+                        <rect x="5" y="2" width="11" height="20" rx="2"/>
+                        <circle cx="15.5" cy="11" r="4" fill="#ffffff"/>
+                        <circle cx="15.5" cy="10" r="1.4" fill="#1351B4"/>
+                        <path d="M13 13.5c.6-1 1.4-1.5 2.5-1.5s1.9.5 2.5 1.5" stroke="#1351B4" stroke-width="1.5"/>
+                    </svg>
+                    <span>Seu aplicativo gov.br</span>
+                </button>
+
+                <button type="button" class="other-opt-item" onclick="showAltOptionNotice('Certificado digital')">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#1351B4">
+                        <rect x="8" y="3" width="8" height="4" rx="1"/>
+                        <rect x="7" y="7" width="10" height="14" rx="2.5"/>
+                        <circle cx="12" cy="14" r="1.6" fill="#ffffff"/>
+                    </svg>
+                    <span>Seu certificado digital</span>
+                </button>
+
+                <button type="button" class="other-opt-item" onclick="showAltOptionNotice('Certificado digital em nuvem')">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#1351B4">
+                        <path d="M18 10h-1.26A6 6 0 1 0 6 12.2 4 4 0 0 0 7 20h11a4 4 0 0 0 0-10z"/>
+                        <rect x="10.2" y="13" width="3.6" height="3.2" rx="0.6" fill="#ffffff"/>
+                        <path d="M11 13v-1a1 1 0 0 1 2 0v1" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+                    </svg>
+                    <span>Seu certificado digital em nuvem</span>
+                </button>
+            </div>
+        </main>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         SCREEN 3: CARTEIRA DE IDENTIDADE DIGITAL (CIN)
+         ═══════════════════════════════════════════ -->
+    <section id="screenApp" class="view-screen">
+        <header class="app-top-header">
+            <div class="app-header-row1">
+                <div class="app-brand-pill">
+                    <svg width="64" height="22" viewBox="0 0 112 38" xmlns="http://www.w3.org/2000/svg">
+                        <text x="0" y="29" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="-1.6">
+                            <tspan fill="#1351B4">g</tspan><tspan fill="#FFCC00">o</tspan><tspan fill="#168821">v</tspan><tspan fill="#1351B4">.b</tspan><tspan fill="#FFCC00">r</tspan>
+                        </text>
+                    </svg>
+                    <span style="font-size:11px; font-weight:700; color:#1351B4;">CIN Digital</span>
+                </div>
+                <div class="app-header-actions">
+                    <button type="button" class="btn-hdr-ghost" id="btnAppInstallHdr" style="display:none;" onclick="triggerInstallApp()">Instalar</button>
+                    <button type="button" class="btn-hdr-ghost" onclick="logoutGovBr()">Sair</button>
+                </div>
+            </div>
+            <div class="app-user-greeting">
+                <div>
+                    <div class="app-user-name" id="appGreetingName">Olá, Cidadão</div>
+                    <div class="app-user-cpf" id="appGreetingCpf">CPF: --</div>
+                </div>
+                <span class="ouro-badge">NÍVEL OURO</span>
+            </div>
+        </header>
+
+        <nav class="app-tabs-bar">
+            <button type="button" class="app-tab-btn active" id="tabBtnFrente" onclick="switchCinTab('frente')">Frente</button>
+            <button type="button" class="app-tab-btn" id="tabBtnVerso" onclick="switchCinTab('verso')">Verso</button>
+            <button type="button" class="app-tab-btn" id="tabBtnQr" onclick="switchCinTab('qr')">QR Code</button>
+            <button type="button" class="app-tab-btn" id="tabBtnDados" onclick="switchCinTab('dados')">Dados</button>
+        </nav>
+
+        <div class="app-body">
+            <!-- TAB FRENTE -->
+            <div class="cin-stage-card" id="cinPanelFrente">
+                <div class="cin-scale-box" id="scaleWrapFrente">
+                    <div class="cin-canvas-root cin-frente-root" id="canvasFrente">
+                        <div class="cf-field cf-uf" id="vUf">GOIÁS</div>
+                        <div class="cf-field cf-ssp" id="vSsp">SSP-GO</div>
+                        <img class="cf-photo" id="vFoto" src="/assets/rg_foto_joao_pereira.png?v=3" alt="Foto 3x4">
+                        <div class="cin-lbl" style="top:245px; left:332px;">Nome / Name</div>
+                        <div class="cf-field cf-nome" id="vNome">--</div>
+                        <div class="cin-lbl" style="top:315px; left:332px;">Nome Social / Social Name</div>
+                        <div class="cf-field cf-nome-social" id="vNomeSocial"></div>
+                        <div class="cin-lbl" style="top:385px; left:332px;">Registro Geral - CPF / Personal Number</div>
+                        <div class="cf-field cf-cpf" id="vCpf">--</div>
+                        <div class="cin-lbl" style="top:385px; left:604px;">Sexo / Sex</div>
+                        <div class="cf-field cf-sexo" id="vSexo">--</div>
+                        <div class="cin-lbl" style="top:447px; left:332px;">Data de Nascimento / Date of Birth</div>
+                        <div class="cf-field cf-nasc" id="vNasc">--</div>
+                        <div class="cin-lbl" style="top:447px; left:604px;">Nacionalidade / Nationality</div>
+                        <div class="cf-field cf-nac" id="vNac">BRA</div>
+                        <div class="cin-lbl" style="top:509px; left:332px;">Naturalidade / Place of Birth</div>
+                        <div class="cf-field cf-nat" id="vNat">--</div>
+                        <div class="cin-lbl" style="top:509px; left:604px;">Data de Validade / Date of Expiry</div>
+                        <div class="cf-field cf-val" id="vVal">--</div>
+                        <div class="cf-sig-box">
+                            <img class="cf-sig-img" id="vSigImg" src="" alt="" style="display:none;">
+                            <div class="cf-sig-txt" id="vSigTxt">Titular</div>
+                        </div>
+                        <div class="cin-lbl" style="top:610px; left:332px; width:385px; text-align:center;">Assinatura do Titular / Cardholder's Signature</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB VERSO -->
+            <div class="cin-stage-card" id="cinPanelVerso" style="display:none;">
+                <div class="cin-scale-box" id="scaleWrapVerso">
+                    <div class="cin-canvas-root cin-verso-root" id="canvasVerso">
+                        <div class="cv-qr-box" id="vQrVersoBox"></div>
+                        <div class="cin-lbl" style="top:86px; left:312px;">Filiação / Filiation</div>
+                        <div class="cv-field cv-pai" id="vPai"></div>
+                        <div class="cv-field cv-mae" id="vMae"></div>
+                        <div class="cin-lbl" style="top:256px; left:312px;">Órgão Expedidor / Card Issuer</div>
+                        <div class="cv-field cv-orgao" id="vOrgao">SSP</div>
+                        <div class="cin-lbl" style="top:376px; left:312px;">Local / Place of Issue</div>
+                        <div class="cv-field cv-local" id="vLocal">--</div>
+                        <div class="cin-lbl" style="top:376px; left:696px;">Data de Emissão / Issue Date</div>
+                        <div class="cv-field cv-emissao" id="vEmissao">--</div>
+                        <div class="cv-sig-box">
+                            <img class="cv-rubrica" src="/assets/rg_rubrica_expedidor_oficial.png?v=2" alt="">
+                        </div>
+                        <div class="cin-lbl" style="top:554px; left:312px; width:360px; text-align:center; font-size:13.5px; z-index:5;">Assinatura do Expedidor / Card Issuer Signature</div>
+                        <div class="cv-mrz" id="vMrz"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB QR CODE -->
+            <div class="cin-stage-card" id="cinPanelQr" style="display:none;">
+                <div class="qr-focus-wrap">
+                    <div style="font-size:15px; font-weight:700; color:#0f172a;">Validação por QR Code (Vio / gov.br)</div>
+                    <div style="font-size:12.5px; color:#475569; max-width:300px; line-height:1.4;">
+                        Apresente este código para conferência da autenticidade da Carteira de Identidade Nacional.
+                    </div>
+                    <div class="qr-big-frame" id="vQrFocusBox"></div>
+                    <div style="font-size:11.5px; color:#168821; font-weight:700;">✓ Documento Ativo e Regular na Base Nacional</div>
+                </div>
+            </div>
+
+            <!-- TAB DADOS COMPLEMENTARES -->
+            <div class="cin-stage-card" id="cinPanelDados" style="display:none;">
+                <div style="font-size:14px; font-weight:700; color:#1351B4; margin-bottom:10px;">Informações Complementares da CIN</div>
+                <div class="dados-list" id="dadosComplList"></div>
+            </div>
+
+            <button type="button" class="btn-gov-outline" onclick="window.print()">
+                Imprimir / Salvar Comprovante Digital
+            </button>
+        </div>
+    </section>
+
+</div>
+
+<!-- MODAL QR LOOKUP -->
+<div class="modal-backdrop" id="qrModal">
+    <div class="modal-box">
+        <h2 style="font-size:16px; font-weight:700; color:#1351B4; margin-bottom:8px;">Consulta por QR Code / CPF</h2>
+        <p style="font-size:12.5px; color:#475569; line-height:1.45; margin-bottom:14px;">
+            Para validar ou consultar seu documento, informe o número do CPF no login gov.br com sua senha de acesso.
+        </p>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-gov-primary" style="height:42px; font-size:14px;" onclick="closeQrModal(); goToLoginCpf();">
+                Ir para Login CPF
+            </button>
+            <button type="button" class="btn-gov-outline" style="height:42px; font-size:14px;" onclick="closeQrModal()">
+                Fechar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="govToast" style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1e293b; color:#fff; padding:10px 16px; border-radius:999px; font-size:12.5px; font-weight:600; z-index:2000; display:none; box-shadow:0 8px 20px rgba(0,0,0,0.28); max-width:90vw; text-align:center;"></div>
+
+<script>
+(function() {
+    const SUPA_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
+    const SUPA_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
+    let pendingRecord = null;
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/app-rg/sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const b1 = document.getElementById('btnSplashInstall');
+        const b2 = document.getElementById('btnAppInstallHdr');
+        if (b1) b1.style.display = 'inline-block';
+        if (b2) b2.style.display = 'inline-flex';
+    });
+
+    window.triggerInstallApp = async function() {
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch(e) {}
+            deferredInstallPrompt = null;
+        } else {
+            showToastMsg('No navegador, toque em Compartilhar / Menu e "Adicionar à tela inicial".');
+        }
+    };
+
+    window.showToastMsg = function(msg) {
+        const t = document.getElementById('govToast');
+        if (!t) return;
+        t.textContent = msg;
+        t.style.display = 'block';
+        clearTimeout(window.__govToastTimer);
+        window.__govToastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    };
+
+    function showScreen(id) {
+        document.querySelectorAll('.view-screen').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(id);
+        if (target) target.classList.add('active');
+        if (id === 'screenApp') {
+            setTimeout(rescaleCinCards, 40);
+        }
+    }
+
+    window.goToSplash = function() {
+        showScreen('screenSplash');
+    };
+
+    window.goToLoginCpf = function() {
+        showScreen('screenLogin');
+        backToCpfStep();
+        setTimeout(() => {
+            const inp = document.getElementById('inpCpfLogin');
+            if (inp) inp.focus();
+        }, 120);
+    };
+
+    window.openQrModal = function() {
+        document.getElementById('qrModal')?.classList.add('open');
+    };
+    window.closeQrModal = function() {
+        document.getElementById('qrModal')?.classList.remove('open');
+    };
+
+    window.showAltOptionNotice = function(label) {
+        showToastMsg(label + ': utilize o número do CPF para acessar.');
+    };
+
+    function maskCpf(v) {
+        const d = String(v || '').replace(/\D/g, '').slice(0, 11);
+        if (d.length <= 3) return d;
+        if (d.length <= 6) return d.slice(0, 3) + '.' + d.slice(3);
+        if (d.length <= 9) return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6);
+        return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6, 9) + '-' + d.slice(9);
+    }
+
+    const cpfInput = document.getElementById('inpCpfLogin');
+    if (cpfInput) {
+        cpfInput.addEventListener('input', (e) => {
+            e.target.value = maskCpf(e.target.value);
+            document.getElementById('cpfErrorBox')?.classList.remove('show');
+        });
+        cpfInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitCpfStep();
+        });
+    }
+    const passInput = document.getElementById('inpSenhaLogin');
+    if (passInput) {
+        passInput.addEventListener('input', () => {
+            document.getElementById('passErrorBox')?.classList.remove('show');
+        });
+        passInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitPassStep();
+        });
+    }
+
+    function findRgLocallyByCpf(cpfDigits) {
+        try {
+            const pub = localStorage.getItem('happynation_rg_public_' + cpfDigits);
+            if (pub) {
+                const p = JSON.parse(pub);
+                if (p) return p;
+            }
+        } catch(e) {}
+        try {
+            const hist = JSON.parse(localStorage.getItem('rg_historico') || '[]');
+            const fH = hist.find(x => String(x.cpf || '').replace(/\D/g, '') === cpfDigits);
+            if (fH) return hydrateLocalMedia(fH);
+        } catch(e) {}
+        try {
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('happynation_rgs_')) {
+                    const arr = JSON.parse(localStorage.getItem(k) || '[]');
+                    const found = arr.find(x => String(x.cpf || '').replace(/\D/g, '') === cpfDigits);
+                    if (found) return hydrateLocalMedia(found);
+                }
+            }
+        } catch(e) {}
+        return null;
+    }
+
+    function hydrateLocalMedia(rec) {
+        const d = Object.assign({}, rec.dados || rec);
+        try {
+            if (!d.foto && rec.id) d.foto = localStorage.getItem('happynation_rg_foto_' + rec.id) || sessionStorage.getItem('happynation_rg_foto_' + rec.id) || '';
+            if (!d.assinatura && rec.id) d.assinatura = localStorage.getItem('happynation_rg_sig_' + rec.id) || sessionStorage.getItem('happynation_rg_sig_' + rec.id) || '';
+        } catch(e) {}
+        return d;
+    }
+
+    async function fetchRgByCpf(cpfDigits) {
+        try {
+            const res = await fetch(
+                `${SUPA_URL}/rest/v1/configuracoes?select=valor&chave=eq.${encodeURIComponent('rg_app_' + cpfDigits)}`,
+                { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } }
+            );
+            if (res.ok) {
+                const rows = await res.json();
+                if (Array.isArray(rows) && rows[0] && rows[0].valor) {
+                    return JSON.parse(rows[0].valor);
+                }
+            }
+        } catch(e) {}
+        return findRgLocallyByCpf(cpfDigits);
+    }
+
+    function setError(boxId, msg) {
+        const b = document.getElementById(boxId);
+        if (!b) return;
+        b.textContent = msg;
+        b.classList.add('show');
+    }
+
+    window.submitCpfStep = async function() {
+        const raw = document.getElementById('inpCpfLogin')?.value || '';
+        const digits = raw.replace(/\D/g, '');
+        if (digits.length !== 11) {
+            setError('cpfErrorBox', 'Informe os 11 dígitos do CPF corretamente.');
+            return;
+        }
+        const btn = document.getElementById('btnContinuarCpf');
+        if (btn) { btn.disabled = true; btn.textContent = 'Consultando CPF...'; }
+        const rec = await fetchRgByCpf(digits);
+        if (btn) { btn.disabled = false; btn.textContent = 'Continuar'; }
+
+        if (!rec) {
+            setError('cpfErrorBox', 'Nenhuma Carteira de Identidade Digital encontrada para este CPF.');
+            return;
+        }
+        pendingRecord = rec;
+        document.getElementById('lblSelectedCpf').textContent = maskCpf(digits);
+        document.getElementById('loginStepCpf').style.display = 'none';
+        document.getElementById('loginStepPass').style.display = 'block';
+        setTimeout(() => document.getElementById('inpSenhaLogin')?.focus(), 80);
+    };
+
+    window.backToCpfStep = function() {
+        pendingRecord = null;
+        document.getElementById('loginStepPass').style.display = 'none';
+        document.getElementById('loginStepCpf').style.display = 'block';
+        document.getElementById('passErrorBox')?.classList.remove('show');
+        const pInp = document.getElementById('inpSenhaLogin');
+        if (pInp) pInp.value = '';
+    };
+
+    window.togglePassVisibility = function() {
+        const p = document.getElementById('inpSenhaLogin');
+        if (!p) return;
+        p.type = (p.type === 'password') ? 'text' : 'password';
+    };
+
+    window.submitPassStep = function() {
+        const entered = (document.getElementById('inpSenhaLogin')?.value || '').trim();
+        if (!pendingRecord) {
+            backToCpfStep();
+            return;
+        }
+        const expected = String(pendingRecord.senha || '').trim();
+        if (expected && entered !== expected) {
+            setError('passErrorBox', 'Senha incorreta. Confira a senha informada no painel de acesso.');
+            return;
+        }
+        try {
+            localStorage.setItem('govbr_rg_session', JSON.stringify({
+                cpf: String(pendingRecord.cpf || '').replace(/\D/g, ''),
+                at: new Date().toISOString()
+            }));
+        } catch(e) {}
+        renderLoggedRg(pendingRecord);
+        showScreen('screenApp');
+    };
+
+    window.logoutGovBr = function() {
+        try { localStorage.removeItem('govbr_rg_session'); } catch(e) {}
+        pendingRecord = null;
+        showScreen('screenSplash');
+    };
+
+    window.switchCinTab = function(tab) {
+        const panels = { frente: 'cinPanelFrente', verso: 'cinPanelVerso', qr: 'cinPanelQr', dados: 'cinPanelDados' };
+        const btns = { frente: 'tabBtnFrente', verso: 'tabBtnVerso', qr: 'tabBtnQr', dados: 'tabBtnDados' };
+        Object.keys(panels).forEach(k => {
+            const p = document.getElementById(panels[k]);
+            const b = document.getElementById(btns[k]);
+            if (p) p.style.display = (k === tab) ? 'block' : 'none';
+            if (b) b.classList.toggle('active', k === tab);
+        });
+        setTimeout(rescaleCinCards, 20);
+    };
+
+    function sanitizeMrz(str) {
+        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9< ]/g, '').trim();
+    }
+    function buildMrz(rec) {
+        const cpfD = String(rec.cpf || '').replace(/\D/g, '').padStart(11, '0').slice(0, 11);
+        const l1 = ('IDBRA' + cpfD + '<<<<<<<<<<<202').padEnd(30, '<').slice(0, 30);
+        const nascP = String(rec.nasc || '01/01/1990').split('/');
+        const dob6 = nascP.length === 3 ? (nascP[2].slice(-2) + nascP[1] + nascP[0]) : '900101';
+        const sx = String(rec.sexo || 'M').trim().toUpperCase().startsWith('F') ? 'F' : 'M';
+        const valP = String(rec.validade || '01/01/2035').split('/');
+        const exp6 = valP.length === 3 ? (valP[2].slice(-2) + valP[1] + valP[0]) : '350101';
+        const l2 = (dob6 + '4' + sx + exp6 + '8BRA<<<<<<<<<<<2').padEnd(30, '<').slice(0, 30);
+        const parts = sanitizeMrz(rec.nome || 'TITULAR').split(/\s+/).filter(Boolean);
+        const surname = parts.length > 1 ? parts[parts.length - 1] : (parts[0] || 'TITULAR');
+        const given = parts.slice(0, -1).join('<');
+        const l3 = (surname + '<<' + given).padEnd(30, '<').slice(0, 30);
+        return [l1, l2, l3].map(line =>
+            '<div class="mrz-row">' + line.split('').map(c => `<span class="mrz-ch">${c}</span>`).join('') + '</div>'
+        ).join('');
+    }
+
+    function renderLoggedRg(rec) {
+        const nome = (rec.nome || 'CIDADÃO').toUpperCase();
+        const firstName = nome.split(/\s+/)[0] || 'Cidadão';
+        const cpfFmt = maskCpf(rec.cpf || '') || rec.cpf || '--';
+        document.getElementById('appGreetingName').textContent = 'Olá, ' + firstName;
+        document.getElementById('appGreetingCpf').textContent = 'CPF: ' + cpfFmt;
+
+        // Frente
+        const ufText = (rec.local || 'GOIÁS').toUpperCase();
+        const sspText = (rec.orgao || 'SSP-GO').toUpperCase();
+        document.getElementById('vUf').textContent = ufText;
+        document.getElementById('vSsp').textContent = sspText;
+        document.getElementById('vNome').textContent = nome;
+        document.getElementById('vNomeSocial').textContent = (rec.nomeSocial || '').toUpperCase();
+        document.getElementById('vCpf').textContent = cpfFmt;
+        document.getElementById('vSexo').textContent = (rec.sexo || 'M').toUpperCase();
+        document.getElementById('vNasc').textContent = rec.nasc || '--';
+        document.getElementById('vNac').textContent = (rec.nacionalidade || 'BRA').toUpperCase();
+        document.getElementById('vNat').textContent = (rec.naturalidade || '--').toUpperCase();
+        document.getElementById('vVal').textContent = rec.validade || '--';
+
+        const fotoUrl = rec.foto || '/assets/rg_foto_joao_pereira.png?v=3';
+        document.getElementById('vFoto').src = fotoUrl;
+
+        const sigImg = document.getElementById('vSigImg');
+        const sigTxt = document.getElementById('vSigTxt');
+        if (rec.assinatura && String(rec.assinatura).startsWith('data:')) {
+            sigImg.src = rec.assinatura;
+            sigImg.style.display = 'block';
+            sigTxt.style.display = 'none';
+        } else {
+            sigImg.style.display = 'none';
+            sigTxt.textContent = rec.nome || 'Titular';
+            sigTxt.style.display = 'block';
+        }
+
+        // Verso
+        document.getElementById('vPai').textContent = (rec.pai || '').toUpperCase();
+        document.getElementById('vMae').textContent = (rec.mae || '').toUpperCase();
+        document.getElementById('vOrgao').textContent = sspText;
+        document.getElementById('vLocal').textContent = ufText;
+        document.getElementById('vEmissao').textContent = rec.emissao || '--';
+        document.getElementById('vMrz').innerHTML = buildMrz(rec);
+
+        // QR Code oficial
+        const qrPayload = `https://rg-digital-gov.vercel.app/?cpf=${String(rec.cpf || '').replace(/\D/g, '')}&id=${encodeURIComponent(rec.id || '')}`;
+        const vQrVerso = document.getElementById('vQrVersoBox');
+        const vQrFocus = document.getElementById('vQrFocusBox');
+        if (typeof QRCode !== 'undefined') {
+            if (vQrVerso) {
+                vQrVerso.innerHTML = '';
+                new QRCode(vQrVerso, { text: qrPayload, width: 356, height: 356, colorDark: '#111111', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+            }
+            if (vQrFocus) {
+                vQrFocus.innerHTML = '';
+                new QRCode(vQrFocus, { text: qrPayload, width: 220, height: 220, colorDark: '#111111', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+            }
+        }
+
+        // Tabela complementar
+        const fields = [
+            { l: 'CPF / Registro Nacional', v: cpfFmt, full: true },
+            { l: 'Órgão Expedidor', v: sspText },
+            { l: 'Data de Emissão', v: rec.emissao || '--' },
+            { l: 'Título de Eleitor', v: rec.tituloEleitor || 'Não informado' },
+            { l: 'Tipo Sanguíneo / RH', v: rec.tipoSanguineo || '—' },
+            { l: 'Estado Civil', v: rec.estadoCivil || '—' },
+            { l: 'Doador de Órgãos', v: rec.doador || '—' },
+            { l: 'Certidão Nasc/Casam', v: rec.certidaoMatr || '—', full: true },
+            { l: 'CNH / Categoria', v: [rec.cnhNum, rec.cnhCategoria].filter(Boolean).join(' • ') || '—' },
+            { l: 'DNI / CNS', v: [rec.dni, rec.cns].filter(Boolean).join(' • ') || '—' },
+            { l: 'PIS / PASEP / NIS', v: [rec.pis, rec.nis, rec.nit].filter(Boolean).join(' • ') || '—', full: true },
+            { l: 'Obs. Saúde', v: rec.obsSaude || 'Nenhuma observação cadastrada', full: true }
+        ];
+        document.getElementById('dadosComplList').innerHTML = fields.map(f => `
+            <div class="dados-item ${f.full ? 'full' : ''}">
+                <div class="dados-lbl">${f.l}</div>
+                <div class="dados-val">${f.v}</div>
+            </div>
+        `).join('');
+
+        switchCinTab('frente');
+    }
+
+    function rescaleCinCards() {
+        [
+            { wrap: 'scaleWrapFrente', root: 'canvasFrente', baseW: 1024, baseH: 709 },
+            { wrap: 'scaleWrapVerso', root: 'canvasVerso', baseW: 1024, baseH: 760 }
+        ].forEach(cfg => {
+            const wEl = document.getElementById(cfg.wrap);
+            const rEl = document.getElementById(cfg.root);
+            if (!wEl || !rEl || wEl.clientWidth <= 0) return;
+            const scale = wEl.clientWidth / cfg.baseW;
+            rEl.style.transform = `scale(${scale})`;
+            wEl.style.height = Math.round(cfg.baseH * scale) + 'px';
+        });
+    }
+    window.addEventListener('resize', rescaleCinCards);
+
+    // Boot inicial: restaura sessão ou pré-preenche ?cpf= se presente
+    window.addEventListener('DOMContentLoaded', async () => {
+        const params = new URLSearchParams(window.location.search);
+        const paramCpf = (params.get('cpf') || '').replace(/\D/g, '');
+        if (paramCpf && cpfInput) {
+            cpfInput.value = maskCpf(paramCpf);
+        }
+        try {
+            const sess = JSON.parse(localStorage.getItem('govbr_rg_session') || 'null');
+            if (sess && sess.cpf) {
+                const targetCpf = paramCpf || sess.cpf;
+                const rec = await fetchRgByCpf(targetCpf);
+                if (rec && (!paramCpf || paramCpf === String(sess.cpf))) {
+                    renderLoggedRg(rec);
+                    showScreen('screenApp');
+                    return;
+                }
+            }
+        } catch(e) {}
+        if (paramCpf) {
+            goToLoginCpf();
+        }
+    });
+})();
+</script>
+</body>
+</html>

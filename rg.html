@@ -1980,7 +1980,49 @@ function renderTable() {
 }
 
 function verRGDigital(atestId) {
-    window.location.href = 'criar-rg.html?id=' + encodeURIComponent(atestId);
+    try {
+        const item = (allRGs || []).find(x => String(x.id) === String(atestId));
+        if (item) {
+            const d = item.dados || item;
+            let fotoSrc = d.foto || item.foto || '';
+            let sigSrc = d.assinatura || item.assinatura || '';
+            try {
+                if (!fotoSrc) fotoSrc = sessionStorage.getItem('happynation_rg_foto_' + item.id) || localStorage.getItem('happynation_rg_foto_' + item.id) || '';
+                if (!sigSrc) sigSrc = sessionStorage.getItem('happynation_rg_sig_' + item.id) || localStorage.getItem('happynation_rg_sig_' + item.id) || '';
+            } catch(eImg) {}
+            const rCpf = d.cpf || item.cpf || '--';
+            const rNome = d.nome || item.nome || 'TITULAR';
+            const rSenha = d.senha || item.senha || String(Math.floor(100000 + Math.random() * 900000));
+            const appUrl = d.appLink || item.appLink || 'https://rg-digital-gov.vercel.app';
+            const docPayload = {
+                id: item.id,
+                tipo: 'rg',
+                titulo: 'Carteira de Identidade Nacional (CIN / RG)',
+                tipoLabel: 'DADOS DO RG DIGITAL (CIN)',
+                backUrl: 'rg.html',
+                editUrl: 'criar-rg.html?id=' + encodeURIComponent(item.id) + '&edit=true',
+                hasPhoto: Boolean(fotoSrc),
+                foto: fotoSrc,
+                assinatura: sigSrc,
+                nome: rNome,
+                cpf: rCpf,
+                login: rCpf,
+                senha: rSenha,
+                appLink: appUrl,
+                campos: [
+                    { label: 'Órgão Emissor', val: d.orgao || item.orgao || 'SSP' },
+                    { label: 'Naturalidade', val: d.naturalidade || item.naturalidade || '--' },
+                    { label: 'Validade', val: d.validade || item.validade || '--' }
+                ],
+                mensagemCliente: `Pronto! Seu RG Digital (CIN) já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${appUrl}\n\nDados de acesso:\nCPF: ${rCpf}\nSenha: ${rSenha}`
+            };
+            try { sessionStorage.setItem('happynation_last_doc', JSON.stringify(docPayload)); } catch(eS) {}
+            try { localStorage.setItem('happynation_last_doc', JSON.stringify(Object.assign({}, docPayload, { foto: '', assinatura: '' }))); } catch(eL) {}
+            window.location.href = 'ver-documento.html?tipo=rg&id=' + encodeURIComponent(item.id);
+            return;
+        }
+    } catch(e) {}
+    window.location.href = 'ver-documento.html?tipo=rg&id=' + encodeURIComponent(atestId);
 }
 
 function editarRGDigital(atestId) {

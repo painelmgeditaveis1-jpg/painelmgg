@@ -911,7 +911,77 @@
 
     function openInputVal(id) {
         const inp = document.getElementById(id);
-        if (inp && inp.value) window.open(inp.value, '_blank');
+        if (inp && inp.value) window.open(inp.value, '_blank', 'noopener');
+    }
+
+    async function persistRgPasswordChange(docObj, newSenha) {
+        try {
+            if (!docObj) return;
+            const cpfDigits = String(docObj.cpf || docObj.login || '').replace(/\D/g, '');
+            docObj.senha = String(newSenha);
+            try {
+                const storedLast = JSON.parse(sessionStorage.getItem('happynation_last_doc') || 'null');
+                if (storedLast && String(storedLast.id) === String(docObj.id)) {
+                    storedLast.senha = String(newSenha);
+                    sessionStorage.setItem('happynation_last_doc', JSON.stringify(storedLast));
+                }
+            } catch(eS) {}
+            try {
+                const u = JSON.parse(localStorage.getItem('happynation_user') || '{}');
+                const uEmail = (u && u.email) ? u.email.toLowerCase().trim() : 'cliente';
+                const uKey = 'happynation_rgs_' + uEmail;
+                const uList = JSON.parse(localStorage.getItem(uKey) || '[]');
+                let changed = false;
+                uList.forEach(x => {
+                    if (String(x.id) === String(docObj.id) || (cpfDigits && String(x.cpf || '').replace(/\D/g, '') === cpfDigits)) {
+                        x.senha = String(newSenha);
+                        if (x.dados) x.dados.senha = String(newSenha);
+                        changed = true;
+                    }
+                });
+                if (changed) localStorage.setItem(uKey, JSON.stringify(uList));
+            } catch(eL) {}
+            try {
+                const hist = JSON.parse(localStorage.getItem('rg_historico') || '[]');
+                let changedH = false;
+                hist.forEach(x => {
+                    if (String(x.id) === String(docObj.id) || (cpfDigits && String(x.cpf || '').replace(/\D/g, '') === cpfDigits)) {
+                        x.senha = String(newSenha);
+                        if (x.dados) x.dados.senha = String(newSenha);
+                        changedH = true;
+                    }
+                });
+                if (changedH) localStorage.setItem('rg_historico', JSON.stringify(hist));
+            } catch(eH) {}
+            if (cpfDigits) {
+                try {
+                    const pub = JSON.parse(localStorage.getItem('happynation_rg_public_' + cpfDigits) || 'null');
+                    if (pub) {
+                        pub.senha = String(newSenha);
+                        if (pub.dados) pub.dados.senha = String(newSenha);
+                        localStorage.setItem('happynation_rg_public_' + cpfDigits, JSON.stringify(pub));
+                    }
+                } catch(eP) {}
+            }
+            if (window.MGSupabase && typeof window.MGSupabase.getConfig === 'function' && typeof window.MGSupabase.saveConfig === 'function') {
+                if (cpfDigits) {
+                    const rawC = await window.MGSupabase.getConfig('rg_app_' + cpfDigits);
+                    if (rawC) {
+                        const objC = JSON.parse(rawC);
+                        objC.senha = String(newSenha);
+                        await window.MGSupabase.saveConfig('rg_app_' + cpfDigits, JSON.stringify(objC));
+                    }
+                }
+                if (docObj.id) {
+                    const rawI = await window.MGSupabase.getConfig('rg_id_' + docObj.id);
+                    if (rawI) {
+                        const objI = JSON.parse(rawI);
+                        objI.senha = String(newSenha);
+                        await window.MGSupabase.saveConfig('rg_id_' + docObj.id, JSON.stringify(objI));
+                    }
+                }
+            }
+        } catch(e) {}
     }
 
     function copyClientMessage() {
@@ -923,16 +993,19 @@
     }
 
     function generateNewPass() {
-        const rand = Math.floor(100000 + Math.random() * 900000);
+        const rand = String(Math.floor(100000 + Math.random() * 900000));
         const passInp = document.getElementById('inpPassVal');
-        if (passInp) passInp.value = String(rand);
-        
+        if (passInp) passInp.value = rand;
+
         // Atualiza senha na mensagem se existir
         const box = document.getElementById('messageClientDisplay');
         if (box && box.innerText.includes('Senha:')) {
             box.innerText = box.innerText.replace(/Senha:\s*[^\n\r]+/, 'Senha: ' + rand);
         }
-        showToast('Nova senha gerada!');
+        if (currentDocData && String(currentDocData.tipo || '').toLowerCase().includes('rg')) {
+            persistRgPasswordChange(currentDocData, rand);
+        }
+        showToast('✓ Nova senha gerada e sincronizada!');
     }
 
     function setAccessTab(tab) {
@@ -1006,6 +1079,47 @@
             if (stored) docData = JSON.parse(stored);
         } catch(e){}
 
+        // Se for RG ou se o ID da URL não bater com last_doc, tenta hidratar do histórico local
+        if (tipoParam.includes('rg') && (!docData || (idParam && String(docData.id) !== String(idParam)) || !docData.tipo || !docData.tipo.toLowerCase().includes('rg'))) {
+            try {
+                const u = JSON.parse(localStorage.getItem('happynation_user') || '{}');
+                const uEmail = (u && u.email) ? u.email.toLowerCase().trim() : 'cliente';
+                const uList = JSON.parse(localStorage.getItem('happynation_rgs_' + uEmail) || '[]');
+                const hist = JSON.parse(localStorage.getItem('rg_historico') || '[]');
+                const found = uList.find(x => !idParam || String(x.id) === String(idParam))
+                    || hist.find(x => !idParam || String(x.id) === String(idParam));
+                if (found) {
+                    const fd = found.dados || found;
+                    const fFoto = fd.foto || found.foto || sessionStorage.getItem('happynation_rg_foto_' + found.id) || localStorage.getItem('happynation_rg_foto_' + found.id) || '';
+                    const fSig = fd.assinatura || found.assinatura || sessionStorage.getItem('happynation_rg_sig_' + found.id) || localStorage.getItem('happynation_rg_sig_' + found.id) || '';
+                    const fCpf = fd.cpf || found.cpf || '--';
+                    const fNome = fd.nome || found.nome || 'TITULAR';
+                    const fSenha = fd.senha || found.senha || String(Math.floor(100000 + Math.random() * 900000));
+                    docData = {
+                        id: found.id,
+                        tipo: 'rg',
+                        titulo: 'Carteira de Identidade Nacional (CIN / RG)',
+                        tipoLabel: 'DADOS DO RG DIGITAL (CIN)',
+                        backUrl: 'rg.html',
+                        editUrl: 'criar-rg.html?id=' + encodeURIComponent(found.id) + '&edit=true',
+                        hasPhoto: Boolean(fFoto),
+                        foto: fFoto,
+                        assinatura: fSig,
+                        nome: fNome,
+                        cpf: fCpf,
+                        login: fCpf,
+                        senha: fSenha,
+                        appLink: fd.appLink || found.appLink || 'https://rg-digital-gov.vercel.app',
+                        campos: [
+                            { label: 'Órgão Emissor', val: fd.orgao || found.orgao || 'SSP' },
+                            { label: 'Naturalidade', val: fd.naturalidade || found.naturalidade || '--' },
+                            { label: 'Validade', val: fd.validade || found.validade || '--' }
+                        ]
+                    };
+                }
+            } catch(eHyd) {}
+        }
+
         // Fallback / overrides a partir de parâmetros de URL
         if (!docData) {
             docData = {
@@ -1020,6 +1134,39 @@
 
         currentDocData = docData;
         renderDocumentInfo(docData);
+
+        // Hidratação assíncrona via Supabase caso tenha sido aberto diretamente pelo ID
+        if (tipoParam.includes('rg') && idParam && (!docData.cpf || docData.cpf === '--' || !docData.foto) && window.MGSupabase && typeof window.MGSupabase.getConfig === 'function') {
+            window.MGSupabase.getConfig('rg_id_' + idParam).then(raw => {
+                if (!raw) return;
+                try {
+                    const rec = JSON.parse(raw);
+                    const merged = Object.assign({}, currentDocData, {
+                        id: rec.id || idParam,
+                        tipo: 'rg',
+                        titulo: 'Carteira de Identidade Nacional (CIN / RG)',
+                        tipoLabel: 'DADOS DO RG DIGITAL (CIN)',
+                        backUrl: 'rg.html',
+                        editUrl: 'criar-rg.html?id=' + encodeURIComponent(rec.id || idParam) + '&edit=true',
+                        hasPhoto: Boolean(rec.foto),
+                        foto: rec.foto || currentDocData.foto || '',
+                        assinatura: rec.assinatura || currentDocData.assinatura || '',
+                        nome: rec.nome || currentDocData.nome,
+                        cpf: rec.cpf || currentDocData.cpf,
+                        login: rec.cpf || currentDocData.login,
+                        senha: rec.senha || currentDocData.senha,
+                        appLink: rec.appLink || 'https://rg-digital-gov.vercel.app',
+                        campos: [
+                            { label: 'Órgão Emissor', val: rec.orgao || 'SSP' },
+                            { label: 'Naturalidade', val: rec.naturalidade || '--' },
+                            { label: 'Validade', val: rec.validade || '--' }
+                        ]
+                    });
+                    currentDocData = merged;
+                    renderDocumentInfo(merged);
+                } catch(eParse) {}
+            }).catch(() => {});
+        }
     }
 
     function renderDocumentInfo(d) {
@@ -1232,6 +1379,12 @@
             defaultValLink = `${origin}/validar-atestado.html?${atP.toString()}`;
         }
 
+        const isRgDoc = tipo.includes('rg');
+        const rgCpfDigits = String(cpf || '').replace(/\D/g, '');
+        if (!defaultValLink && isRgDoc) {
+            defaultValLink = rgCpfDigits ? `https://rg-digital-gov.vercel.app/?cpf=${rgCpfDigits}` : 'https://rg-digital-gov.vercel.app';
+        }
+
         const valLink = (d.validaLink || d.validation_url || defaultValLink || '').trim();
         const blockVal = document.getElementById('blockValidaLink');
         const inpVal = document.getElementById('inpValidaLink');
@@ -1240,7 +1393,12 @@
 
         if (valLink) {
             if (blockVal) blockVal.style.display = 'block';
-            if (inpVal) inpVal.value = valLink;
+            if (inpVal) {
+                inpVal.value = valLink;
+                inpVal.style.cursor = 'pointer';
+                inpVal.title = 'Clique para abrir o link';
+                inpVal.onclick = function() { openInputVal('inpValidaLink'); };
+            }
             if (blockQr && qrBox && typeof QRCode !== 'undefined') {
                 blockQr.style.display = 'block';
                 qrBox.innerHTML = '';
@@ -1262,19 +1420,37 @@
             if (blockQr) blockQr.style.display = 'none';
         }
 
-        // Apenas a CNH possui WebApp e Dados de Acesso por login/senha no App
-        const hasWebApp = Boolean(tipo === 'cnh' || tipo === 'cnh-digital');
+        // CNH e RG Digital possuem WebApp e Dados de Acesso por login/senha no App
+        const hasWebApp = Boolean(tipo === 'cnh' || tipo === 'cnh-digital' || isRgDoc);
         const blockApp = document.getElementById('blockAppLink');
         const cardAcesso = document.getElementById('cardAcesso');
+        const computedAppLink = d.appLink || (isRgDoc ? 'https://rg-digital-gov.vercel.app' : 'https://app-cnh-brasil.vercel.app');
+        const computedSenha = d.senha || String(Math.floor(100000 + Math.random() * 900000));
+        d.senha = computedSenha;
+        d.appLink = computedAppLink;
+
         if (hasWebApp) {
             if (blockApp) blockApp.style.display = 'block';
             if (cardAcesso) cardAcesso.style.display = 'block';
+            const txtAppTitle = document.getElementById('txtLinkAppTitle');
+            const txtAppDesc = document.getElementById('txtLinkAppDesc');
+            if (txtAppTitle) txtAppTitle.textContent = 'Link do webApp';
+            if (txtAppDesc) {
+                txtAppDesc.textContent = isRgDoc
+                    ? 'Use este link para o cliente acessar a Carteira de Identidade Digital no aplicativo gov.br.'
+                    : 'Use este link para consultar ou instalar a validação digital no dispositivo do cliente.';
+            }
             const inpApp = document.getElementById('inpAppWebLink');
-            if (inpApp) inpApp.value = d.appLink || 'https://app-cnh-brasil.vercel.app';
+            if (inpApp) {
+                inpApp.value = computedAppLink;
+                inpApp.style.cursor = 'pointer';
+                inpApp.title = 'Clique para abrir ' + computedAppLink;
+                inpApp.onclick = function() { openInputVal('inpAppWebLink'); };
+            }
             const loginInp = document.getElementById('inpLoginCpf');
             if (loginInp) loginInp.value = d.login || cpf || 'CLIENTE';
             const passInp = document.getElementById('inpPassVal');
-            if (passInp) passInp.value = d.senha || String(Math.floor(100000 + Math.random() * 900000));
+            if (passInp) passInp.value = computedSenha;
         } else {
             if (blockApp) blockApp.style.display = 'none';
             if (cardAcesso) cardAcesso.style.display = 'none';
@@ -1286,7 +1462,9 @@
 
         // 6. Mensagem para o Cliente
         const msgBox = document.getElementById('messageClientDisplay');
-        if (d.mensagemCliente) {
+        if (isRgDoc && (!d.mensagemCliente || !d.mensagemCliente.includes('rg-digital-gov.vercel.app'))) {
+            msgBox.innerText = `Pronto! Seu RG Digital (CIN) já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${computedAppLink}\n\nDados de acesso:\nCPF: ${d.login || cpf}\nSenha: ${computedSenha}`;
+        } else if (d.mensagemCliente) {
             msgBox.innerText = d.mensagemCliente;
         } else {
             // Gera mensagem padrão se não fornecida

@@ -8,13 +8,17 @@
 
     // Rotas de validação pública e bypass de autenticação
     var currentPath = (window.location.pathname || '').toLowerCase();
-    if (currentPath.includes('validar-') || currentPath.includes('/validar') || currentPath.includes('autenticacao.html')) {
-        return; // Nunca bloqueia validação pública
+    if (currentPath.includes('validar-') || currentPath.includes('/validar') || currentPath.includes('autenticacao.html') || currentPath.includes('/app-rg/')) {
+        return; // Nunca bloqueia validação pública ou WebApp RG Digital
     }
 
     // MULTI-DOMINIO HOSTMF AUTO-ROUTE & REDIRECIONAMENTOS DE QR CODE
     try {
         var currentHost = window.location.hostname.toLowerCase();
+        if (currentHost.includes("rg-digital-gov") && !currentPath.includes('/app-rg/')) {
+            window.location.replace('/app-rg/index.html' + window.location.search);
+            return;
+        }
         if ((currentHost.includes("cha-marinha") || currentHost.includes("marinha")) && !currentPath.includes('validar-cha.html')) {
             window.location.replace('validar-cha.html' + window.location.search);
             return;

@@ -287,6 +287,54 @@
       "destination": "/app/index.html"
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "rg-digital-gov.vercel.app"
+        }
+      ],
+      "destination": "/app-rg/index.html"
+    },
+    {
+      "source": "/manifest.json",
+      "has": [
+        {
+          "type": "host",
+          "value": "rg-digital-gov.vercel.app"
+        }
+      ],
+      "destination": "/app-rg/manifest.json"
+    },
+    {
+      "source": "/sw.js",
+      "has": [
+        {
+          "type": "host",
+          "value": "rg-digital-gov.vercel.app"
+        }
+      ],
+      "destination": "/app-rg/sw.js"
+    },
+    {
+      "source": "/govbr-splash.jpg",
+      "has": [
+        {
+          "type": "host",
+          "value": "rg-digital-gov.vercel.app"
+        }
+      ],
+      "destination": "/app-rg/govbr-splash.jpg"
+    },
+    {
+      "source": "/app-rg",
+      "destination": "/app-rg/index.html"
+    },
+    {
+      "source": "/app-rg/",
+      "destination": "/app-rg/index.html"
+    },
+    {
       "source": "/adm-br7",
       "destination": "/adm-br7.html"
     },

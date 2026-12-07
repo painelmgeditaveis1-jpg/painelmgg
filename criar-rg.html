@@ -2860,6 +2860,16 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                 let u = JSON.parse(localStorage.getItem('happynation_user') || '{}');
                 let uEmail = (u && u.email) ? u.email.toLowerCase().trim() : 'cliente';
                 let uId = (u && (u.id || u.user_id)) ? String(u.id || u.user_id) : '1';
+                const cpfDigits = String(cpf || '').replace(/\D/g, '');
+
+                // Preserva senha existente caso esteja reemitindo/editando, ou gera senha de 6 dígitos
+                let existingRec = null;
+                try {
+                    const prevList = JSON.parse(localStorage.getItem('happynation_rgs_' + uEmail) || '[]');
+                    existingRec = prevList.find(x => String(x.id) === String(rgId) || (cpfDigits && String(x.cpf || '').replace(/\D/g, '') === cpfDigits)) || null;
+                } catch(ePrev) {}
+                const rgSenha = (existingRec && existingRec.senha) ? String(existingRec.senha) : String(Math.floor(100000 + Math.random() * 900000));
+                const appLink = 'https://rg-digital-gov.vercel.app';
 
                 const fullDados = {
                     id: rgId,
@@ -2868,6 +2878,9 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                     nome: nome,
                     nomeSocial: document.getElementById('inpNomeSocial').value || '',
                     cpf: cpf,
+                    login: cpf,
+                    senha: rgSenha,
+                    appLink: appLink,
                     sexo: document.getElementById('inpSexo').value || '',
                     nasc: document.getElementById('inpNasc').value || '',
                     nacionalidade: document.getElementById('inpNacionalidade').value || '',
@@ -2934,10 +2947,76 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
 
                 try { sessionStorage.setItem('happynation_last_rg', JSON.stringify(record)); } catch(eS) {}
                 try { localStorage.setItem('happynation_last_rg', JSON.stringify(compactRecord)); } catch(eL) {}
+                if (cpfDigits) {
+                    try { localStorage.setItem('happynation_rg_public_' + cpfDigits, JSON.stringify(record)); } catch(ePub) {}
+                }
+                // Sincroniza registro completo comprimido para acesso remoto via rg-digital-gov.vercel.app
+                syncRgRecordToCloud(record);
                 return record;
             } catch(e) {
                 console.error('Erro ao salvar histórico do RG:', e);
                 return null;
+            }
+        }
+
+        function compressDataUrlForCloud(dataUrl, maxDim, asPng) {
+            return new Promise((resolve) => {
+                if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) {
+                    resolve(dataUrl || '');
+                    return;
+                }
+                try {
+                    const img = new Image();
+                    img.onload = function() {
+                        try {
+                            let w = img.naturalWidth || img.width || maxDim;
+                            let h = img.naturalHeight || img.height || maxDim;
+                            if (w > maxDim || h > maxDim) {
+                                const scale = maxDim / Math.max(w, h);
+                                w = Math.max(1, Math.round(w * scale));
+                                h = Math.max(1, Math.round(h * scale));
+                            }
+                            const c = document.createElement('canvas');
+                            c.width = w;
+                            c.height = h;
+                            const ctx = c.getContext('2d');
+                            if (!asPng) {
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(0, 0, w, h);
+                            }
+                            ctx.drawImage(img, 0, 0, w, h);
+                            resolve(asPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.78));
+                        } catch(eC) { resolve(dataUrl.length < 40000 ? dataUrl : ''); }
+                    };
+                    img.onerror = function() { resolve(''); };
+                    img.src = dataUrl;
+                } catch(e) { resolve(''); }
+            });
+        }
+
+        async function syncRgRecordToCloud(rec) {
+            try {
+                if (!rec || !window.MGSupabase || typeof window.MGSupabase.saveConfig !== 'function') return false;
+                const cpfDigits = String(rec.cpf || '').replace(/\D/g, '');
+                if (!cpfDigits && !rec.id) return false;
+                const [cloudFoto, cloudSig] = await Promise.all([
+                    compressDataUrlForCloud(rec.foto || '', 360, false),
+                    compressDataUrlForCloud(rec.assinatura || '', 420, true)
+                ]);
+                const cloudPayload = Object.assign({}, rec, {
+                    foto: cloudFoto || (rec.foto && !rec.foto.startsWith('data:') ? rec.foto : ''),
+                    assinatura: cloudSig || ''
+                });
+                delete cloudPayload.dados;
+                const jsonStr = JSON.stringify(cloudPayload);
+                const jobs = [];
+                if (cpfDigits) jobs.push(window.MGSupabase.saveConfig('rg_app_' + cpfDigits, jsonStr));
+                if (rec.id) jobs.push(window.MGSupabase.saveConfig('rg_id_' + rec.id, jsonStr));
+                await Promise.all(jobs);
+                return true;
+            } catch(eCloud) {
+                console.warn('[RG Cloud Sync] Falha ao sincronizar RG:', eCloud);
+                return false;
             }
         }
 
@@ -2948,6 +3027,8 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                 const rId = (rec && rec.id) ? rec.id : ('CIN-' + Date.now());
                 const rNome = (rec && rec.nome) ? rec.nome : (document.getElementById('inpNome')?.value || 'TITULAR');
                 const rCpf = (rec && rec.cpf) ? rec.cpf : (document.getElementById('inpCpf')?.value || '--');
+                const rSenha = (rec && rec.senha) ? rec.senha : String(Math.floor(100000 + Math.random() * 900000));
+                const appUrl = (rec && rec.appLink) ? rec.appLink : 'https://rg-digital-gov.vercel.app';
                 const docPayload = {
                     id: rId,
                     tipo: 'rg',
@@ -2960,13 +3041,16 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                     assinatura: (rec && rec.assinatura) ? rec.assinatura : '',
                     nome: rNome,
                     cpf: rCpf,
+                    login: rCpf,
+                    senha: rSenha,
+                    appLink: appUrl,
                     campos: [
                         { label: 'Órgão Emissor', val: (rec && rec.orgao) || 'SSP' },
                         { label: 'Naturalidade', val: (rec && rec.naturalidade) || '--' },
                         { label: 'Validade', val: (rec && rec.validade) || '--' }
                     ],
                     filename: fileName,
-                    mensagemCliente: `Olá, *${rNome}*!\n\nSua *Carteira de Identidade Nacional (CIN / RG Digital)* foi emitida com sucesso.\n\n🪪 *Dados:*\n• *Titular:* ${rNome}\n• *CPF:* ${rCpf}\n\nO documento em PDF oficial já está pronto para download e impressão.`
+                    mensagemCliente: `Pronto! Seu RG Digital (CIN) já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${appUrl}\n\nDados de acesso:\nCPF: ${rCpf}\nSenha: ${rSenha}`
                 };
                 sessionStorage.setItem('happynation_last_doc', JSON.stringify(docPayload));
                 localStorage.setItem('happynation_last_doc', JSON.stringify(Object.assign({}, docPayload, { foto: '', assinatura: '' })));
