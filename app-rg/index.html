@@ -589,6 +589,151 @@
         }
         #appSubDados.active .dados-fab-share { display: inline-flex; }
 
+        /* Tela Avisos (Notificações do Sino) */
+        .avisos-white-bar {
+            background: #ffffff;
+            padding: 15px 18px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #374151;
+            letter-spacing: 0.45px;
+        }
+        .avisos-list-canvas {
+            min-height: calc(100dvh - 220px);
+            background: #f5f6f8;
+            padding: 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .aviso-item-card {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #eceff4;
+            border-radius: 6px;
+            padding: 16px 16px 16px 18px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .aviso-date-line {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #5b7cb6;
+            letter-spacing: 0.25px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .aviso-org-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #1f2937;
+            line-height: 1.25;
+            margin-bottom: 4px;
+        }
+        .aviso-msg-sub {
+            font-size: 13.5px;
+            font-weight: 400;
+            color: #374151;
+            line-height: 1.38;
+        }
+
+        /* Drawer Lateral Oficial Menu */
+        .gov-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.42);
+            z-index: 120;
+            display: none;
+            justify-content: flex-start;
+        }
+        .gov-drawer-backdrop.open { display: flex; }
+        .gov-drawer-panel {
+            width: 84%;
+            max-width: 340px;
+            height: 100%;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2);
+            animation: slideDrawerIn 0.18s ease-out;
+        }
+        @keyframes slideDrawerIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+        .gov-drawer-head {
+            padding: 36px 22px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .gov-drawer-brand {
+            font-size: 26px;
+            font-weight: 800;
+            color: #2f3337;
+            letter-spacing: -0.6px;
+            margin-bottom: 14px;
+        }
+        .gov-drawer-ver {
+            font-size: 14.5px;
+            color: #4b5563;
+        }
+        .gov-drawer-list {
+            padding: 12px 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .gov-drawer-item {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 15px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .gov-drawer-item-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: #0c326f;
+        }
+        .gov-drawer-item-txt {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1351B4;
+            line-height: 1.3;
+        }
+        .gov-switch {
+            width: 44px;
+            height: 24px;
+            border-radius: 999px;
+            background: #d1d5db;
+            position: relative;
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+        .gov-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            transition: transform 0.15s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .gov-switch.on { background: #1351B4; }
+        .gov-switch.on::after { transform: translateX(20px); }
+
         /* Banner Nível Ouro */
         .gov-ouro-banner {
             position: relative;
@@ -935,6 +1080,115 @@
             box-shadow: 0 3px 10px rgba(19, 81, 180, 0.24);
         }
         .btn-add-doc-pill:hover { background: #1e54aa; }
+
+        /* Tela Aumentar nível da conta (VER NÍVEL) */
+        .nivel-hero-card {
+            background: #ffffff;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .nivel-badge-square {
+            width: 72px;
+            height: 72px;
+            border-radius: 10px;
+            background: #ffffff;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .nivel-bar-s {
+            width: 44px;
+            height: 7px;
+            border-radius: 1.5px;
+            transform: skewX(-16deg);
+        }
+        .nivel-hero-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .nivel-status-txt {
+            font-size: 16px;
+            color: #1f2937;
+            font-weight: 400;
+        }
+        .nivel-status-txt strong { font-weight: 700; }
+        .nivel-details-link {
+            background: none;
+            border: none;
+            padding: 0;
+            text-align: left;
+            font-family: inherit;
+            font-size: 14px;
+            color: #1351B4;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .nivel-body-wrap {
+            min-height: calc(100dvh - 280px);
+            background: #f9fafb;
+            padding: 26px 18px 30px;
+        }
+        .nivel-congrats-p {
+            font-size: 14px;
+            color: #1f2937;
+            line-height: 1.45;
+            margin-bottom: 26px;
+        }
+        .nivel-intro-p {
+            font-size: 14px;
+            color: #374151;
+            line-height: 1.45;
+            margin-bottom: 22px;
+        }
+        .nivel-tiers-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .nivel-tier-card {
+            background: #ffffff;
+            border: 1px solid #eceff4;
+            border-radius: 8px;
+            padding: 14px 8px 14px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .nivel-mini-square {
+            width: 58px;
+            height: 58px;
+            border-radius: 8px;
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .nivel-mini-bar {
+            width: 34px;
+            height: 6px;
+            border-radius: 1.5px;
+            transform: skewX(-16deg);
+        }
+        .nivel-tier-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2937;
+        }
 
         /* Viewer 4-Slides da Carteira de Identidade (Idêntico ao oficial) */
         #appSubCinDetalhe.active {
@@ -1612,7 +1866,7 @@
                 </svg>
             </button>
             <div class="home-top-right">
-                <button type="button" class="bell-btn" id="hdrBellBtn" onclick="showToastMsg('1 notificação: Carteira de Identidade Digital disponível')" aria-label="Notificações">
+                <button type="button" class="bell-btn" id="hdrBellBtn" onclick="switchAppSubView('avisos')" aria-label="Notificações">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm6.5-6v-5c0-3.3-2.1-6.1-5.2-6.8V3.5a1.3 1.3 0 0 0-2.6 0v.7C7.6 4.9 5.5 7.7 5.5 11v5L3.5 18v1h17v-1l-2-2z"/>
                     </svg>
@@ -1642,7 +1896,7 @@
                     <span class="ouro-bar-seg"></span>
                 </div>
                 <div class="ouro-ver-nivel-row">
-                    <button type="button" class="btn-ver-nivel" onclick="openNivelModal()">
+                    <button type="button" class="btn-ver-nivel" id="btnVerNivel" onclick="switchAppSubView('nivel')">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1351B4" stroke-width="2.2">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                             <circle cx="12" cy="12" r="3" fill="#1351B4"/>
@@ -2133,7 +2387,92 @@
             </div>
         </div>
 
-        <!-- SUBVIEW 5: MENU DA CONTA -->
+        <!-- SUBVIEW 5: AVISOS (NOTIFICAÇÕES DO SINO) -->
+        <div id="appSubAvisos" class="app-subview">
+            <div class="carteira-subbar">
+                <button type="button" class="carteira-subbar-back" onclick="switchAppSubView('inicio')" aria-label="Voltar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                    </svg>
+                </button>
+                <span>Avisos</span>
+            </div>
+            <div class="avisos-white-bar">AVISOS</div>
+            <div class="avisos-list-canvas">
+                <button type="button" class="aviso-item-card" id="btnAvisoCinItem" onclick="switchAppSubView('carteira')">
+                    <div>
+                        <div class="aviso-date-line" id="avisoCinDateLine">SEGUNDA-FEIRA • 07/12/26 15:10</div>
+                        <div class="aviso-org-title">Secretaria de Governo Digital</div>
+                        <div class="aviso-msg-sub" id="avisoCinMsg">gov.br: Sua Carteira de Identidade Nacional (CIN Digital) foi emitida com sucesso</div>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c326f" stroke-width="2.2" style="flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- SUBVIEW 5B: AUMENTAR NÍVEL DA CONTA (VER NÍVEL) -->
+        <div id="appSubNivel" class="app-subview">
+            <div class="carteira-subbar">
+                <button type="button" class="carteira-subbar-back" onclick="switchAppSubView('inicio')" aria-label="Voltar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                    </svg>
+                </button>
+                <span>Aumentar nível da conta</span>
+            </div>
+
+            <div class="nivel-hero-card">
+                <div class="nivel-badge-square">
+                    <span class="nivel-bar-s" style="background:#ffcd07;"></span>
+                    <span class="nivel-bar-s" style="background:#ffcd07;"></span>
+                    <span class="nivel-bar-s" style="background:#ffcd07;"></span>
+                </div>
+                <div class="nivel-hero-meta">
+                    <div class="nivel-status-txt">Sua conta é <strong>Ouro</strong></div>
+                    <button type="button" class="nivel-details-link" onclick="openNivelModal()">Ver mais detalhes</button>
+                </div>
+            </div>
+
+            <div class="nivel-body-wrap">
+                <p class="nivel-congrats-p">
+                    <strong>Parabéns!</strong> Sua conta já alcançou o nível mais forte de segurança e confiabilidade!
+                </p>
+                <p class="nivel-intro-p">
+                    Conheça os requisitos e vantagens para cada nível de conta:
+                </p>
+
+                <div class="nivel-tiers-grid">
+                    <button type="button" class="nivel-tier-card" onclick="showToastMsg('Nível Bronze: acesso básico aos serviços digitais.')">
+                        <span class="nivel-mini-square">
+                            <span class="nivel-mini-bar" style="background:#f5e1e3;"></span>
+                            <span class="nivel-mini-bar" style="background:#f5e1e3;"></span>
+                            <span class="nivel-mini-bar" style="background:#d97982;"></span>
+                        </span>
+                        <span class="nivel-tier-label">Bronze</span>
+                    </button>
+
+                    <button type="button" class="nivel-tier-card" onclick="showToastMsg('Nível Prata: acesso ampliado com validação bancária ou CNH.')">
+                        <span class="nivel-mini-square">
+                            <span class="nivel-mini-bar" style="background:#e5e7eb;"></span>
+                            <span class="nivel-mini-bar" style="background:#71757a;"></span>
+                            <span class="nivel-mini-bar" style="background:#71757a;"></span>
+                        </span>
+                        <span class="nivel-tier-label">Prata</span>
+                    </button>
+
+                    <button type="button" class="nivel-tier-card" onclick="openNivelModal()">
+                        <span class="nivel-mini-square">
+                            <span class="nivel-mini-bar" style="background:#ffcd07;"></span>
+                            <span class="nivel-mini-bar" style="background:#ffcd07;"></span>
+                            <span class="nivel-mini-bar" style="background:#ffcd07;"></span>
+                        </span>
+                        <span class="nivel-tier-label">Ouro</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBVIEW 6: MENU DA CONTA -->
         <div id="appSubMenu" class="app-subview">
             <div class="subview-head-card">
                 <div>
@@ -2182,12 +2521,55 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="20" height="14" rx="2.5"/><rect x="14" y="10" width="6" height="4" rx="1" fill="#ffffff"/></svg>
                 <span>Carteira</span>
             </button>
-            <button type="button" class="bnav-btn" id="bnavMenu" onclick="switchAppSubView('menu')">
+            <button type="button" class="bnav-btn" id="bnavMenu" onclick="openGovMenuDrawer()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
                 <span>Menu</span>
             </button>
         </nav>
     </section>
+
+    <!-- DRAWER LATERAL MENU (IGUAL AO OFICIAL 3.9.0) -->
+    <div class="gov-drawer-backdrop" id="govMenuDrawer" onclick="if(event.target===this) closeGovMenuDrawer()">
+        <div class="gov-drawer-panel">
+            <div class="gov-drawer-head">
+                <div class="gov-drawer-brand">gov.br</div>
+                <div class="gov-drawer-ver">Versão 3.9.0 (build 235)</div>
+            </div>
+            <div class="gov-drawer-list">
+                <button type="button" class="gov-drawer-item" onclick="toggleBiometriaSwitch()">
+                    <span class="gov-drawer-item-left">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 10a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0v-4a2 2 0 0 0-2-2z"/><path d="M7 10a5 5 0 0 1 10 0v5a5 5 0 0 1-5 5"/><path d="M4 10a8 8 0 0 1 16 0v3"/></svg>
+                        <span class="gov-drawer-item-txt">Ativar login com<br>biometria do celular</span>
+                    </span>
+                    <span class="gov-switch" id="bioSwitchPill"></span>
+                </button>
+                <button type="button" class="gov-drawer-item" onclick="closeGovMenuDrawer(); showScreen('screenSplash');">
+                    <span class="gov-drawer-item-left">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                        <span class="gov-drawer-item-txt">Rever telas de entrada do aplicativo</span>
+                    </span>
+                </button>
+                <button type="button" class="gov-drawer-item" onclick="showToastMsg('Termo de Uso e Aviso de Privacidade gov.br')">
+                    <span class="gov-drawer-item-left">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></svg>
+                        <span class="gov-drawer-item-txt">Termo de Uso e Aviso de Privacidade</span>
+                    </span>
+                </button>
+                <button type="button" class="gov-drawer-item" onclick="closeGovMenuDrawer(); logoutGovBr();">
+                    <span class="gov-drawer-item-left">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="10" height="20" rx="2"/><circle cx="17" cy="17" r="4" fill="#0c326f" stroke="#fff"/><path d="M15.5 15.5l3 3M18.5 15.5l-3 3" stroke="#fff" stroke-width="1.5"/></svg>
+                        <span class="gov-drawer-item-txt">Sair e desvincular sua conta deste aparelho</span>
+                    </span>
+                </button>
+                <button type="button" class="gov-drawer-item" onclick="closeGovMenuDrawer();">
+                    <span class="gov-drawer-item-left">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span class="gov-drawer-item-txt">Fechar Aplicativo</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL EDITAR DADOS DE CONTATO -->
     <div class="modal-backdrop" id="editContactModal">
@@ -2510,9 +2892,11 @@
             qr: 'appSubQr',
             carteira: 'appSubCarteira',
             cinDetalhe: 'appSubCinDetalhe',
+            avisos: 'appSubAvisos',
+            nivel: 'appSubNivel',
             menu: 'appSubMenu'
         };
-        const navKey = (view === 'cinDetalhe') ? 'carteira' : view;
+        const navKey = (view === 'cinDetalhe') ? 'carteira' : ((view === 'avisos' || view === 'nivel') ? 'inicio' : view);
         const navs = {
             inicio: 'bnavInicio',
             dados: 'bnavDados',
@@ -2539,6 +2923,41 @@
             goToCinSlide(0);
         }
     };
+
+    window.openGovMenuDrawer = function() {
+        document.getElementById('govMenuDrawer')?.classList.add('open');
+    };
+    window.closeGovMenuDrawer = function() {
+        document.getElementById('govMenuDrawer')?.classList.remove('open');
+    };
+    window.toggleBiometriaSwitch = function() {
+        const sw = document.getElementById('bioSwitchPill');
+        if (!sw) return;
+        const active = sw.classList.toggle('on');
+        showToastMsg(active ? 'Biometria ativada neste aparelho' : 'Biometria desativada');
+    };
+
+    function formatAvisoTimestamp(rec) {
+        const dias = ['DOMINGO', 'SEGUNDA-FEIRA', 'TERÇA-FEIRA', 'QUARTA-FEIRA', 'QUINTA-FEIRA', 'SEXTA-FEIRA', 'SÁBADO'];
+        let dt = null;
+        if (rec && rec.created_at) {
+            const parsed = new Date(rec.created_at);
+            if (!isNaN(parsed.getTime())) dt = parsed;
+        }
+        if (!dt && rec && rec.emissao && /^\d{2}\/\d{2}\/\d{4}$/.test(String(rec.emissao).trim())) {
+            const p = String(rec.emissao).trim().split('/');
+            const fallback = new Date(Number(p[2]), Number(p[1]) - 1, Number(p[0]), 9, 0, 0);
+            if (!isNaN(fallback.getTime())) dt = fallback;
+        }
+        if (!dt) dt = new Date();
+        const wd = dias[dt.getDay()];
+        const dd = String(dt.getDate()).padStart(2, '0');
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const yy = String(dt.getFullYear()).slice(-2);
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mi = String(dt.getMinutes()).padStart(2, '0');
+        return `${wd} • ${dd}/${mm}/${yy} ${hh}:${mi}`;
+    }
 
     let currentCinSlide = 0;
     let cinZoomed = false;
@@ -2766,6 +3185,12 @@
         document.getElementById('menuUserCpf').textContent = 'CPF: ' + cpfFmt + ' • Conta Nível Ouro';
         document.getElementById('nivelModalNome').textContent = nome;
         document.getElementById('nivelModalCpf').textContent = cpfFmt;
+
+        // Aviso de emissão com data/hora exatas da geração no painel
+        const avisoDt = document.getElementById('avisoCinDateLine');
+        if (avisoDt) avisoDt.textContent = formatAvisoTimestamp(rec);
+        const avisoMsg = document.getElementById('avisoCinMsg');
+        if (avisoMsg) avisoMsg.textContent = `gov.br: A Carteira de Identidade Nacional (CIN Digital) de ${firstName} foi emitida com sucesso`;
 
         // Tela Dados pessoais (sempre inicia sem foto até o cliente enviar, mantendo fixa após upload)
         document.getElementById('dpNome').textContent = nome;
