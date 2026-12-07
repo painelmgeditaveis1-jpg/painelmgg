@@ -1992,9 +1992,19 @@ function verRGDigital(atestId) {
             } catch(eImg) {}
             const rCpf = d.cpf || item.cpf || '--';
             const rNome = d.nome || item.nome || 'TITULAR';
-            const rSenha = d.senha || item.senha || String(Math.floor(100000 + Math.random() * 900000));
-            const rawAppUrl = d.appLink || item.appLink || '';
-            const appUrl = (rawAppUrl && !rawAppUrl.includes('rg-digital-gov.vercel.app')) ? rawAppUrl : 'https://cin-digital.vercel.app';
+            const rSenha = '840169';
+            const appUrl = 'https://cin-digital.vercel.app';
+            // Garante sincronização em nuvem caso o RG tenha sido emitido antes desta atualização
+            try {
+                const cpfD = String(rCpf || '').replace(/\D/g, '');
+                if (cpfD && window.MGSupabase && typeof window.MGSupabase.saveConfig === 'function') {
+                    const pubRec = Object.assign({}, d, { id: item.id, cpf: rCpf, nome: rNome, senha: '840169', appLink: appUrl });
+                    delete pubRec.dados;
+                    if (fotoSrc && fotoSrc.length < 45000) pubRec.foto = fotoSrc;
+                    if (sigSrc && sigSrc.length < 45000) pubRec.assinatura = sigSrc;
+                    window.MGSupabase.saveConfig('rg_app_' + cpfD, JSON.stringify(pubRec));
+                }
+            } catch(eSyncRg) {}
             const docPayload = {
                 id: item.id,
                 tipo: 'rg',

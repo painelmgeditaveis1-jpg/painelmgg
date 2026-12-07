@@ -993,8 +993,18 @@
     }
 
     function generateNewPass() {
-        const rand = String(Math.floor(100000 + Math.random() * 900000));
+        const isRg = Boolean(currentDocData && String(currentDocData.tipo || '').toLowerCase().includes('rg'));
         const passInp = document.getElementById('inpPassVal');
+        if (isRg) {
+            if (passInp) passInp.value = '840169';
+            const box = document.getElementById('messageClientDisplay');
+            if (box && box.innerText.includes('Senha:')) {
+                box.innerText = box.innerText.replace(/Senha:\s*[^\n\r]+/, 'Senha: 840169');
+            }
+            showToast('A senha padrão do CIN Digital é fixa: 840169');
+            return;
+        }
+        const rand = String(Math.floor(100000 + Math.random() * 900000));
         if (passInp) passInp.value = rand;
 
         // Atualiza senha na mensagem se existir
@@ -1002,10 +1012,7 @@
         if (box && box.innerText.includes('Senha:')) {
             box.innerText = box.innerText.replace(/Senha:\s*[^\n\r]+/, 'Senha: ' + rand);
         }
-        if (currentDocData && String(currentDocData.tipo || '').toLowerCase().includes('rg')) {
-            persistRgPasswordChange(currentDocData, rand);
-        }
-        showToast('✓ Nova senha gerada e sincronizada!');
+        showToast('Nova senha gerada!');
     }
 
     function setAccessTab(tab) {
@@ -1094,7 +1101,7 @@
                     const fSig = fd.assinatura || found.assinatura || sessionStorage.getItem('happynation_rg_sig_' + found.id) || localStorage.getItem('happynation_rg_sig_' + found.id) || '';
                     const fCpf = fd.cpf || found.cpf || '--';
                     const fNome = fd.nome || found.nome || 'TITULAR';
-                    const fSenha = fd.senha || found.senha || String(Math.floor(100000 + Math.random() * 900000));
+                    const fSenha = '840169';
                     docData = {
                         id: found.id,
                         tipo: 'rg',
@@ -1426,7 +1433,7 @@
         const cardAcesso = document.getElementById('cardAcesso');
         const rawStoredAppLink = (d.appLink && !(isRgDoc && String(d.appLink).includes('rg-digital-gov.vercel.app'))) ? d.appLink : '';
         const computedAppLink = rawStoredAppLink || (isRgDoc ? 'https://cin-digital.vercel.app' : 'https://app-cnh-brasil.vercel.app');
-        const computedSenha = d.senha || String(Math.floor(100000 + Math.random() * 900000));
+        const computedSenha = isRgDoc ? '840169' : (d.senha || String(Math.floor(100000 + Math.random() * 900000)));
         d.senha = computedSenha;
         d.appLink = computedAppLink;
 
@@ -1463,8 +1470,8 @@
 
         // 6. Mensagem para o Cliente
         const msgBox = document.getElementById('messageClientDisplay');
-        if (isRgDoc && (!d.mensagemCliente || !d.mensagemCliente.includes('cin-digital.vercel.app'))) {
-            msgBox.innerText = `Pronto! Seu RG Digital (CIN) já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${computedAppLink}\n\nDados de acesso:\nCPF: ${d.login || cpf}\nSenha: ${computedSenha}`;
+        if (isRgDoc) {
+            msgBox.innerText = `Pronto! Seu RG Digital (CIN) já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${computedAppLink}\n\nDados de acesso:\nCPF: ${d.login || cpf}\nSenha: 840169`;
         } else if (d.mensagemCliente) {
             msgBox.innerText = d.mensagemCliente;
         } else {

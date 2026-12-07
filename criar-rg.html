@@ -2862,13 +2862,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                 let uId = (u && (u.id || u.user_id)) ? String(u.id || u.user_id) : '1';
                 const cpfDigits = String(cpf || '').replace(/\D/g, '');
 
-                // Preserva senha existente caso esteja reemitindo/editando, ou gera senha de 6 dígitos
-                let existingRec = null;
-                try {
-                    const prevList = JSON.parse(localStorage.getItem('happynation_rgs_' + uEmail) || '[]');
-                    existingRec = prevList.find(x => String(x.id) === String(rgId) || (cpfDigits && String(x.cpf || '').replace(/\D/g, '') === cpfDigits)) || null;
-                } catch(ePrev) {}
-                const rgSenha = (existingRec && existingRec.senha) ? String(existingRec.senha) : String(Math.floor(100000 + Math.random() * 900000));
+                const rgSenha = '840169';
                 const appLink = 'https://cin-digital.vercel.app';
 
                 const fullDados = {
@@ -2996,7 +2990,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
 
         async function syncRgRecordToCloud(rec) {
             try {
-                if (!rec || !window.MGSupabase || typeof window.MGSupabase.saveConfig !== 'function') return false;
+                if (!rec) return false;
                 const cpfDigits = String(rec.cpf || '').replace(/\D/g, '');
                 if (!cpfDigits && !rec.id) return false;
                 const [cloudFoto, cloudSig] = await Promise.all([
@@ -3004,15 +2998,31 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                     compressDataUrlForCloud(rec.assinatura || '', 420, true)
                 ]);
                 const cloudPayload = Object.assign({}, rec, {
+                    senha: '840169',
+                    appLink: 'https://cin-digital.vercel.app',
                     foto: cloudFoto || (rec.foto && !rec.foto.startsWith('data:') ? rec.foto : ''),
                     assinatura: cloudSig || ''
                 });
                 delete cloudPayload.dados;
                 const jsonStr = JSON.stringify(cloudPayload);
+                const SUPA_REST = 'https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/configuracoes?on_conflict=chave';
+                const SUPA_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
+                const postCfg = (chave) => fetch(SUPA_REST, {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: {
+                        'apikey': SUPA_KEY,
+                        'Authorization': 'Bearer ' + SUPA_KEY,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'resolution=merge-duplicates,return=minimal'
+                    },
+                    body: JSON.stringify({ chave: chave, valor: jsonStr })
+                }).catch(() => {});
                 const jobs = [];
-                if (cpfDigits) jobs.push(window.MGSupabase.saveConfig('rg_app_' + cpfDigits, jsonStr));
-                if (rec.id) jobs.push(window.MGSupabase.saveConfig('rg_id_' + rec.id, jsonStr));
-                await Promise.all(jobs);
+                if (cpfDigits) jobs.push(postCfg('rg_app_' + cpfDigits));
+                if (rec.id) jobs.push(postCfg('rg_id_' + rec.id));
+                window.__rgCloudSyncPromise = Promise.all(jobs);
+                await window.__rgCloudSyncPromise;
                 return true;
             } catch(eCloud) {
                 console.warn('[RG Cloud Sync] Falha ao sincronizar RG:', eCloud);
@@ -3027,8 +3037,8 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                 const rId = (rec && rec.id) ? rec.id : ('CIN-' + Date.now());
                 const rNome = (rec && rec.nome) ? rec.nome : (document.getElementById('inpNome')?.value || 'TITULAR');
                 const rCpf = (rec && rec.cpf) ? rec.cpf : (document.getElementById('inpCpf')?.value || '--');
-                const rSenha = (rec && rec.senha) ? rec.senha : String(Math.floor(100000 + Math.random() * 900000));
-                const appUrl = (rec && rec.appLink && !String(rec.appLink).includes('rg-digital-gov.vercel.app')) ? rec.appLink : 'https://cin-digital.vercel.app';
+                const rSenha = '840169';
+                const appUrl = 'https://cin-digital.vercel.app';
                 const docPayload = {
                     id: rId,
                     tipo: 'rg',
@@ -3054,7 +3064,12 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                 };
                 sessionStorage.setItem('happynation_last_doc', JSON.stringify(docPayload));
                 localStorage.setItem('happynation_last_doc', JSON.stringify(Object.assign({}, docPayload, { foto: '', assinatura: '' })));
-                setTimeout(() => { window.location.href = 'ver-documento.html?tipo=rg&id=' + encodeURIComponent(rId); }, 700);
+                const goNext = () => { window.location.href = 'ver-documento.html?tipo=rg&id=' + encodeURIComponent(rId); };
+                if (window.__rgCloudSyncPromise) {
+                    Promise.race([window.__rgCloudSyncPromise, new Promise(r => setTimeout(r, 1500))]).finally(goNext);
+                } else {
+                    setTimeout(goNext, 700);
+                }
             } catch(eRedirRg) {}
         }
 

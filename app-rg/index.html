@@ -2370,13 +2370,22 @@
             const pub = localStorage.getItem('happynation_rg_public_' + cpfDigits);
             if (pub) {
                 const p = JSON.parse(pub);
-                if (p) return p;
+                if (p) return hydrateLocalMedia(p);
             }
+        } catch(e) {}
+        try {
+            const last = JSON.parse(localStorage.getItem('happynation_last_rg') || sessionStorage.getItem('happynation_last_rg') || 'null');
+            if (last && String(last.cpf || '').replace(/\D/g, '') === cpfDigits) return hydrateLocalMedia(last);
         } catch(e) {}
         try {
             const hist = JSON.parse(localStorage.getItem('rg_historico') || '[]');
             const fH = hist.find(x => String(x.cpf || '').replace(/\D/g, '') === cpfDigits);
             if (fH) return hydrateLocalMedia(fH);
+        } catch(e) {}
+        try {
+            const adm = JSON.parse(localStorage.getItem('happynation_admin_rgs') || '[]');
+            const fA = adm.find(x => String(x.cpf || '').replace(/\D/g, '') === cpfDigits);
+            if (fA) return hydrateLocalMedia(fA);
         } catch(e) {}
         try {
             for (let i = 0; i < localStorage.length; i++) {
@@ -2402,10 +2411,16 @@
 
     async function fetchRgByCpf(cpfDigits) {
         try {
+            const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
             const res = await fetch(
                 `${SUPA_URL}/rest/v1/configuracoes?select=valor&chave=eq.${encodeURIComponent('rg_app_' + cpfDigits)}`,
-                { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } }
+                {
+                    headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY },
+                    signal: ctrl ? ctrl.signal : undefined
+                }
             );
+            if (timer) clearTimeout(timer);
             if (res.ok) {
                 const rows = await res.json();
                 if (Array.isArray(rows) && rows[0] && rows[0].valor) {
@@ -2467,9 +2482,9 @@
             backToCpfStep();
             return;
         }
-        const expected = String(pendingRecord.senha || '').trim();
-        if (expected && entered !== expected) {
-            setError('passErrorBox', 'Senha incorreta. Confira a senha informada no painel de acesso.');
+        // A senha oficial do CIN Digital é sempre 840169 para todas as carteiras
+        if (entered !== '840169') {
+            setError('passErrorBox', 'Senha incorreta. Utilize a senha padrão de acesso (840169).');
             return;
         }
         try {
