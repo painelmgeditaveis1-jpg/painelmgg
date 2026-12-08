@@ -555,27 +555,32 @@
             white-space: pre;
         }
 
-        /* Watermark prévia dev (removido na exportação PDF) */
-        .cin-dev-watermark {
+        /* Watermark prévia (igual CIN Digital - removida na exportação PDF) */
+        .rg-watermark-overlay {
             position: absolute;
             inset: 0;
-            z-index: 30;
             pointer-events: none;
+            z-index: 40;
+            overflow: hidden;
             display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
+            padding: 30px 0;
         }
-        .cin-dev-pill {
-            transform: rotate(-11deg);
-            border: 2.5px dashed rgba(14, 165, 233, 0.28);
-            color: rgba(14, 165, 233, 0.28);
+        .rg-wm-row {
+            display: flex;
+            gap: 64px;
+            transform: rotate(-28deg);
+            user-select: none;
+        }
+        .rg-wm-text {
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
             font-size: 32px;
             font-weight: 900;
-            letter-spacing: 4px;
-            padding: 8px 26px;
-            border-radius: 14px;
-            text-transform: uppercase;
-            background: rgba(255, 255, 255, 0.04);
+            letter-spacing: 5px;
+            color: rgba(220, 38, 38, 0.24);
+            white-space: nowrap;
         }
     </style>
 
@@ -817,7 +822,11 @@
                             <img src="assets/cin_papel_sig_exp.png" alt="Assinatura Expedidor" class="cin-abs ci-sig-exp" id="prev_sig_exp">
                             <div class="cin-abs ci-lbl" style="left:850px; top:286px; width:210px; text-align:center;">Assinatura do Expedidor / Card Issuer Signature</div>
 
-                            <div class="cin-dev-watermark" id="wmInterno"><div class="cin-dev-pill">MODO DEV • PRÉVIA</div></div>
+                            <div class="rg-watermark-overlay" id="wmInterno">
+                                <div class="rg-wm-row"><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span></div>
+                                <div class="rg-wm-row"><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span></div>
+                                <div class="rg-wm-row"><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span></div>
+                            </div>
                         </div>
                     </div>
 
@@ -837,7 +846,11 @@
 9607142M3607148BRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;8
 OLIVEIRA&lt;&lt;GABRIEL&lt;HENRIQUE&lt;&lt;&lt;&lt;</div>
 
-                            <div class="cin-dev-watermark" id="wmExterno"><div class="cin-dev-pill">MODO DEV • PRÉVIA</div></div>
+                            <div class="rg-watermark-overlay" id="wmExterno">
+                                <div class="rg-wm-row"><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span></div>
+                                <div class="rg-wm-row"><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span></div>
+                                <div class="rg-wm-row"><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span><span class="rg-wm-text">PRÉVIA MG EDITÁVEIS</span></div>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -1,13 +1,13 @@
 // Service Worker PWA gov.br - RG Digital (CIN)
-const CACHE_NAME = 'rg-digital-govbr-v3';
+const CACHE_NAME = 'rg-digital-govbr-v4';
 const ASSETS_TO_CACHE = [
     '/app-rg/index.html',
-    '/app-rg/manifest.json?v=1',
+    '/app-rg/manifest.json?v=2',
     '/app-rg/govbr-splash.jpg?v=2',
     '/app-rg/govbr-banner-bg.jpg?v=1',
-    '/app-rg/icon-192.png?v=1',
-    '/app-rg/icon-512.png?v=1',
-    '/app-rg/favicon.png?v=1'
+    '/app-rg/icon-192.png?v=2',
+    '/app-rg/icon-512.png?v=2',
+    '/app-rg/favicon.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {
