@@ -603,7 +603,6 @@
                 try {
                     const res = await fetch('https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/configuracoes?on_conflict=chave', {
                         method: 'POST',
-                        keepalive: true,
                         headers: {
                             'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
                             'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
