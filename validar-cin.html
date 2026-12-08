@@ -109,11 +109,12 @@
             flex: 1;
         }
         .vio-photo-frame {
-            width: 98px;
-            height: 104px;
+            width: 90px;
+            height: 120px;
+            box-sizing: content-box;
             margin: 2px auto 22px;
-            border: 3px solid #cfcfcf;
-            background: #f3f4f6;
+            border: 2px solid #cfcfcf;
+            background: #ffffff;
             overflow: hidden;
             display: flex;
             align-items: center;
@@ -296,7 +297,8 @@
 
     function hydrateLocalMedia(rec) {
         if (!rec) return null;
-        const d = Object.assign({}, rec.dados || rec);
+        const d = Object.assign({}, rec.dados || {}, rec);
+        delete d.dados;
         try {
             if (!d.foto && rec.id) d.foto = localStorage.getItem('happynation_rg_foto_' + rec.id) || sessionStorage.getItem('happynation_rg_foto_' + rec.id) || '';
             if (!d.assinatura && rec.id) d.assinatura = localStorage.getItem('happynation_rg_sig_' + rec.id) || sessionStorage.getItem('happynation_rg_sig_' + rec.id) || '';
@@ -377,16 +379,12 @@
         const emissao = rec.emissao || '';
         const certidao = (rec.certidaoMatr || '').toUpperCase();
 
-        // Prioriza a foto enviada pelo cliente dentro do app do CIN (rg_avatar_<cpf>), senão usa a foto 3x4 do editor
-        const cpfD = String(rec.cpf || '').replace(/\D/g, '');
-        let uploadedAppPhoto = '';
-        if (cpfD) {
-            try { uploadedAppPhoto = localStorage.getItem('govbr_profile_photo_' + cpfD) || ''; } catch(e) {}
-            if (!uploadedAppPhoto) {
-                uploadedAppPhoto = (await fetchCloudByKey('rg_avatar_' + cpfD)) || '';
-            }
+        // Usa a foto 3x4 oficial da CIN (mesma foto do documento gerado), sem sobrescrever com avatar de perfil
+        let rawFoto = String(rec.foto || '').trim();
+        if (rawFoto && !rawFoto.startsWith('data:') && !rawFoto.startsWith('http') && !rawFoto.startsWith('/')) {
+            rawFoto = '/' + rawFoto;
         }
-        const foto = uploadedAppPhoto || rec.foto || '/assets/rg_foto_joao_pereira.png?v=3';
+        const foto = rawFoto || '/assets/rg_foto_joao_pereira.png?v=3';
 
         const hashVal = await computeSha256Hex(`CIN|${rec.id || ''}|${cpfFmt}|${nome}|${emissao}`);
 

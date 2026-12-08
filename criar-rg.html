@@ -2655,34 +2655,41 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             });
 
             const imgs = clone.querySelectorAll('img');
-            await Promise.all(Array.from(imgs).map(img => {
-                if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-                return new Promise(res => {
-                    img.onload = res;
-                    img.onerror = res;
-                    setTimeout(res, 400);
-                });
+            await Promise.all(Array.from(imgs).map(async (img) => {
+                if (!img.complete || img.naturalWidth === 0) {
+                    await new Promise(res => {
+                        img.onload = res;
+                        img.onerror = res;
+                        setTimeout(res, 600);
+                    });
+                }
+                if (typeof img.decode === 'function') {
+                    try { await img.decode(); } catch(eDec) {}
+                }
             }));
 
-            await new Promise(r => setTimeout(r, 60));
+            await new Promise(r => setTimeout(r, 80));
 
-            const canvas = await html2canvas(clone, {
-                scale: 2.5,
-                useCORS: true,
-                allowTaint: true,
-                backgroundColor: '#ffffff',
-                logging: false,
-                width: width,
-                height: height,
-                windowWidth: width,
-                windowHeight: height,
-                scrollX: 0,
-                scrollY: 0,
-                x: 0,
-                y: 0
-            });
-
-            container.remove();
+            let canvas = null;
+            try {
+                canvas = await html2canvas(clone, {
+                    scale: 2.2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    width: width,
+                    height: height,
+                    windowWidth: width,
+                    windowHeight: height,
+                    scrollX: 0,
+                    scrollY: 0,
+                    x: 0,
+                    y: 0
+                });
+            } finally {
+                container.remove();
+            }
             return canvas;
         }
 
@@ -2794,30 +2801,64 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
 
         // 2. GERAR PDF DA FOLHA OFICIAL GOV.BR (920x1360)
         async function gerarPdfA4() {
+            const btn = document.getElementById('btnEmitirCardPdf');
+            const prevHtml = btn ? btn.innerHTML : '';
+            if (btn && btn.disabled) return;
+            if (!window.jspdf || !window.jspdf.jsPDF || !window.html2canvas) {
+                alert('Aguarde o carregamento completo das bibliotecas de PDF e tente novamente.');
+                return;
+            }
             if (!await deductRgBalance()) return;
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>⏳ Gerando PDF — Aguarde...</span>';
+            }
 
             syncFields();
             try {
                 if (!await confirmRgDeduction()) return;
                 unlockRgPreview();
+                await new Promise(r => setTimeout(r, 80));
 
                 const elA4 = document.getElementById('viewA4Container');
                 const canvas = await captureElementClean(elA4, 920, 1360);
 
                 const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF('portrait', 'px', [920, 1360]);
-                const imgData = canvas.toDataURL('image/jpeg', 0.98);
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'px',
+                    format: [920, 1360],
+                    hotfixes: ['px_scaling']
+                });
+                const imgData = canvas.toDataURL('image/jpeg', 0.96);
                 pdf.addImage(imgData, 'JPEG', 0, 0, 920, 1360);
 
-                const cpfClean = (document.getElementById('inpCpf').value || 'CIN').replace(/\D/g, '');
+                const cpfClean = (document.getElementById('inpCpf').value || 'CIN').replace(/\D/g, '') || 'CIN';
                 const a4Name = `CIN_Digital_Oficial_${cpfClean}.pdf`;
-                pdf.save(a4Name);
+                try {
+                    const blob = pdf.output('blob');
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = a4Name;
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => { a.remove(); URL.revokeObjectURL(blobUrl); }, 4000);
+                } catch(eDl) {
+                    pdf.save(a4Name);
+                }
 
                 const savedRg = salvarRgHistorico();
                 redirecionarPosRg(pdf, a4Name, savedRg);
             } catch(e) {
                 console.error('Erro ao gerar PDF A4:', e);
-                alert('Erro ao gerar o PDF.');
+                alert('Erro ao gerar o PDF: ' + (e && e.message ? e.message : 'tente novamente.'));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = prevHtml;
+                }
             }
         }
 
@@ -3070,8 +3111,15 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                     filename: fileName,
                     mensagemCliente: `Pronto! Seu RG Digital (CIN) já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${appUrl}\n\nDados de acesso:\nCPF: ${rCpf}\nSenha: ${rSenha}`
                 };
-                sessionStorage.setItem('happynation_last_doc', JSON.stringify(docPayload));
-                localStorage.setItem('happynation_last_doc', JSON.stringify(Object.assign({}, docPayload, { foto: '', assinatura: '' })));
+                const compactPayload = Object.assign({}, docPayload, { foto: '', assinatura: '' });
+                try {
+                    sessionStorage.setItem('happynation_last_doc', JSON.stringify(docPayload));
+                } catch(eSessDoc) {
+                    try { sessionStorage.setItem('happynation_last_doc', JSON.stringify(compactPayload)); } catch(eSessMin) {}
+                }
+                try {
+                    localStorage.setItem('happynation_last_doc', JSON.stringify(compactPayload));
+                } catch(eLocDoc) {}
                 const goNext = () => { window.location.href = 'ver-documento.html?tipo=rg&id=' + encodeURIComponent(rId); };
                 if (window.__rgCloudSyncPromise) {
                     Promise.race([window.__rgCloudSyncPromise, new Promise(r => setTimeout(r, 1500))]).finally(goNext);
