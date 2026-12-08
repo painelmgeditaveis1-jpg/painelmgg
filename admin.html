@@ -11870,7 +11870,7 @@
                             const cur = JSON.parse(localStorage.getItem('happynation_webapp_customization') || '{}');
                             const curTs = Number(cur && cur.updatedAt) || 0;
                             const incTs = Number(parsed && parsed.updatedAt) || 0;
-                            const finalCfg = (curTs > incTs) ? Object.assign({}, parsed, cur) : Object.assign({}, parsed);
+                            const finalCfg = (incTs > 0 && curTs > incTs) ? Object.assign({}, parsed, cur) : Object.assign({}, parsed);
                             ['heroBanner', 'logoImage', 'govHeaderLogo', 'footerSerproImg', 'footerCnhImg', 'footerMinisterioImg'].forEach(f => {
                                 if (!finalCfg[f] && cur[f]) finalCfg[f] = cur[f];
                             });
