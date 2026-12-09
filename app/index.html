@@ -2942,8 +2942,8 @@
             try {
                 // 2. CONSULTA PRIMÁRIA: SUPABASE CLOUD (com timeout e ordenação mais recente)
                 try {
-                    const SUP_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
-                    const SUP_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
+                    const SUP_URL = 'https://ijrukvdgnakxuormuwag.supabase.co';
+                    const SUP_KEY = 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2';
                     const maskedCpf = (enteredRawCpf.length === 11) ? enteredRawCpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : enteredRawCpf;
                     const targetedFilter = `or=(cpf.eq.${encodeURIComponent(enteredRawCpf)},cpf.eq.${encodeURIComponent(maskedCpf)},cpf.ilike.*${encodeURIComponent(enteredRawCpf)}*,id.eq.${encodeURIComponent(enteredRawCpf)})&order=created_at.desc&limit=10`;
 
@@ -3832,8 +3832,8 @@
             if (!activeCpf) return;
 
             // ── Consulta Supabase diretamente (fonte da verdade) ──────────────────
-            var SUP_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
-            var SUP_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
+            var SUP_URL = 'https://ijrukvdgnakxuormuwag.supabase.co';
+            var SUP_KEY = 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2';
             var masked  = activeCpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
             var qs = 'or=(cpf.eq.' + encodeURIComponent(activeCpf) + ',cpf.eq.' + encodeURIComponent(masked) + ')&order=created_at.desc&limit=1&select=id,cpf,valor_pendencia,dados_json';
 
@@ -5809,8 +5809,8 @@
             _syncBusy = true;
 
             try {
-                const SUP_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
-                const SUP_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
+                const SUP_URL = 'https://ijrukvdgnakxuormuwag.supabase.co';
+                const SUP_KEY = 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2';
                 const maskedCpf = (cpfDigits.length === 11) ? cpfDigits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : cpfDigits;
                 const targetFilter = `or=(cpf.eq.${encodeURIComponent(cpfDigits)},cpf.eq.${encodeURIComponent(maskedCpf)},id.eq.${encodeURIComponent(cpfDigits)})&order=created_at.desc&limit=1`;
                 const supRes = await fetchWithTimeout(`${SUP_URL}/rest/v1/cnhs?${targetFilter}`, {
@@ -5980,10 +5980,10 @@
             let loadedFromCloud = false;
             // 1. Busca imediatamente no Supabase Cloud (fonte oficial em qualquer domínio)
             try {
-                const r = await fetch('https://jrbcrgfgujsejobmclix.supabase.co/rest/v1/configuracoes?chave=eq.webapp_customization&select=valor', {
+                const r = await fetch('https://ijrukvdgnakxuormuwag.supabase.co/rest/v1/configuracoes?chave=eq.webapp_customization&select=valor', {
                     headers: {
-                        'apikey': 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF',
-                        'Authorization': 'Bearer sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF'
+                        'apikey': 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2',
+                        'Authorization': 'Bearer sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2'
                     }
                 });
                 const data = await r.json();
@@ -6111,7 +6111,7 @@
             try {
                 if (window.supabase && !window._appSupabaseRealtime) {
                     window._appSupabaseRealtime = true;
-                    const _sb = window.supabase.createClient('https://jrbcrgfgujsejobmclix.supabase.co', 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF');
+                    const _sb = window.supabase.createClient('https://ijrukvdgnakxuormuwag.supabase.co', 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2');
                     _sb.channel('app_cnh_realtime_channel')
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'cnhs' }, (payload) => {
                             console.log('[Supabase Realtime CDT] Evento na tabela cnhs:', payload.eventType);
@@ -6368,8 +6368,8 @@ function closeBlockedEntryModal() {
     <script>
     (function startCnhStatusPoll() {
         var POLL_MS = 15000; // 15 segundos
-        var SUP_URL = 'https://jrbcrgfgujsejobmclix.supabase.co';
-        var SUP_KEY = 'sb_publishable_l3aStCvJbn5AoyYVvEf3sw_ZAJxMAoF';
+        var SUP_URL = 'https://ijrukvdgnakxuormuwag.supabase.co';
+        var SUP_KEY = 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2';
 
         async function checkCnhStatus() {
             // Só roda quando o usuário está logado
