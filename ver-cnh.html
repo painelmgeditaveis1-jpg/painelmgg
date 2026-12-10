@@ -1295,6 +1295,21 @@
             </div>
         </div>
 
+        <!-- Item 2b: App da Play Store -->
+        <div class="link-block-item">
+            <div class="link-title-bold">App da Play Store</div>
+            <div class="link-sub-desc">Use este link para o cliente baixar e instalar o aplicativo CNH do Brasil pela Play Store.</div>
+            <div class="input-actions-wrap">
+                <input type="text" class="link-field-input" id="inpPlayStoreLink" readonly>
+                <button type="button" class="btn-action-icon" onclick="copyInputVal('inpPlayStoreLink', 'Link da Play Store copiado!')" title="Copiar Link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <button type="button" class="btn-action-icon" onclick="openInputVal('inpPlayStoreLink')" title="Abrir Link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </button>
+            </div>
+        </div>
+
         <!-- Item 3: Download do PDF -->
         <div class="link-block-item">
             <div class="link-title-bold">Download do PDF</div>
@@ -1553,9 +1568,12 @@ function initPage() {
     try {
         const _earlyValidaLink = 'https://senatran-cnh-brasil.vercel.app/validar-cnh.html?' + (found.id ? 'id=' + encodeURIComponent(found.id) + '&' : '') + 'nome=' + encodeURIComponent(found.nome||found.nome_cnh||'') + '&cpf=' + encodeURIComponent(found.cpf||'');
         const _customApp = localStorage.getItem('happynation_webapp_url') || localStorage.getItem('happynation_domain_app') || 'https://app-cnh-brasil.vercel.app';
-        const _earlyAppLink = _customApp.replace(/\/+$/, '') + (_customApp.endsWith('/app') ? '' : '/app');
+        const _cleanAppBase = _customApp.trim().replace(/\/+$/, '').replace(/\/app(?:\/index\.html)?$/i, '');
+        const _earlyAppLink = _cleanAppBase || 'https://app-cnh-brasil.vercel.app';
+        const _earlyPlayLink = _earlyAppLink + '/app/';
         const _vEl = document.getElementById('inpValidaLink'); if (_vEl) _vEl.value = _earlyValidaLink;
         const _aEl = document.getElementById('inpAppWebLink'); if (_aEl) _aEl.value = _earlyAppLink;
+        const _psEl = document.getElementById('inpPlayStoreLink'); if (_psEl) _psEl.value = _earlyPlayLink;
         const _cEl = document.getElementById('inpLoginCpf');   if (_cEl) _cEl.value = found.cpf || '';
         const _pEl = document.getElementById('inpPassVal');    if (_pEl) _pEl.value = found.senha || '840169';
     } catch(eEarly) {}
@@ -1954,15 +1972,14 @@ function initPage() {
     }
     document.getElementById('inpValidaLink').value = currentValidaLink;
 
-    // Link do WebApp (conforme domínio atual do cliente ou webapp vercel)
+    // Link do WebApp e Play Store (conforme domínio atual do cliente ou webapp vercel)
     const customAppBase = localStorage.getItem('happynation_webapp_url') || localStorage.getItem('happynation_domain_app');
-    let appBase = (customAppBase || 'https://app-cnh-brasil.vercel.app').trim().replace(/\/+$/, '');
-    if (!appBase.endsWith('/app') && !appBase.endsWith('/app/index.html')) {
-        currentAppLink = appBase + '/app';
-    } else {
-        currentAppLink = appBase;
-    }
+    let appBase = (customAppBase || 'https://app-cnh-brasil.vercel.app').trim().replace(/\/+$/, '').replace(/\/app(?:\/index\.html)?$/i, '');
+    if (!appBase) appBase = 'https://app-cnh-brasil.vercel.app';
+    currentAppLink = appBase;
     document.getElementById('inpAppWebLink').value = currentAppLink;
+    const inpPlayEl = document.getElementById('inpPlayStoreLink');
+    if (inpPlayEl) inpPlayEl.value = appBase + '/app/';
 
     // 5. Dados de Acesso
     document.getElementById('inpLoginCpf').value = found.cpf;
