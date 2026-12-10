@@ -524,7 +524,7 @@
 
             <button type="button" class="btn-export-pdf" id="btnExportCie" onclick="exportCiePdf()">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span id="btnEmitirCieText">Emitir CIE (R$ 25,00)</span>
+                <span id="btnEmitirCieText">Emitir CIE (R$ 20,00)</span>
             </button>
 
             <a href="ver-cie.html" id="btnCieInfo" class="btn-export-pdf" style="display:none; text-decoration:none; background:#1b2124; color:#e5e7eb; border:1px solid #2e363b; box-shadow:none;">
@@ -692,7 +692,7 @@
 
         function refreshCiePriceUI() {
             const raw = parseFloat(localStorage.getItem('happynation_cie_price'));
-            const val = (!isNaN(raw) && raw >= 0) ? raw : 25.00;
+            const val = (!isNaN(raw) && raw >= 0) ? raw : 20.00;
             const el = document.getElementById('lblCiePrice');
             const fmt = 'R$ ' + val.toFixed(2).replace('.', ',');
             if (el) el.textContent = fmt;
@@ -955,7 +955,7 @@
         async function exportCiePdf() {
             const btn = document.getElementById('btnExportCie');
             const origHtml = btn ? btn.innerHTML : '';
-            const custo = parseFloat(localStorage.getItem('happynation_cie_price')) || 25.00;
+            const custo = parseFloat(localStorage.getItem('happynation_cie_price')) || 20.00;
 
             if (!cieUnlocked) {
                 if (window.MGSaldo && typeof window.MGSaldo.canAfford === 'function' && !window.MGSaldo.canAfford(custo)) {

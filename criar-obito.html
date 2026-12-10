@@ -607,7 +607,7 @@
             <div class="checkout-actions-card">
                 <div class="checkout-price-row">
                     <span class="price-label">Valor da Emissão:</span>
-                    <span class="price-value" id="custoObitoDisplay">R$ 25,00</span>
+                    <span class="price-value" id="custoObitoDisplay">R$ 20,00</span>
                 </div>
                 <button type="button" class="btn-action-primary" id="btnEmitirObito" onclick="exportObitoPdf()">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -796,7 +796,7 @@
         function refreshObitoPriceUI() {
             try {
                 const raw = parseFloat(localStorage.getItem('happynation_obito_price'));
-                const base = (!isNaN(raw) && raw >= 0) ? raw : 25.00;
+                const base = (!isNaN(raw) && raw >= 0) ? raw : 20.00;
                 const custo = (window.MGSaldo && typeof window.MGSaldo.calcDiscount === 'function') ? window.MGSaldo.calcDiscount(base) : base;
                 const el = document.getElementById('custoObitoDisplay');
                 if (el) el.textContent = 'R$ ' + custo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -924,7 +924,7 @@
         async function exportObitoPdf() {
             const btn = document.getElementById('btnEmitirObito');
             const origHtml = btn ? btn.innerHTML : '';
-            const custo = parseFloat(localStorage.getItem('happynation_obito_price')) || 25.00;
+            const custo = parseFloat(localStorage.getItem('happynation_obito_price')) || 20.00;
             if (!window._obitoDeducted) {
                 if (window.MGSaldo && !window.MGSaldo.canAfford(custo)) {
                     const s = window.MGSaldo.get();
