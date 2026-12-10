@@ -141,7 +141,7 @@
 
         function buildMessage(r) {
             const first = String(r.nome || 'Cliente').split(' ')[0];
-            return `Pronto! Sua CIE já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${APP_DOMAIN}\n\nOu instale pela Play Store:\n${APP_DOMAIN}/app/\n\nPara acessar, toque em “Acessar Carteirinha”, informe seu CPF e a senha:\nCPF: ${r.cpf || ''}\nCódigo de uso: ${String(r.cod || '').toUpperCase()}\nSenha: 840169\n\nValide sua carteira estudantil pelo QR Code ou pelo link:\n${r.valUrl || (APP_DOMAIN + '/validacao')}\n\nQualquer dúvida, estamos à disposição, ${first}! 🚀`;
+            return `Pronto! Sua CIE já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${APP_DOMAIN}\n\nOu instale pela Play Store:\n${APP_DOMAIN}/app/\n\nDados de acesso:\nCPF: ${r.cpf || ''}\nSenha: 840169\n\nValide sua carteira estudantil pelo QR Code ou pelo link:\n${r.valUrl || (APP_DOMAIN + '/validacao')}\n\nQualquer dúvida, estamos à disposição, ${first}! 🚀`;
         }
 
         function render() {
@@ -208,14 +208,9 @@
                     <button type="button" class="btn-mini" onclick="copyVal('inpLoginCpf', 'Login copiado!')">Copiar</button>
                 </div>
                 <div class="field-label">Senha</div>
-                <div class="row-inline">
+                <div class="row-inline" style="margin-bottom:0;">
                     <input type="text" class="access-input" id="inpPassVal" value="840169" readonly>
                     <button type="button" class="btn-mini" onclick="copyVal('inpPassVal', 'Senha copiada!')">Copiar</button>
-                </div>
-                <div class="field-label">Código de uso</div>
-                <div class="row-inline" style="margin-bottom:0;">
-                    <input type="text" class="access-input" id="inpCodUsoVal" value="${esc(String(rec.cod || '').toUpperCase())}" readonly>
-                    <button type="button" class="btn-mini" onclick="copyVal('inpCodUsoVal', 'Código copiado!')">Copiar</button>
                 </div>
             </div>
 
