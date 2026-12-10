@@ -482,6 +482,13 @@ body.home-view { overflow: hidden; height: 100dvh; }
     <button class="nav-item" data-tab="ajuda" onclick="go('ajuda')"><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M9.100 9.200a3 3 0 0 1 5.800.9c0 2-3 2.700-3 2.700"/><line x1="12" y1="17" x2="12.010" y2="17"/></svg></span>Central de Ajuda</button>
     <button class="nav-item" data-tab="solicitar" onclick="go('solicitar')"><span class="pill"><svg viewBox="0 0 24 24"><path d="M13 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6"/><line x1="19" y1="16" x2="19" y2="22"/><line x1="16" y1="19" x2="22" y2="19"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>Solicitar</button>
   </nav>
+  <nav class="cie-subnav" id="cieSubnav">
+    <button type="button" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button>
+    <button type="button" class="active" data-snav="digital" onclick="switchCieTab('digital')"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M13 10h6M13 14h4"/></svg><span>CIE Digital</span></button>
+    <button type="button" data-snav="frente" onclick="switchCieTab('frente')"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M8 17c.8-2 2.2-3 4-3s3.2 1 4 3"/></svg><span>Versão física</span></button>
+    <button type="button" onclick="window.open('https://validar.iti.gov.br','_blank')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="8 12.5 11 15.5 16.5 9"/></svg><span>Validador ITI</span></button>
+    <button type="button" onclick="go('renovar')"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15.5-6.2L3 8.5"/><polyline points="3 3 3 8.5 8.5 8.5"/><path d="M3 12a9 9 0 0 0 15.5 6.2L21 15.5"/></svg><span>Renovar</span></button>
+  </nav>
 </div>
 
 <script>
