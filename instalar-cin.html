@@ -223,8 +223,12 @@
         .spec-item {
             position: relative;
             flex: 0 0 auto;
-            min-width: 122px;
-            padding: 0 14px;
+            min-width: 0;
+            padding: 0 16px;
+        }
+        .spec-item:first-child {
+            padding-left: 4px;
+            padding-right: 18px;
         }
         .spec-item + .spec-item::before {
             content: "";
