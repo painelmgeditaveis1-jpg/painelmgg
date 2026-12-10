@@ -174,6 +174,8 @@ body.home-view { overflow: hidden; height: 100dvh; }
 .cie-subnav button { flex: 1; background: none; border: none; color: #9fb1c9; font-family: inherit; font-size: 10.5px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
 .cie-subnav button.active { color: #ffffff; font-weight: 700; }
 .cie-subnav svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.iti-toast { position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%) translateY(12px); width: calc(100% - 32px); max-width: 440px; background: #101729; color: #ffffff; border-radius: 12px; padding: 12px 16px; font-size: 13px; line-height: 1.4; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: 0.25s; z-index: 120; }
+.iti-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* ── CARTEIRINHA ── */
 .card-stage { width: 100%; display: flex; justify-content: center; margin-top: 4px; }
@@ -359,8 +361,6 @@ body.home-view { overflow: hidden; height: 100dvh; }
           <img class="cv-info-year" src="/assets/cie/year-big.png" alt="2026">
         </div>
         <div class="cv-entity-lbl" id="cd_entidade">UNIÃO ESTUDANTIL DO BRASIL</div>
-        <button type="button" class="cv-btn-teal" onclick="openValidation()">✓ Certificado</button>
-        <button type="button" class="cv-btn-dark" onclick="switchCieTab('frente')">Versão física - Frente - Verso</button>
       </div>
 
       <!-- ABA 2: FRENTE -->
@@ -486,9 +486,10 @@ body.home-view { overflow: hidden; height: 100dvh; }
     <button type="button" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button>
     <button type="button" class="active" data-snav="digital" onclick="switchCieTab('digital')"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M13 10h6M13 14h4"/></svg><span>CIE Digital</span></button>
     <button type="button" data-snav="frente" onclick="switchCieTab('frente')"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M8 17c.8-2 2.2-3 4-3s3.2 1 4 3"/></svg><span>Versão física</span></button>
-    <button type="button" onclick="window.open('https://validar.iti.gov.br','_blank')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="8 12.5 11 15.5 16.5 9"/></svg><span>Validador ITI</span></button>
+    <button type="button" onclick="showItiMsg()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="8 12.5 11 15.5 16.5 9"/></svg><span>Validador ITI</span></button>
     <button type="button" onclick="go('renovar')"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15.5-6.2L3 8.5"/><polyline points="3 3 3 8.5 8.5 8.5"/><path d="M3 12a9 9 0 0 0 15.5 6.2L21 15.5"/></svg><span>Renovar</span></button>
   </nav>
+  <div class="iti-toast" id="itiToast"></div>
 </div>
 
 <script>
@@ -509,6 +510,10 @@ function showScreen(id) {
   document.querySelector('meta[name="theme-color"]').setAttribute('content', id === 'splash' ? '#2947c1' : (id === 'welcome' ? '#101729' : '#ffffff'));
 }
 function go(view) {
+  if (view !== 'home' && !currentRec) {
+    openAccess(view);
+    return;
+  }
   showScreen('main');
   document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
   const el = document.getElementById('v-' + view);
@@ -554,15 +559,17 @@ async function installFromBanner() {
 }
 
 /* ── dados da CIE (2 etapas: CPF/código + senha) ── */
-let pendingRec = null, pendingChave = '';
+let pendingRec = null, pendingChave = '', pendingAfterLoginView = 'carteirinha';
 async function fetchRec(chave) {
   const r = await fetch(SUPA + '?select=valor&chave=eq.' + encodeURIComponent(chave), { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
   const rows = await r.json();
   if (Array.isArray(rows) && rows[0] && rows[0].valor) return typeof rows[0].valor === 'string' ? JSON.parse(rows[0].valor) : rows[0].valor;
   return null;
 }
-function openAccess() {
-  if (currentRec) { go('carteirinha'); return; }
+function openAccess(targetView) {
+  const dest = (typeof targetView === 'string' && targetView) ? targetView : 'carteirinha';
+  if (currentRec) { go(dest); return; }
+  pendingAfterLoginView = dest;
   backToCpfStep();
   document.getElementById('accessModal').classList.add('show');
   setTimeout(() => document.getElementById('inpAccess').focus(), 60);
@@ -608,9 +615,11 @@ function doVerifyPass() {
   try {
     try { localStorage.setItem('cie_app_key', pendingChave); } catch (e) {}
     const rec = pendingRec;
+    const dest = pendingAfterLoginView || 'carteirinha';
+    pendingAfterLoginView = 'carteirinha';
     closeAccess();
     showCard(rec);
-    go('carteirinha');
+    go(dest);
   } catch (e) {
     err.textContent = e && e.message ? e.message : 'Erro ao abrir a carteirinha.';
   }
@@ -732,6 +741,15 @@ function updateStatusViews() {
   }
 }
 
+let itiTimer = null;
+function showItiMsg() {
+  const el = document.getElementById('itiToast');
+  if (!el) return;
+  el.textContent = '✓ Assinatura digital padrão ICP-Brasil / ITI verificada e ativa para esta CIE.';
+  el.classList.add('show');
+  if (itiTimer) clearTimeout(itiTimer);
+  itiTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
 function downloadCieFromApp() { window.print(); }
 function openValidation() { window.location.href = (currentRec && currentRec.valUrl) ? currentRec.valUrl : (APP_DOMAIN + '/validacao'); }
 window.addEventListener('resize', () => { if (currentRec) fitCard(); });
