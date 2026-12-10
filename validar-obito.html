@@ -325,23 +325,27 @@
     <script>
         (function () {
             const p = new URLSearchParams(window.location.search);
-            const set = (id, key, fallback) => {
+            const set = (id, keys, fallback) => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                const v = (p.get(key) || '').trim();
+                let v = '';
+                for (const k of keys) {
+                    const val = (p.get(k) || '').trim();
+                    if (val) { v = val; break; }
+                }
                 el.textContent = v || fallback;
             };
 
-            set('valSelo', 'selo', '1430322CE0000000106535190');
-            set('valMatricula', 'matricula', '143032 01 55 2024 4 00125 048 0041982-14');
-            set('valNome', 'nome', 'JOÃO CARLOS DA SILVA');
-            set('valCpf', 'cpf', '123.456.789-00');
-            set('valDataHora', 'data_hora', '15 DE MARÇO DE 2024, ÀS 14 HORAS E 35 MINUTOS');
-            set('valLocal', 'local', 'HOSPITAL MUNICIPAL CENTRAL, SÃO PAULO - SP');
-            set('valCausa', 'causa', 'INSUFICIÊNCIA RESPIRATÓRIA AGUDA / INFARTO AGUDO DO MIOCÁRDIO');
-            set('valSepultamento', 'sepultamento', 'CEMITÉRIO SÃO PEDRO - SÃO PAULO/SP');
-            set('valDeclarante', 'declarante', 'ANA CLARA DA SILVA');
-            set('valMedico', 'medico', 'DR. CARLOS EDUARDO MENDES - CRM/SP 142.890');
+            set('valSelo', ['selo', 's'], '1430322CE0000000106535190');
+            set('valMatricula', ['matricula', 'm'], '143032 01 55 2024 4 00125 048 0041982-14');
+            set('valNome', ['nome', 'n'], 'JOÃO CARLOS DA SILVA');
+            set('valCpf', ['cpf', 'c'], '123.456.789-00');
+            set('valDataHora', ['data_hora', 'd'], '15 DE MARÇO DE 2024, ÀS 14 HORAS E 35 MINUTOS');
+            set('valLocal', ['local', 'l'], 'HOSPITAL MUNICIPAL CENTRAL, SÃO PAULO - SP');
+            set('valCausa', ['causa', 'ca'], 'INSUFICIÊNCIA RESPIRATÓRIA AGUDA / INFARTO AGUDO DO MIOCÁRDIO');
+            set('valSepultamento', ['sepultamento', 'sp'], 'CEMITÉRIO SÃO PEDRO - SÃO PAULO/SP');
+            set('valDeclarante', ['declarante', 'dc'], 'ANA CLARA DA SILVA');
+            set('valMedico', ['medico', 'md'], 'DR. CARLOS EDUARDO MENDES - CRM/SP 142.890');
 
             const now = new Date();
             const pad = (n) => String(n).padStart(2, '0');

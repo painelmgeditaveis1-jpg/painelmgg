@@ -358,12 +358,21 @@
             top: 82px;
             width: 118px;
             height: 118px;
+            padding: 6px;
             z-index: 5;
             background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
+        }
+        .ob-qr-box img,
+        .ob-qr-box canvas {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain;
+            image-rendering: pixelated;
+            display: block;
         }
         .ob-qr-box.locked canvas,
         .ob-qr-box.locked img {
@@ -794,25 +803,17 @@
             if (!wrap || typeof QRCode === 'undefined') return;
             const selo = (document.getElementById('inp_selo')?.value || '').trim();
             const mat = (document.getElementById('inp_matricula')?.value || '').trim();
-            const nome = (document.getElementById('inp_nome')?.value || '').trim();
+            const nome = (document.getElementById('inp_nome')?.value || '').trim().slice(0, 50);
             const cpf = (document.getElementById('inp_cpf')?.value || '').trim();
-            const dataHora = (document.getElementById('inp_data_hora')?.value || '').trim();
-            const local = (document.getElementById('inp_local')?.value || '').trim();
-            const causa = (document.getElementById('inp_causa')?.value || '').trim();
-            const sepultamento = (document.getElementById('inp_sepultamento')?.value || '').trim();
-            const declarante = (document.getElementById('inp_declarante')?.value || '').trim();
-            const medico = (document.getElementById('inp_medico')?.value || '').trim();
+            const dataHora = (document.getElementById('inp_data_hora')?.value || '').trim().slice(0, 45);
+            const local = (document.getElementById('inp_local')?.value || '').trim().slice(0, 45);
             const params = new URLSearchParams({
-                selo,
-                matricula: mat,
-                nome,
-                cpf,
-                data_hora: dataHora,
-                local,
-                causa,
-                sepultamento,
-                declarante,
-                medico
+                s: selo,
+                m: mat,
+                n: nome,
+                c: cpf,
+                d: dataHora,
+                l: local
             });
             const payload = `https://atestado-obito.vercel.app/?${params.toString()}`;
             if (payload === _lastSeloQr && wrap.childElementCount > 0) return;
@@ -820,8 +821,8 @@
             wrap.innerHTML = '';
             new QRCode(wrap, {
                 text: payload,
-                width: 114,
-                height: 114,
+                width: 240,
+                height: 240,
                 colorDark: '#000000',
                 colorLight: '#ffffff',
                 correctLevel: QRCode.CorrectLevel.L
