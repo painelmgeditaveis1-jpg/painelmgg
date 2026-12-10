@@ -836,6 +836,8 @@
             });
             const jobs = [post('cie_id_' + rec.id)];
             if (cpfDigits) jobs.push(post('cie_' + cpfDigits));
+            const codKey = String(rec.cod || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (codKey) jobs.push(post('cie_cod_' + codKey));
             await Promise.all(jobs);
             return true;
         }

@@ -141,7 +141,7 @@
 
         function buildMessage(r) {
             const first = String(r.nome || 'Cliente').split(' ')[0];
-            return `Pronto! Sua CIE já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${APP_DOMAIN}\n\nOu instale pela Play Store:\n${APP_DOMAIN}/app/\n\nDados de acesso:\nCPF: ${r.cpf || ''}\nSenha: ${r.senha || '840169'}\n\nValide sua carteira estudantil pelo QR Code ou pelo link:\n${r.valUrl || (APP_DOMAIN + '/validacao')}\n\nQualquer dúvida, estamos à disposição, ${first}! 🚀`;
+            return `Pronto! Sua CIE já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${APP_DOMAIN}\n\nOu instale pela Play Store:\n${APP_DOMAIN}/app/\n\nPara acessar, toque em “Acessar Carteirinha” e digite o CPF ou o código de uso:\nCPF: ${r.cpf || ''}\nCódigo de uso: ${String(r.cod || '').toUpperCase()}\n\nValide sua carteira estudantil pelo QR Code ou pelo link:\n${r.valUrl || (APP_DOMAIN + '/validacao')}\n\nQualquer dúvida, estamos à disposição, ${first}! 🚀`;
         }
 
         function render() {
@@ -202,15 +202,15 @@
 
             <div class="info-card" style="margin-bottom:16px;">
                 <div class="card-sec-header">Dados de Acesso</div>
-                <div class="field-label">Login (CPF)</div>
+                <div class="field-label">CPF</div>
                 <div class="row-inline">
                     <input type="text" class="access-input" id="inpLoginCpf" value="${esc(rec.cpf)}" readonly>
                     <button type="button" class="btn-mini" onclick="copyVal('inpLoginCpf', 'Login copiado!')">Copiar</button>
                 </div>
-                <div class="field-label">Senha</div>
+                <div class="field-label">Código de uso</div>
                 <div class="row-inline" style="margin-bottom:0;">
-                    <input type="text" class="access-input" id="inpPassVal" value="${esc(senha)}" readonly>
-                    <button type="button" class="btn-mini" onclick="copyVal('inpPassVal', 'Senha copiada!')">Copiar</button>
+                    <input type="text" class="access-input" id="inpPassVal" value="${esc(String(rec.cod || '').toUpperCase())}" readonly>
+                    <button type="button" class="btn-mini" onclick="copyVal('inpPassVal', 'Código copiado!')">Copiar</button>
                 </div>
             </div>
 

@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="/js/qrcode.min.js"></script>
 <style>
-:root { --navy: #101729; --blue: #2947c1; --light: #acc8ef; --pill: #21293c; --bg: #eeeeee; }
+:root { --top-h: 72px; --nav-h: 96px; --navy: #101729; --blue: #2947c1; --light: #acc8ef; --pill: #21293c; --bg: #eeeeee; }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
 body { font-family: 'Lato', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; background: var(--bg); color: #111; overflow-x: hidden; }
@@ -42,26 +42,28 @@ body { font-family: 'Lato', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif
 #welcome .w-btn { width: calc(100% - 44px); margin: 0 22px 40px; padding: 19px 10px; border: none; border-radius: 12px; background: var(--light); color: var(--navy); font-family: inherit; font-size: 16px; font-weight: 700; }
 
 /* ── CABEÇALHO ── */
-.topbar { background: #fff; display: flex; align-items: center; gap: 14px; padding: calc(16px + env(safe-area-inset-top)) 18px 14px; position: sticky; top: 0; z-index: 20; }
-.topbar .ico { width: 46px; height: 46px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.topbar .ico svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.topbar h1 { font-size: 20px; font-weight: 700; color: var(--navy); }
+.topbar { background: #fff; display: flex; align-items: center; gap: 4.2vw; height: var(--top-h); padding: env(safe-area-inset-top) 4.4vw 0; position: sticky; top: 0; z-index: 20; }
+.topbar .ico { width: 50px; height: 50px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.topbar .ico svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.topbar h1 { font-size: clamp(18px, 4.9vw, 24px); font-weight: 700; color: #111; }
 .topbar .back { margin-left: auto; background: none; border: none; font-family: inherit; font-weight: 700; color: var(--navy); font-size: 14px; display: none; }
 
 /* ── CORPO ── */
 .body { padding: 18px 18px 120px; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.tile { aspect-ratio: 1 / 0.9; background: #fff; border: 2px solid var(--navy); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; font-family: inherit; color: var(--navy); cursor: pointer; }
-.tile svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tile span { font-size: 15.5px; font-weight: 700; line-height: 1.25; color: #111; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4.6vw; }
+#v-home { padding: 4.4vw 4.6vw 0; height: calc(100vh - var(--top-h) - var(--nav-h)); height: calc(100dvh - var(--top-h) - var(--nav-h)); display: flex; flex-direction: column; overflow: hidden; }
+body.home-view { overflow: hidden; height: 100dvh; }
+.tile { height: clamp(104px, min(38.7vw, calc((100dvh - var(--top-h) - var(--nav-h) - 196px) / 3)), 200px); background: #fff; border: 1.6px solid var(--navy); border-radius: 22px; padding: 4.4vw 4.4vw 4.2vw; display: flex; flex-direction: column; justify-content: space-between; text-align: left; font-family: inherit; color: var(--navy); cursor: pointer; }
+.tile svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tile span { font-size: clamp(13.5px, 3.6vw, 17px); font-weight: 700; line-height: 1.25; color: #111; }
 .tile.dark { background: var(--navy); color: var(--light); }
 .tile.dark span { color: var(--light); }
-.validade { display: flex; flex-direction: column; align-items: center; margin-top: 46px; font-size: 16px; color: #222; line-height: 1.5; }
+.validade { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: clamp(14px, 3.9vw, 17px); color: #222; line-height: 1.5; }
 .validade .row { display: flex; align-items: center; gap: 8px; }
 .validade svg { width: 24px; height: 24px; stroke: #43a047; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ── NAV INFERIOR ── */
-.bottom-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px; background: var(--navy); display: none; justify-content: space-around; align-items: flex-start; padding: 10px 6px calc(10px + env(safe-area-inset-bottom)); z-index: 30; }
+.bottom-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px; background: var(--navy); display: none; justify-content: space-around; align-items: flex-start; height: var(--nav-h); padding: 12px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 30; }
 .bottom-nav.show { display: flex; }
 .nav-item { flex: 1; background: none; border: none; color: #dde5f4; font-family: inherit; font-size: 11.5px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
 .nav-item .pill { width: 66px; height: 34px; border-radius: 17px; display: flex; align-items: center; justify-content: center; }
@@ -83,6 +85,17 @@ body { font-family: 'Lato', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif
 .faq { margin-top: 6px; }
 .faq b { display: block; color: var(--navy); font-size: 14.5px; margin-top: 12px; }
 .faq span { font-size: 13.5px; color: #4b5263; line-height: 1.5; }
+
+/* ── MODAL ── */
+.modal-back { position: fixed; inset: 0; background: rgba(0,0,0,0.52); display: none; align-items: center; justify-content: center; z-index: 100; padding: 0 11vw; }
+.modal-back.show { display: flex; }
+.modal-box { width: 100%; max-width: 380px; background: #ece7f3; border-radius: 28px; padding: 22px 6vw 24px; box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
+.modal-box h2 { font-size: clamp(16px, 4.2vw, 19px); font-weight: 700; color: var(--navy); text-align: center; margin: 4px 0 20px; }
+.modal-box input { width: 100%; height: 54px; padding: 0 16px; background: #ece7f3; border: 2px solid var(--navy); border-radius: 4px; font-family: inherit; font-size: 17px; color: #111; outline: none; }
+.modal-box input::placeholder { color: #6b6f7a; letter-spacing: 0.3px; }
+.modal-err { min-height: 18px; margin: 8px 2px 0; font-size: 13px; font-weight: 700; color: #c62828; text-align: center; }
+.modal-btn { width: 100%; height: 56px; margin-top: 6px; border: none; border-radius: 9px; background: var(--navy); color: #fff; font-family: inherit; font-size: 18px; font-weight: 400; letter-spacing: 0.3px; box-shadow: 0 3px 6px rgba(0,0,0,0.25); }
+.modal-btn:disabled { opacity: 0.7; }
 
 /* ── CARTEIRINHA ── */
 .card-stage { width: 100%; display: flex; justify-content: center; margin-top: 4px; }
@@ -131,6 +144,16 @@ body { font-family: 'Lato', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif
 <body>
 <div class="app">
 
+  <!-- MODAL: CONSULTAR CARTEIRINHA -->
+  <div class="modal-back" id="accessModal" onclick="if(event.target===this) closeAccess()">
+    <div class="modal-box">
+      <h2>Digite o CPF ou código de uso</h2>
+      <input id="inpAccess" type="text" autocomplete="off" autocapitalize="characters" placeholder="CPF ou código de uso" onkeydown="if(event.key==='Enter') doConsult()">
+      <div class="modal-err" id="accessErr"></div>
+      <button class="modal-btn" id="btnConsultar" onclick="doConsult()">Consultar</button>
+    </div>
+  </div>
+
   <!-- SPLASH -->
   <section class="screen active" id="splash">
     <img src="/assets/cie/app-logo-white.png" alt="CIE">
@@ -157,7 +180,7 @@ body { font-family: 'Lato', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif
     <!-- HOME -->
     <div class="body view" id="v-home">
       <div class="grid">
-        <button class="tile dark" onclick="go('carteirinha')">
+        <button class="tile dark" onclick="openAccess()">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <span>Acessar<br>Carteirinha</span>
         </button>
@@ -190,17 +213,7 @@ body { font-family: 'Lato', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif
 
     <!-- CARTEIRINHA -->
     <div class="body view" id="v-carteirinha" style="display:none;">
-      <div id="loginBox" class="panel">
-        <h2>Acessar Carteirinha</h2>
-        <p>Entre com o CPF e a senha informados para ver sua Carteira de Identificação Estudantil digital.</p>
-        <label for="inpCpf">CPF</label>
-        <input id="inpCpf" inputmode="numeric" autocomplete="username" placeholder="000.000.000-00" maxlength="14">
-        <label for="inpSenha">Senha</label>
-        <input id="inpSenha" type="password" autocomplete="current-password" placeholder="Senha de acesso">
-        <button class="btn" id="btnEntrar" onclick="doLogin()">Entrar</button>
-        <div class="err" id="loginErr"></div>
-      </div>
-      <div id="cardBox" style="display:none;">
+      <div id="cardBox">
         <div class="card-stage"><div class="card-holder" id="cardHolder">
 <div class="cie-card">
                             <svg class="cie-arcs" viewBox="0 0 604 377" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -263,7 +276,7 @@ body { font-family: 'Lato', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif
         </div></div>
         <p class="hint">Documento padronizado nacionalmente conforme a Lei nº 12.933/2013.</p>
         <button class="btn" onclick="openValidation()">Validar autenticidade (QR Code)</button>
-        <button class="btn light" onclick="logout()">Sair da conta</button>
+        <button class="btn light" onclick="logout()">Consultar outra carteirinha</button>
       </div>
     </div>
 
@@ -290,7 +303,7 @@ body { font-family: 'Lato', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif
 
   <nav class="bottom-nav" id="bottomNav">
     <button class="nav-item active" data-tab="home" onclick="go('home')"><span class="pill"><svg class="fillable" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
-    <button class="nav-item" data-tab="carteirinha" onclick="go('carteirinha')"><span class="pill"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>Carteirinha</button>
+    <button class="nav-item" data-tab="carteirinha" onclick="openAccess()"><span class="pill"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>Carteirinha</button>
     <button class="nav-item" data-tab="ajuda" onclick="go('ajuda')"><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M9.100 9.200a3 3 0 0 1 5.800.9c0 2-3 2.700-3 2.700"/><line x1="12" y1="17" x2="12.010" y2="17"/></svg></span>Central de Ajuda</button>
     <button class="nav-item" data-tab="solicitar" onclick="go('solicitar')"><span class="pill"><svg viewBox="0 0 24 24"><path d="M13 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6"/><line x1="19" y1="16" x2="19" y2="22"/><line x1="16" y1="19" x2="22" y2="19"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>Solicitar</button>
   </nav>
@@ -308,6 +321,7 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.getElementById('bottomNav').classList.toggle('show', id === 'main');
+  document.body.classList.toggle('home-view', false);
   document.querySelector('meta[name="theme-color"]').setAttribute('content', id === 'splash' ? '#2947c1' : (id === 'welcome' ? '#101729' : '#ffffff'));
 }
 function go(view) {
@@ -316,6 +330,7 @@ function go(view) {
   const el = document.getElementById('v-' + view);
   if (el) el.style.display = 'block';
   document.getElementById('topTitle').textContent = TITLES[view] || 'CIE Estudantil';
+  document.body.classList.toggle('home-view', view === 'home');
   document.getElementById('btnBack').style.display = view === 'home' ? 'none' : 'none';
   const tab = ['home', 'carteirinha', 'ajuda', 'solicitar'].includes(view) ? view : (view === 'renovar' || view === 'acompanhar' ? 'solicitar' : 'home');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
@@ -331,35 +346,42 @@ async function fetchRec(chave) {
   if (Array.isArray(rows) && rows[0] && rows[0].valor) return typeof rows[0].valor === 'string' ? JSON.parse(rows[0].valor) : rows[0].valor;
   return null;
 }
-document.getElementById('inpCpf').addEventListener('input', (e) => {
-  let d = e.target.value.replace(/\D/g, '').slice(0, 11);
-  d = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-  e.target.value = d;
-});
-document.getElementById('inpSenha').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+function openAccess() {
+  if (currentRec) { go('carteirinha'); return; }
+  const m = document.getElementById('accessModal');
+  document.getElementById('accessErr').textContent = '';
+  m.classList.add('show');
+  setTimeout(() => document.getElementById('inpAccess').focus(), 60);
+}
+function closeAccess() { document.getElementById('accessModal').classList.remove('show'); }
 
-async function doLogin() {
-  const err = document.getElementById('loginErr');
-  err.style.display = 'none';
-  const digits = document.getElementById('inpCpf').value.replace(/\D/g, '');
-  const senha = document.getElementById('inpSenha').value.trim();
-  if (digits.length < 11) { err.textContent = 'Informe um CPF válido.'; err.style.display = 'block'; return; }
-  const btn = document.getElementById('btnEntrar'); btn.disabled = true; btn.textContent = 'Entrando...';
+async function doConsult() {
+  const err = document.getElementById('accessErr');
+  err.textContent = '';
+  const raw = document.getElementById('inpAccess').value.trim();
+  if (!raw) { err.textContent = 'Informe o CPF ou o código de uso.'; return; }
+  const digits = raw.replace(/\D/g, '');
+  const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const btn = document.getElementById('btnConsultar'); btn.disabled = true; btn.textContent = 'Consultando...';
   try {
-    const rec = await fetchRec('cie_' + digits);
-    if (!rec) throw new Error('Nenhuma CIE encontrada para este CPF.');
-    if (String(rec.senha || '840169') !== senha) throw new Error('Senha incorreta.');
-    try { localStorage.setItem('cie_app_cpf', digits); } catch (e) {}
+    let rec = null, chave = '';
+    if (digits.length === 11 && /^[\d.\-\s]+$/.test(raw)) { chave = 'cie_' + digits; rec = await fetchRec(chave); }
+    if (!rec && code) { chave = 'cie_cod_' + code; rec = await fetchRec(chave); }
+    if (!rec) throw new Error('Carteirinha não encontrada.');
+    try { localStorage.setItem('cie_app_key', chave); } catch (e) {}
+    closeAccess();
     showCard(rec);
+    go('carteirinha');
   } catch (e) {
-    err.textContent = e.message || 'Erro ao entrar.'; err.style.display = 'block';
-  } finally { btn.disabled = false; btn.textContent = 'Entrar'; }
+    err.textContent = e.message || 'Erro ao consultar.';
+  } finally { btn.disabled = false; btn.textContent = 'Consultar'; }
 }
 function logout() {
-  try { localStorage.removeItem('cie_app_cpf'); } catch (e) {}
+  try { localStorage.removeItem('cie_app_key'); } catch (e) {}
   currentRec = null;
-  document.getElementById('cardBox').style.display = 'none';
-  document.getElementById('loginBox').style.display = 'block';
+  document.getElementById('inpAccess').value = '';
+  go('home');
+  openAccess();
 }
 function fitCard() {
   const holder = document.getElementById('cardHolder');
@@ -383,9 +405,7 @@ function showCard(rec) {
   if (rec.seal) { document.getElementById('doc_ues_top').src = rec.seal; document.getElementById('doc_ues_mid').src = rec.seal; }
   const box = document.getElementById('cieQrBox'); box.innerHTML = '';
   new QRCode(box, { text: rec.valUrl || (APP_DOMAIN + '/validacao'), width: 82, height: 82, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-  document.getElementById('loginBox').style.display = 'none';
-  document.getElementById('cardBox').style.display = 'block';
-  fitCard();
+    fitCard();
 }
 function openValidation() { window.location.href = (currentRec && currentRec.valUrl) ? currentRec.valUrl : (APP_DOMAIN + '/validacao'); }
 window.addEventListener('resize', () => { if (currentRec) fitCard(); });
@@ -394,9 +414,9 @@ window.addEventListener('resize', () => { if (currentRec) fitCard(); });
 (function init() {
   (async function autoLogin() {
     try {
-      const cpf = localStorage.getItem('cie_app_cpf');
-      if (!cpf) return;
-      const rec = await fetchRec('cie_' + cpf);
+      const key = localStorage.getItem('cie_app_key');
+      if (!key) return;
+      const rec = await fetchRec(key);
       if (rec) showCard(rec);
     } catch (e) {}
   })();
