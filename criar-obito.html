@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/dev-guard.js"></script>
+    <script src="js/foto-3x4.js"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | Certidão de Óbito — Registro Civil (Modo Dev)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="saldo-sync.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #070a09;
+            --surface: #111615;
+            --surface-2: #171d1b;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #6366f1;
+            --text: #f8fafc;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg-dark);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: rgba(11, 15, 14, 0.92);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .header-inner {
+            max-width: 1580px; margin: 0 auto; padding: 12px 24px;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+        }
+        .badge-dev-admin {
+            display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+            background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+        }
+        .workspace {
+            flex: 1; max-width: 1580px; width: 100%; margin: 0 auto; padding: 20px 24px 36px;
+            display: grid; grid-template-columns: 440px 1fr; gap: 22px; align-items: start;
+        }
+        @media (max-width: 1140px) { .workspace { grid-template-columns: 1fr; } }
+
+        .form-panel {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+            max-height: calc(100vh - 104px); overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
+        }
+        @media (max-width: 1140px) { .form-panel { max-height: none; } }
+        .form-section-title {
+            font-size: 11.5px; font-weight: 800; color: #818cf8; text-transform: uppercase; letter-spacing: 0.7px;
+            display: flex; align-items: center; gap: 7px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--border);
+        }
+        .form-section-title:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-label { font-size: 11.5px; font-weight: 600; color: #cbd5e1; }
+        .form-input {
+            width: 100%; background: #0b100f; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 9px;
+            padding: 8px 11px; color: #fff; font-size: 12.5px; font-family: inherit; outline: none; transition: border-color 0.2s;
+        }
+        .form-input:focus { border-color: var(--accent); }
+        textarea.form-input { resize: vertical; min-height: 54px; }
+        .btn-reset-defaults {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1;
+            padding: 5px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+        }
+        .btn-reset-defaults:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+        .checkout-actions-card {
+            background: rgba(99, 102, 241, 0.09); border: 1px solid rgba(99, 102, 241, 0.28); border-radius: 12px; padding: 14px;
+            display: flex; flex-direction: column; gap: 10px; margin-top: 6px;
+        }
+        .checkout-price-row { display: flex; justify-content: space-between; align-items: center; }
+        .price-label { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+        .price-value { font-size: 18px; font-weight: 800; color: #a5b4fc; }
+        .btn-action-primary {
+            width: 100%; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; border: none; border-radius: 10px;
+            padding: 12px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; gap: 8px; transition: all 0.2s; box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+        }
+        .btn-action-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+        .btn-action-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .preview-panel {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+            display: flex; flex-direction: column; gap: 14px;
+        }
+        .preview-toolbar {
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+            padding-bottom: 12px; border-bottom: 1px solid var(--border);
+        }
+        .preview-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #e2e8f0; }
+        .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #818cf8; box-shadow: 0 0 8px #818cf8; }
+        .zoom-bar { display: flex; align-items: center; gap: 6px; }
+        .zoom-btn {
+            background: var(--surface-2); border: 1px solid var(--border); color: #e2e8f0; padding: 6px 11px;
+            border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .zoom-btn:hover { background: rgba(255, 255, 255, 0.1); }
+        .canvas-viewport {
+            width: 100%; overflow: auto; background: #0a0d0c; border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px; padding: 18px; display: flex; justify-content: center;
+        }
+        .zoom-wrapper { transform-origin: top center; transition: transform 0.15s ease; }
+
+        /* ═══ CERTIDÃO DE ÓBITO A4 — base 724 × 1019 px ═══ */
+        .obito-sheet {
+            position: relative;
+            width: 724px;
+            height: 1019px;
+            background: #ffffff;
+            overflow: hidden;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+            font-family: 'Roboto', Arial, sans-serif;
+            color: #111827;
+            user-select: none;
+        }
+        .obito-base {
+            position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; z-index: 1;
+        }
+        .ob-field {
+            position: absolute;
+            z-index: 5;
+            color: #111111;
+            font-size: 10.5px;
+            font-weight: 600;
+            line-height: 1.25;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        .ob-multi {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .ob-qr-box {
+            position: absolute;
+            left: 74px;
+            top: 82px;
+            width: 118px;
+            height: 118px;
+            z-index: 5;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ob-wm {
+            position: absolute;
+            inset: 0;
+            z-index: 50;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 46px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: rgba(79, 70, 229, 0.14);
+            transform: rotate(-28deg);
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-inner">
+            <a href="editaveis.html" style="display:flex; align-items:center; gap:12px; text-decoration:none; color:#fff;">
+                <div style="width:32px; height:32px; background:#6366f1; border-radius:9px; display:flex; align-items:center; justify-content:center;">
+                    <img src="logo-icone.png" alt="MG" style="width:20px; height:20px; object-fit:contain;">
+                </div>
+                <span style="font-weight:800; font-size:17px;">MG Editáveis</span>
+            </a>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <span class="badge-dev-admin">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    MODO DEV ADMIN • EM HOMOLOGAÇÃO
+                </span>
+                <a href="recargas.html" style="background:#141f1a; border:1px solid #1a3f2b; color:#00dc82; font-weight:700; font-size:12px; padding:6px 12px; border-radius:20px; text-decoration:none;">
+                    <span id="userHeaderSaldo">Saldo R$ 0,00</span>
+                </a>
+                <a href="editaveis.html" style="background:rgba(255,255,255,0.06); border:1px solid var(--border); color:#e2e8f0; padding:7px 14px; border-radius:9px; text-decoration:none; font-size:12.5px; font-weight:700;">← Catálogo</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <aside class="form-panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div class="form-section-title" style="border:none; padding:0; color:#fff; font-size:13px;">Certidão de Óbito (Registro Civil)</div>
+                <button type="button" class="btn-reset-defaults" onclick="resetObitoDefaults()">↻ Padrão</button>
+            </div>
+
+            <div class="form-section-title">1. Selo, Matrícula &amp; Falecido</div>
+            <div class="form-group">
+                <label class="form-label">Selo Digital nº</label>
+                <input type="text" class="form-input" id="inp_selo" value="1430322CE0000000106535190">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Matrícula</label>
+                <input type="text" class="form-input" id="inp_matricula" value="143032 01 55 2024 4 00125 048 0041982-14">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Nome do Falecido</label>
+                    <input type="text" class="form-input" id="inp_nome" value="JOÃO CARLOS DA SILVA">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CPF</label>
+                    <input type="text" class="form-input" id="inp_cpf" value="123.456.789-00">
+                </div>
+            </div>
+
+            <div class="form-section-title">2. Qualificação</div>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">Sexo</label>
+                    <input type="text" class="form-input" id="inp_sexo" value="MASC">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Cor</label>
+                    <input type="text" class="form-input" id="inp_cor" value="PARDA">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Eleitor</label>
+                    <input type="text" class="form-input" id="inp_eleitor" value="SIM">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Estado Civil e Idade</label>
+                <input type="text" class="form-input" id="inp_estado_civil" value="CASADO, 68 ANOS DE IDADE">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Naturalidade</label>
+                    <input type="text" class="form-input" id="inp_naturalidade" value="SÃO PAULO - SP">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Documento de Identificação</label>
+                    <input type="text" class="form-input" id="inp_doc" value="RG 24.512.889-1 SSP/SP">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Filiação e Residência</label>
+                <textarea class="form-input" id="inp_filiacao">FILHO DE JOSÉ DA SILVA E MARIA APARECIDA DA SILVA. RESIDENTE À RUA DAS FLORES, Nº 420, CENTRO, SÃO PAULO - SP.</textarea>
+            </div>
+
+            <div class="form-section-title">3. Dados do Óbito</div>
+            <div class="form-group">
+                <label class="form-label">Data e Hora de Falecimento (por extenso)</label>
+                <input type="text" class="form-input" id="inp_data_hora" value="15 DE MARÇO DE 2024, ÀS 14 HORAS E 35 MINUTOS">
+            </div>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">Dia</label>
+                    <input type="text" class="form-input" id="inp_dia" value="15">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mês</label>
+                    <input type="text" class="form-input" id="inp_mes" value="03">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ano</label>
+                    <input type="text" class="form-input" id="inp_ano" value="2024">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Local de Falecimento</label>
+                <input type="text" class="form-input" id="inp_local" value="HOSPITAL MUNICIPAL CENTRAL, SÃO PAULO - SP">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Causa da Morte</label>
+                <input type="text" class="form-input" id="inp_causa" value="INSUFICIÊNCIA RESPIRATÓRIA AGUDA / INFARTO AGUDO DO MIOCÁRDIO">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Sepultamento / Cremação</label>
+                    <input type="text" class="form-input" id="inp_sepultamento" value="CEMITÉRIO SÃO PEDRO - SÃO PAULO/SP">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Declarante</label>
+                    <input type="text" class="form-input" id="inp_declarante" value="ANA CLARA DA SILVA">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nome e Documento do Médico que Atestou</label>
+                <input type="text" class="form-input" id="inp_medico" value="DR. CARLOS EDUARDO MENDES - CRM/SP 142.890">
+            </div>
+
+            <div class="form-section-title">4. Averbações, Cadastro &amp; Cartório</div>
+            <div class="form-group">
+                <label class="form-label">Averbações / Anotações a Acrescer</label>
+                <textarea class="form-input" id="inp_averbacoes">DEIXOU BENS A INVENTARIAR E TRÊS FILHOS MAIORES. DO Nº 34892104-8.</textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Anotações de Cadastro</label>
+                <textarea class="form-input" id="inp_cadastro">NADA CONSTA.</textarea>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Oficial / Escrevente (Acima da linha)</label>
+                    <input type="text" class="form-input" id="inp_oficial" value="MARCOS ANTÔNIO PEREIRA — OFICIAL">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Conferido por</label>
+                    <input type="text" class="form-input" id="inp_conferido" value="JULIANA SANTOS — ESCREVENTE">
+                </div>
+            </div>
+
+            <div class="checkout-actions-card">
+                <div class="checkout-price-row">
+                    <span class="price-label">Modo Dev Admin • Emissão</span>
+                    <span class="price-value">R$ 25,00</span>
+                </div>
+                <button type="button" class="btn-action-primary" id="btnEmitirObito" onclick="exportObitoPdf()">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Gerar Certidão de Óbito PDF (A4)</span>
+                </button>
+            </div>
+        </aside>
+
+        <section class="preview-panel">
+            <div class="preview-toolbar">
+                <div class="preview-badge">
+                    <span class="pulse-dot"></span>
+                    <span>Pré-visualização em Tempo Real (Folha A4 Oficial)</span>
+                </div>
+                <div class="zoom-bar">
+                    <button type="button" class="zoom-btn" onclick="adjustZoom(-0.1)">−</button>
+                    <span id="zoomValText" style="font-size:12px; font-weight:700; min-width:44px; text-align:center;">100%</span>
+                    <button type="button" class="zoom-btn" onclick="adjustZoom(0.1)">+</button>
+                    <button type="button" class="zoom-btn" onclick="fitZoom()">Ajustar</button>
+                </div>
+            </div>
+
+            <div class="canvas-viewport" id="canvasContainer">
+                <div class="zoom-wrapper" id="zoomWrapper">
+                    <div class="obito-sheet" id="obitoSheet">
+                        <img class="obito-base" src="assets/obito_base_clean.png" alt="">
+
+                        <div class="ob-field" id="prev_selo" style="left:130px; top:66px; font-size:9px; font-weight:700;">1430322CE0000000106535190</div>
+                        <div class="ob-qr-box" id="obitoQrWrap"></div>
+
+                        <div class="ob-field" id="prev_nome" style="left:210px; top:226px; width:440px; text-align:center; font-size:12px; font-weight:700;">JOÃO CARLOS DA SILVA</div>
+                        <div class="ob-field" id="prev_cpf" style="left:75px; top:255px; width:575px;">123.456.789-00</div>
+
+                        <div class="ob-field" id="prev_matricula" style="left:162px; top:298px; width:400px; text-align:center; font-size:12.5px; font-weight:700; letter-spacing:0.4px;">143032 01 55 2024 4 00125 048 0041982-14</div>
+
+                        <div class="ob-field" id="prev_sexo" style="left:75px; top:324px; width:52px;">MASC</div>
+                        <div class="ob-field" id="prev_cor" style="left:140px; top:324px; width:36px;">PARDA</div>
+                        <div class="ob-field" id="prev_estado_civil" style="left:184px; top:324px; width:465px;">CASADO, 68 ANOS DE IDADE</div>
+
+                        <div class="ob-field" id="prev_naturalidade" style="left:75px; top:355px; width:282px;">SÃO PAULO - SP</div>
+                        <div class="ob-field" id="prev_doc" style="left:372px; top:355px; width:222px;">RG 24.512.889-1 SSP/SP</div>
+                        <div class="ob-field" id="prev_eleitor" style="left:608px; top:355px; width:44px; text-align:center;">SIM</div>
+
+                        <div class="ob-field ob-multi" id="prev_filiacao" style="left:75px; top:385px; width:574px; height:36px;">FILHO DE JOSÉ DA SILVA E MARIA APARECIDA DA SILVA. RESIDENTE À RUA DAS FLORES, Nº 420, CENTRO, SÃO PAULO - SP.</div>
+
+                        <div class="ob-field" id="prev_data_hora" style="left:75px; top:431px; width:468px;">15 DE MARÇO DE 2024, ÀS 14 HORAS E 35 MINUTOS</div>
+                        <div class="ob-field" id="prev_dia" style="left:552px; top:431px; width:26px; text-align:center;">15</div>
+                        <div class="ob-field" id="prev_mes" style="left:585px; top:431px; width:28px; text-align:center;">03</div>
+                        <div class="ob-field" id="prev_ano" style="left:621px; top:431px; width:32px; text-align:center;">2024</div>
+
+                        <div class="ob-field" id="prev_local" style="left:75px; top:462px; width:574px;">HOSPITAL MUNICIPAL CENTRAL, SÃO PAULO - SP</div>
+                        <div class="ob-field" id="prev_causa" style="left:75px; top:494px; width:574px;">INSUFICIÊNCIA RESPIRATÓRIA AGUDA / INFARTO AGUDO DO MIOCÁRDIO</div>
+
+                        <div class="ob-field" id="prev_sepultamento" style="left:75px; top:525px; width:366px;">CEMITÉRIO SÃO PEDRO - SÃO PAULO/SP</div>
+                        <div class="ob-field" id="prev_declarante" style="left:458px; top:525px; width:192px;">ANA CLARA DA SILVA</div>
+
+                        <div class="ob-field" id="prev_medico" style="left:75px; top:556px; width:574px;">DR. CARLOS EDUARDO MENDES - CRM/SP 142.890</div>
+
+                        <div class="ob-field ob-multi" id="prev_averbacoes" style="left:75px; top:590px; width:574px; height:86px;">DEIXOU BENS A INVENTARIAR E TRÊS FILHOS MAIORES. DO Nº 34892104-8.</div>
+                        <div class="ob-field ob-multi" id="prev_cadastro" style="left:75px; top:701px; width:574px; height:40px;">NADA CONSTA.</div>
+
+                        <div class="ob-field" id="prev_oficial" style="left:415px; top:788px; width:195px; text-align:center; font-size:9px;">MARCOS ANTÔNIO PEREIRA — OFICIAL</div>
+                        <div class="ob-field" id="prev_conferido" style="left:445px; top:871px; width:205px; font-size:9px;">JULIANA SANTOS — ESCREVENTE</div>
+
+                        <div class="ob-wm" id="wmObito">PRÉVIA • MG EDITÁVEIS</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const OBITO_DEFAULTS = {
+            inp_selo: '1430322CE0000000106535190',
+            inp_matricula: '143032 01 55 2024 4 00125 048 0041982-14',
+            inp_nome: 'JOÃO CARLOS DA SILVA',
+            inp_cpf: '123.456.789-00',
+            inp_sexo: 'MASC',
+            inp_cor: 'PARDA',
+            inp_eleitor: 'SIM',
+            inp_estado_civil: 'CASADO, 68 ANOS DE IDADE',
+            inp_naturalidade: 'SÃO PAULO - SP',
+            inp_doc: 'RG 24.512.889-1 SSP/SP',
+            inp_filiacao: 'FILHO DE JOSÉ DA SILVA E MARIA APARECIDA DA SILVA. RESIDENTE À RUA DAS FLORES, Nº 420, CENTRO, SÃO PAULO - SP.',
+            inp_data_hora: '15 DE MARÇO DE 2024, ÀS 14 HORAS E 35 MINUTOS',
+            inp_dia: '15',
+            inp_mes: '03',
+            inp_ano: '2024',
+            inp_local: 'HOSPITAL MUNICIPAL CENTRAL, SÃO PAULO - SP',
+            inp_causa: 'INSUFICIÊNCIA RESPIRATÓRIA AGUDA / INFARTO AGUDO DO MIOCÁRDIO',
+            inp_sepultamento: 'CEMITÉRIO SÃO PEDRO - SÃO PAULO/SP',
+            inp_declarante: 'ANA CLARA DA SILVA',
+            inp_medico: 'DR. CARLOS EDUARDO MENDES - CRM/SP 142.890',
+            inp_averbacoes: 'DEIXOU BENS A INVENTARIAR E TRÊS FILHOS MAIORES. DO Nº 34892104-8.',
+            inp_cadastro: 'NADA CONSTA.',
+            inp_oficial: 'MARCOS ANTÔNIO PEREIRA — OFICIAL',
+            inp_conferido: 'JULIANA SANTOS — ESCREVENTE'
+        };
+
+        let currentZoom = 1.0;
+        let _lastSeloQr = '';
+
+        function updateObitoQr() {
+            const wrap = document.getElementById('obitoQrWrap');
+            if (!wrap || typeof QRCode === 'undefined') return;
+            const selo = (document.getElementById('inp_selo')?.value || '').trim();
+            const mat = (document.getElementById('inp_matricula')?.value || '').trim();
+            const payload = `https://selodigital.tjsp.jus.br/consultar?selo=${encodeURIComponent(selo)}&matricula=${encodeURIComponent(mat)}`;
+            if (payload === _lastSeloQr && wrap.childElementCount > 0) return;
+            _lastSeloQr = payload;
+            wrap.innerHTML = '';
+            new QRCode(wrap, {
+                text: payload,
+                width: 114,
+                height: 114,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
+        function syncObitoFields() {
+            const map = [
+                ['inp_selo', 'prev_selo'],
+                ['inp_matricula', 'prev_matricula'],
+                ['inp_nome', 'prev_nome'],
+                ['inp_cpf', 'prev_cpf'],
+                ['inp_sexo', 'prev_sexo'],
+                ['inp_cor', 'prev_cor'],
+                ['inp_eleitor', 'prev_eleitor'],
+                ['inp_estado_civil', 'prev_estado_civil'],
+                ['inp_naturalidade', 'prev_naturalidade'],
+                ['inp_doc', 'prev_doc'],
+                ['inp_filiacao', 'prev_filiacao'],
+                ['inp_data_hora', 'prev_data_hora'],
+                ['inp_dia', 'prev_dia'],
+                ['inp_mes', 'prev_mes'],
+                ['inp_ano', 'prev_ano'],
+                ['inp_local', 'prev_local'],
+                ['inp_causa', 'prev_causa'],
+                ['inp_sepultamento', 'prev_sepultamento'],
+                ['inp_declarante', 'prev_declarante'],
+                ['inp_medico', 'prev_medico'],
+                ['inp_averbacoes', 'prev_averbacoes'],
+                ['inp_cadastro', 'prev_cadastro'],
+                ['inp_oficial', 'prev_oficial'],
+                ['inp_conferido', 'prev_conferido']
+            ];
+            map.forEach(([inpId, prevId]) => {
+                const inp = document.getElementById(inpId);
+                const prev = document.getElementById(prevId);
+                if (inp && prev) prev.textContent = (inp.value || '').toUpperCase();
+            });
+            updateObitoQr();
+        }
+
+        function resetObitoDefaults() {
+            Object.entries(OBITO_DEFAULTS).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            });
+            syncObitoFields();
+        }
+
+        function applyZoom() {
+            const w = document.getElementById('zoomWrapper');
+            const lbl = document.getElementById('zoomValText');
+            if (w) {
+                w.style.transform = `scale(${currentZoom})`;
+                w.style.height = `${Math.round(1030 * currentZoom)}px`;
+            }
+            if (lbl) lbl.textContent = `${Math.round(currentZoom * 100)}%`;
+        }
+        function adjustZoom(d) { currentZoom = Math.min(1.5, Math.max(0.35, Number((currentZoom + d).toFixed(2)))); applyZoom(); }
+        function fitZoom() {
+            const c = document.getElementById('canvasContainer');
+            if (!c) return;
+            currentZoom = Math.min(1.1, Math.max(0.35, Number(((c.clientWidth - 40) / 740).toFixed(2))));
+            applyZoom();
+        }
+
+        function refreshUserSaldoUI() {
+            try {
+                const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+                const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);
+                const el = document.getElementById('userHeaderSaldo');
+                if (el) el.textContent = `Saldo R$ ${saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            } catch (e) {}
+        }
+
+        async function exportObitoPdf() {
+            const btn = document.getElementById('btnEmitirObito');
+            const origHtml = btn ? btn.innerHTML : '';
+            const custo = 25.00;
+            if (!window._obitoDeducted) {
+                if (window.MGSaldo && !window.MGSaldo.canAfford(custo)) {
+                    const s = window.MGSaldo.get();
+                    alert('⚠️ Saldo insuficiente! Você possui R$ ' + s.toFixed(2).replace('.', ',') + ' e a emissão da Certidão de Óbito custa R$ ' + custo.toFixed(2).replace('.', ',') + '.\n\nRedirecionando para recargas...');
+                    window.location.href = 'recargas.html';
+                    return;
+                }
+            }
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ Gerando Certidão A4...</span>'; }
+            try {
+                if (!window._obitoDeducted && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                    const nomeT = (document.getElementById('inp_nome')?.value || 'TITULAR').toUpperCase();
+                    const res = await window.MGSaldo.deduct(custo, { tipo: 'obito', descricao: 'CERTIDÃO DE ÓBITO - ' + nomeT, subRotulo: 'Registro Civil (Óbito)', tagClass: 'badge-rg', tagText: 'ÓBITO' });
+                    if (res === false) return;
+                }
+                window._obitoDeducted = true;
+                const wmLive = document.getElementById('wmObito');
+                if (wmLive) wmLive.style.display = 'none';
+
+                const src = document.getElementById('obitoSheet');
+                const clone = src.cloneNode(true);
+                const wm = clone.querySelector('#wmObito');
+                if (wm) wm.remove();
+                src.querySelectorAll('canvas').forEach((origC, idx) => {
+                    const clC = clone.querySelectorAll('canvas')[idx];
+                    if (clC) clC.getContext('2d').drawImage(origC, 0, 0);
+                });
+
+                const host = document.createElement('div');
+                host.style.cssText = 'position:fixed; left:-99999px; top:0; width:724px; height:1019px; background:#ffffff; z-index:-99999;';
+                host.appendChild(clone);
+                document.body.appendChild(host);
+                await new Promise(r => setTimeout(r, 180));
+                const cvs = await html2canvas(clone, { scale: 3, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', width: 724, height: 1019, windowWidth: 724, windowHeight: 1019, logging: false });
+                host.remove();
+
+                const JsPDF = window.jspdf ? window.jspdf.jsPDF : window.jsPDF;
+                if (!JsPDF) throw new Error('jsPDF não carregado.');
+                const pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                pdf.addImage(cvs.toDataURL('image/png'), 'PNG', 0, 0, 210, 297, undefined, 'FAST');
+
+                const nomeSlug = (document.getElementById('inp_nome')?.value || 'CERTIDAO').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+                pdf.save(`CERTIDAO_OBITO_${nomeSlug}.pdf`);
+            } catch (err) {
+                alert('Erro ao gerar PDF: ' + (err && err.message ? err.message : err));
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fitZoom();
+            Object.keys(OBITO_DEFAULTS).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', syncObitoFields);
+            });
+            syncObitoFields();
+            refreshUserSaldoUI();
+            window.addEventListener('resize', fitZoom);
+            window.addEventListener('mg_saldo_updated', refreshUserSaldoUI);
+        });
+    </script>
+</body>
+</html>
