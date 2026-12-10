@@ -4,36 +4,90 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CIE Digital</title>
-<meta name="theme-color" content="#0d9488">
+<meta name="theme-color" content="#2947c1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CIE Digital">
 <meta property="og:title" content="CIE Digital">
-<meta property="og:description" content="Carteira de Identificação Estudantil digital">
+<meta property="og:description" content="Meia-Entrada garantida pela Lei. Sua identificação estudantil agora digital.">
 <meta property="og:image" content="https://cie-digital.vercel.app/assets/cie/app-icon-512.png">
 <link rel="icon" type="image/png" href="/assets/cie/app-icon-192.png">
 <link rel="apple-touch-icon" href="/assets/cie/app-icon-512.png">
 <link rel="manifest" href="/app-cie/manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="/js/qrcode.min.js"></script>
 <style>
+:root { --navy: #101729; --blue: #2947c1; --light: #acc8ef; --pill: #21293c; --bg: #eeeeee; }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-body { font-family: Arial, Helvetica, sans-serif; background: #eef2fb; color: #0f172a; min-height: 100vh; }
-.topbar { background: linear-gradient(135deg, #0d9488, #1e40af); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 18px 14px; display: flex; align-items: center; justify-content: space-between; }
-.topbar .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
-.topbar .brand img { width: 30px; height: 30px; border-radius: 8px; background: #fff; padding: 2px; }
-.topbar button { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.4); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; display: none; }
-.wrap { max-width: 560px; margin: 0 auto; padding: 18px 14px 40px; }
-.login-box { background: #fff; border-radius: 16px; padding: 22px 18px; box-shadow: 0 8px 28px rgba(15,23,42,0.1); margin-top: 18px; }
-.login-box h1 { font-size: 20px; margin-bottom: 4px; }
-.login-box p { font-size: 13px; color: #64748b; margin-bottom: 16px; }
-.login-box label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin: 12px 0 5px; }
-.login-box input { width: 100%; padding: 13px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 16px; outline: none; }
-.login-box input:focus { border-color: #0d9488; }
-.btn { width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, #0d9488, #1e40af); color: #fff; font-size: 15px; font-weight: 800; }
-.btn.sec { background: #fff; color: #1e40af; border: 1.5px solid #1e40af; margin-top: 10px; }
-.err { color: #dc2626; font-size: 13px; font-weight: 700; margin-top: 12px; display: none; }
-#cardScreen { display: none; }
-.card-stage { width: 100%; display: flex; justify-content: center; }
-.card-holder { position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 10px 30px rgba(15,23,42,0.18); }
-.card-holder .cie-card { transform-origin: top left; }
-.hint { text-align: center; font-size: 12px; color: #64748b; margin: 12px 0; line-height: 1.5; }
+html, body { height: 100%; }
+body { font-family: 'Lato', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; background: var(--bg); color: #111; overflow-x: hidden; }
+.app { position: relative; max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; background: var(--bg); }
+.screen { display: none; min-height: 100vh; min-height: 100dvh; }
+.screen.active { display: block; }
+
+/* ── SPLASH ── */
+#splash { background: var(--blue); align-items: center; justify-content: center; }
+#splash.active { display: flex; }
+#splash img { width: min(56vw, 290px); height: auto; }
+
+/* ── BOAS-VINDAS ── */
+#welcome { background: var(--navy); color: #fff; }
+#welcome.active { display: flex; flex-direction: column; align-items: center; }
+#welcome .w-top { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px; text-align: center; padding-top: 6vh; }
+#welcome .w-logo { width: min(33vw, 150px); height: auto; margin-bottom: 20vh; }
+#welcome h1 { font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+#welcome p { font-size: 15.5px; line-height: 1.45; color: #dbe3f1; max-width: 340px; }
+#welcome .w-btn { width: calc(100% - 44px); margin: 0 22px 40px; padding: 19px 10px; border: none; border-radius: 12px; background: var(--light); color: var(--navy); font-family: inherit; font-size: 16px; font-weight: 700; }
+
+/* ── CABEÇALHO ── */
+.topbar { background: #fff; display: flex; align-items: center; gap: 14px; padding: calc(16px + env(safe-area-inset-top)) 18px 14px; position: sticky; top: 0; z-index: 20; }
+.topbar .ico { width: 46px; height: 46px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.topbar .ico svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.topbar h1 { font-size: 20px; font-weight: 700; color: var(--navy); }
+.topbar .back { margin-left: auto; background: none; border: none; font-family: inherit; font-weight: 700; color: var(--navy); font-size: 14px; display: none; }
+
+/* ── CORPO ── */
+.body { padding: 18px 18px 120px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tile { aspect-ratio: 1 / 0.9; background: #fff; border: 2px solid var(--navy); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; font-family: inherit; color: var(--navy); cursor: pointer; }
+.tile svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tile span { font-size: 15.5px; font-weight: 700; line-height: 1.25; color: #111; }
+.tile.dark { background: var(--navy); color: var(--light); }
+.tile.dark span { color: var(--light); }
+.validade { display: flex; flex-direction: column; align-items: center; margin-top: 46px; font-size: 16px; color: #222; line-height: 1.5; }
+.validade .row { display: flex; align-items: center; gap: 8px; }
+.validade svg { width: 24px; height: 24px; stroke: #43a047; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── NAV INFERIOR ── */
+.bottom-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px; background: var(--navy); display: none; justify-content: space-around; align-items: flex-start; padding: 10px 6px calc(10px + env(safe-area-inset-bottom)); z-index: 30; }
+.bottom-nav.show { display: flex; }
+.nav-item { flex: 1; background: none; border: none; color: #dde5f4; font-family: inherit; font-size: 11.5px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.nav-item .pill { width: 66px; height: 34px; border-radius: 17px; display: flex; align-items: center; justify-content: center; }
+.nav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item.active { color: var(--light); font-weight: 700; }
+.nav-item.active .pill { background: var(--pill); }
+.nav-item.active svg.fillable { fill: var(--light); }
+
+/* ── TELAS INTERNAS ── */
+.panel { background: #fff; border-radius: 16px; padding: 20px 18px; box-shadow: 0 2px 10px rgba(16,23,41,0.08); }
+.panel h2 { font-size: 18px; color: var(--navy); margin-bottom: 8px; }
+.panel p { font-size: 14.5px; line-height: 1.55; color: #3b4252; margin-bottom: 10px; }
+.panel label { display: block; font-size: 12.5px; font-weight: 700; color: #3b4252; margin: 14px 0 6px; }
+.panel input { width: 100%; padding: 14px; border: 1.5px solid #c5cbd8; border-radius: 10px; font-size: 16px; font-family: inherit; outline: none; background: #fff; }
+.panel input:focus { border-color: var(--navy); }
+.btn { display: block; width: 100%; margin-top: 16px; padding: 16px; border: none; border-radius: 12px; background: var(--navy); color: var(--light); font-family: inherit; font-size: 15.5px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.btn.light { background: var(--light); color: var(--navy); }
+.err { color: #d32f2f; font-size: 13px; font-weight: 700; margin-top: 12px; display: none; }
+.faq { margin-top: 6px; }
+.faq b { display: block; color: var(--navy); font-size: 14.5px; margin-top: 12px; }
+.faq span { font-size: 13.5px; color: #4b5263; line-height: 1.5; }
+
+/* ── CARTEIRINHA ── */
+.card-stage { width: 100%; display: flex; justify-content: center; margin-top: 4px; }
+.card-holder { position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 10px 30px rgba(16,23,41,0.2); background: #fff; }
+.hint { text-align: center; font-size: 12.5px; color: #5b6475; margin: 14px 0 2px; line-height: 1.5; }
 .p { position: absolute; }
 .cie-card {
             position: absolute; left: 126px; top: 65px; width: 542px; height: 680px;
@@ -70,30 +124,84 @@ body { font-family: Arial, Helvetica, sans-serif; background: #eef2fb; color: #0
         .cie-legal { left: 127px; top: 626px; font-size: 10.9px; font-weight: 700; line-height: 15.3px; color: #111; white-space: nowrap; }
 
         
-.cie-card { left: 0 !important; top: 0 !important; }
+.cie-card { left: 0 !important; top: 0 !important; transform-origin: top left; }
 .cie-card img { display: block; }
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="brand"><img src="/assets/cie/app-icon-192.png" alt="CIE"><span>CIE Digital</span></div>
-  <button type="button" id="btnSair" onclick="logout()">Sair</button>
-</div>
+<div class="app">
 
-<div class="wrap">
-  <div id="loginScreen" class="login-box">
-    <h1>Acesse sua CIE</h1>
-    <p>Entre com o CPF e a senha informados para ver sua Carteira de Identificação Estudantil digital.</p>
-    <label for="inpCpf">CPF</label>
-    <input id="inpCpf" inputmode="numeric" autocomplete="username" placeholder="000.000.000-00" maxlength="14">
-    <label for="inpSenha">Senha</label>
-    <input id="inpSenha" type="password" autocomplete="current-password" placeholder="Senha de acesso">
-    <button class="btn" id="btnEntrar" onclick="doLogin()">Entrar</button>
-    <div class="err" id="loginErr"></div>
-  </div>
+  <!-- SPLASH -->
+  <section class="screen active" id="splash">
+    <img src="/assets/cie/app-logo-white.png" alt="CIE">
+  </section>
 
-  <div id="cardScreen">
-    <div class="card-stage"><div class="card-holder" id="cardHolder">
+  <!-- BOAS-VINDAS -->
+  <section class="screen" id="welcome">
+    <div class="w-top">
+      <img class="w-logo" src="/assets/cie/app-logo-white.png" alt="CIE">
+      <h1>CIE Digital</h1>
+      <p>Bem-vindo à CIE Digital!<br>Meia-Entrada garantida pela Lei, com a máxima praticidade no seu celular. Sua identificação estudantil agora digital.</p>
+    </div>
+    <button class="w-btn" onclick="finishWelcome()">Continuar</button>
+  </section>
+
+  <!-- TELAS PRINCIPAIS -->
+  <section class="screen" id="main">
+    <div class="topbar">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+      <h1 id="topTitle">CIE Estudantil</h1>
+      <button class="back" id="btnBack" onclick="go('home')">← Início</button>
+    </div>
+
+    <!-- HOME -->
+    <div class="body view" id="v-home">
+      <div class="grid">
+        <button class="tile dark" onclick="go('carteirinha')">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Acessar<br>Carteirinha</span>
+        </button>
+        <button class="tile" onclick="go('solicitar')">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="1.8"/><path d="M5.6 16c.5-1.4 1.700-2 2.900-2s2.400.6 2.900 2"/><line x1="14" y1="10" x2="18.500" y2="10"/><line x1="14" y1="13.500" x2="18.500" y2="13.500"/></svg>
+          <span>Solicitar<br>Carteirinha</span>
+        </button>
+        <button class="tile" onclick="go('acompanhar')">
+          <svg viewBox="0 0 24 24"><path d="M21.500 12A9.500 9.500 0 1 1 16.500 3.700"/><polyline points="8 12 11 15 21 5"/></svg>
+          <span>Acompanhar<br>Solicitação</span>
+        </button>
+        <button class="tile" onclick="go('ajuda')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M9.100 9.200a3 3 0 0 1 5.800.9c0 2-3 2.700-3 2.700"/><line x1="12" y1="17" x2="12.010" y2="17"/></svg>
+          <span>Central de Ajuda</span>
+        </button>
+        <button class="tile" onclick="go('renovar')">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15.500-6.200L3 8.500"/><polyline points="3 3 3 8.500 8.500 8.500"/><path d="M3 12a9 9 0 0 0 15.500 6.200L21 15.500"/><polyline points="21 21 21 15.500 15.500 15.500"/></svg>
+          <span>Renovar<br>Carteirinha</span>
+        </button>
+        <button class="tile" onclick="go('hub')">
+          <svg viewBox="0 0 24 24"><path d="M12 2.800l2.300 1.700 2.800-.1 1 2.600 2.400 1.500-.8 2.700 1 2.600-1.800 2.100-.1 2.800-2.700.8-1.600 2.300L12 20.200l-2.500 1.600-1.600-2.300-2.700-.8-.1-2.800L3.300 13.800l1-2.600-.8-2.700L5.900 7l1-2.600 2.800.1z" transform="translate(0 -.5) scale(.98)"/><line x1="9" y1="15" x2="15" y2="9"/><circle cx="9.500" cy="9.500" r=".9"/><circle cx="14.500" cy="14.500" r=".9"/></svg>
+          <span>Hub de<br>Benefícios</span>
+        </button>
+      </div>
+      <div class="validade">
+        <div class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="8 12.500 11 15.500 16.500 9"/></svg><span>Validade Nacional</span></div>
+        <div>Lei Federal 12.933/2013</div>
+      </div>
+    </div>
+
+    <!-- CARTEIRINHA -->
+    <div class="body view" id="v-carteirinha" style="display:none;">
+      <div id="loginBox" class="panel">
+        <h2>Acessar Carteirinha</h2>
+        <p>Entre com o CPF e a senha informados para ver sua Carteira de Identificação Estudantil digital.</p>
+        <label for="inpCpf">CPF</label>
+        <input id="inpCpf" inputmode="numeric" autocomplete="username" placeholder="000.000.000-00" maxlength="14">
+        <label for="inpSenha">Senha</label>
+        <input id="inpSenha" type="password" autocomplete="current-password" placeholder="Senha de acesso">
+        <button class="btn" id="btnEntrar" onclick="doLogin()">Entrar</button>
+        <div class="err" id="loginErr"></div>
+      </div>
+      <div id="cardBox" style="display:none;">
+        <div class="card-stage"><div class="card-holder" id="cardHolder">
 <div class="cie-card">
                             <svg class="cie-arcs" viewBox="0 0 604 377" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
@@ -151,12 +259,41 @@ body { font-family: Arial, Helvetica, sans-serif; background: #eef2fb; color: #0
 
                             <img class="p" src="/assets/cie/year-small.png" alt="2026" style="left:32px; top:585px; width:75px;">
                             <div class="p cie-legal">Documento padronizado nacionalmente conforme a lei 12.933/2013.<br>Válido em todo território nacional até 31 de março do ano seguinte.</div>
-</div>
-    </div></div>
-    <p class="hint">Documento padronizado nacionalmente conforme a Lei nº 12.933/2013.</p>
-    <button class="btn" onclick="openValidation()">Validar autenticidade (QR Code)</button>
-    <button class="btn sec" onclick="installApp()" id="btnInstall" style="display:none;">Instalar aplicativo</button>
-  </div>
+                        </div>
+        </div></div>
+        <p class="hint">Documento padronizado nacionalmente conforme a Lei nº 12.933/2013.</p>
+        <button class="btn" onclick="openValidation()">Validar autenticidade (QR Code)</button>
+        <button class="btn light" onclick="logout()">Sair da conta</button>
+      </div>
+    </div>
+
+    <!-- AJUDA -->
+    <div class="body view" id="v-ajuda" style="display:none;">
+      <div class="panel">
+        <h2>Central de Ajuda</h2>
+        <p>Precisa de suporte com a sua CIE? Fale com o Serviço de Atendimento ao Estudante.</p>
+        <a class="btn" id="btnZap1" href="https://wa.me/5511975035335" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        <div class="faq">
+          <b>Como acesso minha carteirinha?</b><span>Toque em “Acessar Carteirinha” e entre com seu CPF e senha.</span>
+          <b>Como valido minha CIE?</b><span>Use o botão “Validar autenticidade” ou leia o QR Code da carteira.</span>
+          <b>Até quando vale?</b><span>Válida em todo o território nacional até 31 de março do ano seguinte, conforme a Lei nº 12.933/2013.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOLICITAR / RENOVAR / ACOMPANHAR / HUB -->
+    <div class="body view" id="v-solicitar" style="display:none;"><div class="panel"><h2>Solicitar Carteirinha</h2><p>Para solicitar a sua Carteira de Identificação Estudantil, fale com o Serviço de Atendimento ao Estudante.</p><a class="btn" href="https://wa.me/5511975035335" target="_blank" rel="noopener">Solicitar pelo WhatsApp</a></div></div>
+    <div class="body view" id="v-renovar" style="display:none;"><div class="panel"><h2>Renovar Carteirinha</h2><p>Renove sua CIE todo ano para manter o direito à Meia-Entrada. Fale com o atendimento para renovar.</p><a class="btn" href="https://wa.me/5511975035335" target="_blank" rel="noopener">Renovar pelo WhatsApp</a></div></div>
+    <div class="body view" id="v-acompanhar" style="display:none;"><div class="panel"><h2>Acompanhar Solicitação</h2><p>Acompanhe o andamento da sua solicitação diretamente com o Serviço de Atendimento ao Estudante.</p><a class="btn" href="https://wa.me/5511975035335" target="_blank" rel="noopener">Acompanhar pelo WhatsApp</a></div></div>
+    <div class="body view" id="v-hub" style="display:none;"><div class="panel"><h2>Hub de Benefícios</h2><p>Em breve você encontrará aqui descontos e benefícios exclusivos para estudantes.</p></div></div>
+  </section>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" data-tab="home" onclick="go('home')"><span class="pill"><svg class="fillable" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
+    <button class="nav-item" data-tab="carteirinha" onclick="go('carteirinha')"><span class="pill"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>Carteirinha</button>
+    <button class="nav-item" data-tab="ajuda" onclick="go('ajuda')"><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M9.100 9.200a3 3 0 0 1 5.800.9c0 2-3 2.700-3 2.700"/><line x1="12" y1="17" x2="12.010" y2="17"/></svg></span>Central de Ajuda</button>
+    <button class="nav-item" data-tab="solicitar" onclick="go('solicitar')"><span class="pill"><svg viewBox="0 0 24 24"><path d="M13 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6"/><line x1="19" y1="16" x2="19" y2="22"/><line x1="16" y1="19" x2="22" y2="19"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>Solicitar</button>
+  </nav>
 </div>
 
 <script>
@@ -164,24 +301,42 @@ const SUPA = 'https://ijrukvdgnakxuormuwag.supabase.co/rest/v1/configuracoes';
 const KEY = 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2';
 const APP_DOMAIN = 'https://cie-digital.vercel.app';
 let currentRec = null;
-let deferredPrompt = null;
 
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('btnInstall').style.display = 'block'; });
-function installApp() { if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; document.getElementById('btnInstall').style.display = 'none'; } }
+/* ── navegação ── */
+const TITLES = { home: 'CIE Estudantil', carteirinha: 'Carteirinha', ajuda: 'Central de Ajuda', solicitar: 'Solicitar', renovar: 'Renovar', acompanhar: 'Acompanhar', hub: 'Hub de Benefícios' };
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('bottomNav').classList.toggle('show', id === 'main');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', id === 'splash' ? '#2947c1' : (id === 'welcome' ? '#101729' : '#ffffff'));
+}
+function go(view) {
+  showScreen('main');
+  document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
+  const el = document.getElementById('v-' + view);
+  if (el) el.style.display = 'block';
+  document.getElementById('topTitle').textContent = TITLES[view] || 'CIE Estudantil';
+  document.getElementById('btnBack').style.display = view === 'home' ? 'none' : 'none';
+  const tab = ['home', 'carteirinha', 'ajuda', 'solicitar'].includes(view) ? view : (view === 'renovar' || view === 'acompanhar' ? 'solicitar' : 'home');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+  window.scrollTo(0, 0);
+  if (view === 'carteirinha' && currentRec) requestAnimationFrame(fitCard);
+}
+function finishWelcome() { try { localStorage.setItem('cie_welcome_seen', '1'); } catch (e) {} go('home'); }
 
-document.getElementById('inpCpf').addEventListener('input', (e) => {
-  let d = e.target.value.replace(/\D/g, '').slice(0, 11);
-  d = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-  e.target.value = d;
-});
-document.getElementById('inpSenha').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
-
+/* ── dados da CIE ── */
 async function fetchRec(chave) {
   const r = await fetch(SUPA + '?select=valor&chave=eq.' + encodeURIComponent(chave), { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
   const rows = await r.json();
   if (Array.isArray(rows) && rows[0] && rows[0].valor) return typeof rows[0].valor === 'string' ? JSON.parse(rows[0].valor) : rows[0].valor;
   return null;
 }
+document.getElementById('inpCpf').addEventListener('input', (e) => {
+  let d = e.target.value.replace(/\D/g, '').slice(0, 11);
+  d = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  e.target.value = d;
+});
+document.getElementById('inpSenha').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
 
 async function doLogin() {
   const err = document.getElementById('loginErr');
@@ -194,28 +349,27 @@ async function doLogin() {
     const rec = await fetchRec('cie_' + digits);
     if (!rec) throw new Error('Nenhuma CIE encontrada para este CPF.');
     if (String(rec.senha || '840169') !== senha) throw new Error('Senha incorreta.');
-    try { localStorage.setItem('cie_app_cpf', digits); localStorage.setItem('cie_app_senha', senha); } catch (e) {}
+    try { localStorage.setItem('cie_app_cpf', digits); } catch (e) {}
     showCard(rec);
   } catch (e) {
     err.textContent = e.message || 'Erro ao entrar.'; err.style.display = 'block';
   } finally { btn.disabled = false; btn.textContent = 'Entrar'; }
 }
-
 function logout() {
-  try { localStorage.removeItem('cie_app_cpf'); localStorage.removeItem('cie_app_senha'); } catch (e) {}
-  location.reload();
+  try { localStorage.removeItem('cie_app_cpf'); } catch (e) {}
+  currentRec = null;
+  document.getElementById('cardBox').style.display = 'none';
+  document.getElementById('loginBox').style.display = 'block';
 }
-
 function fitCard() {
   const holder = document.getElementById('cardHolder');
   const card = holder.querySelector('.cie-card');
-  const avail = Math.min(window.innerWidth - 28, 520);
+  const avail = Math.min(window.innerWidth, 520) - 36;
   const k = avail / 542;
   card.style.transform = 'scale(' + k + ')';
   holder.style.width = (542 * k) + 'px';
   holder.style.height = (680 * k) + 'px';
 }
-
 function showCard(rec) {
   currentRec = rec;
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || ''; };
@@ -229,22 +383,28 @@ function showCard(rec) {
   if (rec.seal) { document.getElementById('doc_ues_top').src = rec.seal; document.getElementById('doc_ues_mid').src = rec.seal; }
   const box = document.getElementById('cieQrBox'); box.innerHTML = '';
   new QRCode(box, { text: rec.valUrl || (APP_DOMAIN + '/validacao'), width: 82, height: 82, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-  document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('cardScreen').style.display = 'block';
-  document.getElementById('btnSair').style.display = 'inline-block';
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('cardBox').style.display = 'block';
   fitCard();
 }
-
-function openValidation() { if (currentRec && currentRec.valUrl) window.location.href = currentRec.valUrl; else window.location.href = APP_DOMAIN + '/validacao'; }
+function openValidation() { window.location.href = (currentRec && currentRec.valUrl) ? currentRec.valUrl : (APP_DOMAIN + '/validacao'); }
 window.addEventListener('resize', () => { if (currentRec) fitCard(); });
 
-(async function autoLogin() {
-  try {
-    const cpf = localStorage.getItem('cie_app_cpf');
-    if (!cpf) return;
-    const rec = await fetchRec('cie_' + cpf);
-    if (rec) showCard(rec);
-  } catch (e) {}
+/* ── inicialização: splash → boas-vindas (1ª vez) → home ── */
+(function init() {
+  (async function autoLogin() {
+    try {
+      const cpf = localStorage.getItem('cie_app_cpf');
+      if (!cpf) return;
+      const rec = await fetchRec('cie_' + cpf);
+      if (rec) showCard(rec);
+    } catch (e) {}
+  })();
+  setTimeout(() => {
+    let seen = false;
+    try { seen = localStorage.getItem('cie_welcome_seen') === '1'; } catch (e) {}
+    if (seen) go('home'); else showScreen('welcome');
+  }, 1900);
 })();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app-cie/sw.js').catch(() => {});
