@@ -271,7 +271,7 @@
                 </div>
                 <button type="button" class="btn-action-primary" id="btnEmitirOab" onclick="exportOabPdf()">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>Gerar Carteira OAB PDF (Frente e Verso)</span>
+                    <span>Gerar Folha A4 (Frente e Verso)</span>
                 </button>
             </div>
         </aside>
@@ -439,8 +439,25 @@
         async function exportOabPdf() {
             const btn = document.getElementById('btnEmitirOab');
             const origHtml = btn ? btn.innerHTML : '';
-            if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ Gerando Carteira OAB PDF...</span>'; }
+            const custo = 25.00;
+            if (!window._oabDeducted) {
+                if (window.MGSaldo && !window.MGSaldo.canAfford(custo)) {
+                    const s = window.MGSaldo.get();
+                    alert('⚠️ Saldo insuficiente! Você possui R$ ' + s.toFixed(2).replace('.', ',') + ' e a emissão da Carteira OAB custa R$ ' + custo.toFixed(2).replace('.', ',') + '.\n\nRedirecionando para recargas...');
+                    window.location.href = 'recargas.html';
+                    return;
+                }
+            }
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ Gerando Folha A4...</span>'; }
             try {
+                if (!window._oabDeducted && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                    const nomeT = (document.getElementById('inp_nome')?.value || 'ADVOGADO').toUpperCase();
+                    const res = await window.MGSaldo.deduct(custo, { tipo: 'oab', descricao: 'CARTEIRA OAB - ' + nomeT, subRotulo: 'Identidade de Advogado (OAB)', tagClass: 'badge-rg', tagText: 'OAB' });
+                    if (res === false) return;
+                }
+                window._oabDeducted = true;
+                ['wmFrente', 'wmVerso'].forEach(id => { const w = document.getElementById(id); if (w) w.style.display = 'none'; });
+
                 const renderCard = async (elId, wmId, w, h) => {
                     const clone = document.getElementById(elId).cloneNode(true);
                     const wm = clone.querySelector('#' + wmId);
@@ -458,10 +475,14 @@
                 const c2 = await renderCard('oabVerso', 'wmVerso', 681, 434);
                 const JsPDF = window.jspdf ? window.jspdf.jsPDF : window.jsPDF;
                 if (!JsPDF) throw new Error('jsPDF não carregado.');
-                const pdf = new JsPDF({ orientation: 'landscape', unit: 'px', format: [681, 428], hotfixes: ['px_scaling'] });
-                pdf.addImage(c1.toDataURL('image/png'), 'PNG', 0, 0, 681, 428, undefined, 'FAST');
-                pdf.addPage([681, 434], 'landscape');
-                pdf.addImage(c2.toDataURL('image/png'), 'PNG', 0, 0, 681, 434, undefined, 'FAST');
+                const pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const cardW = 150;                       // largura de cada cartao na folha A4 (mm)
+                const hF = cardW * 428 / 681, hV = cardW * 434 / 681;
+                const gap = 14;
+                const startY = (297 - (hF + hV + gap)) / 2;
+                const x = (210 - cardW) / 2;
+                pdf.addImage(c1.toDataURL('image/png'), 'PNG', x, startY, cardW, hF, undefined, 'FAST');
+                pdf.addImage(c2.toDataURL('image/png'), 'PNG', x, startY + hF + gap, cardW, hV, undefined, 'FAST');
                 const nomeSlug = (document.getElementById('inp_nome')?.value || 'ADVOGADO').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
                 pdf.save(`CARTEIRA_OAB_${nomeSlug}.pdf`);
             } catch (err) {
