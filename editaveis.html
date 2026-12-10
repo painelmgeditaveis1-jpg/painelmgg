@@ -2725,7 +2725,7 @@
             </article>
 
             <!-- 12. CERTIDÃO DE ÓBITO -->
-            <article class="doc-card" data-category="identidade" data-name="certidao de obito registro civil selo digital matricula tjsp" style="--card-accent:#6366f1; --card-glow:rgba(99,102,241,0.2); --card-icon-bg:rgba(99,102,241,0.1); --card-icon-border:rgba(99,102,241,0.3); --card-pill-bg:rgba(99,102,241,0.12); --card-pill-border:rgba(99,102,241,0.3); --card-btn-bg:#6366f1; --card-btn-glow:rgba(99,102,241,0.35); --card-border-hover:rgba(99,102,241,0.4);">
+            <article class="doc-card" data-category="identidade" data-name="certidao de obito registro civil selo digital matricula tjsp" onclick="handleCardOptionClick(event, 'obito.html')" title="Clique para acessar as Certidões de Óbito Emitidas" style="cursor:pointer; --card-accent:#6366f1; --card-glow:rgba(99,102,241,0.2); --card-icon-bg:rgba(99,102,241,0.1); --card-icon-border:rgba(99,102,241,0.3); --card-pill-bg:rgba(99,102,241,0.12); --card-pill-border:rgba(99,102,241,0.3); --card-btn-bg:#6366f1; --card-btn-glow:rgba(99,102,241,0.35); --card-border-hover:rgba(99,102,241,0.4);">
                 <div>
                     <div class="card-top">
                         <div class="card-icon-box" style="color:#6366f1; background:rgba(99,102,241,0.1); border-color:rgba(99,102,241,0.25);">
@@ -2768,11 +2768,11 @@
                     </div>
 
                     <div class="card-actions-group">
-                        <a href="obito.html" class="btn-card-emitir">
+                        <a href="criar-obito.html" onclick="event.stopPropagation()" class="btn-card-emitir">
                             <span>Emitir Certidão de Óbito</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                         </a>
-                        <button type="button" class="btn-card-preview" onclick="openDocModal('obito')" title="Ver detalhes da Certidão de Óbito">
+                        <button type="button" class="btn-card-preview" onclick="event.stopPropagation(); openDocModal('obito');" title="Ver detalhes da Certidão de Óbito">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
                     </div>
