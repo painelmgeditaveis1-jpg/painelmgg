@@ -740,7 +740,7 @@ window.addEventListener('resize', () => { if (currentRec) fitCard(); });
     } catch (e) {}
   })();
   // splash -> boas-vindas (sempre) -> botão Continuar -> home
-  setTimeout(() => { showScreen('welcome'); }, 1900);
+  setTimeout(() => { if (document.getElementById('splash').classList.contains('active')) showScreen('welcome'); }, 1900);
 })();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app-cie/sw.js').catch(() => {});
