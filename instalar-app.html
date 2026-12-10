@@ -54,7 +54,50 @@
             margin: 0 auto;
             background: var(--bg);
             box-shadow: 0 0 32px rgba(0, 0, 0, 0.06);
-            padding-bottom: 42px;
+            padding-bottom: 92px;
+        }
+        .play-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 560px;
+            background: #f3f6fc;
+            border-top: 1px solid #e3e8f0;
+            padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            align-items: center;
+            z-index: 30;
+            pointer-events: none;
+            user-select: none;
+        }
+        .play-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: #444746;
+            font-size: 11.5px;
+            font-weight: 500;
+        }
+        .play-nav-pill {
+            width: 56px;
+            height: 30px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .play-nav-item.active .play-nav-pill {
+            background: #c2e7ff;
+            color: #001d35;
+        }
+        .play-nav-item.active span {
+            color: #004a77;
+            font-weight: 700;
         }
 
         /* Header próprio da Central */
@@ -496,21 +539,21 @@
             margin: 18px 0 14px;
         }
         .rating-big-score {
-            font-size: 46px;
+            font-size: 52px;
             font-weight: 500;
             line-height: 1;
-            color: #202124;
+            color: #0b57d0;
             letter-spacing: -0.02em;
         }
         .rating-stars-row {
             display: flex;
             align-items: center;
-            gap: 2px;
-            margin: 6px 0 5px;
+            gap: 3px;
+            margin: 8px 0 6px;
         }
         .rating-count-txt {
             font-size: 12px;
-            color: #5f6368;
+            color: #444746;
         }
         .rating-bars-col {
             display: flex;
@@ -523,20 +566,20 @@
             gap: 10px;
             align-items: center;
             font-size: 12px;
-            color: #5f6368;
+            color: #444746;
         }
         .rating-bar-track {
             width: 100%;
-            height: 8px;
+            height: 9px;
             border-radius: 999px;
-            background: #e8eaed;
+            background: #e8f0fe;
             overflow: hidden;
         }
         .rating-bar-fill {
             height: 100%;
             width: 0%;
             border-radius: 999px;
-            background: var(--emerald);
+            background: #0b57d0;
             transition: width 0.25s ease;
         }
         .btn-write-review {
@@ -935,22 +978,23 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                     </button>
                 </div>
-                <p class="section-text" style="font-size:12.5px; color:#5f6368;">
-                    Notas e comentários enviados pelos usuários deste aplicativo
+                <p class="section-text" style="font-size:12.5px; color:#444746; line-height:1.45;">
+                    As notas e avaliações são verificadas e enviadas por usuários com o mesmo tipo de dispositivo que você
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px; margin-left:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                 </p>
 
                 <div class="rating-summary-grid">
-                    <div>
-                        <div class="rating-big-score" id="ratingAvgValue">5.0</div>
-                        <div class="rating-stars-row" id="ratingAvgStars"></div>
-                        <div class="rating-count-txt" id="ratingTotalCount">428.640 avaliações</div>
+                    <div style="text-align:center;">
+                        <div class="rating-big-score" id="ratingAvgValue">4,7</div>
+                        <div class="rating-stars-row" id="ratingAvgStars" style="justify-content:center;"></div>
+                        <div class="rating-count-txt" id="ratingTotalCount">14.293.562</div>
                     </div>
                     <div class="rating-bars-col" id="ratingHistogramBars">
-                        <div class="rating-bar-row"><span>5</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar5" style="width:100%;"></div></div></div>
-                        <div class="rating-bar-row"><span>4</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar4" style="width:18%;"></div></div></div>
+                        <div class="rating-bar-row"><span>5</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar5" style="width:88%;"></div></div></div>
+                        <div class="rating-bar-row"><span>4</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar4" style="width:7%;"></div></div></div>
                         <div class="rating-bar-row"><span>3</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar3" style="width:6%;"></div></div></div>
-                        <div class="rating-bar-row"><span>2</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar2" style="width:2%;"></div></div></div>
-                        <div class="rating-bar-row"><span>1</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar1" style="width:1%;"></div></div></div>
+                        <div class="rating-bar-row"><span>2</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar2" style="width:6%;"></div></div></div>
+                        <div class="rating-bar-row"><span>1</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar1" style="width:6%;"></div></div></div>
                     </div>
                 </div>
 
@@ -959,7 +1003,7 @@
                 </button>
 
                 <div class="reviews-list" id="reviewsList"></div>
-                <button type="button" id="btnSeeAllReviews" onclick="openAllReviewsModal()" style="margin-top:12px; background:none; border:none; color:#01875f; font-size:14px; font-weight:700; cursor:pointer; padding:6px 0;">
+                <button type="button" id="btnSeeAllReviews" onclick="openAllReviewsModal()" style="margin-top:12px; background:none; border:none; color:#0b57d0; font-size:14px; font-weight:700; cursor:pointer; padding:6px 0;">
                     Ver mais avaliações
                 </button>
             </section>
@@ -1347,9 +1391,17 @@
         function renderStarIcons(count, size) {
             let html = '';
             const s = size || 13;
+            const val = Number(count) || 0;
             for (let i = 1; i <= 5; i++) {
-                const filled = i <= Math.round(count);
-                html += `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${filled ? '#01875f' : '#dadce0'}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+                if (val >= i) {
+                    html += `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="#0b57d0"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+                } else if (val > i - 1) {
+                    const pct = Math.round((val - (i - 1)) * 100);
+                    const gid = 'sg_' + i + '_' + s;
+                    html += `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><defs><linearGradient id="${gid}"><stop offset="${pct}%" stop-color="#0b57d0"/><stop offset="${pct}%" stop-color="#e8eaed"/></linearGradient></defs><polygon fill="url(#${gid})" points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+                } else {
+                    html += `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="#e8eaed"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+                }
             }
             return html;
         }
@@ -1504,16 +1556,16 @@
             const filtered = getPortalReviews();
             const userCount = (function() { try { return (JSON.parse(localStorage.getItem('happynation_portal_reviews') || '[]') || []).length; } catch(e) { return 0; } })();
             const total = filtered.length;
-            const avg = 5.0;
+            const avg = 4.7;
 
             const avgEl = document.getElementById('ratingAvgValue');
             const starsEl = document.getElementById('ratingAvgStars');
             const countEl = document.getElementById('ratingTotalCount');
-            if (avgEl) avgEl.textContent = avg.toFixed(1);
-            if (starsEl) starsEl.innerHTML = renderStarIcons(avg, 14);
-            if (countEl) countEl.textContent = (428640 + userCount).toLocaleString('pt-BR') + ' avaliações';
+            if (avgEl) avgEl.textContent = '4,7';
+            if (starsEl) starsEl.innerHTML = renderStarIcons(avg, 16);
+            if (countEl) countEl.textContent = (14293562 + userCount).toLocaleString('pt-BR');
 
-            const defaultBarWidths = { 5: '100%', 4: '18%', 3: '6%', 2: '2%', 1: '1%' };
+            const defaultBarWidths = { 5: '88%', 4: '7%', 3: '6%', 2: '6%', 1: '6%' };
             for (let s = 1; s <= 5; s++) {
                 const bar = document.getElementById('ratingBar' + s);
                 if (bar) bar.style.width = defaultBarWidths[s];
@@ -1547,5 +1599,39 @@
             }
         });
     </script>
+
+    <!-- Barra inferior decorativa fixa estilo Play Store -->
+    <nav class="play-bottom-nav" aria-hidden="true">
+        <div class="play-nav-item">
+            <div class="play-nav-pill">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>
+            </div>
+            <span>Jogos</span>
+        </div>
+        <div class="play-nav-item">
+            <div class="play-nav-pill">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <span>Apps</span>
+        </div>
+        <div class="play-nav-item active">
+            <div class="play-nav-pill">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <span>Pesquisa</span>
+        </div>
+        <div class="play-nav-item">
+            <div class="play-nav-pill">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <span>Livros</span>
+        </div>
+        <div class="play-nav-item">
+            <div class="play-nav-pill">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <span>Você</span>
+        </div>
+    </nav>
 </body>
 </html>
