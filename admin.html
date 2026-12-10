@@ -4187,6 +4187,108 @@
                         </div>
                     </div>
 
+                    <!-- SEÇÃO 7: PÁGINA DE INSTALAÇÃO DO APP CIN (GOV.BR) & UPLOAD DO PACOTE -->
+                    <div class="cust-section-card" id="sec-portal-cin" style="background:#15181a; border:1px solid #23272a; border-radius:12px; padding:20px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #1f2326;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:32px; height:32px; border-radius:8px; background:rgba(59,130,246,0.14); display:flex; align-items:center; justify-content:center; color:#3b82f6;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                </div>
+                                <div>
+                                    <div style="font-size:14px; font-weight:700; color:#fff;">Página de Instalação &amp; Upload do App CIN (gov.br)</div>
+                                    <div style="font-size:11.5px; color:#94a3b8;">Suba o pacote do app CIN ou defina o link baixado quando o usuário clicar em "Instalar" em <strong>/instalar-cin.html</strong>.</div>
+                                </div>
+                            </div>
+                            <a href="instalar-cin.html" target="_blank" style="background:#1b232a; color:#60a5fa; border:1px solid rgba(59,130,246,0.35); padding:7px 12px; border-radius:7px; font-size:11.5px; font-weight:700; text-decoration:none;">Abrir Página (/instalar-cin)</a>
+                        </div>
+
+                        <div class="grid-2" style="gap:16px;">
+                            <div style="background:#121415; border:1px solid #23272a; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:12px;">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                    <div>
+                                        <div style="font-size:13px; font-weight:700; color:#fff;">Upload do App CIN / gov.br (.apk / .zip / arquivo)</div>
+                                        <div style="font-size:11px; color:#94a3b8;">Arquivos até 2,5 MB ficam salvos direto; para APKs maiores informe a URL abaixo.</div>
+                                    </div>
+                                    <button type="button" class="btn-act" onclick="document.getElementById('cinPackageFile').click()" style="background:#1b232a; color:#60a5fa; border:1px solid rgba(59,130,246,0.35); font-size:11.5px; padding:7px 12px; border-radius:6px; cursor:pointer; white-space:nowrap;">📁 Fazer Upload</button>
+                                    <input type="file" id="cinPackageFile" accept=".apk,.ipa,.zip,.exe,.msix,.html,*/*" style="display:none" onchange="handleCinPackageUpload(event)">
+                                </div>
+
+                                <div id="cinPackagePreviewBox" style="display:none; align-items:center; gap:10px; background:#181b1d; padding:10px 12px; border-radius:8px; border:1px solid rgba(59,130,246,0.35);">
+                                    <span style="font-size:18px;">📦</span>
+                                    <div style="min-width:0; flex:1;">
+                                        <div id="cinPackageNameLabel" style="font-size:12px; font-weight:700; color:#60a5fa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">govbr.apk</div>
+                                        <div id="cinPackageSizeLabel" style="font-size:10.5px; color:#94a3b8;">Pronto para instalar</div>
+                                    </div>
+                                    <button type="button" class="btn-act" onclick="clearUploadedCinPackage()" style="padding:4px 8px; font-size:10.5px; background:rgba(239,68,68,0.12); color:#f87171; border:1px solid rgba(239,68,68,0.3); border-radius:5px; cursor:pointer;">Remover</button>
+                                </div>
+
+                                <div>
+                                    <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Link direto de Download do App CIN (opcional)</label>
+                                    <input type="text" class="cfg-input" id="cinDownloadUrl" placeholder="https://.../govbr.apk" style="height:36px;">
+                                </div>
+
+                                <div>
+                                    <label style="font-size:11.5px; color:var(--text-secondary); display:block; margin-bottom:5px; font-weight:600;">Comportamento ao Clicar em "Instalar"</label>
+                                    <select class="cfg-input" id="cinInstallAction" style="cursor:pointer; height:40px;">
+                                        <option value="auto">Automático (Baixa arquivo enviado / Link, ou abre o WebApp /app-rg/)</option>
+                                        <option value="download">Sempre baixar arquivo enviado ou Link de Download</option>
+                                        <option value="pwa">Abrir WebApp (/app-rg/) e acionar instalação direta</option>
+                                    </select>
+                                </div>
+
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div>
+                                        <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Subtítulo / Publicador</label>
+                                        <input type="text" class="cfg-input" id="cinStorePublisher" value="Serviços e Informações do Brasil" placeholder="Ex: Serviços e Informações do Brasil">
+                                    </div>
+                                    <div>
+                                        <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Versão &amp; Data</label>
+                                        <input type="text" class="cfg-input" id="cinStoreVersion" value="5.2.0 • Atualizado" placeholder="Ex: 5.2.0">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Descrição "Sobre este aplicativo"</label>
+                                    <textarea class="cfg-input" id="cinStoreAbout" rows="3" style="height:auto; padding:10px 12px; resize:vertical;">Acesse sua Carteira de Identidade Nacional (CIN Digital) e serviços do gov.br de forma rápida, segura e prática direto no seu aparelho.</textarea>
+                                </div>
+                            </div>
+
+                            <div style="background:#121415; border:1px solid #23272a; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:10px;">
+                                <div style="font-size:13px; font-weight:700; color:#fff;">Prévias / Capturas de Tela na Página (CIN)</div>
+                                <div style="font-size:11px; color:#94a3b8;">Envie até 5 imagens de prévia do app CIN / gov.br (exibidas com arraste lateral) ou deixe em branco para usar as prévias padrão.</div>
+
+                                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(105px, 1fr)); gap:10px; margin-top:4px;">
+                                    <div style="background:#181b1d; border:1px solid #282d31; border-radius:8px; padding:8px; text-align:center;">
+                                        <img id="cinStoreShotPreview1" src="app-rg/govbr-share.jpg" style="width:100%; height:90px; object-fit:cover; border-radius:6px; margin-bottom:6px;">
+                                        <button type="button" class="btn-act" onclick="document.getElementById('cinStoreShot1').click()" style="width:100%; font-size:10.5px; padding:4px 6px; border-radius:5px; cursor:pointer;">📁 Prévia 1</button>
+                                        <input type="file" id="cinStoreShot1" accept="image/*" style="display:none" onchange="handleCinStoreShotUpload(event, 1)">
+                                    </div>
+                                    <div style="background:#181b1d; border:1px solid #282d31; border-radius:8px; padding:8px; text-align:center;">
+                                        <img id="cinStoreShotPreview2" src="app-rg/govbr-share.jpg" style="width:100%; height:90px; object-fit:cover; border-radius:6px; margin-bottom:6px;">
+                                        <button type="button" class="btn-act" onclick="document.getElementById('cinStoreShot2').click()" style="width:100%; font-size:10.5px; padding:4px 6px; border-radius:5px; cursor:pointer;">📁 Prévia 2</button>
+                                        <input type="file" id="cinStoreShot2" accept="image/*" style="display:none" onchange="handleCinStoreShotUpload(event, 2)">
+                                    </div>
+                                    <div style="background:#181b1d; border:1px solid #282d31; border-radius:8px; padding:8px; text-align:center;">
+                                        <img id="cinStoreShotPreview3" src="app-rg/govbr-share.jpg" style="width:100%; height:90px; object-fit:cover; border-radius:6px; margin-bottom:6px;">
+                                        <button type="button" class="btn-act" onclick="document.getElementById('cinStoreShot3').click()" style="width:100%; font-size:10.5px; padding:4px 6px; border-radius:5px; cursor:pointer;">📁 Prévia 3</button>
+                                        <input type="file" id="cinStoreShot3" accept="image/*" style="display:none" onchange="handleCinStoreShotUpload(event, 3)">
+                                    </div>
+                                    <div style="background:#181b1d; border:1px solid #282d31; border-radius:8px; padding:8px; text-align:center;">
+                                        <img id="cinStoreShotPreview4" src="app-rg/govbr-share.jpg" style="width:100%; height:90px; object-fit:cover; border-radius:6px; margin-bottom:6px;">
+                                        <button type="button" class="btn-act" onclick="document.getElementById('cinStoreShot4').click()" style="width:100%; font-size:10.5px; padding:4px 6px; border-radius:5px; cursor:pointer;">📁 Prévia 4</button>
+                                        <input type="file" id="cinStoreShot4" accept="image/*" style="display:none" onchange="handleCinStoreShotUpload(event, 4)">
+                                    </div>
+                                    <div style="background:#181b1d; border:1px solid #282d31; border-radius:8px; padding:8px; text-align:center;">
+                                        <img id="cinStoreShotPreview5" src="app-rg/govbr-share.jpg" style="width:100%; height:90px; object-fit:cover; border-radius:6px; margin-bottom:6px;">
+                                        <button type="button" class="btn-act" onclick="document.getElementById('cinStoreShot5').click()" style="width:100%; font-size:10.5px; padding:4px 6px; border-radius:5px; cursor:pointer;">📁 Prévia 5</button>
+                                        <input type="file" id="cinStoreShot5" accept="image/*" style="display:none" onchange="handleCinStoreShotUpload(event, 5)">
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-act" onclick="clearCinStoreShots()" style="align-self:flex-start; margin-top:4px; font-size:11px; padding:5px 10px; border-radius:6px; background:rgba(255,255,255,0.05); color:#cbd5e1; border:1px solid #334155; cursor:pointer;">Restaurar Prévias Padrão</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- BARRA DE AÇÃO FIXA / DESTAQUE: SALVAR TODAS AS PERSONALIZAÇÕES -->
                     <div style="background:linear-gradient(135deg, #161a1d, #121815); border:1px solid rgba(0,220,130,0.3); border-radius:12px; padding:18px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
                         <div style="display:flex; align-items:center; gap:12px;">
@@ -11209,6 +11311,147 @@
             if (!silent) showToast('Prévias restauradas para o padrão.');
         }
 
+        // ─── PERSONALIZAÇÃO DO PORTAL CIN (GOV.BR) ───
+        let uploadedCinPackageData = null;
+        let uploadedCinPackageName = '';
+        let uploadedCinPackageSize = '';
+        let uploadedCinStoreShots = [null, null, null, null, null];
+
+        function handleCinPackageUpload(evt) {
+            const file = evt.target.files && evt.target.files[0];
+            if (!file) return;
+            if (file.size > 2.5 * 1024 * 1024) {
+                alert('Arquivo maior que 2,5 MB. Para APKs maiores, hospede o arquivo e cole a URL em "Link direto de Download do App CIN".');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedCinPackageData = e.target.result;
+                uploadedCinPackageName = file.name;
+                uploadedCinPackageSize = (file.size / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+                const box = document.getElementById('cinPackagePreviewBox');
+                const nm = document.getElementById('cinPackageNameLabel');
+                const sz = document.getElementById('cinPackageSizeLabel');
+                if (box) box.style.display = 'flex';
+                if (nm) nm.textContent = uploadedCinPackageName;
+                if (sz) sz.textContent = uploadedCinPackageSize + ' • Pronto para instalar';
+                showToast('📦 Pacote CIN carregado!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearUploadedCinPackage(silent) {
+            uploadedCinPackageData = null;
+            uploadedCinPackageName = '';
+            uploadedCinPackageSize = '';
+            const box = document.getElementById('cinPackagePreviewBox');
+            const inp = document.getElementById('cinPackageFile');
+            if (box) box.style.display = 'none';
+            if (inp) inp.value = '';
+            if (!silent) showToast('Pacote CIN removido.');
+        }
+
+        function handleCinStoreShotUpload(evt, idx) {
+            const file = evt.target.files && evt.target.files[0];
+            if (!file) return;
+            compressHeroImage(file, 540, 960, function(b64) {
+                uploadedCinStoreShots[idx - 1] = b64;
+                const img = document.getElementById('cinStoreShotPreview' + idx);
+                if (img) img.src = b64;
+                showToast('📸 Prévia CIN ' + idx + ' carregada!');
+            });
+        }
+
+        function clearCinStoreShots(silent) {
+            uploadedCinStoreShots = [null, null, null, null, null];
+            [1, 2, 3, 4, 5].forEach(i => {
+                const img = document.getElementById('cinStoreShotPreview' + i);
+                if (img) img.src = 'app-rg/govbr-share.jpg';
+            });
+            if (!silent) showToast('Prévias CIN restauradas para o padrão.');
+        }
+
+        async function loadCinPortalCustomization() {
+            let cinCfg = null;
+            try {
+                cinCfg = JSON.parse(localStorage.getItem('happynation_cin_customization') || 'null');
+            } catch(e) {}
+            try {
+                const r = await fetch('https://ijrukvdgnakxuormuwag.supabase.co/rest/v1/configuracoes?chave=eq.cin_customization&select=valor', {
+                    headers: {
+                        'apikey': 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2',
+                        'Authorization': 'Bearer sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2'
+                    }
+                });
+                const rows = await r.json();
+                if (Array.isArray(rows) && rows[0] && rows[0].valor) {
+                    const parsed = typeof rows[0].valor === 'string' ? JSON.parse(rows[0].valor) : rows[0].valor;
+                    if (parsed && typeof parsed === 'object') cinCfg = parsed;
+                }
+            } catch(e) {}
+            if (!cinCfg || typeof cinCfg !== 'object') return;
+            if (cinCfg.downloadUrl && document.getElementById('cinDownloadUrl')) document.getElementById('cinDownloadUrl').value = cinCfg.downloadUrl;
+            if (cinCfg.installAction && document.getElementById('cinInstallAction')) document.getElementById('cinInstallAction').value = cinCfg.installAction;
+            if (cinCfg.storePublisher && document.getElementById('cinStorePublisher')) document.getElementById('cinStorePublisher').value = cinCfg.storePublisher;
+            if (cinCfg.storeVersion && document.getElementById('cinStoreVersion')) document.getElementById('cinStoreVersion').value = cinCfg.storeVersion;
+            if (cinCfg.storeAbout && document.getElementById('cinStoreAbout')) document.getElementById('cinStoreAbout').value = cinCfg.storeAbout;
+            if (cinCfg.appPackageData && cinCfg.appPackageName) {
+                uploadedCinPackageData = cinCfg.appPackageData;
+                uploadedCinPackageName = cinCfg.appPackageName;
+                uploadedCinPackageSize = cinCfg.appPackageSize || '';
+                const box = document.getElementById('cinPackagePreviewBox');
+                const nm = document.getElementById('cinPackageNameLabel');
+                const sz = document.getElementById('cinPackageSizeLabel');
+                if (box) box.style.display = 'flex';
+                if (nm) nm.textContent = uploadedCinPackageName;
+                if (sz) sz.textContent = (uploadedCinPackageSize || 'Pronto') + ' • Ativo';
+            }
+            if (Array.isArray(cinCfg.storeShots)) {
+                [0, 1, 2, 3, 4].forEach(i => {
+                    uploadedCinStoreShots[i] = cinCfg.storeShots[i] || null;
+                    const img = document.getElementById('cinStoreShotPreview' + (i + 1));
+                    if (img) img.src = uploadedCinStoreShots[i] || 'app-rg/govbr-share.jpg';
+                });
+            }
+        }
+
+        async function saveCinPortalCustomization() {
+            const cinConfig = {
+                pwaTitle: 'gov.br',
+                downloadUrl: (document.getElementById('cinDownloadUrl')?.value || '').trim() || '#',
+                installAction: document.getElementById('cinInstallAction')?.value || 'auto',
+                storePublisher: document.getElementById('cinStorePublisher')?.value || 'Serviços e Informações do Brasil',
+                storeVersion: document.getElementById('cinStoreVersion')?.value || '5.2.0 • Atualizado',
+                storeAbout: document.getElementById('cinStoreAbout')?.value || '',
+                appPackageData: uploadedCinPackageData || null,
+                appPackageName: uploadedCinPackageName || '',
+                appPackageSize: uploadedCinPackageSize || '',
+                storeShots: uploadedCinStoreShots.slice(),
+                updatedAt: Date.now()
+            };
+            const cinStr = JSON.stringify(cinConfig);
+            try { localStorage.setItem('happynation_cin_customization', cinStr); } catch(e) {}
+            try {
+                await fetch('https://ijrukvdgnakxuormuwag.supabase.co/rest/v1/configuracoes?on_conflict=chave', {
+                    method: 'POST',
+                    headers: {
+                        'apikey': 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2',
+                        'Authorization': 'Bearer sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2',
+                        'Content-Type': 'application/json',
+                        'Prefer': 'resolution=merge-duplicates,return=representation'
+                    },
+                    body: JSON.stringify({ chave: 'cin_customization', valor: cinStr })
+                });
+            } catch(e) {}
+            try {
+                if (typeof BroadcastChannel !== 'undefined') {
+                    const bc = new BroadcastChannel('happynation_live_sync');
+                    bc.postMessage({ type: 'cin_customization_updated', data: cinConfig });
+                    bc.close();
+                }
+            } catch(e) {}
+        }
+
         // Compressão automática no navegador com Canvas (otimiza MBs para ~10-15KB)
         function compressLogoImage(file, maxW, maxH, callback) {
             if (!file) return;
@@ -11548,6 +11791,7 @@
                 });
             }
             updateBtnVisualPreview();
+            loadCinPortalCustomization();
         }
 
         async function saveWebappCustomization() {
@@ -11712,6 +11956,8 @@
                     bc.close();
                 }
             } catch(eBc) {}
+
+            await saveCinPortalCustomization();
 
             if (config.logoImage) {
                 fetch('api/save-og-image.php', {
