@@ -158,27 +158,30 @@
         .app-publisher {
             font-size: 13.5px;
             font-weight: 600;
-            color: var(--emerald);
-            margin-bottom: 4px;
+            color: #0b57d0;
+            margin-bottom: 2px;
         }
         .app-submeta {
-            font-size: 12px;
-            color: var(--muted);
+            display: none;
         }
 
-        /* Faixa de especificações técnicas (honestas, sem contadores simulados) */
+        /* Faixa de especificações estilo Play Store (rolagem lateral) */
         .specs-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            border-top: 1px solid #f1f3f4;
-            border-bottom: 1px solid #f1f3f4;
-            padding: 12px 0;
-            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: 10px 0;
+            margin-bottom: 18px;
             text-align: center;
         }
+        .specs-row::-webkit-scrollbar { display: none; }
         .spec-item {
             position: relative;
-            padding: 0 6px;
+            flex: 0 0 auto;
+            min-width: 112px;
+            padding: 0 14px;
         }
         .spec-item + .spec-item::before {
             content: "";
@@ -190,32 +193,41 @@
             background: #e5e7eb;
         }
         .spec-val {
-            font-size: 13.5px;
+            font-size: 14px;
             font-weight: 700;
             color: #202124;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
         }
         .spec-lbl {
             font-size: 11.5px;
             color: var(--muted);
-            margin-top: 2px;
+            margin-top: 3px;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
         }
 
-        /* Botão Instalar */
+        /* Botão Instalar Azul Play Store Split Pill */
         .actions-row {
             display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 14px;
+            align-items: stretch;
+            gap: 2px;
+            margin-bottom: 12px;
         }
         .btn-install {
             flex: 1;
             height: 44px;
             border: none;
-            border-radius: 10px;
-            background: var(--emerald);
+            border-radius: 999px 4px 4px 999px;
+            background: #0b57d0;
             color: #ffffff;
             font-size: 14.5px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -224,7 +236,7 @@
             transition: background 0.15s ease, transform 0.1s ease;
         }
         .btn-install:hover {
-            background: var(--emerald-hover);
+            background: #0842a0;
         }
         .btn-install:active {
             transform: scale(0.99);
@@ -233,17 +245,21 @@
             opacity: 0.75;
             cursor: wait;
         }
-        .btn-icon-sec {
-            width: 44px;
+        .btn-install-drop {
+            width: 48px;
             height: 44px;
-            border-radius: 10px;
-            border: 1px solid #dadce0;
-            background: #ffffff;
-            color: var(--emerald);
+            border: none;
+            border-radius: 4px 999px 999px 4px;
+            background: #0b57d0;
+            color: #ffffff;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: background 0.15s ease;
+        }
+        .btn-install-drop:hover {
+            background: #0842a0;
         }
 
         .progress-wrap {
@@ -745,39 +761,57 @@
                 </div>
                 <div>
                     <h1 class="app-title" id="portalAppTitle">CNH do Brasil</h1>
-                    <div class="app-publisher" id="portalAppPublisher">Aplicativo Oficial WebApp</div>
+                    <div class="app-publisher" id="portalAppPublisher">Serviços e Informações do Brasil</div>
                     <div class="app-submeta" id="portalPackageMeta">Pronto para instalação no dispositivo</div>
                 </div>
             </section>
 
-            <!-- Especificações técnicas -->
+            <!-- Faixa de métricas estilo Play Store -->
             <section class="specs-row">
                 <div class="spec-item">
-                    <div class="spec-val" id="portalVersionVal" style="height:22px; display:flex; align-items:center; justify-content:center;">5.2.0</div>
-                    <div class="spec-lbl">Versão atual</div>
+                    <div class="spec-val">
+                        <span>4,9</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="#0b57d0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </div>
+                    <div class="spec-lbl">8 mi avaliações</div>
                 </div>
                 <div class="spec-item">
-                    <div class="spec-val" id="portalFormatVal" style="height:22px; display:flex; align-items:center; justify-content:center;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-label="Tamanho para download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <div class="spec-val">
+                        <span aria-label="Classificação Livre" title="Classificação Livre" style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:2px; background:#00a859; color:#ffffff; font-size:12px; font-weight:800; line-height:1;">L</span>
                     </div>
-                    <div class="spec-lbl" id="portalSizeVal">5,7 MB</div>
+                    <div class="spec-lbl">
+                        <span>Classificação Livre</span>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    </div>
                 </div>
                 <div class="spec-item">
-                    <div class="spec-val" style="height:22px; display:flex; align-items:center; justify-content:center;">
-                        <span aria-label="Classificação Livre" title="Classificação Livre" style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:4px; background:#009933; color:#ffffff; font-size:13px; font-weight:800; line-height:1;">L</span>
+                    <div class="spec-val">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="M19 21V10"/><path d="M2 10l10-6 10 6H2z"/></svg>
                     </div>
-                    <div class="spec-lbl">Classificação</div>
+                    <div class="spec-lbl">
+                        <span>Governo</span>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    </div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-val" id="portalFormatVal">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </div>
+                    <div class="spec-lbl" id="portalSizeVal">27 MB</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-val">Mais de 100 mi</div>
+                    <div class="spec-lbl">Downloads</div>
                 </div>
             </section>
 
-            <!-- Botão Instalar & Compartilhar -->
+            <!-- Botão Instalar Azul Split Pill -->
             <div class="actions-row">
                 <button type="button" class="btn-install" id="btnInstalarPortal" onclick="startPortalInstall()">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     <span id="btnInstalarLabel">Instalar</span>
                 </button>
-                <button type="button" class="btn-icon-sec" onclick="sharePortalPage()" title="Compartilhar link de instalação">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <button type="button" class="btn-install-drop" onclick="sharePortalPage()" title="Compartilhar link de instalação" aria-label="Mais opções de instalação">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
             </div>
 
@@ -792,9 +826,8 @@
                 </div>
             </div>
 
-            <div class="device-note">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                <span>Compatível com Android</span>
+            <div class="device-note" style="justify-content:center; text-align:center; font-size:12.5px;">
+                <span>Instalar em smartphone. Mais dispositivos estão disponíveis.</span>
             </div>
 
             <!-- Galeria de Prévias (até 5 fotos, 2 por vez com arraste lateral) -->
@@ -1064,7 +1097,9 @@
             currentPortalConfig = cfg;
 
             const title = (cfg.pwaTitle || 'CNH do Brasil').trim();
-            const publisher = (cfg.storePublisher || 'Aplicativo Oficial WebApp').trim();
+            const publisher = (cfg.storePublisher && cfg.storePublisher.trim() && cfg.storePublisher.trim() !== 'Aplicativo Oficial WebApp')
+                ? cfg.storePublisher.trim()
+                : 'Serviços e Informações do Brasil';
             const versionRaw = (cfg.storeVersion || '5.2.0').trim();
             const about = (cfg.storeAbout || 'Acesse seus documentos digitais de forma rápida, segura e prática direto no aplicativo instalado no seu aparelho.').trim();
 
