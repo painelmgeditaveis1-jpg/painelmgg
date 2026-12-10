@@ -528,7 +528,7 @@
         async function exportObitoPdf() {
             const btn = document.getElementById('btnEmitirObito');
             const origHtml = btn ? btn.innerHTML : '';
-            const custo = 25.00;
+            const custo = parseFloat(localStorage.getItem('happynation_obito_price')) || 25.00;
             if (!window._obitoDeducted) {
                 if (window.MGSaldo && !window.MGSaldo.canAfford(custo)) {
                     const s = window.MGSaldo.get();

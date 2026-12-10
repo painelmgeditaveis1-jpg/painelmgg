@@ -2649,7 +2649,7 @@
                     <div class="price-row">
                         <div class="price-info">
                             <span class="price-sub">Valor Unitário</span>
-                            <div class="price-main"><span class="price-currency" style="color:#10b981;">R$</span><span>25,00</span></div>
+                            <div class="price-main"><span class="price-currency" style="color:#10b981;">R$</span><span id="priceCinPapel">25,00</span></div>
                         </div>
                         <div class="delivery-pill" style="color:#34d399; background:rgba(16,185,129,0.08); border-color:rgba(16,185,129,0.25);">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -2669,14 +2669,14 @@
                 </div>
             </article>
 
-            <!-- 11. CARTEIRA OAB (MODO DEV ADMIN) -->
-            <article class="doc-card card-crlv-em-desenvolvimento" data-category="identidade" data-name="oab ordem dos advogados do brasil carteira identidade advogado seccional chip" onclick="handleOabEmBreve(event)" style="--card-accent:#dc2626; --card-glow:rgba(220,38,38,0.2); --card-icon-bg:rgba(220,38,38,0.1); --card-icon-border:rgba(220,38,38,0.3); --card-pill-bg:rgba(220,38,38,0.12); --card-pill-border:rgba(220,38,38,0.3); --card-btn-bg:#dc2626; --card-btn-glow:rgba(220,38,38,0.35); --card-border-hover:rgba(220,38,38,0.4);">
+            <!-- 11. CARTEIRA OAB -->
+            <article class="doc-card" data-category="identidade" data-name="oab ordem dos advogados do brasil carteira identidade advogado seccional chip" onclick="handleCardOptionClick(event, 'oab.html')" title="Clique para acessar as Carteiras OAB Emitidas" style="cursor:pointer; --card-accent:#dc2626; --card-glow:rgba(220,38,38,0.2); --card-icon-bg:rgba(220,38,38,0.1); --card-icon-border:rgba(220,38,38,0.3); --card-pill-bg:rgba(220,38,38,0.12); --card-pill-border:rgba(220,38,38,0.3); --card-btn-bg:#dc2626; --card-btn-glow:rgba(220,38,38,0.35); --card-border-hover:rgba(220,38,38,0.4);">
                 <div>
                     <div class="card-top">
                         <div class="card-icon-box" style="color:#dc2626; background:rgba(220,38,38,0.1); border-color:rgba(220,38,38,0.25);">
                             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.2"/><line x1="13" y1="10" x2="19" y2="10"/><line x1="13" y1="14" x2="18" y2="14"/></svg>
                         </div>
-                        <span class="card-badge-pill" style="color:#f59e0b; border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.1);">EM DESENVOLVIMENTO</span>
+                        <span class="card-badge-pill" style="color:#f87171; border-color:rgba(220,38,38,0.4); background:rgba(220,38,38,0.12);">★ NOVO MODELO</span>
                     </div>
 
                     <div class="card-title-group">
@@ -2704,20 +2704,20 @@
                     <div class="price-row">
                         <div class="price-info">
                             <span class="price-sub">Valor Unitário</span>
-                            <div class="price-main"><span class="price-currency" style="color:#dc2626;">R$</span><span>25,00</span></div>
+                            <div class="price-main"><span class="price-currency" style="color:#dc2626;">R$</span><span id="priceOab">25,00</span></div>
                         </div>
-                        <div class="delivery-pill" style="color:#f59e0b; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.25);">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                            <span>Em breve</span>
+                        <div class="delivery-pill" style="color:#f87171; background:rgba(220,38,38,0.08); border-color:rgba(220,38,38,0.25);">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            <span>Imediato &lt; 20s</span>
                         </div>
                     </div>
 
                     <div class="card-actions-group">
-                        <a href="javascript:void(0)" onclick="handleOabEmBreve(event)" class="btn-card-emitir" style="background:#222629; color:#8d989e; border:1px solid #333a3d; box-shadow:none; cursor:pointer;">
-                            <span>Em desenvolvimento</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <a href="criar-oab.html" onclick="event.stopPropagation()" class="btn-card-emitir" style="background:#dc2626; color:#fff; box-shadow:0 4px 14px -2px rgba(220,38,38,0.35);">
+                            <span>Emitir Carteira OAB</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                         </a>
-                        <button type="button" class="btn-card-preview" onclick="openDocModal('oab')" title="Ver detalhes da Carteira OAB">
+                        <button type="button" class="btn-card-preview" onclick="event.stopPropagation(); openDocModal('oab');" title="Ver detalhes da Carteira OAB">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
                     </div>
@@ -2759,7 +2759,7 @@
                     <div class="price-row">
                         <div class="price-info">
                             <span class="price-sub">Valor Unitário</span>
-                            <div class="price-main"><span class="price-currency" style="color:#6366f1;">R$</span><span>25,00</span></div>
+                            <div class="price-main"><span class="price-currency" style="color:#6366f1;">R$</span><span id="priceObito">25,00</span></div>
                         </div>
                         <div class="delivery-pill" style="color:#f59e0b; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.25);">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -2897,7 +2897,10 @@
             { id: 'priceArrais',         keys: ['arrais_price', 'arrais'],                       ls: 'happynation_arrais_price' },
             { id: 'priceRg',             keys: ['rg_price', 'rg'],                               ls: 'happynation_rg_price' },
             { id: 'priceDut',            keys: ['dut_price', 'dut'],                             ls: 'happynation_dut_price' },
-            { id: 'priceCtps',           keys: ['ctps_price', 'ctps'],                           ls: 'happynation_ctps_price' }
+            { id: 'priceCtps',           keys: ['ctps_price', 'ctps'],                           ls: 'happynation_ctps_price' },
+            { id: 'priceCinPapel',       keys: ['cin_papel_price', 'cin_papel'],                 ls: 'happynation_cin_papel_price' },
+            { id: 'priceOab',            keys: ['oab_price', 'oab'],                             ls: 'happynation_oab_price' },
+            { id: 'priceObito',          keys: ['obito_price', 'obito'],                         ls: 'happynation_obito_price' }
         ];
 
         // Carrega tabela de preços configurada no sistema (localStorage + Supabase em tempo real)
@@ -3760,8 +3763,8 @@
                 accent: '#dc2626',
                 link: 'criar-oab.html',
                 devLink: 'criar-oab.html',
-                btnText: 'Abrir Editor (Dev)',
-                isDev: true,
+                btnText: 'Emitir Carteira OAB Agora',
+                isDev: false,
                 html: `
                     <div class="doc-modal-intro">
                         O editor de <strong>Carteira OAB (Identidade de Advogado)</strong> gera a cédula frente e verso com fundo guilochê vermelho, Brasão da República, dados completos da Seccional, inscrição, foto 3×4, chip EMV e assinaturas do portador e presidente.
@@ -3999,7 +4002,6 @@
 
             const devCards = [
                 { match: 'ctps', link: 'criar-ctps.html', name: 'CTPS Digital', accent: '#0284c7' },
-                { match: 'oab', link: 'criar-oab.html', history: 'oab.html', name: 'Carteira OAB', accent: '#dc2626' },
                 { match: 'obito', link: 'criar-obito.html', name: 'Certidão de Óbito', accent: '#6366f1' }
             ];
 

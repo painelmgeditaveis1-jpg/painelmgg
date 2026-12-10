@@ -6,7 +6,6 @@
     <script src="js/supabase-client.js"></script>
     <script src="js/security-guard.js"></script>
     <script src="js/auth-guard.js"></script>
-    <script src="js/dev-guard.js"></script>
     <script src="js/foto-3x4.js"></script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -517,7 +516,7 @@
             <div class="checkout-actions-card">
                 <div class="checkout-price-row">
                     <span class="price-label">Valor da Emissão:</span>
-                    <span class="price-value">R$ 25,00</span>
+                    <span class="price-value" id="custoOabDisplay">R$ 25,00</span>
                 </div>
                 <button type="button" class="btn-action-primary" id="btnEmitirOab" onclick="exportOabPdf()">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -574,7 +573,7 @@
                         <div class="oab-card" id="oabVerso">
                             <img class="oab-base" src="assets/oab_verso_clean.png" alt="">
 
-                            <div class="f f-c" id="prev_controle" style="left:585px; top:39.5px; font-size:17.5px; font-weight:500; letter-spacing:0.2px;">12806775</div>
+                            <div class="f" id="prev_controle" style="left:531.5px; top:22px; width:127.5px; height:35px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:17.5px; font-weight:500; letter-spacing:0.2px;">12806775</div>
 
                             <img class="oab-img" id="prev_photo34" src="assets/oab_foto_exemplo.png" alt="" style="left:140px; top:88px; width:162px; height:217px; object-fit:cover;">
 
@@ -771,7 +770,7 @@
         async function exportOabPdf() {
             const btn = document.getElementById('btnEmitirOab');
             const origHtml = btn ? btn.innerHTML : '';
-            const custo = 25.00;
+            const custo = parseFloat(localStorage.getItem('happynation_oab_price')) || 25.00;
             if (!window._oabDeducted) {
                 if (window.MGSaldo && !window.MGSaldo.canAfford(custo)) {
                     const s = window.MGSaldo.get();
@@ -849,6 +848,16 @@
             }
         }
 
+        function refreshOabPriceUI() {
+            try {
+                const raw = parseFloat(localStorage.getItem('happynation_oab_price'));
+                const base = (!isNaN(raw) && raw >= 0) ? raw : 25.00;
+                const custo = (window.MGSaldo && typeof window.MGSaldo.calcDiscount === 'function') ? window.MGSaldo.calcDiscount(base) : base;
+                const el = document.getElementById('custoOabDisplay');
+                if (el) el.textContent = 'R$ ' + custo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } catch (e) {}
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             fitZoom();
             Object.keys(OAB_DEFAULTS).forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', syncOabFields); });
@@ -857,6 +866,8 @@
             syncOabFields();
             renderOabRecents();
             refreshUserSaldoUI();
+            refreshOabPriceUI();
+            window.addEventListener('mg_prices_synced', refreshOabPriceUI);
             window.addEventListener('resize', fitZoom);
             window.addEventListener('mg_saldo_updated', refreshUserSaldoUI);
         });
