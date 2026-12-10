@@ -10,7 +10,7 @@
     <script src="js/qrcode.min.js"></script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MG Editáveis | Carteira de Identificação Estudantil (CIE) — Modo Dev</title>
+    <title>MG Editáveis | Carteira de Identificação Estudantil (CIE)</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
@@ -450,16 +450,8 @@
         <!-- PAINEL ESQUERDO: EDITOR -->
         <aside class="editor-panel">
             <div class="panel-top">
-                <div>
-                    <div class="panel-title">Carteira Estudantil (CIE)</div>
-                    <div class="panel-sub">Documento oficial Lei nº 12.933/2013 • Folha A4</div>
-                </div>
-                <a href="cie.html" class="btn-back">← Recentes</a>
-            </div>
-
-            <div class="price-info-bar">
-                <span>Taxa de emissão (PDF sem marca d'água)</span>
-                <strong id="lblCiePrice">R$ 25,00</strong>
+                <div class="panel-title" style="font-size:14px;">Carteira Estudantil (CIE)</div>
+                <button type="button" class="btn-mini" style="height:28px;" onclick="resetCieDefaults()">↻ Padrão</button>
             </div>
 
             <div class="sec-block">
@@ -538,12 +530,6 @@
             <a href="ver-cie.html" id="btnCieInfo" class="btn-export-pdf" style="display:none; text-decoration:none; background:#1b2124; color:#e5e7eb; border:1px solid #2e363b; box-shadow:none;">
                 <span>📲 Informações e Acesso (App / Validação)</span>
             </a>
-
-            <div class="sec-block">
-                <div class="sec-label">Recentes</div>
-                <div class="recent-list" id="cieRecentList">
-                    <div class="recent-empty">Nenhuma CIE emitida ainda.</div>
-                </div>
             </div>
         </aside>
 
@@ -714,6 +700,19 @@
             if (bt) bt.textContent = 'Emitir CIE (' + fmt + ')';
         }
 
+        function resetCieDefaults() {
+            document.getElementById('inp_nome').value = 'EDUARDO AUGUSTO TOLEDO FONSECA';
+            document.getElementById('inp_cpf').value = '701.376.826-03';
+            document.getElementById('inp_nasc').value = '26/08/1999';
+            document.getElementById('inp_nivel').value = 'Graduação';
+            document.getElementById('inp_curso').value = 'Administração';
+            document.getElementById('inp_inst').value = 'UNIP';
+            document.getElementById('inp_cod').value = '9563G903';
+            if (document.getElementById('inp_tel')) document.getElementById('inp_tel').value = '(11) 97503-5335';
+            syncCieFields();
+            showToast('↻ Valores padrão restaurados.');
+        }
+
         function genRandomCieCode() {
             const digits = Math.floor(1000 + Math.random() * 9000);
             const letter = 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)];
@@ -859,7 +858,7 @@
             cieSaveHist(list);
             renderCieRecents();
             showCieInfoBtn();
-            try { cieSyncToCloud(list[0]); } catch (e) { console.warn('sync cie', e); }
+            return list[0];
         }
 
         function showCieInfoBtn() {
@@ -1010,8 +1009,10 @@
                 } catch (eBlob) { pdf.save(filename); }
                 try { sessionStorage.setItem('happynation_cie_pdf_' + currentCieId, pdf.output('datauristring')); sessionStorage.setItem('happynation_cie_pdf_name_' + currentCieId, filename); } catch (eS) {}
 
-                cieSaveToHistory();
-                showToast('✓ PDF da CIE gerado com sucesso!');
+                const savedRec = cieSaveToHistory();
+                try { if (savedRec) await cieSyncToCloud(savedRec); } catch (eSync) {}
+                showToast('✓ PDF da CIE gerado! Abrindo Informações e Acesso...');
+                setTimeout(() => { window.location.href = 'ver-cie.html?id=' + encodeURIComponent(currentCieId); }, 1100);
             } catch (err) {
                 console.error('Erro PDF CIE:', err);
                 alert('Erro ao gerar o PDF: ' + (err && err.message ? err.message : err));

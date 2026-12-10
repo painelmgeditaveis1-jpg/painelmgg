@@ -6,11 +6,10 @@
     <script src="js/supabase-client.js"></script>
     <script src="js/security-guard.js"></script>
     <script src="js/auth-guard.js"></script>
-    <script src="js/dev-guard.js"></script>
     <script src="js/foto-3x4.js"></script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MG Editáveis | Certidão de Óbito — Registro Civil (Modo Dev)</title>
+    <title>MG Editáveis | Certidão de Óbito — Registro Civil</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
@@ -335,7 +334,7 @@
             user-select: none;
         }
         .obito-base {
-            position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; z-index: 1;
+            position: absolute; left: -1px; top: -1px; width: calc(100% + 2px); height: calc(100% + 2px); display: block; z-index: 1;
         }
         .ob-field {
             position: absolute;
@@ -795,7 +794,27 @@
             if (!wrap || typeof QRCode === 'undefined') return;
             const selo = (document.getElementById('inp_selo')?.value || '').trim();
             const mat = (document.getElementById('inp_matricula')?.value || '').trim();
-            const payload = `https://selodigital.tjsp.jus.br/consultar?selo=${encodeURIComponent(selo)}&matricula=${encodeURIComponent(mat)}`;
+            const nome = (document.getElementById('inp_nome')?.value || '').trim();
+            const cpf = (document.getElementById('inp_cpf')?.value || '').trim();
+            const dataHora = (document.getElementById('inp_data_hora')?.value || '').trim();
+            const local = (document.getElementById('inp_local')?.value || '').trim();
+            const causa = (document.getElementById('inp_causa')?.value || '').trim();
+            const sepultamento = (document.getElementById('inp_sepultamento')?.value || '').trim();
+            const declarante = (document.getElementById('inp_declarante')?.value || '').trim();
+            const medico = (document.getElementById('inp_medico')?.value || '').trim();
+            const params = new URLSearchParams({
+                selo,
+                matricula: mat,
+                nome,
+                cpf,
+                data_hora: dataHora,
+                local,
+                causa,
+                sepultamento,
+                declarante,
+                medico
+            });
+            const payload = `https://atestado-obito.vercel.app/?${params.toString()}`;
             if (payload === _lastSeloQr && wrap.childElementCount > 0) return;
             _lastSeloQr = payload;
             wrap.innerHTML = '';
@@ -805,7 +824,7 @@
                 height: 114,
                 colorDark: '#000000',
                 colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.M
+                correctLevel: QRCode.CorrectLevel.L
             });
         }
 
@@ -927,6 +946,7 @@
                 const zoomWrapper = document.getElementById('zoomWrapper');
                 const origTransform = zoomWrapper ? zoomWrapper.style.transform : '';
                 const origHeight = zoomWrapper ? zoomWrapper.style.height : '';
+                const origShadow = sheet ? sheet.style.boxShadow : '';
 
                 if (document.fonts && document.fonts.ready) {
                     try { await document.fonts.ready; } catch (e) {}
@@ -936,6 +956,7 @@
                 )));
 
                 if (zoomWrapper) { zoomWrapper.style.transform = 'none'; zoomWrapper.style.height = 'auto'; }
+                if (sheet) { sheet.style.boxShadow = 'none'; }
                 await new Promise(r => setTimeout(r, 80));
 
                 let cvs;
@@ -953,6 +974,7 @@
                     });
                 } finally {
                     if (zoomWrapper) { zoomWrapper.style.transform = origTransform; zoomWrapper.style.height = origHeight; }
+                    if (sheet) { sheet.style.boxShadow = origShadow; }
                 }
 
                 const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);

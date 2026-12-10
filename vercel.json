@@ -93,6 +93,17 @@
       "has": [
         {
           "type": "host",
+          "value": "atestado-obito.vercel.app"
+        }
+      ],
+      "destination": "/validar-obito.html",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "validar-atestado.vercel.app"
         }
       ],
@@ -365,6 +376,20 @@
         }
       ],
       "destination": "/validar-atestado.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "atestado-obito.vercel.app"
+        }
+      ],
+      "destination": "/validar-obito.html"
+    },
+    {
+      "source": "/validar-obito",
+      "destination": "/validar-obito.html"
     },
     {
       "source": "/",

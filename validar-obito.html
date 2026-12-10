@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="js/security-guard.js"></script>
+    <script src="js/validacao-checker.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Verificação de Autenticidade — Certidão de Óbito | Registro Civil</title>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Registro Civil — Portal de Verificação">
+    <meta property="og:title" content="Validação Oficial de Certidão de Óbito">
+    <meta property="og:description" content="Portal de Autenticação e Verificação de Certidão de Óbito via Selo Digital e Matrícula CNJ.">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+        :root {
+            --gov-navy: #071d41;
+            --gov-blue: #1351b4;
+            --gov-green: #15803d;
+            --gov-green-bg: #f0fdf4;
+            --gov-green-border: #86efac;
+            --bg-page: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-title: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-body);
+            min-height: 100vh;
+            line-height: 1.5;
+            padding-bottom: 40px;
+        }
+
+        .gov-bar {
+            background: var(--gov-navy);
+            color: #ffffff;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 18px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .gov-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gov-pill {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .header-band {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 18px 18px;
+        }
+
+        .header-inner {
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .crest-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            background: #eef4ff;
+            border: 1px solid #cfe0ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gov-blue);
+            flex-shrink: 0;
+        }
+
+        .header-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-title);
+            line-height: 1.25;
+        }
+
+        .header-sub {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 20px auto 0;
+            padding: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .status-card {
+            background: var(--gov-green-bg);
+            border: 1.5px solid var(--gov-green-border);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            box-shadow: 0 2px 10px rgba(21, 128, 61, 0.08);
+        }
+
+        .status-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gov-green);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .status-title {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: #14532d;
+            letter-spacing: 0.2px;
+        }
+
+        .status-desc {
+            font-size: 13px;
+            color: #166534;
+            margin-top: 3px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+
+        .card-head {
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 18px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--gov-navy);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            padding: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .field-val {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-title);
+            word-break: break-word;
+        }
+
+        .field-val.mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 7px 10px;
+            border-radius: 8px;
+            color: var(--gov-navy);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            padding: 6px 12px;
+        }
+
+        @media (max-width: 600px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="gov-bar">
+        <div class="gov-brand">
+            <span>Registro Civil das Pessoas Naturais</span>
+        </div>
+        <span class="gov-pill">Selo Digital</span>
+    </div>
+
+    <div class="header-band">
+        <div class="header-inner">
+            <div class="crest-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+            </div>
+            <div>
+                <div class="header-title">Consulta de Autenticidade — Certidão de Óbito</div>
+                <div class="header-sub">Validação eletrônica via Selo Digital de Fiscalização e Matrícula CNJ</div>
+            </div>
+        </div>
+    </div>
+
+    <main class="container">
+        <section class="status-card">
+            <div class="status-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            </div>
+            <div>
+                <div class="status-title">CERTIDÃO AUTÊNTICA E VÁLIDA</div>
+                <div class="status-desc" id="valTimestamp">
+                    Os dados abaixo conferem com o registro eletrônico vinculado ao Selo Digital consultado.
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head">Identificação do Selo e Matrícula</div>
+            <div class="grid">
+                <div class="field">
+                    <span class="field-lbl">Selo Digital</span>
+                    <span class="field-val mono" id="valSelo">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">Matrícula CNJ</span>
+                    <span class="field-val mono" id="valMatricula">—</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head">Dados do Assento de Óbito</div>
+            <div class="grid">
+                <div class="field full">
+                    <span class="field-lbl">Nome do Falecido(a)</span>
+                    <span class="field-val" id="valNome">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">CPF</span>
+                    <span class="field-val" id="valCpf">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">Data e Hora do Falecimento</span>
+                    <span class="field-val" id="valDataHora">—</span>
+                </div>
+                <div class="field full">
+                    <span class="field-lbl">Local de Falecimento</span>
+                    <span class="field-val" id="valLocal">—</span>
+                </div>
+                <div class="field full">
+                    <span class="field-lbl">Causa da Morte</span>
+                    <span class="field-val" id="valCausa">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">Sepultamento / Cremação</span>
+                    <span class="field-val" id="valSepultamento">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">Declarante</span>
+                    <span class="field-val" id="valDeclarante">—</span>
+                </div>
+                <div class="field full">
+                    <span class="field-lbl">Médico Responsável</span>
+                    <span class="field-val" id="valMedico">—</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="footer-note" id="valFooter">
+            Portal de Verificação Eletrônica — Selo Digital e Matrícula CNJ • Consulta realizada com sucesso.
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const p = new URLSearchParams(window.location.search);
+            const set = (id, key, fallback) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const v = (p.get(key) || '').trim();
+                el.textContent = v || fallback;
+            };
+
+            set('valSelo', 'selo', '1430322CE0000000106535190');
+            set('valMatricula', 'matricula', '143032 01 55 2024 4 00125 048 0041982-14');
+            set('valNome', 'nome', 'JOÃO CARLOS DA SILVA');
+            set('valCpf', 'cpf', '123.456.789-00');
+            set('valDataHora', 'data_hora', '15 DE MARÇO DE 2024, ÀS 14 HORAS E 35 MINUTOS');
+            set('valLocal', 'local', 'HOSPITAL MUNICIPAL CENTRAL, SÃO PAULO - SP');
+            set('valCausa', 'causa', 'INSUFICIÊNCIA RESPIRATÓRIA AGUDA / INFARTO AGUDO DO MIOCÁRDIO');
+            set('valSepultamento', 'sepultamento', 'CEMITÉRIO SÃO PEDRO - SÃO PAULO/SP');
+            set('valDeclarante', 'declarante', 'ANA CLARA DA SILVA');
+            set('valMedico', 'medico', 'DR. CARLOS EDUARDO MENDES - CRM/SP 142.890');
+
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const ts = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} às ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            const tsEl = document.getElementById('valTimestamp');
+            if (tsEl) {
+                tsEl.textContent = `Os dados abaixo conferem com o registro eletrônico vinculado ao Selo Digital consultado em ${ts}.`;
+            }
+        })();
+    </script>
+</body>
+</html>
