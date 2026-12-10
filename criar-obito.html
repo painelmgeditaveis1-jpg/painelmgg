@@ -347,10 +347,6 @@
                 <textarea class="form-input" id="inp_cadastro">NADA CONSTA.</textarea>
             </div>
             <div class="form-group">
-                <label class="form-label">Conferido por</label>
-                <input type="text" class="form-input" id="inp_conferido" value="JULIANA SANTOS — ESCREVENTE">
-            </div>
-            <div class="form-group">
                 <label class="form-label">Assinatura (Conferido por)</label>
                 <label style="display:flex; align-items:center; gap:10px; background:#0b100f; border:1px dashed rgba(255,255,255,0.16); border-radius:9px; padding:8px 10px; cursor:pointer;">
                     <input type="file" accept="image/*" style="display:none;" onchange="handleObitoSig(event)">
@@ -428,8 +424,7 @@
                         <div class="ob-field ob-multi" id="prev_averbacoes" style="left:78px; top:602px; width:574px; height:86px;">DEIXOU BENS A INVENTARIAR E TRÊS FILHOS MAIORES. DO Nº 34892104-8.</div>
                         <div class="ob-field ob-multi" id="prev_cadastro" style="left:78px; top:713px; width:574px; height:40px;">NADA CONSTA.</div>
 
-                        <img id="prev_sig_conferido" src="assets/obito_sig_conferido.png" alt="Assinatura Conferido por" style="position:absolute; left:455px; top:832px; width:175px; height:48px; object-fit:contain; z-index:5; pointer-events:none;">
-                        <div class="ob-field" id="prev_conferido" style="left:445px; top:883px; width:205px; font-size:8.5px; text-align:center;">JULIANA SANTOS — ESCREVENTE</div>
+                        <img id="prev_sig_conferido" src="assets/obito_sig_conferido.png" alt="Assinatura Conferido por" style="position:absolute; left:455px; top:851px; width:175px; height:48px; object-fit:contain; z-index:5; pointer-events:none;">
 
                         <div class="ob-wm" id="wmObito">PRÉVIA • MG EDITÁVEIS</div>
                     </div>
@@ -461,8 +456,7 @@
             inp_declarante: 'ANA CLARA DA SILVA',
             inp_medico: 'DR. CARLOS EDUARDO MENDES - CRM/SP 142.890',
             inp_averbacoes: 'DEIXOU BENS A INVENTARIAR E TRÊS FILHOS MAIORES. DO Nº 34892104-8.',
-            inp_cadastro: 'NADA CONSTA.',
-            inp_conferido: 'JULIANA SANTOS — ESCREVENTE'
+            inp_cadastro: 'NADA CONSTA.'
         };
 
         let currentZoom = 1.0;
@@ -510,8 +504,7 @@
                 ['inp_declarante', 'prev_declarante'],
                 ['inp_medico', 'prev_medico'],
                 ['inp_averbacoes', 'prev_averbacoes'],
-                ['inp_cadastro', 'prev_cadastro'],
-                ['inp_conferido', 'prev_conferido']
+                ['inp_cadastro', 'prev_cadastro']
             ];
             map.forEach(([inpId, prevId]) => {
                 const inp = document.getElementById(inpId);
