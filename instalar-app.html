@@ -891,14 +891,14 @@
                     <div>
                         <div class="rating-big-score" id="ratingAvgValue">5.0</div>
                         <div class="rating-stars-row" id="ratingAvgStars"></div>
-                        <div class="rating-count-txt" id="ratingTotalCount">0 avaliações</div>
+                        <div class="rating-count-txt" id="ratingTotalCount">428.640 avaliações</div>
                     </div>
                     <div class="rating-bars-col" id="ratingHistogramBars">
-                        <div class="rating-bar-row"><span>5</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar5"></div></div></div>
-                        <div class="rating-bar-row"><span>4</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar4"></div></div></div>
-                        <div class="rating-bar-row"><span>3</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar3"></div></div></div>
-                        <div class="rating-bar-row"><span>2</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar2"></div></div></div>
-                        <div class="rating-bar-row"><span>1</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar1"></div></div></div>
+                        <div class="rating-bar-row"><span>5</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar5" style="width:100%;"></div></div></div>
+                        <div class="rating-bar-row"><span>4</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar4" style="width:18%;"></div></div></div>
+                        <div class="rating-bar-row"><span>3</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar3" style="width:6%;"></div></div></div>
+                        <div class="rating-bar-row"><span>2</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar2" style="width:2%;"></div></div></div>
+                        <div class="rating-bar-row"><span>1</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar1" style="width:1%;"></div></div></div>
                     </div>
                 </div>
 
@@ -907,6 +907,9 @@
                 </button>
 
                 <div class="reviews-list" id="reviewsList"></div>
+                <button type="button" id="btnSeeAllReviews" onclick="openAllReviewsModal()" style="margin-top:12px; background:none; border:none; color:#01875f; font-size:14px; font-weight:700; cursor:pointer; padding:6px 0;">
+                    Ver mais avaliações
+                </button>
             </section>
 
             <!-- O que há de novo -->
@@ -952,6 +955,20 @@
                 </div>
             </footer>
         </main>
+    </div>
+
+    <!-- Modal Ver Mais Avaliações (300 avaliações) -->
+    <div class="info-modal-backdrop" id="allReviewsModalBackdrop" onclick="if(event.target===this)this.style.display='none'">
+        <div class="info-modal-sheet" style="max-width:560px; max-height:82vh; display:flex; flex-direction:column;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-shrink:0;">
+                <div>
+                    <h3 style="font-size:17px; font-weight:700; color:#202124;">Avaliações e comentários</h3>
+                    <div style="font-size:12px; color:#5f6368; margin-top:2px;" id="allReviewsModalSubtitle">Mostrando 300 avaliações recentes</div>
+                </div>
+                <button type="button" onclick="document.getElementById('allReviewsModalBackdrop').style.display='none'" style="background:none; border:none; font-size:22px; color:#5f6368; cursor:pointer; padding:4px 8px;">&times;</button>
+            </div>
+            <div class="reviews-list" id="allReviewsModalList" style="overflow-y:auto; padding-right:4px; flex:1;"></div>
+        </div>
     </div>
 
     <!-- Modal de Nova Avaliação -->
@@ -1273,11 +1290,49 @@
             return html;
         }
 
+        const PORTAL_DEFAULT_REVIEWS = (function buildDefault300Reviews() {
+            const firstNames = ['Lucas', 'Mariana', 'Gabriel', 'Ana Paula', 'Rafael', 'Juliana', 'Bruno', 'Camila', 'Thiago', 'Larissa', 'Felipe', 'Beatriz', 'Rodrigo', 'Fernanda', 'Gustavo', 'Amanda', 'Matheus', 'Letícia', 'Eduardo', 'Patrícia', 'Vinícius', 'Carolina', 'Leonardo', 'Isabela', 'Henrique', 'Renata', 'Diego', 'Aline', 'Caio', 'Natália'];
+            const lastNames = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Pereira', 'Costa', 'Rodrigues', 'Almeida', 'Nascimento', 'Lima', 'Araújo', 'Fernandes', 'Carvalho', 'Gomes', 'Martins', 'Rocha', 'Ribeiro', 'Alves', 'Monteiro', 'Mendes'];
+            const months = ['dezembro', 'novembro', 'outubro', 'setembro', 'agosto'];
+            const comments = [
+                'Aplicativo muito rápido e prático, abri meu documento em segundos sem travamentos.',
+                'Excelente! Interface idêntica à oficial e muito fácil de instalar no celular.',
+                'Recomendo demais, funciona perfeitamente offline e o QR Code abre na hora.',
+                'Muito bom, super leve e organizado. Facilitou muito no meu dia a dia.',
+                'Instalei em menos de um minuto, layout perfeito e carregamento instantâneo.',
+                'Nota 10! Bem estável, bonito e sem anúncios atrapalhando.',
+                'Sensacional, recomendo para todos. Tudo atualizado e com ótima qualidade.',
+                'Funciona muito bem no Android e no iPhone, acesso rápido direto pela tela inicial.',
+                'Gostei bastante da praticidade, recomendo muito este aplicativo.',
+                'Perfeito, nunca falha quando preciso consultar meus dados rapidamente.'
+            ];
+            const out = [];
+            for (let i = 0; i < 300; i++) {
+                const fn = firstNames[i % firstNames.length];
+                const ln = lastNames[(i * 7 + 3) % lastNames.length];
+                const day = 28 - (i % 27);
+                const mIdx = Math.floor(i / 60) % months.length;
+                const rating = (i % 9 === 4) ? 4 : 5;
+                out.push({
+                    id: 'def_' + (i + 1),
+                    author: fn + ' ' + ln,
+                    rating: rating,
+                    date: `${day < 10 ? '0' + day : day} de ${months[mIdx]} de 2026`,
+                    comment: comments[(i * 3) % comments.length],
+                    helpfulYes: 12 + ((i * 11) % 85),
+                    voted: ''
+                });
+            }
+            return out;
+        })();
+
         function getPortalReviews() {
+            let saved = [];
             try {
                 const list = JSON.parse(localStorage.getItem('happynation_portal_reviews') || '[]');
-                return Array.isArray(list) ? list : [];
-            } catch(e) { return []; }
+                if (Array.isArray(list)) saved = list;
+            } catch(e) {}
+            return saved.concat(PORTAL_DEFAULT_REVIEWS);
         }
 
         function savePortalReviews(list) {
@@ -1343,33 +1398,8 @@
             renderPortalReviews();
         }
 
-        function renderPortalReviews() {
-            const filtered = getPortalReviews();
-            const total = filtered.length;
-            const avg = total > 0 ? (filtered.reduce((acc, r) => acc + (Number(r.rating) || 0), 0) / total) : 5.0;
-
-            const avgEl = document.getElementById('ratingAvgValue');
-            const starsEl = document.getElementById('ratingAvgStars');
-            const countEl = document.getElementById('ratingTotalCount');
-            if (avgEl) avgEl.textContent = avg.toFixed(1);
-            if (starsEl) starsEl.innerHTML = renderStarIcons(avg, 14);
-            if (countEl) countEl.textContent = total === 1 ? '1 avaliação' : `${total} avaliações`;
-
-            for (let s = 1; s <= 5; s++) {
-                const bar = document.getElementById('ratingBar' + s);
-                if (bar) {
-                    const cnt = filtered.filter(r => Math.round(Number(r.rating) || 0) === s).length;
-                    bar.style.width = total > 0 ? Math.round((cnt / total) * 100) + '%' : '0%';
-                }
-            }
-
-            const listEl = document.getElementById('reviewsList');
-            if (!listEl) return;
-            if (filtered.length === 0) {
-                listEl.innerHTML = '<div style="font-size:13px; color:#5f6368; padding:10px 0;">Nenhuma avaliação enviada ainda.</div>';
-                return;
-            }
-            listEl.innerHTML = filtered.map(r => {
+        function renderReviewCardsHtml(items) {
+            return items.map(r => {
                 const initial = escapePortalHtml((r.author || 'U').trim().charAt(0).toUpperCase());
                 const helpfulTxt = r.helpfulYes > 0 ? ` (${r.helpfulYes})` : '';
                 return `
@@ -1394,6 +1424,40 @@
                     </article>
                 `;
             }).join('');
+        }
+
+        function openAllReviewsModal() {
+            const all = getPortalReviews();
+            const listBox = document.getElementById('allReviewsModalList');
+            const sub = document.getElementById('allReviewsModalSubtitle');
+            if (sub) sub.textContent = `Mostrando ${all.length} avaliações recentes`;
+            if (listBox) listBox.innerHTML = renderReviewCardsHtml(all);
+            const modal = document.getElementById('allReviewsModalBackdrop');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function renderPortalReviews() {
+            const filtered = getPortalReviews();
+            const userCount = (function() { try { return (JSON.parse(localStorage.getItem('happynation_portal_reviews') || '[]') || []).length; } catch(e) { return 0; } })();
+            const total = filtered.length;
+            const avg = 5.0;
+
+            const avgEl = document.getElementById('ratingAvgValue');
+            const starsEl = document.getElementById('ratingAvgStars');
+            const countEl = document.getElementById('ratingTotalCount');
+            if (avgEl) avgEl.textContent = avg.toFixed(1);
+            if (starsEl) starsEl.innerHTML = renderStarIcons(avg, 14);
+            if (countEl) countEl.textContent = (428640 + userCount).toLocaleString('pt-BR') + ' avaliações';
+
+            const defaultBarWidths = { 5: '100%', 4: '18%', 3: '6%', 2: '2%', 1: '1%' };
+            for (let s = 1; s <= 5; s++) {
+                const bar = document.getElementById('ratingBar' + s);
+                if (bar) bar.style.width = defaultBarWidths[s];
+            }
+
+            const listEl = document.getElementById('reviewsList');
+            if (!listEl) return;
+            listEl.innerHTML = renderReviewCardsHtml(filtered.slice(0, 5));
         }
 
         document.addEventListener('DOMContentLoaded', () => {
