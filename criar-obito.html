@@ -320,15 +320,9 @@
                 <label class="form-label">Anotações de Cadastro</label>
                 <textarea class="form-input" id="inp_cadastro">NADA CONSTA.</textarea>
             </div>
-            <div class="form-row-2">
-                <div class="form-group">
-                    <label class="form-label">Oficial / Escrevente (Acima da linha)</label>
-                    <input type="text" class="form-input" id="inp_oficial" value="MARCOS ANTÔNIO PEREIRA — OFICIAL">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Conferido por</label>
-                    <input type="text" class="form-input" id="inp_conferido" value="JULIANA SANTOS — ESCREVENTE">
-                </div>
+            <div class="form-group">
+                <label class="form-label">Conferido por</label>
+                <input type="text" class="form-input" id="inp_conferido" value="JULIANA SANTOS — ESCREVENTE">
             </div>
 
             <div class="checkout-actions-card">
@@ -396,7 +390,6 @@
                         <div class="ob-field ob-multi" id="prev_averbacoes" style="left:78px; top:602px; width:574px; height:86px;">DEIXOU BENS A INVENTARIAR E TRÊS FILHOS MAIORES. DO Nº 34892104-8.</div>
                         <div class="ob-field ob-multi" id="prev_cadastro" style="left:78px; top:713px; width:574px; height:40px;">NADA CONSTA.</div>
 
-                        <div class="ob-field" id="prev_oficial" style="left:415px; top:788px; width:195px; text-align:center; font-size:9px;">MARCOS ANTÔNIO PEREIRA — OFICIAL</div>
                         <div class="ob-field" id="prev_conferido" style="left:445px; top:871px; width:205px; font-size:9px;">JULIANA SANTOS — ESCREVENTE</div>
 
                         <div class="ob-wm" id="wmObito">PRÉVIA • MG EDITÁVEIS</div>
@@ -430,7 +423,6 @@
             inp_medico: 'DR. CARLOS EDUARDO MENDES - CRM/SP 142.890',
             inp_averbacoes: 'DEIXOU BENS A INVENTARIAR E TRÊS FILHOS MAIORES. DO Nº 34892104-8.',
             inp_cadastro: 'NADA CONSTA.',
-            inp_oficial: 'MARCOS ANTÔNIO PEREIRA — OFICIAL',
             inp_conferido: 'JULIANA SANTOS — ESCREVENTE'
         };
 
@@ -480,7 +472,6 @@
                 ['inp_medico', 'prev_medico'],
                 ['inp_averbacoes', 'prev_averbacoes'],
                 ['inp_cadastro', 'prev_cadastro'],
-                ['inp_oficial', 'prev_oficial'],
                 ['inp_conferido', 'prev_conferido']
             ];
             map.forEach(([inpId, prevId]) => {
