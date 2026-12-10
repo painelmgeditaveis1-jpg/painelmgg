@@ -133,6 +133,50 @@
       "permanent": false
     },
     {
+      "source": "/app",
+      "has": [
+        {
+          "type": "host",
+          "value": "cin-digital.vercel.app"
+        }
+      ],
+      "destination": "/instalar-cin",
+      "permanent": false
+    },
+    {
+      "source": "/app/",
+      "has": [
+        {
+          "type": "host",
+          "value": "cin-digital.vercel.app"
+        }
+      ],
+      "destination": "/instalar-cin",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "has": [
+        {
+          "type": "host",
+          "value": "app-cnh-brasil.vercel.app"
+        }
+      ],
+      "destination": "/instalar-app",
+      "permanent": false
+    },
+    {
+      "source": "/app/",
+      "has": [
+        {
+          "type": "host",
+          "value": "app-cnh-brasil.vercel.app"
+        }
+      ],
+      "destination": "/instalar-app",
+      "permanent": false
+    },
+    {
       "source": "/app-qrcode",
       "destination": "/app-qrcode/",
       "permanent": false
