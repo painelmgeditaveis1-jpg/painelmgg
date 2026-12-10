@@ -30,7 +30,7 @@
             --surface-2: #181c1d;
             --border: #232729;
             --border-light: rgba(255, 255, 255, 0.08);
-            --accent: #dc2626;
+            --accent: #00dc82;
             --text: #f3f4f6;
             --text-muted: #9ca3af;
             --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -264,7 +264,7 @@
         }
         @media (max-width: 1140px) { .form-panel { max-height: none; } }
         .form-section-title {
-            font-size: 11.5px; font-weight: 800; color: #f87171; text-transform: uppercase; letter-spacing: 0.7px;
+            font-size: 11.5px; font-weight: 800; color: #00dc82; text-transform: uppercase; letter-spacing: 0.7px;
             display: flex; align-items: center; gap: 7px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--border);
         }
         .form-section-title:first-child { border-top: none; padding-top: 0; margin-top: 0; }
@@ -286,20 +286,20 @@
             background: #0b100f; border: 1px dashed rgba(255, 255, 255, 0.16); border-radius: 10px; padding: 9px 7px;
             text-align: center; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 5px;
         }
-        .upload-mini-card:hover { border-color: var(--accent); background: rgba(220, 38, 38, 0.07); }
+        .upload-mini-card:hover { border-color: var(--accent); background: rgba(0, 220, 130, 0.07); }
         .upload-mini-thumb { width: 44px; height: 44px; border-radius: 7px; object-fit: cover; background: #fff; border: 1px solid rgba(255, 255, 255, 0.15); }
         .upload-mini-lbl { font-size: 10.5px; font-weight: 700; color: #e2e8f0; line-height: 1.2; }
         .checkout-actions-card {
-            background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.26); border-radius: 12px; padding: 14px;
+            background: rgba(0, 220, 130, 0.06); border: 1px solid rgba(0, 220, 130, 0.22); border-radius: 12px; padding: 14px;
             display: flex; flex-direction: column; gap: 10px; margin-top: 6px;
         }
         .checkout-price-row { display: flex; justify-content: space-between; align-items: center; }
-        .price-label { font-size: 12px; color: #cbd5e1; font-weight: 600; }
-        .price-value { font-size: 18px; font-weight: 800; color: #f87171; }
+        .price-label { font-size: 12px; color: #94a3b8; font-weight: 600; }
+        .price-value { font-size: 18px; font-weight: 800; color: #00dc82; }
         .btn-action-primary {
-            width: 100%; background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; border: none; border-radius: 10px;
+            width: 100%; background: linear-gradient(135deg, #00dc82, #00b86b); color: #062517; border: none; border-radius: 10px;
             padding: 12px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center;
-            justify-content: center; gap: 8px; transition: all 0.2s; box-shadow: 0 4px 16px rgba(220, 38, 38, 0.28);
+            justify-content: center; gap: 8px; transition: all 0.2s; box-shadow: 0 4px 16px rgba(0, 220, 130, 0.25);
         }
         .btn-action-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
         .btn-action-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
@@ -313,7 +313,7 @@
             padding-bottom: 12px; border-bottom: 1px solid var(--border);
         }
         .preview-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #e2e8f0; }
-        .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+        .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #00dc82; box-shadow: 0 0 8px #00dc82; }
         .zoom-bar { display: flex; align-items: center; gap: 6px; }
         .zoom-btn {
             background: var(--surface-2); border: 1px solid var(--border); color: #e2e8f0; padding: 6px 11px;
@@ -519,7 +519,7 @@
 
             <div class="checkout-actions-card">
                 <div class="checkout-price-row">
-                    <span class="price-label">Modo Dev Admin • Emissão</span>
+                    <span class="price-label">Valor da Emissão:</span>
                     <span class="price-value">R$ 25,00</span>
                 </div>
                 <button type="button" class="btn-action-primary" id="btnEmitirOab" onclick="exportOabPdf()">
@@ -798,22 +798,57 @@
                 window._oabDeducted = true;
                 ['wmFrente', 'wmVerso'].forEach(id => { const w = document.getElementById(id); if (w) w.style.display = 'none'; });
 
-                const clone = document.getElementById('oabA4Sheet').cloneNode(true);
-                ['wmFrente', 'wmVerso'].forEach(id => { const w = clone.querySelector('#' + id); if (w) w.remove(); });
-                const host = document.createElement('div');
-                host.style.cssText = 'position:fixed; left:-99999px; top:0; width:794px; height:1123px; background:#ffffff; z-index:-99999;';
-                host.appendChild(clone);
-                document.body.appendChild(host);
-                await new Promise(r => setTimeout(r, 200));
-                const cvs = await html2canvas(clone, { scale: 3, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', width: 794, height: 1123, windowWidth: 794, windowHeight: 1123, logging: false });
-                host.remove();
+                const sheet = document.getElementById('oabA4Sheet');
+                const zoomWrapper = document.getElementById('zoomWrapper');
+                const origTransform = zoomWrapper ? zoomWrapper.style.transform : '';
+                const origHeight = zoomWrapper ? zoomWrapper.style.height : '';
 
-                const JsPDF = window.jspdf ? window.jspdf.jsPDF : window.jsPDF;
+                if (document.fonts && document.fonts.ready) {
+                    try { await document.fonts.ready; } catch (e) {}
+                }
+                await Promise.all(Array.from(sheet.querySelectorAll('img')).map(img => (
+                    typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve()
+                )));
+
+                if (zoomWrapper) { zoomWrapper.style.transform = 'none'; zoomWrapper.style.height = 'auto'; }
+                await new Promise(r => setTimeout(r, 80));
+
+                let cvs;
+                try {
+                    cvs = await html2canvas(sheet, {
+                        scale: 2.5,
+                        useCORS: true,
+                        allowTaint: true,
+                        foreignObjectRendering: false,
+                        imageTimeout: 15000,
+                        backgroundColor: '#ffffff',
+                        width: 794,
+                        height: 1123,
+                        logging: false
+                    });
+                } finally {
+                    if (zoomWrapper) { zoomWrapper.style.transform = origTransform; zoomWrapper.style.height = origHeight; }
+                }
+
+                const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
                 if (!JsPDF) throw new Error('jsPDF não carregado.');
                 const pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-                pdf.addImage(cvs.toDataURL('image/png'), 'PNG', 0, 0, 210, 297, undefined, 'FAST');
+                pdf.addImage(cvs.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, 210, 297);
+
                 const nomeSlug = (document.getElementById('inp_nome')?.value || 'ADVOGADO').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
-                pdf.save(`CARTEIRA_OAB_${nomeSlug}.pdf`);
+                const filename = `CARTEIRA_OAB_${nomeSlug}.pdf`;
+                try {
+                    const blob = pdf.output('blob');
+                    const blobUrl = URL.createObjectURL(blob);
+                    const dlLink = document.createElement('a');
+                    dlLink.href = blobUrl;
+                    dlLink.download = filename;
+                    document.body.appendChild(dlLink);
+                    dlLink.click();
+                    setTimeout(() => { dlLink.remove(); URL.revokeObjectURL(blobUrl); }, 4000);
+                } catch (eBlob) {
+                    pdf.save(filename);
+                }
                 try { oabSaveToHistory(); } catch (e) { console.warn('hist', e); }
             } catch (err) {
                 alert('Erro ao gerar PDF: ' + (err && err.message ? err.message : err));

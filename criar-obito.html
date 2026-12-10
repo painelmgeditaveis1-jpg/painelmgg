@@ -548,30 +548,57 @@
                 const wmLive = document.getElementById('wmObito');
                 if (wmLive) wmLive.style.display = 'none';
 
-                const src = document.getElementById('obitoSheet');
-                const clone = src.cloneNode(true);
-                const wm = clone.querySelector('#wmObito');
-                if (wm) wm.remove();
-                src.querySelectorAll('canvas').forEach((origC, idx) => {
-                    const clC = clone.querySelectorAll('canvas')[idx];
-                    if (clC) clC.getContext('2d').drawImage(origC, 0, 0);
-                });
+                const sheet = document.getElementById('obitoSheet');
+                const zoomWrapper = document.getElementById('zoomWrapper');
+                const origTransform = zoomWrapper ? zoomWrapper.style.transform : '';
+                const origHeight = zoomWrapper ? zoomWrapper.style.height : '';
 
-                const host = document.createElement('div');
-                host.style.cssText = 'position:fixed; left:-99999px; top:0; width:724px; height:1019px; background:#ffffff; z-index:-99999;';
-                host.appendChild(clone);
-                document.body.appendChild(host);
-                await new Promise(r => setTimeout(r, 180));
-                const cvs = await html2canvas(clone, { scale: 3, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', width: 724, height: 1019, windowWidth: 724, windowHeight: 1019, logging: false });
-                host.remove();
+                if (document.fonts && document.fonts.ready) {
+                    try { await document.fonts.ready; } catch (e) {}
+                }
+                await Promise.all(Array.from(sheet.querySelectorAll('img')).map(img => (
+                    typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve()
+                )));
 
-                const JsPDF = window.jspdf ? window.jspdf.jsPDF : window.jsPDF;
+                if (zoomWrapper) { zoomWrapper.style.transform = 'none'; zoomWrapper.style.height = 'auto'; }
+                await new Promise(r => setTimeout(r, 80));
+
+                let cvs;
+                try {
+                    cvs = await html2canvas(sheet, {
+                        scale: 2.5,
+                        useCORS: true,
+                        allowTaint: true,
+                        foreignObjectRendering: false,
+                        imageTimeout: 15000,
+                        backgroundColor: '#ffffff',
+                        width: 724,
+                        height: 1019,
+                        logging: false
+                    });
+                } finally {
+                    if (zoomWrapper) { zoomWrapper.style.transform = origTransform; zoomWrapper.style.height = origHeight; }
+                }
+
+                const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
                 if (!JsPDF) throw new Error('jsPDF não carregado.');
                 const pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-                pdf.addImage(cvs.toDataURL('image/png'), 'PNG', 0, 0, 210, 297, undefined, 'FAST');
+                pdf.addImage(cvs.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, 210, 297);
 
                 const nomeSlug = (document.getElementById('inp_nome')?.value || 'CERTIDAO').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
-                pdf.save(`CERTIDAO_OBITO_${nomeSlug}.pdf`);
+                const filename = `CERTIDAO_OBITO_${nomeSlug}.pdf`;
+                try {
+                    const blob = pdf.output('blob');
+                    const blobUrl = URL.createObjectURL(blob);
+                    const dlLink = document.createElement('a');
+                    dlLink.href = blobUrl;
+                    dlLink.download = filename;
+                    document.body.appendChild(dlLink);
+                    dlLink.click();
+                    setTimeout(() => { dlLink.remove(); URL.revokeObjectURL(blobUrl); }, 4000);
+                } catch (eBlob) {
+                    pdf.save(filename);
+                }
             } catch (err) {
                 alert('Erro ao gerar PDF: ' + (err && err.message ? err.message : err));
             } finally {
