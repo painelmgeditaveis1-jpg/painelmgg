@@ -350,6 +350,14 @@
                 <label class="form-label">Conferido por</label>
                 <input type="text" class="form-input" id="inp_conferido" value="JULIANA SANTOS — ESCREVENTE">
             </div>
+            <div class="form-group">
+                <label class="form-label">Assinatura (Conferido por)</label>
+                <label style="display:flex; align-items:center; gap:10px; background:#0b100f; border:1px dashed rgba(255,255,255,0.16); border-radius:9px; padding:8px 10px; cursor:pointer;">
+                    <input type="file" accept="image/*" style="display:none;" onchange="handleObitoSig(event)">
+                    <img id="thumbSigConferido" src="assets/obito_sig_conferido.png" alt="Assinatura" style="width:92px; height:36px; object-fit:contain; background:#fff; border-radius:6px; padding:3px;">
+                    <span style="font-size:12px; font-weight:600; color:#cbd5e1;">Clique para trocar assinatura</span>
+                </label>
+            </div>
 
             <div class="checkout-actions-card">
                 <div class="checkout-price-row">
@@ -420,7 +428,8 @@
                         <div class="ob-field ob-multi" id="prev_averbacoes" style="left:78px; top:602px; width:574px; height:86px;">DEIXOU BENS A INVENTARIAR E TRÊS FILHOS MAIORES. DO Nº 34892104-8.</div>
                         <div class="ob-field ob-multi" id="prev_cadastro" style="left:78px; top:713px; width:574px; height:40px;">NADA CONSTA.</div>
 
-                        <div class="ob-field" id="prev_conferido" style="left:445px; top:871px; width:205px; font-size:9px;">JULIANA SANTOS — ESCREVENTE</div>
+                        <img id="prev_sig_conferido" src="assets/obito_sig_conferido.png" alt="Assinatura Conferido por" style="position:absolute; left:455px; top:832px; width:175px; height:48px; object-fit:contain; z-index:5; pointer-events:none;">
+                        <div class="ob-field" id="prev_conferido" style="left:445px; top:883px; width:205px; font-size:8.5px; text-align:center;">JULIANA SANTOS — ESCREVENTE</div>
 
                         <div class="ob-wm" id="wmObito">PRÉVIA • MG EDITÁVEIS</div>
                     </div>
@@ -512,11 +521,31 @@
             updateObitoQr();
         }
 
+        function handleObitoSig(ev) {
+            const file = ev.target && ev.target.files && ev.target.files[0];
+            if (!file) return;
+            const fr = new FileReader();
+            fr.onload = e => {
+                const raw = e.target.result;
+                const apply = src => {
+                    document.getElementById('thumbSigConferido').src = src;
+                    document.getElementById('prev_sig_conferido').src = src;
+                };
+                apply(raw);
+                if (window.MGFoto3x4 && typeof window.MGFoto3x4.processSignature === 'function') {
+                    window.MGFoto3x4.processSignature(raw, apply);
+                }
+            };
+            fr.readAsDataURL(file);
+        }
+
         function resetObitoDefaults() {
             Object.entries(OBITO_DEFAULTS).forEach(([id, val]) => {
                 const el = document.getElementById(id);
                 if (el) el.value = val;
             });
+            document.getElementById('thumbSigConferido').src = 'assets/obito_sig_conferido.png';
+            document.getElementById('prev_sig_conferido').src = 'assets/obito_sig_conferido.png';
             syncObitoFields();
         }
 
