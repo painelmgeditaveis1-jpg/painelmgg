@@ -600,20 +600,35 @@
         }
         .reviews-list {
             display: flex;
-            flex-direction: column;
-            gap: 18px;
+            flex-direction: row;
+            gap: 12px;
             margin-top: 18px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding-bottom: 4px;
         }
-        .review-card {
+        .reviews-list::-webkit-scrollbar { display: none; }
+        .reviews-list-modal {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid #f1f3f4;
+            gap: 12px;
         }
-        .review-card:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
+        .review-card {
+            flex: 0 0 84%;
+            scroll-snap-align: start;
+            background: #f0f4f9;
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .reviews-list-modal .review-card {
+            flex: 0 0 auto;
+            width: 100%;
         }
         .review-author-row {
             display: flex;
@@ -1063,7 +1078,7 @@
                 </div>
                 <button type="button" onclick="document.getElementById('allReviewsModalBackdrop').style.display='none'" style="background:none; border:none; font-size:22px; color:#5f6368; cursor:pointer; padding:4px 8px;">&times;</button>
             </div>
-            <div class="reviews-list" id="allReviewsModalList" style="overflow-y:auto; padding-right:4px; flex:1;"></div>
+            <div class="reviews-list-modal" id="allReviewsModalList" style="overflow-y:auto; padding-right:4px; flex:1;"></div>
         </div>
     </div>
 
@@ -1427,15 +1442,15 @@
                 const fn = firstNames[i % firstNames.length];
                 const ln = lastNames[(i * 7 + 3) % lastNames.length];
                 const day = 28 - (i % 27);
-                const mIdx = Math.floor(i / 60) % months.length;
+                const mNum = 12 - (Math.floor(i / 60) % 5);
                 const rating = (i % 9 === 4) ? 4 : 5;
                 out.push({
                     id: 'def_' + (i + 1),
                     author: fn + ' ' + ln,
                     rating: rating,
-                    date: `${day < 10 ? '0' + day : day} de ${months[mIdx]} de 2026`,
+                    date: `${day < 10 ? '0' + day : day}/${mNum < 10 ? '0' + mNum : mNum}/2026`,
                     comment: comments[(i * 3) % comments.length],
-                    helpfulYes: 12 + ((i * 11) % 85),
+                    helpfulYes: 124 + ((i * 37) % 1850),
                     voted: ''
                 });
             }
@@ -1517,24 +1532,34 @@
         function renderReviewCardsHtml(items) {
             return items.map(r => {
                 const initial = escapePortalHtml((r.author || 'U').trim().charAt(0).toUpperCase());
-                const helpfulTxt = r.helpfulYes > 0 ? ` (${r.helpfulYes})` : '';
+                const helpfulCnt = Number(r.helpfulYes) || 0;
                 return `
                     <article class="review-card">
-                        <div class="review-author-row">
-                            <div class="review-author-info">
-                                <div class="review-avatar">${initial}</div>
-                                <div class="review-author-name">${escapePortalHtml(r.author)}</div>
+                        <div>
+                            <div class="review-author-row">
+                                <div class="review-author-info">
+                                    <div class="review-avatar" style="background:#dbeafe; color:#0b57d0;">${initial}</div>
+                                    <div class="review-author-name">${escapePortalHtml(r.author)}</div>
+                                </div>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#5f6368"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
                             </div>
+                            <div class="review-meta-row" style="margin-top:8px;">
+                                <span style="display:inline-flex; gap:1px;">${renderStarIcons(r.rating, 12)}</span>
+                                <span>${escapePortalHtml(r.date)}</span>
+                            </div>
+                            <p class="review-body" style="margin-top:8px;">${escapePortalHtml(r.comment)}</p>
                         </div>
-                        <div class="review-meta-row">
-                            <span style="display:inline-flex; gap:1px;">${renderStarIcons(r.rating, 12)}</span>
-                            <span>${escapePortalHtml(r.date)}</span>
-                        </div>
-                        <p class="review-body">${escapePortalHtml(r.comment)}</p>
-                        <div class="review-helpful-row">
-                            <span>Você achou isso útil?</span>
-                            <button type="button" class="review-vote-btn ${r.voted === 'yes' ? 'voted' : ''}" onclick="voteReviewHelpful('${r.id}', 'yes')">Sim${helpfulTxt}</button>
-                            <button type="button" class="review-vote-btn ${r.voted === 'no' ? 'voted' : ''}" onclick="voteReviewHelpful('${r.id}', 'no')">Não</button>
+                        <div class="review-helpful-row" style="justify-content:space-between; margin-top:6px;">
+                            <span style="font-size:12px; color:#444746; line-height:1.25;">Você achou esta<br>avaliação útil?</span>
+                            <div style="display:flex; align-items:center; gap:14px;">
+                                <button type="button" onclick="voteReviewHelpful('${r.id}', 'yes')" style="background:none; border:none; display:inline-flex; align-items:center; gap:5px; color:${r.voted === 'yes' ? '#0b57d0' : '#444746'}; font-size:12.5px; font-weight:600; cursor:pointer;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                                    <span>${helpfulCnt}</span>
+                                </button>
+                                <button type="button" onclick="voteReviewHelpful('${r.id}', 'no')" style="background:none; border:none; display:inline-flex; align-items:center; color:${r.voted === 'no' ? '#0b57d0' : '#444746'}; cursor:pointer;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+                                </button>
+                            </div>
                         </div>
                         ${r.reply ? `<div class="dev-reply-box" style="margin-top:6px;"><div style="font-weight:700; color:#202124; margin-bottom:4px;">${escapePortalHtml(document.getElementById('portalAppPublisher')?.textContent || 'Desenvolvedor')}</div><div>${escapePortalHtml(r.reply)}</div></div>` : ''}
                     </article>
