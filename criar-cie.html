@@ -607,32 +607,37 @@
         document.addEventListener('click', () => document.getElementById('userDropdown')?.classList.remove('active'));
 
         function handleLogout(e) {
-            e.preventDefault();
-            localStorage.removeItem('happynation_current_user');
+            if (e) e.preventDefault();
+            localStorage.removeItem('happynation_user');
+            sessionStorage.removeItem('happynation_user');
+            localStorage.removeItem('happynation_admin_auth');
+            sessionStorage.removeItem('happynation_admin_auth');
             window.location.href = 'login.html';
+        }
+
+        function getCurrentUser() {
+            try { return JSON.parse(localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user') || '{}') || {}; } catch (e) { return {}; }
         }
 
         function initHeaderUser() {
             try {
-                const u = JSON.parse(localStorage.getItem('happynation_current_user') || 'null');
-                if (u) {
-                    const nm = u.nome || u.name || 'Administrador';
-                    document.getElementById('dropUserName').textContent = nm;
-                    document.getElementById('dropUserEmail').textContent = u.email || '';
-                    document.getElementById('userAvatarBtn').textContent = nm.charAt(0).toUpperCase();
-                }
-            } catch(e) {}
+                const u = getCurrentUser();
+                const nm = u.name || u.nome || 'Administrador';
+                document.getElementById('dropUserName').textContent = nm;
+                document.getElementById('dropUserEmail').textContent = u.email || 'admin@mgeditaveis.com.br';
+                document.getElementById('userAvatarBtn').textContent = (nm.trim().charAt(0) || 'A').toUpperCase();
+            } catch (e) {}
             refreshUserSaldoUI();
             refreshCiePriceUI();
         }
 
         function refreshUserSaldoUI() {
             try {
-                const u = JSON.parse(localStorage.getItem('happynation_current_user') || 'null');
-                const saldo = u ? Number(u.saldo || 0) : 0;
+                const u = getCurrentUser();
+                const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);
                 const el = document.getElementById('headerSaldoPill');
-                if (el) el.textContent = 'Saldo: R$ ' + saldo.toFixed(2).replace('.', ',');
-            } catch(e) {}
+                if (el) el.textContent = 'Saldo: R$ ' + saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } catch (e) {}
         }
 
         function refreshCiePriceUI() {
@@ -880,60 +885,68 @@
 
         async function exportCiePdf() {
             const btn = document.getElementById('btnExportCie');
+            const origHtml = btn ? btn.innerHTML : '';
             const custo = parseFloat(localStorage.getItem('happynation_cie_price')) || 25.00;
-            const user = JSON.parse(localStorage.getItem('happynation_current_user') || 'null');
-            const saldoAtual = user ? Number(user.saldo || 0) : 0;
 
             if (!cieUnlocked) {
-                if (!user) { alert('Faça login para emitir o PDF.'); return; }
-                if (saldoAtual < custo) {
-                    alert(`Saldo insuficiente! Necessário R$ ${custo.toFixed(2).replace('.', ',')} e seu saldo é R$ ${saldoAtual.toFixed(2).replace('.', ',')}.`);
+                if (window.MGSaldo && typeof window.MGSaldo.canAfford === 'function' && !window.MGSaldo.canAfford(custo)) {
+                    const sd = window.MGSaldo.get();
+                    alert('⚠️ Saldo insuficiente! Você possui R$ ' + sd.toFixed(2).replace('.', ',') + ' e a emissão da CIE custa R$ ' + custo.toFixed(2).replace('.', ',') + '.\n\nRedirecionando para recargas...');
+                    window.location.href = 'recargas.html';
                     return;
                 }
             }
 
-            if (btn) btn.disabled = true;
-            const wm = document.getElementById('cieWatermark');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ Gerando Folha A4...</span>'; }
             const scaler = document.getElementById('sheetScaler');
             const prevTransform = scaler ? scaler.style.transform : '';
+            const wm = document.getElementById('cieWatermark');
 
             try {
-                if (!cieUnlocked) {
-                    if (typeof window.deductUserSaldo === 'function') {
-                        await window.deductUserSaldo(custo, 'Emissão CIE - ' + document.getElementById('inp_nome').value);
-                    } else if (user) {
-                        user.saldo = Number((saldoAtual - custo).toFixed(2));
-                        localStorage.setItem('happynation_current_user', JSON.stringify(user));
-                    }
-                    cieUnlocked = true;
-                    const badge = document.getElementById('wmStatusBadge');
-                    if (badge) { badge.textContent = 'Liberado sem marca d\'água'; badge.style.color = '#00dc82'; }
-                    refreshUserSaldoUI();
+                if (!cieUnlocked && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                    const nomeT = (document.getElementById('inp_nome').value || 'ESTUDANTE').toUpperCase();
+                    const res = await window.MGSaldo.deduct(custo, { tipo: 'cie', descricao: 'CARTEIRA CIE - ' + nomeT, subRotulo: 'Carteira de Identificação Estudantil (CIE)', tagClass: 'badge-rg', tagText: 'CIE' });
+                    if (res === false) return;
                 }
+                cieUnlocked = true;
+                const badge = document.getElementById('wmStatusBadge');
+                if (badge) { badge.textContent = "Liberado sem marca d'água"; badge.style.color = '#00dc82'; }
+                refreshUserSaldoUI();
 
                 if (wm) wm.classList.add('hidden');
-                if (scaler) scaler.style.transform = 'scale(1)';
+                if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+                const sheet = document.getElementById('cieCaptureSheet');
+                await Promise.all(Array.from(sheet.querySelectorAll('img')).map(img => (typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve())));
+                if (scaler) scaler.style.transform = 'none';
                 await new Promise(r => setTimeout(r, 120));
 
-                const sheet = document.getElementById('cieCaptureSheet');
-                const canvas = await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-                const imgData = canvas.toDataURL('image/jpeg', 0.96);
+                const canvas = await html2canvas(sheet, { scale: 2.5, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', width: 794, height: 1123, imageTimeout: 15000, logging: false });
+                const imgData = canvas.toDataURL('image/jpeg', 0.97);
 
-                const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
+                if (!JsPDF) throw new Error('jsPDF não carregado.');
+                const pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
                 pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
-                const nomeSlug = (document.getElementById('inp_nome').value || 'ESTUDANTE').trim().replace(/\s+/g, '_');
-                pdf.save(`CIE_${nomeSlug}.pdf`);
-                try { sessionStorage.setItem('happynation_cie_pdf_' + currentCieId, pdf.output('datauristring')); sessionStorage.setItem('happynation_cie_pdf_name_' + currentCieId, `CIE_${nomeSlug}.pdf`); } catch (eS) {}
+
+                const nomeSlug = (document.getElementById('inp_nome').value || 'ESTUDANTE').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+                const filename = 'CIE_' + nomeSlug + '.pdf';
+                try {
+                    const blobUrl = URL.createObjectURL(pdf.output('blob'));
+                    const dl = document.createElement('a');
+                    dl.href = blobUrl; dl.download = filename;
+                    document.body.appendChild(dl); dl.click();
+                    setTimeout(() => { dl.remove(); URL.revokeObjectURL(blobUrl); }, 4000);
+                } catch (eBlob) { pdf.save(filename); }
+                try { sessionStorage.setItem('happynation_cie_pdf_' + currentCieId, pdf.output('datauristring')); sessionStorage.setItem('happynation_cie_pdf_name_' + currentCieId, filename); } catch (eS) {}
 
                 cieSaveToHistory();
                 showToast('✓ PDF da CIE gerado com sucesso!');
             } catch (err) {
                 console.error('Erro PDF CIE:', err);
-                alert('Erro ao gerar o PDF: ' + (err.message || err));
+                alert('Erro ao gerar o PDF: ' + (err && err.message ? err.message : err));
             } finally {
                 if (scaler) scaler.style.transform = prevTransform;
-                if (btn) btn.disabled = false;
+                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
             }
         }
 

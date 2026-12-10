@@ -1,6 +1,17 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "cie-digital.vercel.app"
+        }
+      ],
+      "destination": "/app-cie/",
+      "permanent": false
+    },
+    {
       "source": "/app",
       "has": [
         {
