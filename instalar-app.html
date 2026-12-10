@@ -899,19 +899,19 @@
             <!-- Galeria de Prévias (até 5 fotos, 2 por vez com arraste lateral) -->
             <section class="shots-strip" id="portalShotsGrid">
                 <div class="shot-card" id="portalShotCard1" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
-                    <img id="portalShot1" alt="Prévia 1" style="opacity:0; transition:opacity 0.18s ease;">
+                    <img id="portalShot1" src="app/store-shot-1.jpg?v=1" alt="Prévia 1" style="opacity:1; transition:opacity 0.18s ease;">
                 </div>
                 <div class="shot-card" id="portalShotCard2" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
-                    <img id="portalShot2" alt="Prévia 2" style="opacity:0; transition:opacity 0.18s ease;">
+                    <img id="portalShot2" src="app/store-shot-2.jpg?v=1" alt="Prévia 2" style="opacity:1; transition:opacity 0.18s ease;">
                 </div>
                 <div class="shot-card" id="portalShotCard3" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
-                    <img id="portalShot3" alt="Prévia 3" style="opacity:0; transition:opacity 0.18s ease;">
+                    <img id="portalShot3" src="app/store-shot-3.jpg?v=1" alt="Prévia 3" style="opacity:1; transition:opacity 0.18s ease;">
                 </div>
                 <div class="shot-card" id="portalShotCard4" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
-                    <img id="portalShot4" alt="Prévia 4" style="opacity:0; transition:opacity 0.18s ease;">
+                    <img id="portalShot4" src="app/store-shot-4.jpg?v=1" alt="Prévia 4" style="opacity:1; transition:opacity 0.18s ease;">
                 </div>
                 <div class="shot-card" id="portalShotCard5" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
-                    <img id="portalShot5" alt="Prévia 5" style="opacity:0; transition:opacity 0.18s ease;">
+                    <img id="portalShot5" src="app/store-shot-5.jpg?v=1" alt="Prévia 5" style="opacity:1; transition:opacity 0.18s ease;">
                 </div>
             </section>
             <script>
@@ -1230,7 +1230,7 @@
             }
 
             if (Array.isArray(cfg.storeShots)) {
-                const defs = ['app/cnh-slide1.jpg', 'app/cnh-slide2.jpg', 'app/cnh-slide3.jpg', 'app/cnh-slide1.jpg', 'app/cnh-slide2.jpg'];
+                const defs = ['app/store-shot-1.jpg?v=1', 'app/store-shot-2.jpg?v=1', 'app/store-shot-3.jpg?v=1', 'app/store-shot-4.jpg?v=1', 'app/store-shot-5.jpg?v=1'];
                 const hasCustomShot = cfg.storeShots.some(s => typeof s === 'string' && s.trim() !== '');
                 [0, 1, 2, 3, 4].forEach(i => {
                     const card = document.getElementById('portalShotCard' + (i + 1));
@@ -1415,7 +1415,7 @@
                 }
             } catch(eSupa) {}
             // Garante exibição das prévias padrão caso não haja customização salva
-            const defsFallback = ['app/cnh-slide1.jpg', 'app/cnh-slide2.jpg', 'app/cnh-slide3.jpg', 'app/cnh-slide1.jpg', 'app/cnh-slide2.jpg'];
+            const defsFallback = ['app/store-shot-1.jpg?v=1', 'app/store-shot-2.jpg?v=1', 'app/store-shot-3.jpg?v=1', 'app/store-shot-4.jpg?v=1', 'app/store-shot-5.jpg?v=1'];
             const firstShot = document.getElementById('portalShot1');
             if (firstShot && firstShot.style.opacity !== '1') {
                 [0, 1, 2, 3, 4].forEach(i => {
