@@ -1024,48 +1024,70 @@
                 </button>
             </section>
 
-            <!-- O que há de novo -->
-            <section class="section-block" id="whatsNewSection">
-                <div class="section-title-row">
-                    <h2 class="section-title">O que há de novo</h2>
+            <!-- Segurança dos dados (Estilo Play Store) -->
+            <section class="section-block" style="border-bottom:none; padding-bottom:10px;">
+                <div class="section-title-row" style="margin-bottom:14px;">
+                    <h2 class="section-title" style="font-size:18px; font-weight:600; color:#202124;">Segurança dos dados</h2>
+                    <button type="button" onclick="openInfoModal('safety')" aria-label="Segurança dos dados" style="width:32px; height:32px; border-radius:50%; border:none; background:#f0f4f9; color:#444746; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
                 </div>
-                <p class="section-text" id="portalWhatsNewText">
-                    Correções e melhorias de desempenho e compatibilidade para instalação rápida no aparelho.
+
+                <div style="display:flex; gap:12px; overflow-x:auto; scrollbar-width:none; padding-bottom:6px; scroll-snap-type:x mandatory;">
+                    <!-- Card 1 -->
+                    <div style="flex:0 0 185px; background:#f0f4f9; border-radius:18px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; scroll-snap-align:start;">
+                        <div>
+                            <div style="display:flex; align-items:center; justify-content:space-between; color:#202124; margin-bottom:12px;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                            </div>
+                            <div style="font-size:13.5px; font-weight:600; color:#202124; line-height:1.35;">Os dados não são compartilhados com terceiros</div>
+                        </div>
+                        <div style="font-size:12px; color:#444746; line-height:1.35;">
+                            <span style="text-decoration:underline; cursor:pointer;" onclick="openInfoModal('safety')">Saiba mais</span> sobre como os desenvolvedores declaram o compartilhamento
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div style="flex:0 0 185px; background:#f0f4f9; border-radius:18px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; scroll-snap-align:start;">
+                        <div>
+                            <div style="display:flex; align-items:center; justify-content:space-between; color:#202124; margin-bottom:12px;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                            </div>
+                            <div style="font-size:13.5px; font-weight:600; color:#202124; line-height:1.35;">Coleta até 8 tipos de dados</div>
+                        </div>
+                        <div style="font-size:12px; color:#444746; line-height:1.45;">
+                            Local<br>Informações pessoais<br>Mensagens<br>+ 5 outros
+                        </div>
+                    </div>
+
+                    <!-- Coluna 3 (2 cards empilhados) -->
+                    <div style="flex:0 0 185px; display:flex; flex-direction:column; gap:12px; scroll-snap-align:start;">
+                        <div style="flex:1; background:#f0f4f9; border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:8px;">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="1.9"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <div style="font-size:13px; font-weight:600; color:#202124; line-height:1.3;">Os dados são criptografados</div>
+                        </div>
+                        <div style="flex:1; background:#f0f4f9; border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:8px;">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                            <div style="font-size:13px; font-weight:600; color:#202124; line-height:1.3;">Exclusão de dados disponível</div>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="font-size:12.5px; color:#444746; line-height:1.5; margin-top:16px;">
+                    As práticas de segurança e privacidade de dados podem variar de acordo com o uso, a região e a idade. O desenvolvedor forneceu as informações, que podem ser atualizadas ao longo do tempo.
                 </p>
-                <button type="button" class="flag-report-btn" onclick="openInfoModal('report')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                    <span>Sinalizar como impróprio</span>
-                </button>
+
+                <div style="display:flex; align-items:center; gap:12px; margin-top:20px; color:#202124; font-size:14px; font-weight:500;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                    <span>Política de reembolso do Google Play</span>
+                </div>
+
+                <div style="margin-top:18px; font-size:12.5px; color:#444746;">
+                    Todos os preços incluem Tributos.
+                </div>
             </section>
-
-            <!-- Rodapé do Portal -->
-            <footer class="portal-footer">
-                <div class="footer-cols">
-                    <div class="footer-col">
-                        <span style="font-weight:700; color:#3c4043;">Central de Aplicativos</span>
-                        <span class="footer-link">Abrir WebApp</span>
-                        <span class="footer-link">Leitor QR</span>
-                        <span class="footer-link">Sobre este aplicativo</span>
-                        <span class="footer-link">Detalhes do pacote</span>
-                    </div>
-                    <div class="footer-col">
-                        <span style="font-weight:700; color:#3c4043;">Suporte e dispositivos</span>
-                        <span class="footer-link">Guia de instalação</span>
-                        <span class="footer-link">Segurança dos dados</span>
-                        <span class="footer-link">Suporte ao usuário</span>
-                    </div>
-                </div>
-
-                <div class="footer-bottom-links">
-                    <span class="footer-link" style="font-size:12px;">Termos de Uso</span>
-                    <span class="footer-link" style="font-size:12px;">Privacidade</span>
-                </div>
-
-                <div class="footer-locale-row">
-                    <span>Distribuição direta via WebApp.</span>
-                    <span>🇧🇷 Brasil (Português (Brasil))</span>
-                </div>
-            </footer>
         </main>
     </div>
 
