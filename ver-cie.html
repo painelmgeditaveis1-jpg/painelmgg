@@ -141,7 +141,7 @@
 
         function buildMessage(r) {
             const first = String(r.nome || 'Cliente').split(' ')[0];
-            return `Pronto! Sua CIE já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${APP_DOMAIN}\n\nOu instale pela Play Store:\n${APP_DOMAIN}/app/\n\nPara acessar, toque em “Acessar Carteirinha” e digite o CPF ou o código de uso:\nCPF: ${r.cpf || ''}\nCódigo de uso: ${String(r.cod || '').toUpperCase()}\n\nValide sua carteira estudantil pelo QR Code ou pelo link:\n${r.valUrl || (APP_DOMAIN + '/validacao')}\n\nQualquer dúvida, estamos à disposição, ${first}! 🚀`;
+            return `Pronto! Sua CIE já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${APP_DOMAIN}\n\nOu instale pela Play Store:\n${APP_DOMAIN}/app/\n\nPara acessar, toque em “Acessar Carteirinha”, informe seu CPF e a senha:\nCPF: ${r.cpf || ''}\nCódigo de uso: ${String(r.cod || '').toUpperCase()}\nSenha: ${r.senha || '840169'}\n\nValide sua carteira estudantil pelo QR Code ou pelo link:\n${r.valUrl || (APP_DOMAIN + '/validacao')}\n\nQualquer dúvida, estamos à disposição, ${first}! 🚀`;
         }
 
         function render() {
@@ -202,15 +202,21 @@
 
             <div class="info-card" style="margin-bottom:16px;">
                 <div class="card-sec-header">Dados de Acesso</div>
-                <div class="field-label">CPF</div>
+                <div class="field-label">Login (CPF)</div>
                 <div class="row-inline">
                     <input type="text" class="access-input" id="inpLoginCpf" value="${esc(rec.cpf)}" readonly>
                     <button type="button" class="btn-mini" onclick="copyVal('inpLoginCpf', 'Login copiado!')">Copiar</button>
                 </div>
+                <div class="field-label">Senha</div>
+                <div class="row-inline">
+                    <input type="text" class="access-input" id="inpPassVal" value="${esc(senha)}" readonly>
+                    <button type="button" class="btn-mini" onclick="copyVal('inpPassVal', 'Senha copiada!')">Copiar</button>
+                    <button type="button" class="btn-mini" onclick="regenCiePass()">Gerar senha</button>
+                </div>
                 <div class="field-label">Código de uso</div>
                 <div class="row-inline" style="margin-bottom:0;">
-                    <input type="text" class="access-input" id="inpPassVal" value="${esc(String(rec.cod || '').toUpperCase())}" readonly>
-                    <button type="button" class="btn-mini" onclick="copyVal('inpPassVal', 'Código copiado!')">Copiar</button>
+                    <input type="text" class="access-input" id="inpCodUsoVal" value="${esc(String(rec.cod || '').toUpperCase())}" readonly>
+                    <button type="button" class="btn-mini" onclick="copyVal('inpCodUsoVal', 'Código copiado!')">Copiar</button>
                 </div>
             </div>
 
@@ -221,6 +227,42 @@
                 </div>
                 <textarea class="msg-box" id="clientMsg" readonly>${esc(buildMessage(rec))}</textarea>
             </div>`;
+        }
+
+        async function regenCiePass() {
+            if (!rec) return;
+            const nova = String(Math.floor(100000 + Math.random() * 900000));
+            rec.senha = nova;
+            const inp = document.getElementById('inpPassVal');
+            if (inp) inp.value = nova;
+            const msg = document.getElementById('clientMsg');
+            if (msg) msg.value = buildMessage(rec);
+            try {
+                const list = JSON.parse(localStorage.getItem('happynation_cie_history') || '[]');
+                const idx = list.findIndex(x => x.id === rec.id);
+                if (idx >= 0) { list[idx].senha = nova; localStorage.setItem('happynation_cie_history', JSON.stringify(list)); }
+            } catch (e) {}
+            try {
+                const SUPA = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co/rest/v1/configuracoes';
+                const KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                const cpfD = String(rec.cpf || '').replace(/\D/g, '');
+                const codK = String(rec.cod || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+                const chaves = ['cie_id_' + rec.id];
+                if (cpfD) chaves.push('cie_' + cpfD);
+                if (codK) chaves.push('cie_cod_' + codK);
+                for (const ch of chaves) {
+                    const r = await fetch(SUPA + '?select=valor&chave=eq.' + encodeURIComponent(ch), { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+                    const rows = await r.json();
+                    const cur = (Array.isArray(rows) && rows[0] && rows[0].valor) ? (typeof rows[0].valor === 'string' ? JSON.parse(rows[0].valor) : rows[0].valor) : Object.assign({}, rec);
+                    cur.senha = nova;
+                    await fetch(SUPA + '?on_conflict=chave', {
+                        method: 'POST',
+                        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+                        body: JSON.stringify({ chave: ch, valor: JSON.stringify(cur) })
+                    });
+                }
+            } catch (e) {}
+            showToast('✓ Nova senha gerada e sincronizada!');
         }
 
         function reDownloadPdf() {

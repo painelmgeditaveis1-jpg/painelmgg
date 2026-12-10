@@ -121,6 +121,60 @@ body.home-view { overflow: hidden; height: 100dvh; }
 .modal-btn { width: 100%; height: 56px; margin-top: 6px; border: none; border-radius: 9px; background: var(--navy); color: #fff; font-family: inherit; font-size: 18px; font-weight: 400; letter-spacing: 0.3px; box-shadow: 0 3px 6px rgba(0,0,0,0.25); }
 .modal-btn:disabled { opacity: 0.7; }
 
+/* ── CARTEIRINHA DIGITAL (4 ABAS) ── */
+.cie-viewer { background: #bed3f3; min-height: 100dvh; padding-bottom: 84px; }
+.cv-top-digital { display: flex; align-items: center; justify-content: center; position: relative; padding: 14px 16px 8px; }
+.cv-back-btn { position: absolute; left: 14px; top: 10px; background: none; border: none; font-size: 24px; color: #111827; cursor: pointer; padding: 4px 8px; }
+.cv-top-digital h2 { font-size: 17px; font-weight: 800; color: #111827; }
+.cv-brand-white { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 14px; }
+.cv-brand-white img { height: 34px; width: auto; }
+.cv-brand-white span { font-size: 11px; font-weight: 700; color: #ffffff; line-height: 1.15; text-align: left; }
+.cv-grid-top { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
+.cv-photo-card { background: #ffffff; border-radius: 16px; overflow: hidden; aspect-ratio: 3 / 3.8; box-shadow: 0 3px 10px rgba(16,23,41,0.08); }
+.cv-photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cv-qr-card { background: #ffffff; border-radius: 16px; padding: 14px 10px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(16,23,41,0.08); }
+.cv-qr-card .qr-wrap { width: 116px; height: 116px; display: flex; align-items: center; justify-content: center; }
+.cv-qr-card .qr-wrap canvas, .cv-qr-card .qr-wrap img { width: 116px !important; height: 116px !important; }
+.cv-qr-card .cod-lbl { font-size: 11.5px; font-weight: 800; color: #111827; margin-top: 8px; letter-spacing: 0.4px; }
+.cv-qr-card .cod-val { font-size: 14px; font-weight: 900; color: #111827; margin-top: 2px; }
+.cv-info-card { background: #ffffff; border-radius: 18px; margin: 14px 16px 10px; padding: 16px 16px 14px; position: relative; box-shadow: 0 3px 10px rgba(16,23,41,0.08); }
+.cv-info-card h3 { font-size: 15.5px; font-weight: 900; color: #111827; text-transform: uppercase; margin-bottom: 10px; }
+.cv-info-line { font-size: 12.8px; color: #1f2937; line-height: 1.55; }
+.cv-info-line b { font-weight: 800; color: #111827; }
+.cv-info-year { position: absolute; right: 16px; bottom: 14px; width: 66px; }
+.cv-entity-lbl { text-align: center; font-size: 13px; font-weight: 700; color: #334155; letter-spacing: 0.3px; margin: 10px 0 10px; text-transform: uppercase; }
+.cv-btn-teal { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 32px); margin: 0 16px 10px; padding: 13px; border: none; border-radius: 10px; background: #0e829c; color: #ffffff; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.cv-btn-dark { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 32px); margin: 0 16px; padding: 13px; border: none; border-radius: 10px; background: #1c283b; color: #ffffff; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+
+.cv-user-head { background: #bed3f3; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+.cv-user-head img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid #fff; }
+.cv-user-head .uh-txt { flex: 1; min-width: 0; }
+.cv-user-head .uh-name { font-size: 16px; font-weight: 800; color: #111827; }
+.cv-user-head .uh-inst { font-size: 13px; color: #475569; text-transform: uppercase; }
+.cv-user-head .uh-edit { background: none; border: none; color: #1e293b; cursor: pointer; padding: 6px; }
+.cv-tabs { background: #9ec0ee; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
+.cv-tab-btn { background: none; border: none; padding: 13px 4px 11px; font-family: inherit; font-size: 12px; font-weight: 700; color: #334155; position: relative; cursor: pointer; }
+.cv-tab-btn.active { color: #111827; }
+.cv-tab-btn.active::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: 0; height: 3px; background: #1c283b; border-radius: 2px; }
+
+.cv-rot-wrap { display: flex; flex-direction: column; align-items: center; padding: 16px 12px 10px; }
+.cv-rot-box { position: relative; overflow: hidden; border-radius: 10px; box-shadow: 0 8px 24px rgba(15,23,42,0.16); background: #e0e6fe; }
+.cv-rot-inner { position: absolute; left: 0; top: 0; transform-origin: top left; }
+.cv-rot-half { width: 542px; height: 340px; overflow: hidden; position: relative; }
+.cv-rot-half.verso .cie-card { top: -340px !important; }
+
+.cv-qr-tab-card { background: #a8c6ef; border-radius: 18px; margin: 26px 20px; padding: 28px 20px 32px; display: flex; flex-direction: column; align-items: center; }
+.cv-qr-tab-card h3 { font-size: 20px; font-weight: 800; color: #1e293b; margin-bottom: 18px; }
+.cv-qr-tab-box { background: #ffffff; padding: 18px; border-radius: 4px; }
+.cv-qr-tab-box canvas, .cv-qr-tab-box img { width: 210px !important; height: 210px !important; display: block; }
+.cv-qr-tab-code { font-size: 18px; font-weight: 800; color: #1e293b; margin-top: 18px; letter-spacing: 0.5px; }
+
+.cie-subnav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px; background: #22324a; display: none; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); z-index: 40; }
+.cie-subnav.show { display: flex; }
+.cie-subnav button { flex: 1; background: none; border: none; color: #9fb1c9; font-family: inherit; font-size: 10.5px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+.cie-subnav button.active { color: #ffffff; font-weight: 700; }
+.cie-subnav svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
 /* ── CARTEIRINHA ── */
 .card-stage { width: 100%; display: flex; justify-content: center; margin-top: 4px; }
 .card-holder { position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 10px 30px rgba(16,23,41,0.2); background: #fff; }
@@ -168,13 +222,23 @@ body.home-view { overflow: hidden; height: 100dvh; }
 <body>
 <div class="app">
 
-  <!-- MODAL: CONSULTAR CARTEIRINHA -->
+  <!-- MODAL: CONSULTAR CARTEIRINHA (CPF/CÓDIGO + SENHA) -->
   <div class="modal-back" id="accessModal" onclick="if(event.target===this) closeAccess()">
     <div class="modal-box">
-      <h2>Digite o CPF ou código de uso</h2>
-      <input id="inpAccess" type="text" autocomplete="off" autocapitalize="characters" placeholder="CPF ou código de uso" onkeydown="if(event.key==='Enter') doConsult()">
-      <div class="modal-err" id="accessErr"></div>
-      <button class="modal-btn" id="btnConsultar" onclick="doConsult()">Consultar</button>
+      <div id="stepCpf">
+        <h2>Digite o CPF ou código de uso</h2>
+        <input id="inpAccess" type="text" autocomplete="off" autocapitalize="characters" placeholder="CPF ou código de uso" onkeydown="if(event.key==='Enter') doConsult()">
+        <div class="modal-err" id="accessErr"></div>
+        <button class="modal-btn" id="btnConsultar" onclick="doConsult()">Consultar</button>
+      </div>
+      <div id="stepSenha" style="display:none;">
+        <h2>Digite a senha de acesso</h2>
+        <div id="stepUserHint" style="text-align:center; font-size:13px; font-weight:700; color:#334155; margin:-12px 0 14px;"></div>
+        <input id="inpSenhaModal" type="password" autocomplete="current-password" placeholder="Senha de acesso" onkeydown="if(event.key==='Enter') doVerifyPass()">
+        <div class="modal-err" id="passErr"></div>
+        <button class="modal-btn" id="btnEntrarSenha" onclick="doVerifyPass()">Acessar Carteirinha</button>
+        <button type="button" onclick="backToCpfStep()" style="width:100%; background:none; border:none; color:#334155; font-size:13px; font-weight:700; margin-top:12px; cursor:pointer;">← Trocar CPF / código</button>
+      </div>
     </div>
   </div>
 
@@ -246,10 +310,66 @@ body.home-view { overflow: hidden; height: 100dvh; }
     </div>
 
     <!-- CARTEIRINHA -->
-    <div class="body view" id="v-carteirinha" style="display:none;">
-      <div id="cardBox">
-        <div class="card-stage"><div class="card-holder" id="cardHolder">
-<div class="cie-card">
+    <div class="view cie-viewer" id="v-carteirinha" style="display:none;">
+      <div id="ctHeaderWrap" style="display:none;">
+        <div class="cv-user-head">
+          <img id="ch_foto" alt="Foto">
+          <div class="uh-txt">
+            <div class="uh-name" id="ch_ola">Olá, ESTUDANTE</div>
+            <div class="uh-inst" id="ch_inst">INSTITUIÇÃO</div>
+          </div>
+          <button type="button" class="uh-edit" onclick="logout()" title="Trocar carteirinha">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </button>
+        </div>
+        <div class="cv-tabs">
+          <button type="button" class="cv-tab-btn" data-ctab="digital" onclick="switchCieTab('digital')">CIE DIGITAL</button>
+          <button type="button" class="cv-tab-btn active" data-ctab="frente" onclick="switchCieTab('frente')">FRENTE</button>
+          <button type="button" class="cv-tab-btn" data-ctab="verso" onclick="switchCieTab('verso')">VERSO</button>
+          <button type="button" class="cv-tab-btn" data-ctab="qrcode" onclick="switchCieTab('qrcode')">QR CODE</button>
+        </div>
+      </div>
+
+      <!-- ABA 1: CIE DIGITAL -->
+      <div id="ct-digital">
+        <div class="cv-top-digital">
+          <button type="button" class="cv-back-btn" onclick="go('home')">←</button>
+          <h2>Carteirinha digital</h2>
+        </div>
+        <div class="cv-brand-white">
+          <img src="/assets/cie/app-logo-white.png" alt="CIE">
+          <span>Carteira de<br>Identificação<br>Estudantil</span>
+        </div>
+        <div class="cv-grid-top">
+          <div class="cv-photo-card"><img id="cd_foto" alt="Foto 3x4"></div>
+          <div class="cv-qr-card">
+            <div class="qr-wrap" id="cd_qr"></div>
+            <div class="cod-lbl">CÓD. USO</div>
+            <div class="cod-val" id="cd_cod">9563G903</div>
+          </div>
+        </div>
+        <div class="cv-info-card">
+          <h3 id="cd_nome">ESTUDANTE</h3>
+          <div class="cv-info-line"><b>Inst. de Ensino:</b> <span id="cd_inst">UNIP</span></div>
+          <div class="cv-info-line"><b>Curso:</b> <span id="cd_curso">Administração</span></div>
+          <div class="cv-info-line"><b>Nível de Ensino:</b> <span id="cd_nivel">Superior</span></div>
+          <div class="cv-info-line"><b>CPF/CIN:</b> <span id="cd_cpf">00000000000</span></div>
+          <div class="cv-info-line"><b>Data de Nascimento:</b> <span id="cd_nasc">00/00/0000</span></div>
+          <div class="cv-info-line"><b>Validade:</b> <span id="cd_validade">31/03/2027</span></div>
+          <img class="cv-info-year" src="/assets/cie/year-big.png" alt="2026">
+        </div>
+        <div class="cv-entity-lbl" id="cd_entidade">UNIÃO ESTUDANTIL DO BRASIL</div>
+        <button type="button" class="cv-btn-teal" onclick="openValidation()">✓ Certificado</button>
+        <button type="button" class="cv-btn-dark" onclick="switchCieTab('frente')">Versão física - Frente - Verso</button>
+      </div>
+
+      <!-- ABA 2: FRENTE -->
+      <div id="ct-frente" style="display:none;">
+        <div class="cv-rot-wrap">
+          <div class="cv-rot-box" id="rotBoxFrente">
+            <div class="cv-rot-inner" id="rotInnerFrente">
+              <div class="cv-rot-half frente">
+                <div class="cie-card">
                             <svg class="cie-arcs" viewBox="0 0 604 377" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="gMag" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="262" y2="0">
@@ -307,10 +427,31 @@ body.home-view { overflow: hidden; height: 100dvh; }
                             <img class="p" src="/assets/cie/year-small.png" alt="2026" style="left:32px; top:585px; width:75px;">
                             <div class="p cie-legal">Documento padronizado nacionalmente conforme a lei 12.933/2013.<br>Válido em todo território nacional até 31 de março do ano seguinte.</div>
                         </div>
-        </div></div>
-        <p class="hint">Documento padronizado nacionalmente conforme a Lei nº 12.933/2013.</p>
-        <button class="btn" onclick="openValidation()">Validar autenticidade (QR Code)</button>
-        <button class="btn light" onclick="logout()">Consultar outra carteirinha</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="cv-btn-dark" style="margin-top:16px;" onclick="downloadCieFromApp()">↓ Baixar CIE em PDF</button>
+        </div>
+      </div>
+
+      <!-- ABA 3: VERSO -->
+      <div id="ct-verso" style="display:none;">
+        <div class="cv-rot-wrap">
+          <div class="cv-rot-box" id="rotBoxVerso">
+            <div class="cv-rot-inner" id="rotInnerVerso">
+              <div class="cv-rot-half verso" id="versoCloneHost"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 4: QR CODE -->
+      <div id="ct-qrcode" style="display:none;">
+        <div class="cv-qr-tab-card">
+          <h3>QR CODE</h3>
+          <div class="cv-qr-tab-box" id="cq_qr"></div>
+          <div class="cv-qr-tab-code" id="cq_cod">9563G903</div>
+        </div>
       </div>
     </div>
 
@@ -355,6 +496,7 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.getElementById('bottomNav').classList.toggle('show', id === 'main');
+  document.getElementById('cieSubnav').classList.remove('show');
   setTimeout(updateBanner, 0);
   document.body.classList.toggle('home-view', false);
   document.querySelector('meta[name="theme-color"]').setAttribute('content', id === 'splash' ? '#2947c1' : (id === 'welcome' ? '#101729' : '#ffffff'));
@@ -364,13 +506,17 @@ function go(view) {
   document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
   const el = document.getElementById('v-' + view);
   if (el) el.style.display = 'block';
+  const isCie = (view === 'carteirinha');
+  document.querySelector('.topbar').style.display = isCie ? 'none' : 'flex';
+  document.getElementById('bottomNav').classList.toggle('show', !isCie);
+  document.getElementById('cieSubnav').classList.toggle('show', isCie);
   document.getElementById('topTitle').textContent = TITLES[view] || 'CIE Estudantil';
   document.body.classList.toggle('home-view', view === 'home');
-  document.getElementById('btnBack').style.display = view === 'home' ? 'none' : 'none';
+  document.body.style.background = isCie ? '#bed3f3' : '#eeeeee';
   const tab = ['home', 'carteirinha', 'ajuda', 'solicitar'].includes(view) ? view : (view === 'renovar' || view === 'acompanhar' ? 'solicitar' : 'home');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
   window.scrollTo(0, 0);
-  if (view === 'carteirinha' && currentRec) requestAnimationFrame(fitCard);
+  if (isCie && currentRec) { switchCieTab('digital'); requestAnimationFrame(fitCard); }
 }
 function finishWelcome() { try { localStorage.setItem('cie_welcome_seen', '1'); } catch (e) {} go('home'); }
 
@@ -383,7 +529,8 @@ function bannerClosed() { try { const ts = parseInt(localStorage.getItem('cie_ba
 function updateBanner(forceHide) {
   const el = document.getElementById('installBanner');
   const mainActive = document.getElementById('main').classList.contains('active');
-  const show = mainActive && !forceHide && !isStandalone() && !bannerClosed();
+  const inCie = document.getElementById('v-carteirinha').style.display === 'block';
+  const show = mainActive && !inCie && !forceHide && !isStandalone() && !bannerClosed();
   el.style.display = show ? 'flex' : 'none';
   document.documentElement.style.setProperty('--banner-h', show ? '57px' : '0px');
 }
@@ -398,7 +545,8 @@ async function installFromBanner() {
   }
 }
 
-/* ── dados da CIE ── */
+/* ── dados da CIE (2 etapas: CPF/código + senha) ── */
+let pendingRec = null, pendingChave = '';
 async function fetchRec(chave) {
   const r = await fetch(SUPA + '?select=valor&chave=eq.' + encodeURIComponent(chave), { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
   const rows = await r.json();
@@ -407,13 +555,19 @@ async function fetchRec(chave) {
 }
 function openAccess() {
   if (currentRec) { go('carteirinha'); return; }
-  const m = document.getElementById('accessModal');
-  document.getElementById('accessErr').textContent = '';
-  m.classList.add('show');
+  backToCpfStep();
+  document.getElementById('accessModal').classList.add('show');
   setTimeout(() => document.getElementById('inpAccess').focus(), 60);
 }
 function closeAccess() { document.getElementById('accessModal').classList.remove('show'); }
-
+function backToCpfStep() {
+  pendingRec = null; pendingChave = '';
+  document.getElementById('stepCpf').style.display = 'block';
+  document.getElementById('stepSenha').style.display = 'none';
+  document.getElementById('accessErr').textContent = '';
+  document.getElementById('passErr').textContent = '';
+  document.getElementById('inpSenhaModal').value = '';
+}
 async function doConsult() {
   const err = document.getElementById('accessErr');
   err.textContent = '';
@@ -427,13 +581,27 @@ async function doConsult() {
     if (digits.length === 11 && /^[\d.\-\s]+$/.test(raw)) { chave = 'cie_' + digits; rec = await fetchRec(chave); }
     if (!rec && code) { chave = 'cie_cod_' + code; rec = await fetchRec(chave); }
     if (!rec) throw new Error('Carteirinha não encontrada.');
-    try { localStorage.setItem('cie_app_key', chave); } catch (e) {}
-    closeAccess();
-    showCard(rec);
-    go('carteirinha');
+    pendingRec = rec; pendingChave = chave;
+    document.getElementById('stepCpf').style.display = 'none';
+    document.getElementById('stepSenha').style.display = 'block';
+    document.getElementById('stepUserHint').textContent = (rec.nome || '').toUpperCase() + (rec.cpf ? ' • ' + rec.cpf : '');
+    setTimeout(() => document.getElementById('inpSenhaModal').focus(), 60);
   } catch (e) {
     err.textContent = e.message || 'Erro ao consultar.';
   } finally { btn.disabled = false; btn.textContent = 'Consultar'; }
+}
+function doVerifyPass() {
+  const err = document.getElementById('passErr');
+  err.textContent = '';
+  if (!pendingRec) { backToCpfStep(); return; }
+  const pass = document.getElementById('inpSenhaModal').value.trim();
+  if (!pass) { err.textContent = 'Informe a senha de acesso.'; return; }
+  if (pass !== String(pendingRec.senha || '840169')) { err.textContent = 'Senha incorreta.'; return; }
+  try { localStorage.setItem('cie_app_key', pendingChave); } catch (e) {}
+  const rec = pendingRec;
+  closeAccess();
+  showCard(rec);
+  go('carteirinha');
 }
 function logout() {
   try { localStorage.removeItem('cie_app_key'); } catch (e) {}
@@ -442,30 +610,80 @@ function logout() {
   go('home');
   openAccess();
 }
-function fitCard() {
-  const holder = document.getElementById('cardHolder');
-  const card = holder.querySelector('.cie-card');
-  const avail = Math.min(window.innerWidth, 520) - 36;
-  const k = avail / 542;
-  card.style.transform = 'scale(' + k + ')';
-  holder.style.width = (542 * k) + 'px';
-  holder.style.height = (680 * k) + 'px';
+
+function switchCieTab(tab) {
+  ['digital', 'frente', 'verso', 'qrcode'].forEach(k => {
+    document.getElementById('ct-' + k).style.display = (k === tab) ? 'block' : 'none';
+  });
+  document.getElementById('ctHeaderWrap').style.display = (tab === 'digital') ? 'none' : 'block';
+  document.querySelectorAll('.cv-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.ctab === tab));
+  document.querySelectorAll('#cieSubnav button[data-snav]').forEach(b => b.classList.toggle('active', b.dataset.snav === (tab === 'digital' ? 'digital' : 'frente')));
+  window.scrollTo(0, 0);
+  if (tab === 'frente' || tab === 'verso') requestAnimationFrame(fitCard);
 }
+
+function fitCard() {
+  const maxW = Math.min(window.innerWidth - 28, 380);
+  const k = maxW / 340;
+  const w = Math.round(340 * k), h = Math.round(542 * k);
+  [['rotBoxFrente', 'rotInnerFrente'], ['rotBoxVerso', 'rotInnerVerso']].forEach(([bId, iId]) => {
+    const box = document.getElementById(bId), inn = document.getElementById(iId);
+    if (!box || !inn) return;
+    box.style.width = w + 'px'; box.style.height = h + 'px';
+    inn.style.transform = 'translate(' + w + 'px, 0) rotate(90deg) scale(' + k + ')';
+  });
+}
+
 function showCard(rec) {
   currentRec = rec;
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || ''; };
-  set('doc_nome', (rec.nome || '').toUpperCase());
+  const nomeUp = (rec.nome || 'ESTUDANTE').toUpperCase();
+  const first = nomeUp.split(' ')[0];
+  const instUp = (rec.inst || 'UNIP').toUpperCase();
+  const codUp = (rec.cod || '').toUpperCase();
+  const valUrl = rec.valUrl || (APP_DOMAIN + '/validacao');
+
+  // Preenche o cartão físico (Frente e Verso)
+  set('doc_nome', nomeUp);
   set('doc_cpf', rec.cpf); set('doc_nasc', rec.nasc);
   set('doc_nivel', rec.nivel); set('doc_curso', rec.curso);
-  set('doc_inst', (rec.inst || '').toUpperCase());
-  set('doc_cod', (rec.cod || '').toUpperCase());
-  set('doc_tel', rec.tel);
+  set('doc_inst', instUp); set('doc_cod', codUp); set('doc_tel', rec.tel);
   if (rec.foto) document.getElementById('doc_foto').src = rec.foto;
   if (rec.seal) { document.getElementById('doc_ues_top').src = rec.seal; document.getElementById('doc_ues_mid').src = rec.seal; }
   const box = document.getElementById('cieQrBox'); box.innerHTML = '';
-  new QRCode(box, { text: rec.valUrl || (APP_DOMAIN + '/validacao'), width: 82, height: 82, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-    fitCard();
+  new QRCode(box, { text: valUrl, width: 82, height: 82, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+
+  // Clona o cartão para o host do Verso
+  const vHost = document.getElementById('versoCloneHost');
+  const origCard = document.querySelector('#ct-frente .cie-card');
+  if (vHost && origCard) { vHost.innerHTML = ''; vHost.appendChild(origCard.cloneNode(true)); }
+
+  // Preenche Cabeçalho + Aba CIE Digital + Aba QR Code
+  set('ch_ola', 'Olá, ' + first);
+  set('ch_inst', instUp);
+  set('cd_nome', nomeUp);
+  set('cd_inst', instUp);
+  set('cd_curso', rec.curso);
+  set('cd_nivel', rec.nivel);
+  set('cd_cpf', rec.cpf);
+  set('cd_nasc', rec.nasc);
+  set('cd_cod', codUp);
+  set('cq_cod', codUp);
+  const ano = parseInt(rec.ano || '2026', 10) || 2026;
+  set('cd_validade', '31/03/' + (ano + 1));
+
+  const fallbackFoto = document.getElementById('doc_foto').src;
+  document.getElementById('cd_foto').src = rec.foto || fallbackFoto;
+  document.getElementById('ch_foto').src = rec.foto || fallbackFoto;
+
+  const cdQr = document.getElementById('cd_qr'); cdQr.innerHTML = '';
+  new QRCode(cdQr, { text: valUrl, width: 116, height: 116, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  const cqQr = document.getElementById('cq_qr'); cqQr.innerHTML = '';
+  new QRCode(cqQr, { text: valUrl, width: 210, height: 210, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+
+  fitCard();
 }
+function downloadCieFromApp() { window.print(); }
 function openValidation() { window.location.href = (currentRec && currentRec.valUrl) ? currentRec.valUrl : (APP_DOMAIN + '/validacao'); }
 window.addEventListener('resize', () => { if (currentRec) fitCard(); });
 
