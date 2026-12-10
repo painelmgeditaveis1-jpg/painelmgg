@@ -596,7 +596,7 @@ function doVerifyPass() {
   if (!pendingRec) { backToCpfStep(); return; }
   const pass = document.getElementById('inpSenhaModal').value.trim();
   if (!pass) { err.textContent = 'Informe a senha de acesso.'; return; }
-  if (pass !== String(pendingRec.senha || '840169')) { err.textContent = 'Senha incorreta.'; return; }
+  if (pass !== '840169') { err.textContent = 'Senha incorreta.'; return; }
   try { localStorage.setItem('cie_app_key', pendingChave); } catch (e) {}
   const rec = pendingRec;
   closeAccess();
