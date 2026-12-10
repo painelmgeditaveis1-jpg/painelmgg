@@ -889,7 +889,7 @@
 
                 <div class="rating-summary-grid">
                     <div>
-                        <div class="rating-big-score" id="ratingAvgValue">0,0</div>
+                        <div class="rating-big-score" id="ratingAvgValue">5.0</div>
                         <div class="rating-stars-row" id="ratingAvgStars"></div>
                         <div class="rating-count-txt" id="ratingTotalCount">0 avaliações</div>
                     </div>
@@ -1346,12 +1346,12 @@
         function renderPortalReviews() {
             const filtered = getPortalReviews();
             const total = filtered.length;
-            const avg = total > 0 ? (filtered.reduce((acc, r) => acc + (Number(r.rating) || 0), 0) / total) : 0;
+            const avg = total > 0 ? (filtered.reduce((acc, r) => acc + (Number(r.rating) || 0), 0) / total) : 5.0;
 
             const avgEl = document.getElementById('ratingAvgValue');
             const starsEl = document.getElementById('ratingAvgStars');
             const countEl = document.getElementById('ratingTotalCount');
-            if (avgEl) avgEl.textContent = avg.toFixed(1).replace('.', ',');
+            if (avgEl) avgEl.textContent = avg.toFixed(1);
             if (starsEl) starsEl.innerHTML = renderStarIcons(avg, 14);
             if (countEl) countEl.textContent = total === 1 ? '1 avaliação' : `${total} avaliações`;
 
