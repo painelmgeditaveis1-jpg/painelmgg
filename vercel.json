@@ -49,6 +49,17 @@
       "has": [
         {
           "type": "host",
+          "value": "atestado-upa.vercel.app"
+        }
+      ],
+      "destination": "/validar-atestado.html",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "validar-atestado.vercel.app"
         }
       ],
@@ -251,6 +262,16 @@
       "has": [
         {
           "type": "host",
+          "value": "atestado-upa.vercel.app"
+        }
+      ],
+      "destination": "/validar-atestado.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "validar-atestado.vercel.app"
         }
       ],
@@ -422,11 +443,55 @@
     },
     {
       "source": "/app",
+      "has": [
+        {
+          "type": "host",
+          "value": "app-cnh-brasil.vercel.app"
+        }
+      ],
+      "destination": "/instalar-app.html"
+    },
+    {
+      "source": "/app/",
+      "has": [
+        {
+          "type": "host",
+          "value": "app-cnh-brasil.vercel.app"
+        }
+      ],
+      "destination": "/instalar-app.html"
+    },
+    {
+      "source": "/app",
+      "has": [
+        {
+          "type": "host",
+          "value": "cin-digital.vercel.app"
+        }
+      ],
+      "destination": "/instalar-cin.html"
+    },
+    {
+      "source": "/app/",
+      "has": [
+        {
+          "type": "host",
+          "value": "cin-digital.vercel.app"
+        }
+      ],
+      "destination": "/instalar-cin.html"
+    },
+    {
+      "source": "/app",
       "destination": "/app/index.html"
     },
     {
       "source": "/instalar-app",
       "destination": "/instalar-app.html"
+    },
+    {
+      "source": "/instalar-cin",
+      "destination": "/instalar-cin.html"
     },
     {
       "source": "/app-qrcode/",

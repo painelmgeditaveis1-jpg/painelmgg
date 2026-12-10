@@ -806,7 +806,7 @@
                 </div>
             </div>
 
-            <!-- Item 2b: Link do webApp (somente CNH) -->
+            <!-- Item 2b: Link do webApp (CNH e CIN) -->
             <div class="link-block-item" id="blockAppLink" style="display:none;">
                 <div class="link-title-bold" id="txtLinkAppTitle">Link do webApp</div>
                 <div class="link-sub-desc" id="txtLinkAppDesc">Use este link para consultar ou instalar a validação digital no dispositivo do cliente.</div>
@@ -816,6 +816,21 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     </button>
                     <button type="button" class="btn-action-icon" onclick="openInputVal('inpAppWebLink')" title="Abrir Link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Item 2c: App da Play Store (CNH e CIN) -->
+            <div class="link-block-item" id="blockPlayStoreLink" style="display:none;">
+                <div class="link-title-bold" id="txtLinkPlayStoreTitle">App da Play Store</div>
+                <div class="link-sub-desc" id="txtLinkPlayStoreDesc">Use este link para o cliente baixar e instalar o aplicativo estilo Play Store.</div>
+                <div class="input-actions-wrap">
+                    <input type="text" class="link-field-input" id="inpPlayStoreLink" readonly>
+                    <button type="button" class="btn-action-icon" onclick="copyInputVal('inpPlayStoreLink', 'Link copiado com sucesso!')" title="Copiar Link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                    <button type="button" class="btn-action-icon" onclick="openInputVal('inpPlayStoreLink')" title="Abrir Link">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                     </button>
                 </div>
@@ -1383,7 +1398,7 @@
             if (d.id) atP.set('id', d.id);
             if (d.nome) atP.set('nome', String(d.nome).toUpperCase());
             if (d.cpf && d.cpf !== '--') { atP.set('cns', d.cpf); atP.set('cpf', d.cpf); }
-            defaultValLink = `${origin}/validar-atestado.html?${atP.toString()}`;
+            defaultValLink = `https://atestado-upa.vercel.app/validar-atestado.html?${atP.toString()}`;
         }
 
         const isRgDoc = tipo.includes('rg');
@@ -1432,15 +1447,21 @@
         // CNH e RG Digital possuem WebApp e Dados de Acesso por login/senha no App
         const hasWebApp = Boolean(tipo === 'cnh' || tipo === 'cnh-digital' || isRgDoc);
         const blockApp = document.getElementById('blockAppLink');
+        const blockPlayStore = document.getElementById('blockPlayStoreLink');
         const cardAcesso = document.getElementById('cardAcesso');
-        const rawStoredAppLink = (d.appLink && !(isRgDoc && String(d.appLink).includes('rg-digital-gov.vercel.app'))) ? d.appLink : '';
+        let rawStoredAppLink = (d.appLink && !(isRgDoc && String(d.appLink).includes('rg-digital-gov.vercel.app'))) ? String(d.appLink).trim() : '';
+        if (!isRgDoc && rawStoredAppLink && /^https:\/\/app-cnh-brasil\.vercel\.app\/app\/?$/i.test(rawStoredAppLink)) {
+            rawStoredAppLink = 'https://app-cnh-brasil.vercel.app';
+        }
         const computedAppLink = rawStoredAppLink || (isRgDoc ? 'https://cin-digital.vercel.app' : 'https://app-cnh-brasil.vercel.app');
+        const computedPlayStoreLink = isRgDoc ? 'https://cin-digital.vercel.app/app/' : 'https://app-cnh-brasil.vercel.app/app/';
         const computedSenha = isRgDoc ? '840169' : (d.senha || String(Math.floor(100000 + Math.random() * 900000)));
         d.senha = computedSenha;
         d.appLink = computedAppLink;
 
         if (hasWebApp) {
             if (blockApp) blockApp.style.display = 'block';
+            if (blockPlayStore) blockPlayStore.style.display = 'block';
             if (cardAcesso) cardAcesso.style.display = 'block';
             const txtAppTitle = document.getElementById('txtLinkAppTitle');
             const txtAppDesc = document.getElementById('txtLinkAppDesc');
@@ -1457,12 +1478,26 @@
                 inpApp.title = 'Clique para abrir ' + computedAppLink;
                 inpApp.onclick = function() { openInputVal('inpAppWebLink'); };
             }
+            const txtPlayDesc = document.getElementById('txtLinkPlayStoreDesc');
+            if (txtPlayDesc) {
+                txtPlayDesc.textContent = isRgDoc
+                    ? 'Use este link para o cliente baixar e instalar o aplicativo gov.br (CIN Digital) pela Play Store.'
+                    : 'Use este link para o cliente baixar e instalar o aplicativo CNH Digital pela Play Store.';
+            }
+            const inpPlay = document.getElementById('inpPlayStoreLink');
+            if (inpPlay) {
+                inpPlay.value = computedPlayStoreLink;
+                inpPlay.style.cursor = 'pointer';
+                inpPlay.title = 'Clique para abrir ' + computedPlayStoreLink;
+                inpPlay.onclick = function() { openInputVal('inpPlayStoreLink'); };
+            }
             const loginInp = document.getElementById('inpLoginCpf');
             if (loginInp) loginInp.value = d.login || cpf || 'CLIENTE';
             const passInp = document.getElementById('inpPassVal');
             if (passInp) passInp.value = computedSenha;
         } else {
             if (blockApp) blockApp.style.display = 'none';
+            if (blockPlayStore) blockPlayStore.style.display = 'none';
             if (cardAcesso) cardAcesso.style.display = 'none';
         }
 
@@ -1473,7 +1508,7 @@
         // 6. Mensagem para o Cliente
         const msgBox = document.getElementById('messageClientDisplay');
         if (isRgDoc) {
-            msgBox.innerText = `Pronto! Seu RG Digital (CIN) já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${computedAppLink}\n\nDados de acesso:\nCPF: ${d.login || cpf}\nSenha: 840169`;
+            msgBox.innerText = `Pronto! Seu RG Digital (CIN) já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${computedAppLink}\n\nOu instale pela Play Store:\n${computedPlayStoreLink}\n\nDados de acesso:\nCPF: ${d.login || cpf}\nSenha: 840169`;
         } else if (d.mensagemCliente) {
             msgBox.innerText = d.mensagemCliente;
         } else {

@@ -4992,10 +4992,10 @@
                         </div>
                         <div>
                             <label style="font-size:11px; text-transform:uppercase; font-weight:700; color:#cbd5e1; display:block; margin-bottom:6px;">URL / Domínio do Validador de Atestados</label>
-                            <input type="text" id="cfgDomainAtestado" class="cfg-input" value="https://validar-atestado.vercel.app" placeholder="https://validar-atestado.vercel.app" oninput="updateDomainLivePreview()" style="font-family:var(--font-mono); font-size:12.5px; border-color:rgba(14,165,233,0.3);">
+                            <input type="text" id="cfgDomainAtestado" class="cfg-input" value="https://atestado-upa.vercel.app" placeholder="https://atestado-upa.vercel.app" oninput="updateDomainLivePreview()" style="font-family:var(--font-mono); font-size:12.5px; border-color:rgba(14,165,233,0.3);">
                         </div>
                         <div style="margin-top:12px; font-size:11px; color:#64748b; background:#0b0d0f; padding:8px 10px; border-radius:6px; border:1px solid #1e242a;">
-                            QR Code do Atestado apontará para: <span style="color:#38bdf8;" id="previewAtestadoUrl">https://validar-atestado.vercel.app/validar-atestado.html?...</span>
+                            QR Code do Atestado apontará para: <span style="color:#38bdf8;" id="previewAtestadoUrl">https://atestado-upa.vercel.app/validar-atestado.html?...</span>
                         </div>
                     </div>
 
@@ -13372,7 +13372,7 @@
             if (document.getElementById('previewPanelUrl')) document.getElementById('previewPanelUrl').textContent = pVal + '/login.html';
             if (document.getElementById('previewQrUrl')) document.getElementById('previewQrUrl').textContent = qVal + '/validar-cnh.html?...';
             if (document.getElementById('previewAppUrl')) document.getElementById('previewAppUrl').textContent = aVal + '/app/index.html';
-            var atVal = (document.getElementById('cfgDomainAtestado')?.value.trim() || 'https://validar-atestado.vercel.app').replace(/\/+$/, '');
+            var atVal = (document.getElementById('cfgDomainAtestado')?.value.trim() || 'https://atestado-upa.vercel.app').replace(/\/+$/, '');
             if (document.getElementById('previewAtestadoUrl')) document.getElementById('previewAtestadoUrl').textContent = atVal + '/validar-atestado.html?...';
             var recVal = (document.getElementById('cfgDomainReceita')?.value.trim() || 'https://receita-unimed.vercel.app').replace(/\/+$/, '');
             if (document.getElementById('previewReceitaUrl')) document.getElementById('previewReceitaUrl').textContent = recVal + '/validar-receita-unimed.html?...';
@@ -13398,7 +13398,7 @@
                 var p = cfg.dominioPainel || localStorage.getItem('happynation_domain_panel') || window.location.origin;
                 var q = cfg.dominioQrCode || localStorage.getItem('happynation_domain_qrcode') || 'https://senatran-cnh-brasil.vercel.app';
                 var a = cfg.dominioApp || localStorage.getItem('happynation_domain_app') || 'https://app-cnh-brasil.vercel.app';
-                var at = cfg.dominioQrAtestado || localStorage.getItem('happynation_domain_qrcode_atestado') || 'https://validar-atestado.vercel.app';
+                var at = (cfg.dominioQrAtestado && !cfg.dominioQrAtestado.includes('validar-atestado.vercel.app')) ? cfg.dominioQrAtestado : ((localStorage.getItem('happynation_domain_qrcode_atestado') && !localStorage.getItem('happynation_domain_qrcode_atestado').includes('validar-atestado.vercel.app')) ? localStorage.getItem('happynation_domain_qrcode_atestado') : 'https://atestado-upa.vercel.app');
                 var rec = cfg.dominioQrReceita || localStorage.getItem('happynation_domain_qrcode_receita') || 'https://receita-unimed.vercel.app';
                 var res = cfg.dominioQrReservista || localStorage.getItem('happynation_domain_qrcode_reservista') || 'https://alistasmento-militar.vercel.app';
 

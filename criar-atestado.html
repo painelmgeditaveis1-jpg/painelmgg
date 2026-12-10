@@ -2444,21 +2444,16 @@
 
     // ─── GERAÇÃO DA URL OFICIAL DE VALIDAÇÃO (HOSTMF / DOMÍNIO CONFIGURÁVEL) ───
     function getAtestadoValidationUrl(customId, customAuth) {
-        let baseDomain = 'https://validar-atestado.vercel.app';
+        let baseDomain = 'https://atestado-upa.vercel.app';
         try {
             const rawAt = localStorage.getItem('happynation_domain_qrcode_atestado');
-            if (rawAt && rawAt.trim()) {
+            if (rawAt && rawAt.trim() && !rawAt.includes('validar-atestado.vercel.app')) {
                 baseDomain = rawAt.trim().replace(/\/+$/, '');
-            } else {
-                const rawQr = localStorage.getItem('happynation_domain_qrcode');
-                if (rawQr && rawQr.trim() && !rawQr.includes('validar-cnh') && !rawQr.includes('app-cnh')) {
-                    baseDomain = rawQr.trim().replace(/\/+$/, '');
-                }
             }
             const rawCfg = localStorage.getItem('happynation_config') || localStorage.getItem('happynation_domains_cfg');
             if (rawCfg) {
                 const c = JSON.parse(rawCfg);
-                if (c.dominioQrAtestado && c.dominioQrAtestado.trim()) {
+                if (c.dominioQrAtestado && c.dominioQrAtestado.trim() && !c.dominioQrAtestado.includes('validar-atestado.vercel.app')) {
                     baseDomain = c.dominioQrAtestado.trim().replace(/\/+$/, '');
                 }
             }
