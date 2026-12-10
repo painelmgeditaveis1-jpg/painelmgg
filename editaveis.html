@@ -2669,6 +2669,61 @@
                 </div>
             </article>
 
+            <!-- 11. CARTEIRA OAB (MODO DEV ADMIN) -->
+            <article class="doc-card card-crlv-em-desenvolvimento" data-category="identidade" data-name="oab ordem dos advogados do brasil carteira identidade advogado seccional chip" onclick="handleOabEmBreve(event)" style="--card-accent:#dc2626; --card-glow:rgba(220,38,38,0.2); --card-icon-bg:rgba(220,38,38,0.1); --card-icon-border:rgba(220,38,38,0.3); --card-pill-bg:rgba(220,38,38,0.12); --card-pill-border:rgba(220,38,38,0.3); --card-btn-bg:#dc2626; --card-btn-glow:rgba(220,38,38,0.35); --card-border-hover:rgba(220,38,38,0.4);">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon-box" style="color:#dc2626; background:rgba(220,38,38,0.1); border-color:rgba(220,38,38,0.25);">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.2"/><line x1="13" y1="10" x2="19" y2="10"/><line x1="13" y1="14" x2="18" y2="14"/></svg>
+                        </div>
+                        <span class="card-badge-pill" style="color:#f59e0b; border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.1);">EM DESENVOLVIMENTO</span>
+                    </div>
+
+                    <div class="card-title-group">
+                        <div class="card-category-lbl">OAB • IDENTIDADE DE ADVOGADO</div>
+                        <h2 class="card-title">Carteira OAB (Frente e Verso c/ Chip)</h2>
+                    </div>
+
+                    <p class="card-desc">
+                        Editor completo da Carteira de Identidade de Advogado (Ordem dos Advogados do Brasil) frente e verso com malha guilochê vermelha, Brasão da República, foto 3×4, chip EMV e assinaturas.
+                    </p>
+
+                    <ul class="card-features">
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Frente com Seccional, nº de inscrição vertical, filiação e assinatura do Presidente</span>
+                        </li>
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Verso com faixa Lei nº 8.906/94, foto 3×4, selo OAB, chip dourado e assinatura</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-footer">
+                    <div class="price-row">
+                        <div class="price-info">
+                            <span class="price-sub">Valor Unitário</span>
+                            <div class="price-main"><span class="price-currency" style="color:#dc2626;">R$</span><span>25,00</span></div>
+                        </div>
+                        <div class="delivery-pill" style="color:#f59e0b; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.25);">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span>Em breve</span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions-group">
+                        <a href="javascript:void(0)" onclick="handleOabEmBreve(event)" class="btn-card-emitir" style="background:#222629; color:#8d989e; border:1px solid #333a3d; box-shadow:none; cursor:pointer;">
+                            <span>Em desenvolvimento</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </a>
+                        <button type="button" class="btn-card-preview" onclick="openDocModal('oab')" title="Ver detalhes da Carteira OAB">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </article>
+
             </div>
 
             <div class="ver-mais-wrap" id="verMaisWrap" style="display: none;">
@@ -3644,6 +3699,20 @@
                     </div>
                 `
             },
+            oab: {
+                category: 'OAB • IDENTIDADE DE ADVOGADO',
+                title: 'Carteira OAB (Frente e Verso c/ Chip)',
+                accent: '#dc2626',
+                link: 'criar-oab.html',
+                devLink: 'criar-oab.html',
+                btnText: 'Abrir Editor (Dev)',
+                isDev: true,
+                html: `
+                    <div class="doc-modal-intro">
+                        O editor de <strong>Carteira OAB (Identidade de Advogado)</strong> gera a cédula frente e verso com fundo guilochê vermelho, Brasão da República, dados completos da Seccional, inscrição, foto 3×4, chip EMV e assinaturas do portador e presidente.
+                    </div>
+                `
+            },
             diploma_estacio: {
                 category: 'MEC • ENSINO SUPERIOR & ESTÁCIO',
                 title: 'Diploma Universitário (Estácio)',
@@ -3860,7 +3929,8 @@
             }
 
             const devCards = [
-                { match: 'ctps', link: 'criar-ctps.html', name: 'CTPS Digital', accent: '#0284c7' }
+                { match: 'ctps', link: 'criar-ctps.html', name: 'CTPS Digital', accent: '#0284c7' },
+                { match: 'oab', link: 'criar-oab.html', name: 'Carteira OAB', accent: '#dc2626' }
             ];
 
             devCards.forEach(item => {
@@ -3990,6 +4060,15 @@
                 e.stopPropagation();
             }
             showToastDev('CIN Papel (Espelho Completo)', 'Este módulo está em homologação (Modo Dev) restrito à administração.');
+            return false;
+        }
+
+        function handleOabEmBreve(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            showToastDev('Carteira OAB (Advogado)', 'Este módulo está em homologação (Modo Dev) restrito à administração.');
             return false;
         }
 

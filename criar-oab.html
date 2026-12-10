@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/dev-guard.js"></script>
+    <script src="js/foto-3x4.js"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | Carteira OAB — Identidade de Advogado (Modo Dev)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="saldo-sync.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #070a09;
+            --surface: #111615;
+            --surface-2: #171d1b;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #dc2626;
+            --accent-hover: #b91c1c;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg-dark);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(11, 15, 14, 0.92);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-inner {
+            max-width: 1580px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .badge-dev-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+            font-size: 11.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .workspace {
+            flex: 1;
+            max-width: 1580px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 24px 36px;
+            display: grid;
+            grid-template-columns: 440px 1fr;
+            gap: 22px;
+            align-items: start;
+        }
+        @media (max-width: 1140px) {
+            .workspace { grid-template-columns: 1fr; }
+        }
+
+        .form-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            max-height: calc(100vh - 104px);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        @media (max-width: 1140px) {
+            .form-panel { max-height: none; }
+        }
+
+        .form-section-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #f87171;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 6px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+        .form-section-title:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-label { font-size: 11.5px; font-weight: 600; color: #cbd5e1; }
+        .form-input {
+            width: 100%;
+            background: #0b100f;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 9px;
+            padding: 9px 11px;
+            color: #fff;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus { border-color: var(--accent); }
+        .btn-reset-defaults {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #cbd5e1;
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-reset-defaults:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+        .upload-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .upload-mini-card {
+            background: #0b100f;
+            border: 1px dashed rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            padding: 9px 7px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .upload-mini-card:hover { border-color: var(--accent); background: rgba(220, 38, 38, 0.07); }
+        .upload-mini-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 7px;
+            object-fit: cover;
+            background: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .upload-mini-lbl { font-size: 10.5px; font-weight: 700; color: #e2e8f0; line-height: 1.2; }
+
+        .checkout-actions-card {
+            background: rgba(220, 38, 38, 0.08);
+            border: 1px solid rgba(220, 38, 38, 0.26);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .checkout-price-row { display: flex; justify-content: space-between; align-items: center; }
+        .price-label { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+        .price-value { font-size: 18px; font-weight: 800; color: #f87171; }
+        .btn-action-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.28);
+        }
+        .btn-action-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+        .btn-action-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .preview-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .preview-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .preview-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+        .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+        .zoom-bar { display: flex; align-items: center; gap: 6px; }
+        .zoom-btn {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: #e2e8f0;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .zoom-btn:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .canvas-viewport {
+            width: 100%;
+            overflow: auto;
+            background: #0a0d0c;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            justify-content: center;
+        }
+        .zoom-wrapper { transform-origin: top center; transition: transform 0.15s ease; }
+
+        .oab-stack {
+            width: 860px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .sheet-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.9px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        /* ════════════════════════════════════════════════════════════════
+           CÉDULA OAB — FRENTE & VERSO (860 x 542 px)
+        ════════════════════════════════════════════════════════════════ */
+        .oab-card {
+            position: relative;
+            width: 860px;
+            height: 542px;
+            background-color: #fcfaf7;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+            font-family: 'Roboto', Arial, sans-serif;
+            color: #111111;
+            user-select: none;
+        }
+
+        /* Fundo de linhas diagonais guilochê vermelhas */
+        .oab-guilloche-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                repeating-linear-gradient(
+                    -19deg,
+                    rgba(185, 28, 44, 0.14) 0px,
+                    rgba(185, 28, 44, 0.14) 1.2px,
+                    transparent 1.2px,
+                    transparent 5.5px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Bordas ornamentais vermelhas (frente: direita + rodapé | verso: esquerda) */
+        .oab-border-right {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 48px;
+            height: 100%;
+            background:
+                repeating-linear-gradient(0deg, rgba(185, 28, 44, 0.28) 0px, rgba(185, 28, 44, 0.28) 2px, transparent 2px, transparent 6px),
+                repeating-linear-gradient(45deg, rgba(185, 28, 44, 0.22) 0px, rgba(185, 28, 44, 0.22) 1.5px, transparent 1.5px, transparent 7px),
+                repeating-linear-gradient(-45deg, rgba(185, 28, 44, 0.22) 0px, rgba(185, 28, 44, 0.22) 1.5px, transparent 1.5px, transparent 7px);
+            border-left: 1.5px solid rgba(185, 28, 44, 0.35);
+            z-index: 2;
+        }
+        .oab-border-bottom {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 36px;
+            background:
+                repeating-linear-gradient(90deg, rgba(185, 28, 44, 0.24) 0px, rgba(185, 28, 44, 0.24) 2px, transparent 2px, transparent 7px),
+                repeating-linear-gradient(45deg, rgba(185, 28, 44, 0.22) 0px, rgba(185, 28, 44, 0.22) 1.5px, transparent 1.5px, transparent 7px),
+                repeating-linear-gradient(-45deg, rgba(185, 28, 44, 0.22) 0px, rgba(185, 28, 44, 0.22) 1.5px, transparent 1.5px, transparent 7px);
+            border-top: 1.5px solid rgba(185, 28, 44, 0.35);
+            z-index: 2;
+        }
+
+        /* Watermark prévia */
+        .oab-preview-wm {
+            position: absolute;
+            inset: 0;
+            z-index: 50;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 46px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: rgba(185, 28, 44, 0.08);
+            transform: rotate(-16deg);
+            text-transform: uppercase;
+        }
+
+        /* ── FRENTE ── */
+        .oab-front-content {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            height: 100%;
+            padding: 20px 66px 40px 28px;
+        }
+        .oab-front-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+        .oab-brasao {
+            width: 82px;
+            height: 82px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .oab-header-titles {
+            flex: 1;
+            text-align: center;
+            padding-top: 4px;
+            padding-right: 12px;
+        }
+        .oab-main-title {
+            font-size: 24.5px;
+            font-weight: 900;
+            color: #b91c2c;
+            letter-spacing: 0.4px;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+        .oab-seccional-title {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #111111;
+            letter-spacing: 0.3px;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+        .oab-doc-subtitle {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #111111;
+            letter-spacing: 0.3px;
+            margin-top: 2px;
+            text-transform: uppercase;
+        }
+
+        .oab-inscricao-vert {
+            position: absolute;
+            left: 26px;
+            top: 215px;
+            transform: rotate(-90deg);
+            transform-origin: left top;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 110px;
+        }
+        .oab-inscricao-lbl {
+            font-size: 10.5px;
+            font-weight: 500;
+            color: #222;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .oab-inscricao-val {
+            font-size: 20px;
+            font-weight: 500;
+            color: #111;
+            margin-top: 2px;
+        }
+
+        .oab-fields-area {
+            margin-left: 112px;
+            margin-top: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+        .oab-field-lbl {
+            font-size: 11px;
+            font-weight: 500;
+            color: #222;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .oab-field-val {
+            font-size: 18px;
+            font-weight: 500;
+            color: #0d0d0d;
+            text-transform: uppercase;
+            line-height: 1.25;
+            margin-top: 1px;
+        }
+        .oab-row-split {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            margin-top: 4px;
+        }
+        .oab-col-right {
+            text-align: right;
+            min-width: 195px;
+        }
+
+        .oab-front-footer {
+            position: absolute;
+            left: 66px;
+            right: 66px;
+            bottom: 44px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+        .oab-caarn-badge {
+            width: 46px;
+            height: 46px;
+            margin-bottom: 18px;
+        }
+        .oab-pres-sig-block {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-right: 26px;
+        }
+        .oab-pres-sig-img {
+            height: 58px;
+            max-width: 240px;
+            object-fit: contain;
+            margin-bottom: 2px;
+            mix-blend-mode: multiply;
+        }
+        .oab-pres-name {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #111;
+            text-transform: uppercase;
+            border-top: 1px solid rgba(17, 17, 17, 0.35);
+            padding-top: 3px;
+            min-width: 230px;
+            text-align: center;
+        }
+        .oab-pres-role {
+            font-size: 11px;
+            font-weight: 500;
+            color: #222;
+            text-transform: uppercase;
+        }
+
+        /* ── VERSO ── */
+        .oab-verso-left-strip {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 34px;
+            height: 100%;
+            background:
+                repeating-linear-gradient(0deg, rgba(185, 28, 44, 0.28) 0px, rgba(185, 28, 44, 0.28) 2px, transparent 2px, transparent 6px),
+                repeating-linear-gradient(45deg, rgba(185, 28, 44, 0.24) 0px, rgba(185, 28, 44, 0.24) 1.5px, transparent 1.5px, transparent 7px),
+                repeating-linear-gradient(-45deg, rgba(185, 28, 44, 0.24) 0px, rgba(185, 28, 44, 0.24) 1.5px, transparent 1.5px, transparent 7px);
+            border-right: 1.5px solid rgba(185, 28, 44, 0.4);
+            z-index: 3;
+        }
+
+        .oab-uso-obrigatorio-box {
+            position: absolute;
+            left: 52px;
+            top: 24px;
+            bottom: 24px;
+            width: 72px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1.5px solid #c81e2b;
+            border-radius: 12px;
+            box-shadow: 0 0 0 3px rgba(200, 30, 43, 0.14);
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .oab-uso-text {
+            transform: rotate(-90deg);
+            white-space: nowrap;
+            text-align: center;
+            color: #b91c2c;
+            font-size: 11.5px;
+            line-height: 1.28;
+            font-weight: 700;
+        }
+        .oab-uso-text small {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 600;
+        }
+
+        .oab-verso-top-row {
+            position: absolute;
+            top: 22px;
+            left: 142px;
+            right: 22px;
+            height: 36px;
+            display: flex;
+            align-items: stretch;
+            z-index: 6;
+        }
+        .oab-fe-publica-banner {
+            flex: 1;
+            background: #c81e2b;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            padding: 0 12px;
+        }
+        .oab-verso-num-box {
+            width: 138px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: #111111;
+            letter-spacing: 0.5px;
+        }
+
+        .oab-verso-photo-box {
+            position: absolute;
+            left: 158px;
+            top: 86px;
+            width: 168px;
+            height: 222px;
+            background: #ffffff;
+            padding: 4px;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            z-index: 6;
+        }
+        .oab-verso-photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .oab-verso-themis-wm {
+            position: absolute;
+            left: 356px;
+            top: 66px;
+            width: 190px;
+            height: 320px;
+            z-index: 3;
+            opacity: 0.24;
+            pointer-events: none;
+        }
+
+        .oab-verso-holo-col {
+            position: absolute;
+            right: 46px;
+            top: 74px;
+            width: 130px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            z-index: 6;
+        }
+
+        .oab-verso-sig-area {
+            position: absolute;
+            left: 158px;
+            right: 44px;
+            bottom: 24px;
+            height: 112px;
+            z-index: 6;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .oab-sig-top-lbl {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: #222;
+            text-transform: uppercase;
+            border-top: 1px solid rgba(17, 17, 17, 0.35);
+            padding-top: 3px;
+            width: 340px;
+        }
+        .oab-sig-boxes-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 4px;
+        }
+        .oab-sig-white-box {
+            width: 340px;
+            height: 62px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 10px;
+        }
+        .oab-sig-white-box img {
+            max-width: 100%;
+            max-height: 54px;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+        .oab-verso-empty-rect {
+            flex: 1;
+            height: 44px;
+            border: 1px solid rgba(17, 17, 17, 0.25);
+            margin-bottom: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-inner">
+            <a href="editaveis.html" style="display:flex; align-items:center; gap:12px; text-decoration:none; color:#fff;">
+                <div style="width:32px; height:32px; background:#dc2626; border-radius:9px; display:flex; align-items:center; justify-content:center;">
+                    <img src="logo-icone.png" alt="MG" style="width:20px; height:20px; object-fit:contain;">
+                </div>
+                <span style="font-weight:800; font-size:17px;">MG Editáveis</span>
+            </a>
+
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <span class="badge-dev-admin">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    MODO DEV ADMIN • EM HOMOLOGAÇÃO
+                </span>
+                <a href="recargas.html" style="background:#141f1a; border:1px solid #1a3f2b; color:#00dc82; font-weight:700; font-size:12px; padding:6px 12px; border-radius:20px; text-decoration:none;">
+                    <span id="userHeaderSaldo">Saldo R$ 0,00</span>
+                </a>
+                <a href="editaveis.html" style="background:rgba(255,255,255,0.06); border:1px solid var(--border); color:#e2e8f0; padding:7px 14px; border-radius:9px; text-decoration:none; font-size:12.5px; font-weight:700;">← Catálogo</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <!-- PAINEL ESQUERDO DE EDIÇÃO -->
+        <aside class="form-panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div class="form-section-title" style="border:none; padding:0; color:#fff; font-size:13px;">Carteira OAB (Advogado)</div>
+                <button type="button" class="btn-reset-defaults" onclick="resetOabDefaults()">↻ Padrão</button>
+            </div>
+
+            <div class="form-section-title">1. Foto 3×4 &amp; Assinaturas</div>
+            <div class="upload-grid-3">
+                <label class="upload-mini-card">
+                    <input type="file" accept="image/*" style="display:none;" onchange="handleOabMedia(event, 'photo')">
+                    <img id="thumbPhoto" src="assets/foto_alyson.png" class="upload-mini-thumb" alt="Foto">
+                    <span class="upload-mini-lbl">Foto 3×4</span>
+                </label>
+                <label class="upload-mini-card">
+                    <input type="file" accept="image/*" style="display:none;" onchange="handleOabMedia(event, 'sig_port')">
+                    <img id="thumbSigPort" src="assets/cin_papel_sig_titular.png" class="upload-mini-thumb" style="object-fit:contain; padding:3px;" alt="Assinatura Portador">
+                    <span class="upload-mini-lbl">Assin. Portador</span>
+                </label>
+                <label class="upload-mini-card">
+                    <input type="file" accept="image/*" style="display:none;" onchange="handleOabMedia(event, 'sig_pres')">
+                    <img id="thumbSigPres" src="assets/cin_papel_sig_exp.png" class="upload-mini-thumb" style="object-fit:contain; padding:3px;" alt="Assinatura Presidente">
+                    <span class="upload-mini-lbl">Assin. Presidente</span>
+                </label>
+            </div>
+
+            <div class="form-section-title">2. Dados da Seccional &amp; Inscrição</div>
+            <div class="form-group">
+                <label class="form-label">Conselho Seccional</label>
+                <input type="text" class="form-input" id="inp_seccional" value="CONSELHO SECCIONAL DO RIO GRANDE DO NORTE">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Tipo de Identidade</label>
+                    <input type="text" class="form-input" id="inp_tipo" value="IDENTIDADE DE ADVOGADO">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nº Inscrição OAB</label>
+                    <input type="text" class="form-input" id="inp_inscricao" value="14465">
+                </div>
+            </div>
+
+            <div class="form-section-title">3. Identificação do Advogado</div>
+            <div class="form-group">
+                <label class="form-label">Nome Completo</label>
+                <input type="text" class="form-input" id="inp_nome" value="LUCAS BEZERRA VIEIRA">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Filiação (Linha 1 — Pai)</label>
+                <input type="text" class="form-input" id="inp_pai" value="RAYMUNDO HERALD SANTOS VIEIRA">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Filiação (Linha 2 — Mãe)</label>
+                <input type="text" class="form-input" id="inp_mae" value="MARIA DA CONCEIÇÃO NERI B. VIEIRA">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Naturalidade</label>
+                    <input type="text" class="form-input" id="inp_naturalidade" value="NATAL - RN">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Data de Nascimento</label>
+                    <input type="text" class="form-input" id="inp_nasc" value="14/10/1990">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">RG / Órgão</label>
+                    <input type="text" class="form-input" id="inp_rg" value="001823285 - SSP/RN">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CPF</label>
+                    <input type="text" class="form-input" id="inp_cpf" value="075.838.014-35">
+                </div>
+            </div>
+
+            <div class="form-section-title">4. Expedição &amp; Verso</div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Expedido em</label>
+                    <input type="text" class="form-input" id="inp_expedido" value="14/12/2020">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nº Segurança (Verso)</label>
+                    <input type="text" class="form-input" id="inp_controle" value="12806775">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nome do Presidente</label>
+                <input type="text" class="form-input" id="inp_presidente" value="ALDO DE MEDEIROS LIMA FILHO">
+            </div>
+
+            <div class="checkout-actions-card">
+                <div class="checkout-price-row">
+                    <span class="price-label">Modo Dev Admin • Emissão</span>
+                    <span class="price-value">R$ 25,00</span>
+                </div>
+                <button type="button" class="btn-action-primary" id="btnEmitirOab" onclick="exportOabPdf()">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Gerar Carteira OAB PDF (Frente e Verso)</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- PAINEL DIREITO DE PRÉ-VISUALIZAÇÃO -->
+        <section class="preview-panel">
+            <div class="preview-toolbar">
+                <div class="preview-badge">
+                    <span class="pulse-dot"></span>
+                    <span>Pré-visualização em Tempo Real (Frente &amp; Verso OAB)</span>
+                </div>
+                <div class="zoom-bar">
+                    <button type="button" class="zoom-btn" onclick="adjustZoom(-0.1)">−</button>
+                    <span id="zoomValText" style="font-size:12px; font-weight:700; min-width:44px; text-align:center;">100%</span>
+                    <button type="button" class="zoom-btn" onclick="adjustZoom(0.1)">+</button>
+                    <button type="button" class="zoom-btn" onclick="fitZoom()">Ajustar</button>
+                </div>
+            </div>
+
+            <div class="canvas-viewport" id="canvasContainer">
+                <div class="zoom-wrapper" id="zoomWrapper">
+                    <div class="oab-stack">
+
+                        <!-- 1. FRENTE OAB -->
+                        <div>
+                            <div class="sheet-label">1. Frente — Identidade de Advogado (OAB)</div>
+                            <div class="oab-card" id="oabFrente">
+                                <div class="oab-guilloche-bg"></div>
+                                <div class="oab-border-right"></div>
+                                <div class="oab-border-bottom"></div>
+                                <div class="oab-preview-wm" id="wmFrente">PRÉVIA • MG EDITÁVEIS</div>
+
+                                <div class="oab-front-content">
+                                    <div class="oab-front-header">
+                                        <img src="assets/brasao_republica.svg" alt="Brasão" class="oab-brasao">
+                                        <div class="oab-header-titles">
+                                            <div class="oab-main-title">ORDEM DOS ADVOGADOS DO BRASIL</div>
+                                            <div class="oab-seccional-title" id="prev_seccional">CONSELHO SECCIONAL DO RIO GRANDE DO NORTE</div>
+                                            <div class="oab-doc-subtitle" id="prev_tipo">IDENTIDADE DE ADVOGADO</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="oab-inscricao-vert">
+                                        <span class="oab-inscricao-lbl">INSCRIÇÃO</span>
+                                        <span class="oab-inscricao-val" id="prev_inscricao">14465</span>
+                                    </div>
+
+                                    <div class="oab-fields-area">
+                                        <div>
+                                            <div class="oab-field-lbl">NOME</div>
+                                            <div class="oab-field-val" id="prev_nome">LUCAS BEZERRA VIEIRA</div>
+                                        </div>
+
+                                        <div>
+                                            <div class="oab-field-lbl">FILIAÇÃO</div>
+                                            <div class="oab-field-val" id="prev_filiacao">RAYMUNDO HERALD SANTOS VIEIRA<br>MARIA DA CONCEIÇÃO NERI B. VIEIRA</div>
+                                        </div>
+
+                                        <div class="oab-row-split">
+                                            <div>
+                                                <div class="oab-field-lbl">NATURALIDADE</div>
+                                                <div class="oab-field-val" id="prev_naturalidade">NATAL - RN</div>
+                                            </div>
+                                            <div class="oab-col-right">
+                                                <div class="oab-field-lbl">DATA DE NASCIMENTO</div>
+                                                <div class="oab-field-val" id="prev_nasc">14/10/1990</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="oab-row-split">
+                                            <div>
+                                                <div class="oab-field-lbl">RG</div>
+                                                <div class="oab-field-val" id="prev_rg">001823285 - SSP/RN</div>
+                                            </div>
+                                            <div class="oab-col-right">
+                                                <div class="oab-field-lbl">CPF</div>
+                                                <div class="oab-field-val" id="prev_cpf">075.838.014-35</div>
+                                            </div>
+                                        </div>
+
+                                        <div style="display:flex; justify-content:flex-end;">
+                                            <div class="oab-col-right">
+                                                <div class="oab-field-lbl">EXPEDIDO EM</div>
+                                                <div class="oab-field-val" id="prev_expedido">14/12/2020</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="oab-front-footer">
+                                        <svg class="oab-caarn-badge" viewBox="0 0 64 64" fill="none">
+                                            <polygon points="32,4 60,32 32,60 4,32" fill="#2e8b57" stroke="#1b5e3a" stroke-width="2"/>
+                                            <path d="M18 32 C24 20, 40 20, 48 26 C38 28, 28 36, 22 46 Z" fill="#a7f3d0" opacity="0.85"/>
+                                            <path d="M14 26 L46 42" stroke="#ecfdf5" stroke-width="2.5" stroke-linecap="round"/>
+                                        </svg>
+
+                                        <div class="oab-pres-sig-block">
+                                            <img id="prev_sig_pres" src="assets/cin_papel_sig_exp.png" alt="Assinatura Presidente" class="oab-pres-sig-img">
+                                            <div class="oab-pres-name" id="prev_presidente">ALDO DE MEDEIROS LIMA FILHO</div>
+                                            <div class="oab-pres-role">PRESIDENTE</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. VERSO OAB -->
+                        <div>
+                            <div class="sheet-label">2. Verso — Fé Pública, Foto, Chip &amp; Assinatura do Portador</div>
+                            <div class="oab-card" id="oabVerso">
+                                <div class="oab-guilloche-bg"></div>
+                                <div class="oab-verso-left-strip"></div>
+                                <div class="oab-preview-wm" id="wmVerso">PRÉVIA • MG EDITÁVEIS</div>
+
+                                <!-- Faixa vertical lateral esquerda -->
+                                <div class="oab-uso-obrigatorio-box">
+                                    <div class="oab-uso-text">
+                                        USO OBRIGATÓRIO<br>
+                                        IDENTIDADE CIVIL PARA TODOS OS FINS LEGAIS
+                                        <small>(Art. 13 da Lei nº 8.906/94)</small>
+                                    </div>
+                                </div>
+
+                                <!-- Banner vermelho + nº controle -->
+                                <div class="oab-verso-top-row">
+                                    <div class="oab-fe-publica-banner">TEM FÉ PÚBLICA EM TODO O TERRITÓRIO NACIONAL</div>
+                                    <div class="oab-verso-num-box" id="prev_controle">12806775</div>
+                                </div>
+
+                                <!-- Foto 3x4 -->
+                                <div class="oab-verso-photo-box">
+                                    <img id="prev_photo34" src="assets/foto_alyson.png" alt="Foto 3x4">
+                                </div>
+
+                                <!-- Marca d'água Themis / Justiça -->
+                                <svg class="oab-verso-themis-wm" viewBox="0 0 180 300" fill="none">
+                                    <path d="M90 25 C106 25 116 38 112 56 C108 72 118 96 122 128 C126 164 114 210 132 252 L60 252 C70 212 68 170 66 132 C64 96 74 72 72 54 C70 36 78 25 90 25 Z" fill="#b91c2c"/>
+                                    <path d="M52 108 L138 92" stroke="#b91c2c" stroke-width="5" stroke-linecap="round"/>
+                                </svg>
+
+                                <!-- Selos OAB + Chip Dourado -->
+                                <div class="oab-verso-holo-col">
+                                    <div style="font-size:28px; font-weight:900; letter-spacing:1px; color:rgba(218,165,32,0.28); line-height:1;">OAB</div>
+                                    <div style="font-size:28px; font-weight:900; letter-spacing:1px; color:rgba(218,165,32,0.28); line-height:1;">OAB</div>
+
+                                    <!-- Logo OAB Colorido -->
+                                    <div style="display:flex; align-items:center; gap:3px; margin:2px 0;">
+                                        <span style="display:inline-block; width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #60a5fa, #1d4ed8 70%); border:1px solid #1e40af;"></span>
+                                        <span style="display:inline-block; width:0; height:0; border-left:16px solid transparent; border-right:16px solid transparent; border-bottom:32px solid #dc2626;"></span>
+                                        <span style="display:inline-block; width:26px; height:32px; background:#dc2626; border-radius:3px 14px 14px 3px;"></span>
+                                    </div>
+
+                                    <!-- Chip EMV Dourado -->
+                                    <svg width="112" height="88" viewBox="0 0 112 88" fill="none">
+                                        <defs>
+                                            <linearGradient id="chipGold" x1="0" y1="0" x2="1" y2="1">
+                                                <stop offset="0%" stop-color="#f7e3a1"/>
+                                                <stop offset="45%" stop-color="#d4af37"/>
+                                                <stop offset="100%" stop-color="#a67c00"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <rect x="2" y="2" width="108" height="84" rx="14" fill="url(#chipGold)" stroke="#8c6d1f" stroke-width="1.5"/>
+                                        <line x1="38" y1="2" x2="38" y2="86" stroke="#8c6d1f" stroke-width="1.3"/>
+                                        <line x1="74" y1="2" x2="74" y2="86" stroke="#8c6d1f" stroke-width="1.3"/>
+                                        <line x1="2" y1="30" x2="38" y2="30" stroke="#8c6d1f" stroke-width="1.3"/>
+                                        <line x1="2" y1="58" x2="38" y2="58" stroke="#8c6d1f" stroke-width="1.3"/>
+                                        <line x1="74" y1="30" x2="110" y2="30" stroke="#8c6d1f" stroke-width="1.3"/>
+                                        <line x1="74" y1="58" x2="110" y2="58" stroke="#8c6d1f" stroke-width="1.3"/>
+                                        <rect x="38" y="22" width="36" height="44" rx="8" fill="none" stroke="#8c6d1f" stroke-width="1.3"/>
+                                    </svg>
+                                </div>
+
+                                <!-- Área de Assinatura do Portador -->
+                                <div class="oab-verso-sig-area">
+                                    <div class="oab-sig-top-lbl">ASSINATURA DO PORTADOR</div>
+                                    <div class="oab-sig-boxes-row">
+                                        <div class="oab-sig-white-box">
+                                            <img id="prev_sig_portador" src="assets/cin_papel_sig_titular.png" alt="Assinatura Portador">
+                                        </div>
+                                        <div class="oab-verso-empty-rect"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const OAB_DEFAULTS = {
+            inp_seccional: 'CONSELHO SECCIONAL DO RIO GRANDE DO NORTE',
+            inp_tipo: 'IDENTIDADE DE ADVOGADO',
+            inp_inscricao: '14465',
+            inp_nome: 'LUCAS BEZERRA VIEIRA',
+            inp_pai: 'RAYMUNDO HERALD SANTOS VIEIRA',
+            inp_mae: 'MARIA DA CONCEIÇÃO NERI B. VIEIRA',
+            inp_naturalidade: 'NATAL - RN',
+            inp_nasc: '14/10/1990',
+            inp_rg: '001823285 - SSP/RN',
+            inp_cpf: '075.838.014-35',
+            inp_expedido: '14/12/2020',
+            inp_controle: '12806775',
+            inp_presidente: 'ALDO DE MEDEIROS LIMA FILHO'
+        };
+
+        let currentZoom = 1.0;
+
+        function syncOabFields() {
+            const gv = id => (document.getElementById(id)?.value || '').trim();
+            const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+            set('prev_seccional', gv('inp_seccional').toUpperCase());
+            set('prev_tipo', gv('inp_tipo').toUpperCase());
+            set('prev_inscricao', gv('inp_inscricao'));
+            set('prev_nome', gv('inp_nome').toUpperCase());
+
+            const pai = gv('inp_pai').toUpperCase();
+            const mae = gv('inp_mae').toUpperCase();
+            const filEl = document.getElementById('prev_filiacao');
+            if (filEl) {
+                filEl.innerHTML = [pai, mae].filter(Boolean).map(s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('<br>');
+            }
+
+            set('prev_naturalidade', gv('inp_naturalidade').toUpperCase());
+            set('prev_nasc', gv('inp_nasc'));
+            set('prev_rg', gv('inp_rg').toUpperCase());
+            set('prev_cpf', gv('inp_cpf'));
+            set('prev_expedido', gv('inp_expedido'));
+            set('prev_controle', gv('inp_controle'));
+            set('prev_presidente', gv('inp_presidente').toUpperCase());
+        }
+
+        function handleOabMedia(ev, kind) {
+            const file = ev.target && ev.target.files && ev.target.files[0];
+            if (!file) return;
+            const fr = new FileReader();
+            fr.onload = e => {
+                const raw = e.target.result;
+                if (kind === 'photo') {
+                    const applyP = src => {
+                        document.getElementById('thumbPhoto').src = src;
+                        document.getElementById('prev_photo34').src = src;
+                    };
+                    applyP(raw);
+                    if (window.MGFoto3x4 && typeof window.MGFoto3x4.processPhoto === 'function') {
+                        window.MGFoto3x4.processPhoto(raw, applyP);
+                    }
+                } else if (kind === 'sig_port') {
+                    const applySp = src => {
+                        document.getElementById('thumbSigPort').src = src;
+                        document.getElementById('prev_sig_portador').src = src;
+                    };
+                    applySp(raw);
+                    if (window.MGFoto3x4 && typeof window.MGFoto3x4.processSignature === 'function') {
+                        window.MGFoto3x4.processSignature(raw, applySp);
+                    }
+                } else if (kind === 'sig_pres') {
+                    const applySe = src => {
+                        document.getElementById('thumbSigPres').src = src;
+                        document.getElementById('prev_sig_pres').src = src;
+                    };
+                    applySe(raw);
+                    if (window.MGFoto3x4 && typeof window.MGFoto3x4.processSignature === 'function') {
+                        window.MGFoto3x4.processSignature(raw, applySe);
+                    }
+                }
+            };
+            fr.readAsDataURL(file);
+        }
+
+        function resetOabDefaults() {
+            Object.entries(OAB_DEFAULTS).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            });
+            document.getElementById('thumbPhoto').src = 'assets/foto_alyson.png';
+            document.getElementById('prev_photo34').src = 'assets/foto_alyson.png';
+            document.getElementById('thumbSigPort').src = 'assets/cin_papel_sig_titular.png';
+            document.getElementById('prev_sig_portador').src = 'assets/cin_papel_sig_titular.png';
+            document.getElementById('thumbSigPres').src = 'assets/cin_papel_sig_exp.png';
+            document.getElementById('prev_sig_pres').src = 'assets/cin_papel_sig_exp.png';
+            syncOabFields();
+        }
+
+        function applyZoom() {
+            const w = document.getElementById('zoomWrapper');
+            const lbl = document.getElementById('zoomValText');
+            if (w) {
+                w.style.transform = `scale(${currentZoom})`;
+                w.style.height = `${Math.round(1180 * currentZoom)}px`;
+            }
+            if (lbl) lbl.textContent = `${Math.round(currentZoom * 100)}%`;
+        }
+        function adjustZoom(d) {
+            currentZoom = Math.min(1.25, Math.max(0.35, Number((currentZoom + d).toFixed(2))));
+            applyZoom();
+        }
+        function fitZoom() {
+            const c = document.getElementById('canvasContainer');
+            if (!c) return;
+            const avail = Math.max(320, c.clientWidth - 36);
+            currentZoom = Math.min(1.0, Math.max(0.35, Number((avail / 880).toFixed(2))));
+            applyZoom();
+        }
+
+        function refreshUserSaldoUI() {
+            try {
+                const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+                const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function')
+                    ? window.MGSaldo.get()
+                    : (parseFloat(u.saldo) || 0);
+                const el = document.getElementById('userHeaderSaldo');
+                if (el) el.textContent = `Saldo R$ ${saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            } catch (e) {}
+        }
+
+        async function exportOabPdf() {
+            const btn = document.getElementById('btnEmitirOab');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>⏳ Gerando Carteira OAB PDF...</span>';
+            }
+            try {
+                const renderCard = async (elId, wmId) => {
+                    const src = document.getElementById(elId);
+                    const clone = src.cloneNode(true);
+                    const wm = clone.querySelector('#' + wmId);
+                    if (wm) wm.remove();
+
+                    const host = document.createElement('div');
+                    host.style.cssText = 'position:fixed; left:-99999px; top:0; width:860px; height:542px; background:#ffffff; z-index:-99999;';
+                    host.appendChild(clone);
+                    document.body.appendChild(host);
+                    await new Promise(r => setTimeout(r, 150));
+                    const cvs = await html2canvas(clone, { scale: 3, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', width: 860, height: 542, windowWidth: 860, windowHeight: 542, logging: false });
+                    host.remove();
+                    return cvs;
+                };
+
+                const c1 = await renderCard('oabFrente', 'wmFrente');
+                const c2 = await renderCard('oabVerso', 'wmVerso');
+
+                const JsPDF = window.jspdf ? window.jspdf.jsPDF : window.jsPDF;
+                if (!JsPDF) throw new Error('jsPDF não carregado.');
+
+                const pdf = new JsPDF({ orientation: 'landscape', unit: 'px', format: [860, 542], hotfixes: ['px_scaling'] });
+                pdf.addImage(c1.toDataURL('image/png'), 'PNG', 0, 0, 860, 542, undefined, 'FAST');
+                pdf.addPage([860, 542], 'landscape');
+                pdf.addImage(c2.toDataURL('image/png'), 'PNG', 0, 0, 860, 542, undefined, 'FAST');
+
+                const nomeSlug = (document.getElementById('inp_nome')?.value || 'ADVOGADO').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+                pdf.save(`CARTEIRA_OAB_${nomeSlug}.pdf`);
+            } catch (err) {
+                alert('Erro ao gerar PDF: ' + (err && err.message ? err.message : err));
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fitZoom();
+            Object.keys(OAB_DEFAULTS).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', syncOabFields);
+            });
+            syncOabFields();
+            refreshUserSaldoUI();
+            window.addEventListener('resize', fitZoom);
+            window.addEventListener('mg_saldo_updated', refreshUserSaldoUI);
+        });
+    </script>
+</body>
+</html>
