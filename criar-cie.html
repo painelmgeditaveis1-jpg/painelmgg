@@ -285,335 +285,68 @@
             transition: transform 0.15s ease;
         }
 
-        /* ─── FOLHA A4 OFICIAL CIE (794 x 1123) ─── */
+        /* ─── FOLHA A4 OFICIAL CIE (794 x 1123) — posições idênticas ao modelo ─── */
         .cie-a4-page {
             width: 794px;
             height: 1123px;
             background: #ffffff;
-            color: #111827;
-            font-family: 'Inter', Arial, Helvetica, sans-serif;
+            color: #111111;
+            font-family: Arial, Helvetica, sans-serif;
             position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 46px 48px 34px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
             overflow: hidden;
         }
+        .cie-a4-page .p { position: absolute; }
+        .cie-a4-page img { display: block; }
 
-        /* MARCA D'ÁGUA DE PRÉVIA (REMOVIDA APÓS PAGAMENTO/EXPORTAÇÃO) */
         .cie-watermark-overlay {
-            position: absolute;
-            inset: 0;
-            z-index: 50;
-            pointer-events: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-around;
-            overflow: hidden;
+            position: absolute; inset: 0; z-index: 50; pointer-events: none;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-around; overflow: hidden;
         }
         .cie-watermark-overlay.hidden { display: none !important; }
         .wm-line {
-            font-size: 32px;
-            font-weight: 900;
-            color: rgba(220, 38, 38, 0.16);
-            letter-spacing: 5px;
-            transform: rotate(-28deg);
-            white-space: nowrap;
-            user-select: none;
-            text-transform: uppercase;
+            font-size: 32px; font-weight: 900; color: rgba(220, 38, 38, 0.16); letter-spacing: 5px;
+            transform: rotate(-28deg); white-space: nowrap; user-select: none; text-transform: uppercase;
         }
 
-        /* CARTÃO CIE PRINCIPAL */
         .cie-card {
-            width: 542px;
-            background: #e3e8fc;
-            position: relative;
-            padding: 26px 28px 22px;
-            overflow: hidden;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+            position: absolute; left: 126px; top: 65px; width: 542px; height: 680px;
+            background: #e0e6fe; overflow: hidden;
         }
+        .cie-arcs { position: absolute; left: 0; top: 0; width: 542px; height: 340px; }
 
-        /* Ondas decorativas magenta (esquerda) e azul royal (direita) */
-        .cie-arc-magenta {
-            position: absolute;
-            left: -42px;
-            top: 152px;
-            width: 245px;
-            height: 245px;
-            border-radius: 50%;
-            border: 42px solid transparent;
-            background: linear-gradient(155deg, #c02684 0%, #7e22ce 100%) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none;
-            z-index: 1;
-        }
-        .cie-arc-blue {
-            position: absolute;
-            right: -60px;
-            top: 235px;
-            width: 470px;
-            height: 220px;
-            border-radius: 50%;
-            border: 26px solid transparent;
-            background: linear-gradient(90deg, #3b4fd4 0%, #2b3eb8 100%) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            transform: rotate(-18deg);
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        .cie-card-inner { position: relative; z-index: 5; }
-
-        /* Cabeçalho do Cartão */
-        .cie-card-header {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            margin-bottom: 18px;
-        }
-        .cie-brand-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .cie-logo-text-stack {
-            font-size: 11px;
-            font-weight: 700;
-            color: #2f557f;
-            line-height: 1.15;
-        }
-        .ues-badge {
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #2dd4bf, #0891b2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: inset 0 0 0 2px #ffffff, 0 2px 6px rgba(8, 145, 178, 0.25);
-            position: relative;
-            flex-shrink: 0;
-        }
-        .ues-badge::after {
-            content: '';
-            position: absolute;
-            inset: 5px;
-            border-radius: 50%;
-            border: 1.5px solid rgba(255, 255, 255, 0.85);
-            pointer-events: none;
-        }
-        .ues-badge-txt {
-            color: #ffffff;
-            font-size: 20px;
-            font-weight: 900;
-            font-style: italic;
-            letter-spacing: -0.5px;
-            transform: rotate(-6deg);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-
-        .cie-student-name {
-            font-size: 16px;
-            font-weight: 800;
-            color: #111827;
-            text-transform: uppercase;
-            letter-spacing: 0.1px;
-            margin-bottom: 12px;
-        }
-
-        /* Corpo principal: Foto + Dados + Coluna Branca QR */
-        .cie-main-grid {
-            display: grid;
-            grid-template-columns: 132px 1fr 116px;
-            gap: 16px;
-            align-items: start;
-        }
-        .cie-photo-box {
-            width: 132px;
-            height: 168px;
-            background: #ffffff;
-            padding: 2px;
-            overflow: hidden;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-        }
-        .cie-photo-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        .cie-info-col {
-            padding-top: 2px;
-            font-size: 11.5px;
-            color: #111827;
-            line-height: 1.45;
-        }
-        .cie-info-row {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 2px;
-        }
-        .cie-info-lbl { font-weight: 700; min-width: 68px; }
-        .cie-info-val { font-weight: 500; }
-        .cie-course-block {
-            margin-top: 22px;
-        }
-        .cie-nivel { font-weight: 700; font-size: 12.5px; color: #111827; }
-        .cie-curso { font-weight: 700; font-size: 12.5px; color: #111827; margin-top: 1px; }
-        .cie-inst { font-weight: 500; font-size: 11.5px; color: #1f2937; margin-top: 8px; text-transform: uppercase; }
-
-        /* Caixa Branca do QR + Código + Ano */
-        .cie-qr-panel {
-            background: #ffffff;
-            padding: 10px 8px 14px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            min-height: 248px;
-        }
-        .cie-qr-box {
-            width: 90px;
-            height: 90px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 10px;
-        }
-        .cie-qr-box canvas, .cie-qr-box img {
-            width: 90px !important;
-            height: 90px !important;
-        }
-        .cie-cod-lbl { font-size: 10px; color: #374151; font-weight: 500; }
-        .cie-cod-val { font-size: 11.5px; font-weight: 800; color: #111827; margin-top: 2px; letter-spacing: 0.3px; }
-        .cie-year-big {
-            margin-top: 26px;
-            font-size: 32px;
-            font-weight: 900;
-            color: #2563eb;
-            letter-spacing: -2.5px;
-            line-height: 1;
-        }
-
-        /* Microtexto vertical na borda esquerda */
         .cie-vertical-micro {
-            position: absolute;
-            left: 16px;
-            bottom: 30px;
-            transform: rotate(-90deg);
-            transform-origin: left bottom;
-            font-size: 5.5px;
-            color: #4f67b0;
-            white-space: nowrap;
-            letter-spacing: 0.2px;
-            pointer-events: none;
+            position: absolute; left: 5px; top: 567px; width: 230px; height: 7px; line-height: 7px;
+            transform: rotate(-90deg); transform-origin: 0 0;
+            font-size: 4.6px; color: #5f7ccf; white-space: nowrap; overflow: hidden;
         }
 
-        /* Centro: UES + Atendimento + App */
-        .cie-center-badge-wrap {
-            display: flex;
-            justify-content: center;
-            margin-top: 6px;
-            margin-bottom: 14px;
-        }
-        .cie-service-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            font-size: 13px;
-            color: #111827;
-            margin-bottom: 8px;
-        }
-        .cie-service-row strong { font-weight: 800; }
-        .cie-app-cta {
-            text-align: center;
-            font-size: 12.5px;
-            font-weight: 800;
-            color: #111827;
-            line-height: 1.35;
-            margin-bottom: 14px;
-        }
+        .cie-name { left: 46px; top: 112px; line-height: 20px; font-size: 14.7px; font-weight: 700; color: #111; white-space: nowrap; text-transform: uppercase; }
+        .cie-photo { left: 44px; top: 159px; width: 134px; height: 178px; background: #ffffff; overflow: hidden; }
+        .cie-photo img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* Validade garantida por lei + Selos */
-        .cie-legal-title {
-            text-align: center;
-            font-size: 16px;
-            font-weight: 600;
-            color: #111827;
-            letter-spacing: 0.3px;
-            margin-bottom: 10px;
-        }
-        .cie-seals-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 28px;
-            margin-bottom: 12px;
-        }
-        .cie-legal-bottom {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 18px;
-            padding: 0 10px;
-        }
-        .cie-year-badge-small {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            line-height: 1;
-        }
-        .cie-year-small-num {
-            font-size: 27px;
-            font-weight: 900;
-            color: #1d4ed8;
-            letter-spacing: -2px;
-        }
-        .cie-legal-text {
-            font-size: 10px;
-            font-weight: 600;
-            color: #111827;
-            line-height: 1.4;
-        }
+        .cie-row { line-height: 20px; white-space: nowrap; color: #111; }
+        .cie-row b { font-weight: 700; font-size: 14.5px; }
+        .cie-row span { font-size: 12.1px; margin-left: 8px; }
 
-        /* Texto abaixo do cartão na folha A4 */
-        .cie-a4-meta {
-            margin-top: 26px;
-            text-align: center;
-            font-size: 10px;
-            color: #374151;
-            line-height: 2.2;
-            max-width: 660px;
-            word-break: break-word;
-        }
-        .cie-a4-footer {
-            margin-top: auto;
-            width: 100%;
-            border-top: 1px solid #d1d5db;
-            padding-top: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 34px;
-        }
-        .cie-a4-footer-txt {
-            font-size: 10.5px;
-            color: #374151;
-            line-height: 1.5;
-            max-width: 440px;
-            text-align: right;
-        }
-        .cie-a4-footer-txt a {
-            color: #2563eb;
-            text-decoration: underline;
-        }
+        .cie-panel { left: 401px; top: 101px; width: 107px; height: 238px; background: #ffffff; }
+        .cie-panel .qr { position: absolute; left: 17px; top: 14px; width: 82px; height: 82px; }
+        .cie-panel .qr canvas, .cie-panel .qr img { width: 82px !important; height: 82px !important; display: block; }
+        .cie-panel .cod-l { position: absolute; left: 0; right: 0; top: 100px; text-align: center; font-size: 10.9px; line-height: 16px; color: #222; }
+        .cie-panel .cod-v { position: absolute; left: 0; right: 0; top: 115px; text-align: center; font-size: 10.6px; line-height: 16px; font-weight: 700; color: #111; }
+        .cie-panel .yr { position: absolute; left: 14px; top: 171px; width: 80px; }
+
+        .cie-svc { left: 53px; top: 447px; display: flex; align-items: center; gap: 7px; line-height: 22px; color: #1a1a1a; white-space: nowrap; }
+        .cie-svc .t { font-size: 15.5px; }
+        .cie-svc .n { font-size: 15.4px; font-weight: 700; }
+        .cie-cta { left: 0; top: 474px; width: 525px; text-align: center; font-size: 14.4px; font-weight: 700; line-height: 16.4px; color: #1a1a1a; }
+        .cie-valid { left: 127px; top: 520px; width: 298px; text-align: center; font-size: 19.2px; font-weight: 700; line-height: 20px; color: #111; white-space: nowrap; }
+        .cie-legal { left: 127px; top: 624px; font-size: 10.9px; font-weight: 700; line-height: 16.6px; color: #111; white-space: nowrap; }
+
+        .cie-meta { left: 0; width: 794px; text-align: center; font-size: 9.4px; line-height: 16px; color: #111; }
+        .cie-foot-line { left: 62px; top: 1003px; width: 667px; height: 1px; background: #d9dce1; }
+        .cie-foot-txt { right: 86px; top: 1032px; white-space: nowrap; text-align: right; font-size: 12.4px; line-height: 19px; color: #4b5563; }
+        .cie-foot-txt b { color: #1b6fa8; font-weight: 700; }
 
         .toast-msg {
             position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -719,13 +452,15 @@
                             <button type="button" class="btn-mini" onclick="genRandomCieCode()">Gerar</button>
                         </div>
                     </div>
-                    <div class="field-group">
-                        <label>Ano Letivo</label>
-                        <input type="text" id="inp_ano" value="2026" maxlength="4" oninput="syncCieFields()">
-                    </div>
-                    <div class="field-group">
-                        <label>Entidade (Sigla)</label>
-                        <input type="text" id="inp_entidade" value="UES" maxlength="6" oninput="syncCieFields()">
+                    <div class="field-group field-full">
+                        <label>Selo da Entidade (troca o logo UES)</label>
+                        <div class="input-inline-btn">
+                            <label class="btn-mini" style="display:flex; align-items:center; cursor:pointer; flex:1; justify-content:center; height:36px;">
+                                🏷️ Enviar logo da entidade
+                                <input type="file" accept="image/*" style="display:none;" onchange="handleCieSeal(event)">
+                            </label>
+                            <button type="button" class="btn-mini" onclick="resetCieSeal()">Padrão UES</button>
+                        </div>
                     </div>
                     <div class="field-group">
                         <label>Atendimento (WhatsApp)</label>
@@ -764,7 +499,6 @@
             <div class="sheet-viewport">
                 <div class="sheet-scaler" id="sheetScaler">
                     <div class="cie-a4-page" id="cieCaptureSheet">
-                        <!-- Marca d'água -->
                         <div class="cie-watermark-overlay" id="cieWatermark">
                             <div class="wm-line">PRÉVIA • PAGAMENTO PENDENTE • PRÉVIA</div>
                             <div class="wm-line">DOCUMENTO NÃO LIBERADO • MG EDITÁVEIS</div>
@@ -773,170 +507,70 @@
                             <div class="wm-line">PRÉVIA • PAGAMENTO PENDENTE • PRÉVIA</div>
                         </div>
 
-                        <!-- Cartão CIE -->
                         <div class="cie-card">
-                            <div class="cie-arc-magenta"></div>
-                            <div class="cie-arc-blue"></div>
-                            <div class="cie-vertical-micro" id="doc_micro">
-                                Carteira de identificação estudantil - documento 2026 &nbsp;•&nbsp; Carteira de Identificação Estudantil - Estudante &nbsp;•&nbsp; Documento 2026
+                            <svg class="cie-arcs" viewBox="0 0 542 340" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="gMag" x1="0" y1="0" x2="1" y2="0.35">
+                                        <stop offset="0" stop-color="#c4278c"/>
+                                        <stop offset="0.55" stop-color="#9a2fb0"/>
+                                        <stop offset="1" stop-color="#6c34cc"/>
+                                    </linearGradient>
+                                    <linearGradient id="gBlue" x1="0" y1="1" x2="1" y2="0">
+                                        <stop offset="0" stop-color="#5a5fe6"/>
+                                        <stop offset="1" stop-color="#2f48cf"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M0,339 L0,242 C40,222 90,212 130,216 C190,222 233,285 233,339 Z" fill="url(#gMag)"/>
+                                <path d="M280,339 C335,296 435,244 542,246 L542,282 C455,276 380,300 335,339 Z" fill="url(#gBlue)"/>
+                            </svg>
+
+                            <div class="cie-vertical-micro" id="doc_micro">Carteira de identificação estudantil - documento 2026 • Carteira de identificação estudantil - documento 2026 • Carteira de identificação estudantil documento 2026</div>
+
+                            <img class="p" src="assets/cie/cie-logo.png" alt="CIE" style="left:32px; top:28px; width:163px;">
+                            <img class="p" id="doc_ues_top" src="assets/cie/ues-top.png" alt="UES" style="left:419px; top:16px; width:70px; height:69px; object-fit:contain;">
+
+                            <div class="p cie-name" id="doc_nome">EDUARDO AUGUSTO TOLEDO FONSECA</div>
+
+                            <div class="p cie-photo"><img id="doc_foto" alt="Foto 3x4" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='134' height='178'%3E%3Crect width='100%25' height='100%25' fill='%23ffffff'/%3E%3Ccircle cx='67' cy='68' r='30' fill='%23cbd5e1'/%3E%3Cpath d='M12 178c4-44 28-62 55-62s51 18 55 62z' fill='%23cbd5e1'/%3E%3C/svg%3E"></div>
+
+                            <div class="p cie-row" style="left:197px; top:153px;"><b>CPF/CIN:</b><span id="doc_cpf">701.376.826-03</span></div>
+                            <div class="p cie-row" style="left:197px; top:174px;"><b>Data nasc.:</b><span id="doc_nasc" style="margin-left:9px;">26/08/1999</span></div>
+                            <div class="p cie-row" style="left:198px; top:208px;"><b id="doc_nivel" style="font-size:13.8px;">Graduação</b></div>
+                            <div class="p cie-row" style="left:200px; top:228px;"><b id="doc_curso" style="font-size:13.2px;">Administração</b></div>
+                            <div class="p cie-row" style="left:198px; top:253px;"><span id="doc_inst" style="margin-left:0; text-transform:uppercase;">UNIP</span></div>
+
+                            <div class="p cie-panel">
+                                <div class="qr" id="cieQrBox"></div>
+                                <div class="cod-l">Cód. uso/CIE</div>
+                                <div class="cod-v" id="doc_cod">9563G903</div>
+                                <img class="yr" src="assets/cie/year-big.png" alt="2026">
                             </div>
 
-                            <div class="cie-card-inner">
-                                <!-- Topo: Logo CIE + UES -->
-                                <div class="cie-card-header">
-                                    <div class="cie-brand-left">
-                                        <!-- Logo CIE estilizado -->
-                                        <svg width="78" height="36" viewBox="0 0 110 48" fill="none">
-                                            <defs>
-                                                <linearGradient id="cieGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                                    <stop offset="0%" stop-color="#2dd4bf"/>
-                                                    <stop offset="55%" stop-color="#0d9488"/>
-                                                    <stop offset="100%" stop-color="#1e40af"/>
-                                                </linearGradient>
-                                            </defs>
-                                            <path d="M26 12C17 12 10 18.5 10 27C10 35.5 17 42 26 42C31.5 42 36.2 39.4 39 35.2L32.8 30.8C31.2 33 28.8 34.4 26 34.4C21.6 34.4 18.2 31.2 18.2 27C18.2 22.8 21.6 19.6 26 19.6C28.8 19.6 31.2 21 32.8 23.2L39 18.8C36.2 14.6 31.5 12 26 12Z" fill="url(#cieGrad)"/>
-                                            <rect x="44" y="13" width="8.5" height="28" rx="4.2" fill="url(#cieGrad)"/>
-                                            <circle cx="48.2" cy="6.5" r="4.5" fill="#14b8a6"/>
-                                            <path d="M75 12C65.5 12 58.5 18.5 58.5 27C58.5 35.5 65.5 42 75.5 42C82.5 42 87.8 39 91 34.2L84.8 30.2C82.8 32.8 79.8 34.6 75.8 34.6C71.2 34.6 67.8 32.2 66.8 29.2H92C92.3 28.3 92.4 27.4 92.4 26.5C92.4 18.2 85.2 12 75 12ZM66.8 23.5C67.9 20.5 71 18.6 75 18.6C79 18.6 82 20.5 83.2 23.5H66.8Z" fill="url(#cieGrad)"/>
-                                        </svg>
-                                        <div class="cie-logo-text-stack">
-                                            Carteira de<br>Identificação<br>Estudantil
-                                        </div>
-                                    </div>
+                            <img class="p" id="doc_ues_mid" src="assets/cie/ues-mid.png" alt="UES" style="left:232px; top:363px; width:75px; height:73px; object-fit:contain;">
 
-                                    <div class="ues-badge">
-                                        <span class="ues-badge-txt" id="doc_entidade_top">UES</span>
-                                    </div>
-                                </div>
-
-                                <!-- Nome -->
-                                <div class="cie-student-name" id="doc_nome">EDUARDO AUGUSTO TOLEDO FONSECA</div>
-
-                                <!-- Grid Principal -->
-                                <div class="cie-main-grid">
-                                    <div class="cie-photo-box">
-                                        <img id="doc_foto" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='132' height='168'><rect width='100%25' height='100%25' fill='%23cbd5e1'/><circle cx='66' cy='58' r='26' fill='%2394a3b8'/><path d='M22 152c6-30 26-44 44-44s38 14 44 44' fill='%2394a3b8'/></svg>" alt="Foto 3x4">
-                                    </div>
-
-                                    <div class="cie-info-col">
-                                        <div class="cie-info-row">
-                                            <span class="cie-info-lbl">CPF/CIN:</span>
-                                            <span class="cie-info-val" id="doc_cpf">701.376.826-03</span>
-                                        </div>
-                                        <div class="cie-info-row">
-                                            <span class="cie-info-lbl">Data nasc.:</span>
-                                            <span class="cie-info-val" id="doc_nasc">26/08/1999</span>
-                                        </div>
-
-                                        <div class="cie-course-block">
-                                            <div class="cie-nivel" id="doc_nivel">Graduação</div>
-                                            <div class="cie-curso" id="doc_curso">Administração</div>
-                                            <div class="cie-inst" id="doc_inst">UNIP</div>
-                                        </div>
-                                    </div>
-
-                                    <div class="cie-qr-panel">
-                                        <div class="cie-qr-box" id="cieQrBox"></div>
-                                        <div class="cie-cod-lbl">Cód. uso/CIE</div>
-                                        <div class="cie-cod-val" id="doc_cod">9563G903</div>
-                                        <div class="cie-year-big" id="doc_ano_big">2026</div>
-                                    </div>
-                                </div>
-
-                                <!-- Selo central UES -->
-                                <div class="cie-center-badge-wrap">
-                                    <div class="ues-badge">
-                                        <span class="ues-badge-txt" id="doc_entidade_mid">UES</span>
-                                    </div>
-                                </div>
-
-                                <!-- Atendimento + App -->
-                                <div class="cie-service-row">
-                                    <span>Serviço de Atendimento ao Estudante:</span>
-                                    <strong id="doc_tel">(11) 97503-5335</strong>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2">
-                                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-                                    </svg>
-                                </div>
-                                <div class="cie-app-cta">
-                                    Baixe o Aplicativo CIE digital ou CIE carteira de estudante<br>
-                                    na Play ou AppStore para acessar sua carteira digital
-                                </div>
-
-                                <!-- Validade Garantida Por Lei -->
-                                <div class="cie-legal-title">VALIDADE GARANTIDA POR LEI</div>
-
-                                <div class="cie-seals-row">
-                                    <img src="assets/brasao_republica_pb.svg" alt="Brasão" style="width:52px; height:52px; object-fit:contain;">
-
-                                    <!-- ITI Logo -->
-                                    <div style="display:flex; align-items:center; gap:6px; color:#111827;">
-                                        <svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="#111827" stroke-width="1.8">
-                                            <path d="M8 24c0-7.5 5.4-13 12-13s12 5.5 12 13"/>
-                                            <path d="M12 26c0-5 3.6-9 8-9s8 4 8 9"/>
-                                            <path d="M16 28c0-2.8 1.8-5 4-5s4 2.2 4 5"/>
-                                            <path d="M5 20c0-9.5 6.7-17 15-17s15 7.5 15 17"/>
-                                        </svg>
-                                        <div style="line-height:1.05;">
-                                            <div style="font-size:17px; font-weight:900; letter-spacing:0.5px;">ITI</div>
-                                            <div style="font-size:6.5px; font-weight:700;">Instituto Nacional de<br>Tecnologia da Informação</div>
-                                        </div>
-                                    </div>
-
-                                    <!-- ICP Brasil -->
-                                    <div style="display:flex; flex-direction:column; align-items:flex-start; line-height:0.95; color:#111827;">
-                                        <div style="font-size:15px; font-weight:900; letter-spacing:0.3px;">ICP</div>
-                                        <div style="font-size:11px; font-weight:800;">Brasil</div>
-                                        <svg width="42" height="12" viewBox="0 0 60 16" fill="#111827" style="margin-top:2px;">
-                                            <circle cx="9" cy="8" r="6" fill="none" stroke="#111827" stroke-width="3"/>
-                                            <rect x="14" y="6" width="38" height="4" rx="1"/>
-                                            <rect x="38" y="10" width="4" height="5"/>
-                                            <rect x="46" y="10" width="4" height="5"/>
-                                        </svg>
-                                    </div>
-                                </div>
-
-                                <div class="cie-legal-bottom">
-                                    <div class="cie-year-badge-small">
-                                        <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="#1d4ed8" stroke-width="1.6" style="margin-bottom:2px;">
-                                            <circle cx="12" cy="9" r="3"/>
-                                            <path d="M12 1v3M12 14v3M3 9h3M18 9h3M5.5 3.5l2.2 2.2M16.3 12.3l2.2 2.2M18.5 3.5l-2.2 2.2M7.7 12.3l-2.2 2.2"/>
-                                        </svg>
-                                        <span class="cie-year-small-num" id="doc_ano_small">2026</span>
-                                    </div>
-                                    <div class="cie-legal-text">
-                                        Documento padronizado nacionalmente conforme a lei 12.933/2013.<br>
-                                        Válido em todo território nacional até 31 de março do ano seguinte.
-                                    </div>
-                                </div>
+                            <div class="p cie-svc">
+                                <span class="t">Serviço de Atendimento ao Estudante:</span>
+                                <span class="n" id="doc_tel">(11) 97503-5335</span>
+                                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9 9.5c.3 2 2.2 4 4.5 4.8l1.2-1.2-1.6-1-.8.6c-.8-.4-1.5-1.1-1.9-1.9l.6-.8-1-1.6z" fill="#111" stroke="none"/></svg>
                             </div>
+                            <div class="p cie-cta">Baixe o Aplicativo CIE digital ou CIE carteira de estudante<br>na Play ou AppStore para acessar sua carteira digital</div>
+
+                            <div class="p cie-valid">VALIDADE GARANTIDA POR LEI</div>
+                            <img class="p" src="assets/cie/brasao.png" alt="Brasão" style="left:106px; top:541px; width:81px;">
+                            <img class="p" src="assets/cie/iti.png" alt="ITI" style="left:211px; top:541px; width:143px;">
+                            <img class="p" src="assets/cie/icp.png" alt="ICP-Brasil" style="left:392px; top:541px; width:59px;">
+
+                            <img class="p" src="assets/cie/year-small.png" alt="2026" style="left:34px; top:587px; width:69px;">
+                            <div class="p cie-legal">Documento padronizado nacionalmente conforme a lei 12.933/2013.<br>Válido em todo território nacional até 31 de março do ano seguinte.</div>
                         </div>
 
-                        <!-- Metadados abaixo do cartão -->
-                        <div class="cie-a4-meta">
-                            <div>Carteirinha de Identificação Estudantil - <span id="doc_meta_nome">EDUARDO AUGUSTO TOLEDO FONSECA</span></div>
-                            <div>Documento emitido por CIE Digital</div>
-                            <div>Para validar a autenticidade, acesse: <span id="doc_val_url">https://validar-cie.vercel.app/validar-cie.html</span></div>
-                        </div>
+                        <div class="p cie-meta" style="top:766px;">Carteirinha de Identificação Estudantil - <span id="doc_meta_nome">EDUARDO AUGUSTO TOLEDO FONSECA</span></div>
+                        <div class="p cie-meta" style="top:799px;">Documento emitido por CIE Digital</div>
+                        <div class="p cie-meta" style="top:833px; font-size:8.6px;">Para validar a autenticidade, acesse: <span id="doc_val_url">https://validar-cie.vercel.app/validar-cie.html</span></div>
 
-                        <!-- Rodapé oficial ITI -->
-                        <div class="cie-a4-footer">
-                            <div style="display:flex; align-items:center; gap:8px; color:#1e3a8a;">
-                                <svg width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="#1e3a8a" stroke-width="1.8">
-                                    <path d="M8 24c0-7.5 5.4-13 12-13s12 5.5 12 13"/>
-                                    <path d="M12 26c0-5 3.6-9 8-9s8 4 8 9"/>
-                                    <path d="M16 28c0-2.8 1.8-5 4-5s4 2.2 4 5"/>
-                                    <path d="M5 20c0-9.5 6.7-17 15-17s15 7.5 15 17"/>
-                                </svg>
-                                <div style="line-height:1.05; color:#111827;">
-                                    <div style="font-size:21px; font-weight:900;">ITI</div>
-                                    <div style="font-size:7.5px; font-weight:700;">Instituto Nacional de<br>Tecnologia da Informação</div>
-                                </div>
-                            </div>
-                            <div class="cie-a4-footer-txt">
-                                Para validar sua CIE Digital, acesse o site <a href="https://validar.iti.gov.br" target="_blank">https://validar.iti.gov.br</a> , envie o arquivo da carteirinha, aceite os termos de uso e clique em "Validar". O sistema informará se a assinatura digital está aprovada conforme as regras da ICP-Brasil ou do GOV.BR.
-                            </div>
-                        </div>
+                        <div class="p cie-foot-line"></div>
+                        <img class="p" src="assets/cie/footer-iti.png" alt="ITI" style="left:100px; top:1036px; width:153px;">
+                        <div class="p cie-foot-txt">Para validar sua CIE Digital, acesse o site <b>https://validar.iti.gov.br</b> , envie o<br>arquivo da carteirinha, aceite os termos de uso e clique em "Validar". O<br>sistema informará se a assinatura digital está aprovada conforme as regras<br>da ICP-Brasil ou do GOV.BR.</div>
                     </div>
                 </div>
             </div>
@@ -1025,6 +659,24 @@
             reader.readAsDataURL(file);
         }
 
+        const DEFAULT_SEAL_TOP = 'assets/cie/ues-top.png';
+        const DEFAULT_SEAL_MID = 'assets/cie/ues-mid.png';
+        let cieSealData = '';
+        function applyCieSeal(src) {
+            const t = document.getElementById('doc_ues_top');
+            const m = document.getElementById('doc_ues_mid');
+            if (t) t.src = src || DEFAULT_SEAL_TOP;
+            if (m) m.src = src || DEFAULT_SEAL_MID;
+        }
+        function handleCieSeal(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) { cieSealData = e.target.result; applyCieSeal(cieSealData); showToast('✓ Selo da entidade aplicado!'); };
+            reader.readAsDataURL(file);
+        }
+        function resetCieSeal() { cieSealData = ''; applyCieSeal(''); showToast('Selo UES padrão restaurado.'); }
+
         function getCieValidationUrl() {
             const nome = (document.getElementById('inp_nome').value || '').trim().toUpperCase();
             const cpf = (document.getElementById('inp_cpf').value || '').trim();
@@ -1033,8 +685,6 @@
             const curso = (document.getElementById('inp_curso').value || '').trim();
             const inst = (document.getElementById('inp_inst').value || '').trim();
             const cod = (document.getElementById('inp_cod').value || '').trim();
-            const ano = (document.getElementById('inp_ano').value || '2026').trim();
-            const ent = (document.getElementById('inp_entidade').value || 'UES').trim();
 
             const p = new URLSearchParams();
             p.set('id', currentCieId);
@@ -1045,8 +695,6 @@
             p.set('curso', curso);
             p.set('inst', inst);
             p.set('cod', cod);
-            p.set('ano', ano);
-            p.set('ent', ent);
 
             const origin = window.location.origin && window.location.origin.startsWith('http') ? window.location.origin : 'https://mgeditaveis.com.br';
             return `${origin}/validar-cie.html?${p.toString()}`;
@@ -1074,8 +722,6 @@
             const curso = document.getElementById('inp_curso').value || '';
             const inst = (document.getElementById('inp_inst').value || '').toUpperCase();
             const cod = (document.getElementById('inp_cod').value || '').toUpperCase();
-            const ano = document.getElementById('inp_ano').value || '2026';
-            const entidade = (document.getElementById('inp_entidade').value || 'UES').toUpperCase();
             const tel = document.getElementById('inp_tel').value || '';
 
             document.getElementById('doc_nome').textContent = nome;
@@ -1086,13 +732,7 @@
             document.getElementById('doc_curso').textContent = curso;
             document.getElementById('doc_inst').textContent = inst;
             document.getElementById('doc_cod').textContent = cod;
-            document.getElementById('doc_ano_big').textContent = ano;
-            document.getElementById('doc_ano_small').textContent = ano;
-            document.getElementById('doc_entidade_top').textContent = entidade;
-            document.getElementById('doc_entidade_mid').textContent = entidade;
             document.getElementById('doc_tel').textContent = tel;
-            document.getElementById('doc_micro').textContent =
-                `Carteira de identificação estudantil - documento ${ano}  •  Carteira de Identificação Estudantil - Estudante  •  Documento ${ano}`;
 
             const valUrl = getCieValidationUrl();
             document.getElementById('doc_val_url').textContent = valUrl;
@@ -1131,10 +771,9 @@
                 curso: document.getElementById('inp_curso').value,
                 inst: document.getElementById('inp_inst').value,
                 cod: document.getElementById('inp_cod').value,
-                ano: document.getElementById('inp_ano').value,
-                entidade: document.getElementById('inp_entidade').value,
                 tel: document.getElementById('inp_tel').value,
                 foto: cieFotoData,
+                seal: cieSealData,
                 createdAt: new Date().toISOString()
             });
             cieSaveHist(list);
@@ -1173,9 +812,8 @@
             if (item.curso) document.getElementById('inp_curso').value = item.curso;
             if (item.inst) document.getElementById('inp_inst').value = item.inst;
             if (item.cod) document.getElementById('inp_cod').value = item.cod;
-            if (item.ano) document.getElementById('inp_ano').value = item.ano;
-            if (item.entidade) document.getElementById('inp_entidade').value = item.entidade;
             if (item.tel) document.getElementById('inp_tel').value = item.tel;
+            if (item.seal) { cieSealData = item.seal; applyCieSeal(item.seal); }
             if (item.foto) {
                 cieFotoData = item.foto;
                 document.getElementById('doc_foto').src = item.foto;
