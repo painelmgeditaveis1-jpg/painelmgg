@@ -128,13 +128,21 @@
             border-radius: 12px; padding: 18px; display: flex; justify-content: center;
         }
         .zoom-wrapper { transform-origin: top center; transition: transform 0.15s ease; }
-        .oab-stack { width: 681px; display: flex; flex-direction: column; gap: 22px; }
-        .sheet-label { font-size: 11px; font-weight: 800; letter-spacing: 0.9px; color: #94a3b8; text-transform: uppercase; margin-bottom: 8px; }
-
-        /* ═══ CARTEIRA OAB — base fiel 681 px (mesma proporção da referência) ═══ */
-        .oab-card { position: relative; width: 681px; overflow: hidden; background: #fff; font-family: 'Roboto', Arial, sans-serif; user-select: none; }
-        #oabFrente { height: 428px; }
-        #oabVerso  { height: 434px; background: transparent; }
+        .oab-a4-sheet {
+            position: relative;
+            width: 794px;
+            height: 1123px;
+            background: #ffffff;
+            padding: 64px 56.5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 44px;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+        .oab-card { position: relative; width: 681px; height: 428px; overflow: hidden; background: #fff; font-family: 'Roboto', Arial, sans-serif; user-select: none; }
         .oab-base { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; z-index: 1; }
         .f { position: absolute; z-index: 5; white-space: nowrap; color: #0d0d0d; font-weight: 500; text-transform: uppercase; line-height: 1; }
         .f-c { transform: translate(-50%, -50%); }
@@ -292,51 +300,45 @@
 
             <div class="canvas-viewport" id="canvasContainer">
                 <div class="zoom-wrapper" id="zoomWrapper">
-                    <div class="oab-stack">
+                    <div class="oab-a4-sheet" id="oabA4Sheet">
 
                         <!-- FRENTE -->
-                        <div>
-                            <div class="sheet-label">1. Frente — Identidade de Advogado (OAB)</div>
-                            <div class="oab-card" id="oabFrente">
-                                <img class="oab-base" src="assets/oab_frente_clean.png" alt="">
+                        <div class="oab-card" id="oabFrente">
+                            <img class="oab-base" src="assets/oab_frente_clean.png" alt="">
 
-                                <div class="f f-c f-sec" id="prev_seccional" style="left:379px; top:54px; font-weight:500;">CONSELHO SECCIONAL DO RIO GRANDE DO NORTE</div>
-                                <div class="f f-c f-sec" id="prev_tipo" style="left:379px; top:68px; font-weight:500;">IDENTIDADE DE ADVOGADO</div>
+                            <div class="f f-c f-sec" id="prev_seccional" style="left:379px; top:54px; font-weight:500;">CONSELHO SECCIONAL DO RIO GRANDE DO NORTE</div>
+                            <div class="f f-c f-sec" id="prev_tipo" style="left:379px; top:68px; font-weight:500;">IDENTIDADE DE ADVOGADO</div>
 
-                                <div class="f f-l f-val" id="prev_nome" style="left:132px; top:103px;">LUCAS BEZERRA VIEIRA</div>
-                                <div class="f f-val" id="prev_filiacao" style="left:132px; top:134px; line-height:20px;">RAYMUNDO HERALD SANTOS VIEIRA<br>MARIA DA CONCEIÇÃO NERI B. VIEIRA</div>
+                            <div class="f f-l f-val" id="prev_nome" style="left:132px; top:103px;">LUCAS BEZERRA VIEIRA</div>
+                            <div class="f f-val" id="prev_filiacao" style="left:132px; top:134px; line-height:20px;">RAYMUNDO HERALD SANTOS VIEIRA<br>MARIA DA CONCEIÇÃO NERI B. VIEIRA</div>
 
-                                <div class="f f-l f-val" id="prev_naturalidade" style="left:132px; top:223px;">NATAL - RN</div>
-                                <div class="f f-r f-val" id="prev_nasc" style="right:56px; top:223px;">14/10/1990</div>
+                            <div class="f f-l f-val" id="prev_naturalidade" style="left:132px; top:223px;">NATAL - RN</div>
+                            <div class="f f-r f-val" id="prev_nasc" style="right:56px; top:223px;">14/10/1990</div>
 
-                                <div class="f f-l f-val" id="prev_rg" style="left:132px; top:261px;">001823285 - SSP/RN</div>
-                                <div class="f f-r f-val" id="prev_cpf" style="right:56px; top:261px;">075.838.014-35</div>
+                            <div class="f f-l f-val" id="prev_rg" style="left:132px; top:261px;">001823285 - SSP/RN</div>
+                            <div class="f f-r f-val" id="prev_cpf" style="right:56px; top:261px;">075.838.014-35</div>
 
-                                <div class="f f-r f-val" id="prev_expedido" style="right:56px; top:299px;">14/12/2020</div>
+                            <div class="f f-r f-val" id="prev_expedido" style="right:56px; top:299px;">14/12/2020</div>
 
-                                <div class="f f-val" id="prev_inscricao" style="left:41px; top:233px; font-size:18px; transform:translate(-50%,-50%) rotate(-90deg);">14465</div>
+                            <div class="f f-val" id="prev_inscricao" style="left:41px; top:233px; font-size:18px; transform:translate(-50%,-50%) rotate(-90deg);">14465</div>
 
-                                <img class="oab-img" id="prev_sig_pres" src="assets/oab_sig_presidente.png" alt="" style="left:306px; top:317px; width:130px; height:70px; object-fit:contain;">
-                                <div class="f f-c" id="prev_presidente" style="left:379px; top:401px; font-size:14px; font-weight:700; letter-spacing:0.1px;">ALDO DE MEDEIROS LIMA FILHO</div>
+                            <img class="oab-img" id="prev_sig_pres" src="assets/oab_sig_presidente.png" alt="" style="left:306px; top:317px; width:130px; height:70px; object-fit:contain;">
+                            <div class="f f-c" id="prev_presidente" style="left:379px; top:401px; font-size:14px; font-weight:700; letter-spacing:0.1px;">ALDO DE MEDEIROS LIMA FILHO</div>
 
-                                <div class="oab-wm" id="wmFrente">PRÉVIA • MG EDITÁVEIS</div>
-                            </div>
+                            <div class="oab-wm" id="wmFrente">PRÉVIA • MG EDITÁVEIS</div>
                         </div>
 
                         <!-- VERSO -->
-                        <div>
-                            <div class="sheet-label">2. Verso — Fé Pública, Foto, Chip &amp; Assinatura do Portador</div>
-                            <div class="oab-card" id="oabVerso">
-                                <img class="oab-base" src="assets/oab_verso_clean.png" alt="">
+                        <div class="oab-card" id="oabVerso">
+                            <img class="oab-base" src="assets/oab_verso_clean.png" alt="">
 
-                                <div class="f f-l" id="prev_controle" style="left:540px; top:38px; font-size:17.5px; font-weight:500; letter-spacing:0.2px;">12806775</div>
+                            <div class="f f-l" id="prev_controle" style="left:545px; top:30px; font-size:17.5px; font-weight:500; letter-spacing:0.2px;">12806775</div>
 
-                                <img class="oab-img" id="prev_photo34" src="assets/oab_foto_exemplo.png" alt="" style="left:140px; top:88px; width:162px; height:217px; object-fit:cover;">
+                            <img class="oab-img" id="prev_photo34" src="assets/oab_foto_exemplo.png" alt="" style="left:132px; top:79px; width:166px; height:220px; object-fit:cover;">
 
-                                <img class="oab-img" id="prev_sig_portador" src="assets/oab_sig_portador.png" alt="" style="left:140px; top:363px; width:230px; height:58px; object-fit:contain; object-position:left center;">
+                            <img class="oab-img" id="prev_sig_portador" src="assets/oab_sig_portador.png" alt="" style="left:134px; top:358px; width:234px; height:58px; object-fit:contain; object-position:left center;">
 
-                                <div class="oab-wm" id="wmVerso">PRÉVIA • MG EDITÁVEIS</div>
-                            </div>
+                            <div class="oab-wm" id="wmVerso">PRÉVIA • MG EDITÁVEIS</div>
                         </div>
 
                     </div>
@@ -361,7 +363,7 @@
             inp_controle: '12806775',
             inp_presidente: 'ALDO DE MEDEIROS LIMA FILHO'
         };
-        const SHEETS_H = 428 + 434 + 22 + 80;
+        const SHEETS_H = 1135;
         let currentZoom = 1.0;
 
         function syncOabFields() {
@@ -423,7 +425,7 @@
         function fitZoom() {
             const c = document.getElementById('canvasContainer');
             if (!c) return;
-            currentZoom = Math.min(1.5, Math.max(0.35, Number(((c.clientWidth - 40) / 700).toFixed(2))));
+            currentZoom = Math.min(1.5, Math.max(0.35, Number(((c.clientWidth - 40) / 810).toFixed(2))));
             applyZoom();
         }
 
@@ -458,31 +460,20 @@
                 window._oabDeducted = true;
                 ['wmFrente', 'wmVerso'].forEach(id => { const w = document.getElementById(id); if (w) w.style.display = 'none'; });
 
-                const renderCard = async (elId, wmId, w, h) => {
-                    const clone = document.getElementById(elId).cloneNode(true);
-                    const wm = clone.querySelector('#' + wmId);
-                    if (wm) wm.remove();
-                    const host = document.createElement('div');
-                    host.style.cssText = `position:fixed; left:-99999px; top:0; width:${w}px; height:${h}px; background:#ffffff; z-index:-99999;`;
-                    host.appendChild(clone);
-                    document.body.appendChild(host);
-                    await new Promise(r => setTimeout(r, 200));
-                    const cvs = await html2canvas(clone, { scale: 3, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', width: w, height: h, windowWidth: w, windowHeight: h, logging: false });
-                    host.remove();
-                    return cvs;
-                };
-                const c1 = await renderCard('oabFrente', 'wmFrente', 681, 428);
-                const c2 = await renderCard('oabVerso', 'wmVerso', 681, 434);
+                const clone = document.getElementById('oabA4Sheet').cloneNode(true);
+                ['wmFrente', 'wmVerso'].forEach(id => { const w = clone.querySelector('#' + id); if (w) w.remove(); });
+                const host = document.createElement('div');
+                host.style.cssText = 'position:fixed; left:-99999px; top:0; width:794px; height:1123px; background:#ffffff; z-index:-99999;';
+                host.appendChild(clone);
+                document.body.appendChild(host);
+                await new Promise(r => setTimeout(r, 200));
+                const cvs = await html2canvas(clone, { scale: 3, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', width: 794, height: 1123, windowWidth: 794, windowHeight: 1123, logging: false });
+                host.remove();
+
                 const JsPDF = window.jspdf ? window.jspdf.jsPDF : window.jsPDF;
                 if (!JsPDF) throw new Error('jsPDF não carregado.');
                 const pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-                const cardW = 150;                       // largura de cada cartao na folha A4 (mm)
-                const hF = cardW * 428 / 681, hV = cardW * 434 / 681;
-                const gap = 14;
-                const startY = (297 - (hF + hV + gap)) / 2;
-                const x = (210 - cardW) / 2;
-                pdf.addImage(c1.toDataURL('image/png'), 'PNG', x, startY, cardW, hF, undefined, 'FAST');
-                pdf.addImage(c2.toDataURL('image/png'), 'PNG', x, startY + hF + gap, cardW, hV, undefined, 'FAST');
+                pdf.addImage(cvs.toDataURL('image/png'), 'PNG', 0, 0, 210, 297, undefined, 'FAST');
                 const nomeSlug = (document.getElementById('inp_nome')?.value || 'ADVOGADO').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
                 pdf.save(`CARTEIRA_OAB_${nomeSlug}.pdf`);
             } catch (err) {
