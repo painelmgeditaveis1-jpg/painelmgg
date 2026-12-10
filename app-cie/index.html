@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="/js/qrcode.min.js"></script>
 <style>
-:root { --top-h: 72px; --nav-h: 96px; --navy: #101729; --blue: #2947c1; --light: #acc8ef; --pill: #21293c; --bg: #eeeeee; }
+:root { --banner-h: 0px; --u: min(calc(min(100vw, 520px) / 457), calc((100dvh - var(--banner-h)) / 912)); --top-h: calc(var(--u) * 72); --nav-h: calc(var(--u) * 96); --navy: #101729; --blue: #2947c1; --light: #acc8ef; --pill: #21293c; --bg: #eeeeee; }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
 body { font-family: 'Lato', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; background: var(--bg); color: #111; overflow-x: hidden; }
@@ -41,33 +41,43 @@ body { font-family: 'Lato', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif
 #welcome p { font-size: 15.5px; line-height: 1.45; color: #dbe3f1; max-width: 340px; }
 #welcome .w-btn { width: calc(100% - 44px); margin: 0 22px 40px; padding: 19px 10px; border: none; border-radius: 12px; background: var(--light); color: var(--navy); font-family: inherit; font-size: 16px; font-weight: 700; }
 
+/* ── FAIXA: ADICIONAR À TELA INICIAL ── */
+.install-banner { display: none; align-items: center; gap: 12px; height: 76px; padding: 0 14px; background: #fff; border-top: 3px solid #1d40b8; box-shadow: 0 3px 10px rgba(0,0,0,0.18); position: relative; z-index: 25; }
+.install-banner .ib-icon { width: 50px; height: 50px; border-radius: 12px; flex-shrink: 0; display: block; }
+.install-banner .ib-txt { flex: 1; min-width: 0; line-height: 1.2; }
+.install-banner .ib-name { font-size: 17px; font-weight: 800; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.install-banner .ib-sub { font-size: 13.5px; color: #6b7280; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.install-banner .ib-btn { background: #1d5bd0; color: #fff; border: none; border-radius: 10px; padding: 12px 20px; font-family: inherit; font-size: 16px; font-weight: 800; flex-shrink: 0; }
+.install-banner .ib-close { background: none; border: none; color: #8a8f99; padding: 6px; flex-shrink: 0; display: flex; }
+.install-banner .ib-close svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; }
+
 /* ── CABEÇALHO ── */
-.topbar { background: #fff; display: flex; align-items: center; gap: 4.2vw; height: var(--top-h); padding: env(safe-area-inset-top) 4.4vw 0; position: sticky; top: 0; z-index: 20; }
-.topbar .ico { width: 50px; height: 50px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.topbar .ico svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.topbar h1 { font-size: clamp(18px, 4.9vw, 24px); font-weight: 700; color: #111; }
+.topbar { background: #fff; display: flex; align-items: center; gap: calc(var(--u) * 16); height: var(--top-h); padding: env(safe-area-inset-top) calc(var(--u) * 21) 0; position: sticky; top: 0; z-index: 20; }
+.topbar .ico { width: calc(var(--u) * 50); height: calc(var(--u) * 50); border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.topbar .ico svg { width: calc(var(--u) * 26); height: calc(var(--u) * 26); stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.topbar h1 { font-size: calc(var(--u) * 22.5); font-weight: 700; color: #111; }
 .topbar .back { margin-left: auto; background: none; border: none; font-family: inherit; font-weight: 700; color: var(--navy); font-size: 14px; display: none; }
 
 /* ── CORPO ── */
 .body { padding: 18px 18px 120px; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4.6vw; }
-#v-home { padding: 4.4vw 4.6vw 0; height: calc(100vh - var(--top-h) - var(--nav-h)); height: calc(100dvh - var(--top-h) - var(--nav-h)); display: flex; flex-direction: column; overflow: hidden; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--u) * 21); row-gap: calc(var(--u) * 22); }
+#v-home { padding: calc(var(--u) * 20) calc(var(--u) * 21) 0; height: calc(100dvh - var(--banner-h) - var(--top-h) - var(--nav-h)); min-height: calc(var(--u) * 576); display: flex; flex-direction: column; overflow: hidden; }
 body.home-view { overflow: hidden; height: 100dvh; }
-.tile { height: clamp(104px, min(38.7vw, calc((100dvh - var(--top-h) - var(--nav-h) - 196px) / 3)), 200px); background: #fff; border: 1.6px solid var(--navy); border-radius: 22px; padding: 4.4vw 4.4vw 4.2vw; display: flex; flex-direction: column; justify-content: space-between; text-align: left; font-family: inherit; color: var(--navy); cursor: pointer; }
-.tile svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tile span { font-size: clamp(13.5px, 3.6vw, 17px); font-weight: 700; line-height: 1.25; color: #111; }
+.tile { height: calc(var(--u) * 177); background: #fff; border: calc(var(--u) * 1.7) solid var(--navy); border-radius: calc(var(--u) * 22); padding: calc(var(--u) * 21) calc(var(--u) * 20) calc(var(--u) * 21); display: flex; flex-direction: column; justify-content: space-between; text-align: left; font-family: inherit; color: var(--navy); cursor: pointer; }
+.tile svg { width: calc(var(--u) * 26); height: calc(var(--u) * 26); stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tile span { font-size: calc(var(--u) * 16); font-weight: 700; line-height: 1.22; color: #111; }
 .tile.dark { background: var(--navy); color: var(--light); }
 .tile.dark span { color: var(--light); }
-.validade { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: clamp(14px, 3.9vw, 17px); color: #222; line-height: 1.5; }
-.validade .row { display: flex; align-items: center; gap: 8px; }
-.validade svg { width: 24px; height: 24px; stroke: #43a047; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.validade { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: calc(var(--u) * 18.5); color: #222; line-height: 1.5; padding-top: calc(var(--u) * 26); }
+.validade .row { display: flex; align-items: center; gap: calc(var(--u) * 10); }
+.validade svg { width: calc(var(--u) * 28); height: calc(var(--u) * 28); stroke: #43a047; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ── NAV INFERIOR ── */
-.bottom-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px; background: var(--navy); display: none; justify-content: space-around; align-items: flex-start; height: var(--nav-h); padding: 12px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 30; }
+.bottom-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px; background: var(--navy); display: none; justify-content: space-around; align-items: flex-start; height: var(--nav-h); padding: calc(var(--u) * 14) calc(var(--u) * 8) 0; z-index: 30; }
 .bottom-nav.show { display: flex; }
-.nav-item { flex: 1; background: none; border: none; color: #dde5f4; font-family: inherit; font-size: 11.5px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-.nav-item .pill { width: 66px; height: 34px; border-radius: 17px; display: flex; align-items: center; justify-content: center; }
-.nav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item { flex: 0 0 auto; background: none; border: none; color: #dde5f4; font-family: inherit; font-size: calc(var(--u) * 14.5); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4); cursor: pointer; padding: 0 calc(var(--u) * 4); }
+.nav-item .pill { width: calc(var(--u) * 62); height: calc(var(--u) * 40); border-radius: calc(var(--u) * 20); display: flex; align-items: center; justify-content: center; }
+.nav-item svg { width: calc(var(--u) * 28); height: calc(var(--u) * 28); stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .nav-item.active { color: var(--light); font-weight: 700; }
 .nav-item.active .pill { background: var(--pill); }
 .nav-item.active svg.fillable { fill: var(--light); }
@@ -171,6 +181,12 @@ body.home-view { overflow: hidden; height: 100dvh; }
 
   <!-- TELAS PRINCIPAIS -->
   <section class="screen" id="main">
+    <div class="install-banner" id="installBanner">
+      <img class="ib-icon" src="/assets/cie/app-icon-192.png" alt="CIE Digital">
+      <div class="ib-txt"><div class="ib-name">CIE Digital</div><div class="ib-sub">Adicione à tela inicial</div></div>
+      <button class="ib-btn" onclick="installFromBanner()">Instalar</button>
+      <button class="ib-close" aria-label="Fechar" onclick="closeBanner()"><svg viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
+    </div>
     <div class="topbar">
       <div class="ico"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
       <h1 id="topTitle">CIE Estudantil</h1>
@@ -321,6 +337,7 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.getElementById('bottomNav').classList.toggle('show', id === 'main');
+  setTimeout(updateBanner, 0);
   document.body.classList.toggle('home-view', false);
   document.querySelector('meta[name="theme-color"]').setAttribute('content', id === 'splash' ? '#2947c1' : (id === 'welcome' ? '#101729' : '#ffffff'));
 }
@@ -338,6 +355,30 @@ function go(view) {
   if (view === 'carteirinha' && currentRec) requestAnimationFrame(fitCard);
 }
 function finishWelcome() { try { localStorage.setItem('cie_welcome_seen', '1'); } catch (e) {} go('home'); }
+
+/* ── faixa de instalação (PWA) ── */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; updateBanner(); });
+window.addEventListener('appinstalled', () => { deferredPrompt = null; updateBanner(true); });
+function isStandalone() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+function bannerClosed() { try { const ts = parseInt(localStorage.getItem('cie_banner_closed') || '0', 10); return ts && (Date.now() - ts) < 24 * 3600 * 1000; } catch (e) { return false; } }
+function updateBanner(forceHide) {
+  const el = document.getElementById('installBanner');
+  const mainActive = document.getElementById('main').classList.contains('active');
+  const show = mainActive && !forceHide && !isStandalone() && !bannerClosed();
+  el.style.display = show ? 'flex' : 'none';
+  document.documentElement.style.setProperty('--banner-h', show ? '76px' : '0px');
+}
+function closeBanner() { try { localStorage.setItem('cie_banner_closed', String(Date.now())); } catch (e) {} updateBanner(true); }
+async function installFromBanner() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    try { const c = await deferredPrompt.userChoice; if (c && c.outcome === 'accepted') updateBanner(true); } catch (e) {}
+    deferredPrompt = null;
+  } else {
+    alert('Para instalar o CIE Digital: toque no menu do navegador (⋮ ou Compartilhar) e escolha “Adicionar à tela inicial”.');
+  }
+}
 
 /* ── dados da CIE ── */
 async function fetchRec(chave) {
