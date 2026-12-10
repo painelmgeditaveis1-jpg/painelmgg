@@ -523,6 +523,10 @@
                             <button type="button" class="btn-mini" onclick="resetCieSeal()">Padrão UES</button>
                         </div>
                     </div>
+                    <div class="field-group field-full">
+                        <label>Atendimento (WhatsApp)</label>
+                        <input type="text" id="inp_tel" value="(11) 97503-5335" oninput="syncCieFields()">
+                    </div>
                 </div>
             </div>
 
@@ -796,7 +800,7 @@
             const curso = document.getElementById('inp_curso').value || '';
             const inst = (document.getElementById('inp_inst').value || '').toUpperCase();
             const cod = (document.getElementById('inp_cod').value || '').toUpperCase();
-            const tel = '(11) 97503-5335';
+            const tel = document.getElementById('inp_tel')?.value || '(11) 97503-5335';
 
             document.getElementById('doc_nome').textContent = nome;
             document.getElementById('doc_meta_nome').textContent = nome;
@@ -845,7 +849,7 @@
                 curso: document.getElementById('inp_curso').value,
                 inst: document.getElementById('inp_inst').value,
                 cod: document.getElementById('inp_cod').value,
-                tel: '(11) 97503-5335',
+                tel: document.getElementById('inp_tel')?.value || '(11) 97503-5335',
                 foto: cieFotoData,
                 seal: cieSealData,
                 senha: '840169',
@@ -936,6 +940,7 @@
             if (item.nivel) document.getElementById('inp_nivel').value = item.nivel;
             if (item.curso) document.getElementById('inp_curso').value = item.curso;
             if (item.inst) document.getElementById('inp_inst').value = item.inst;
+            if (item.tel && document.getElementById('inp_tel')) document.getElementById('inp_tel').value = item.tel;
             if (item.cod) document.getElementById('inp_cod').value = item.cod;
             
             showCieInfoBtn();

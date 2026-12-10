@@ -460,6 +460,7 @@ body.home-view { overflow: hidden; height: 100dvh; }
       <div class="panel">
         <h2>Central de Ajuda</h2>
         <p>Dúvidas frequentes sobre o uso e a validação da sua Carteira de Identificação Estudantil (CIE):</p>
+        <a class="btn" id="btnZapSuporte" href="#" target="_blank" rel="noopener" style="display:none;margin-bottom:14px;">Atendimento via WhatsApp</a>
         <div class="faq">
           <b>Como acesso minha carteirinha?</b><span>Toque em “Acessar Carteirinha” e entre com seu CPF e senha.</span>
           <b>Como valido minha CIE?</b><span>Use o botão “Validar autenticidade” ou leia o QR Code da carteira.</span>
@@ -527,7 +528,7 @@ function go(view) {
   const tab = ['home', 'carteirinha', 'ajuda', 'solicitar'].includes(view) ? view : (view === 'renovar' || view === 'acompanhar' ? 'solicitar' : 'home');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
   window.scrollTo(0, 0);
-  if (view === 'acompanhar' || view === 'renovar' || view === 'solicitar') updateStatusViews();
+  if (view === 'acompanhar' || view === 'renovar' || view === 'solicitar' || view === 'ajuda') updateStatusViews();
   if (isCie && currentRec) { switchCieTab('digital'); requestAnimationFrame(fitCard); }
 }
 function finishWelcome() { try { localStorage.setItem('cie_welcome_seen', '1'); } catch (e) {} go('home'); }
@@ -732,6 +733,18 @@ function updateStatusViews() {
   const dtStr = isNaN(dt.getTime()) ? new Date().toLocaleDateString('pt-BR') : dt.toLocaleDateString('pt-BR');
   const renEl = document.getElementById('renValidade');
   if (renEl) renEl.textContent = valStr;
+  const zapBtn = document.getElementById('btnZapSuporte');
+  if (zapBtn) {
+    const rawTel = String((rec && rec.tel) || '').replace(/\D/g, '');
+    if (rawTel.length >= 10) {
+      const num = rawTel.startsWith('55') ? rawTel : ('55' + rawTel);
+      zapBtn.href = 'https://wa.me/' + num;
+      zapBtn.textContent = 'Atendimento WhatsApp: ' + rec.tel;
+      zapBtn.style.display = 'block';
+    } else {
+      zapBtn.style.display = 'none';
+    }
+  }
   const acEl = document.getElementById('acompTexto');
   if (acEl) {
     acEl.textContent = rec
