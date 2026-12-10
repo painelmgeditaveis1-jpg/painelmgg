@@ -4301,6 +4301,108 @@
                         </div>
                     </div>
 
+                    <!-- SEÇÃO 8: PÁGINA DE INSTALAÇÃO DO APP CIE (GOV.BR) & UPLOAD DO PACOTE -->
+                    <div class="cust-section-card" id="sec-portal-cie" style="background:#15181a; border:1px solid #23272a; border-radius:12px; padding:20px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #1f2326;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:32px; height:32px; border-radius:8px; background:rgba(59,130,246,0.14); display:flex; align-items:center; justify-content:center; color:#3b82f6;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                </div>
+                                <div>
+                                    <div style="font-size:14px; font-weight:700; color:#fff;">Página de Instalação &amp; Upload do App CIE</div>
+                                    <div style="font-size:11.5px; color:#94a3b8;">Suba o pacote do app CIE ou defina o link baixado quando o usuário clicar em "Instalar" em <strong>/instalar-cie.html</strong>.</div>
+                                </div>
+                            </div>
+                            <a href="instalar-cie.html" target="_blank" style="background:#1b232a; color:#60a5fa; border:1px solid rgba(59,130,246,0.35); padding:7px 12px; border-radius:7px; font-size:11.5px; font-weight:700; text-decoration:none;">Abrir Página (/instalar-cie)</a>
+                        </div>
+
+                        <div class="grid-2" style="gap:16px;">
+                            <div style="background:#121415; border:1px solid #23272a; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:12px;">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                    <div>
+                                        <div style="font-size:13px; font-weight:700; color:#fff;">Upload do App CIE (.apk / .zip / arquivo)</div>
+                                        <div style="font-size:11px; color:#94a3b8;">Arquivos até 2,5 MB ficam salvos direto; para APKs maiores informe a URL abaixo.</div>
+                                    </div>
+                                    <button type="button" class="btn-act" onclick="document.getElementById('ciePackageFile').click()" style="background:#1b232a; color:#60a5fa; border:1px solid rgba(59,130,246,0.35); font-size:11.5px; padding:7px 12px; border-radius:6px; cursor:pointer; white-space:nowrap;">📁 Fazer Upload</button>
+                                    <input type="file" id="ciePackageFile" accept=".apk,.ipa,.zip,.exe,.msix,.html,*/*" style="display:none" onchange="handleCiePackageUpload(event)">
+                                </div>
+
+                                <div id="ciePackagePreviewBox" style="display:none; align-items:center; gap:10px; background:#181b1d; padding:10px 12px; border-radius:8px; border:1px solid rgba(59,130,246,0.35);">
+                                    <span style="font-size:18px;">📦</span>
+                                    <div style="min-width:0; flex:1;">
+                                        <div id="ciePackageNameLabel" style="font-size:12px; font-weight:700; color:#60a5fa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">cie.apk</div>
+                                        <div id="ciePackageSizeLabel" style="font-size:10.5px; color:#94a3b8;">Pronto para instalar</div>
+                                    </div>
+                                    <button type="button" class="btn-act" onclick="clearUploadedCiePackage()" style="padding:4px 8px; font-size:10.5px; background:rgba(239,68,68,0.12); color:#f87171; border:1px solid rgba(239,68,68,0.3); border-radius:5px; cursor:pointer;">Remover</button>
+                                </div>
+
+                                <div>
+                                    <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Link direto de Download do App CIE (opcional)</label>
+                                    <input type="text" class="cfg-input" id="cieDownloadUrl" placeholder="https://.../cie.apk" style="height:36px;">
+                                </div>
+
+                                <div>
+                                    <label style="font-size:11.5px; color:var(--text-secondary); display:block; margin-bottom:5px; font-weight:600;">Comportamento ao Clicar em "Instalar"</label>
+                                    <select class="cfg-input" id="cieInstallAction" style="cursor:pointer; height:40px;">
+                                        <option value="auto">Automático (Baixa arquivo enviado / Link, ou abre o WebApp /app-cie/)</option>
+                                        <option value="download">Sempre baixar arquivo enviado ou Link de Download</option>
+                                        <option value="pwa">Abrir WebApp (/app-cie/) e acionar instalação direta</option>
+                                    </select>
+                                </div>
+
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div>
+                                        <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Subtítulo / Publicador</label>
+                                        <input type="text" class="cfg-input" id="cieStorePublisher" value="Carteira de Identificação Estudantil" placeholder="Ex: Carteira de Identificação Estudantil">
+                                    </div>
+                                    <div>
+                                        <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Versão &amp; Data</label>
+                                        <input type="text" class="cfg-input" id="cieStoreVersion" value="5.2.0 • Atualizado" placeholder="Ex: 5.2.0">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Descrição "Sobre este aplicativo"</label>
+                                    <textarea class="cfg-input" id="cieStoreAbout" rows="3" style="height:auto; padding:10px 12px; resize:vertical;">Acesse sua Carteira de Identificação Estudantil (CIE) digital de forma rápida e segura, com QR Code de validação, direto no seu aparelho.</textarea>
+                                </div>
+                            </div>
+
+                            <div style="background:#121415; border:1px solid #23272a; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:10px;">
+                                <div style="font-size:13px; font-weight:700; color:#fff;">Prévias / Capturas de Tela na Página (CIE)</div>
+                                <div style="font-size:11px; color:#94a3b8;">Envie até 5 imagens de prévia do app CIE (exibidas com arraste lateral) ou deixe em branco para usar as prévias padrão.</div>
+
+                                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(105px, 1fr)); gap:10px; margin-top:4px;">
+                                    <div style="background:#181b1d; border:1px solid #282d31; border-radius:8px; padding:8px; text-align:center;">
+                                        <img id="cieStoreShotPreview1" src="assets/cie/store-shot-1.jpg" style="width:100%; height:90px; object-fit:cover; border-radius:6px; margin-bottom:6px;">
+                                        <button type="button" class="btn-act" onclick="document.getElementById('cieStoreShot1').click()" style="width:100%; font-size:10.5px; padding:4px 6px; border-radius:5px; cursor:pointer;">📁 Prévia 1</button>
+                                        <input type="file" id="cieStoreShot1" accept="image/*" style="display:none" onchange="handleCieStoreShotUpload(event, 1)">
+                                    </div>
+                                    <div style="background:#181b1d; border:1px solid #282d31; border-radius:8px; padding:8px; text-align:center;">
+                                        <img id="cieStoreShotPreview2" src="assets/cie/store-shot-2.jpg" style="width:100%; height:90px; object-fit:cover; border-radius:6px; margin-bottom:6px;">
+                                        <button type="button" class="btn-act" onclick="document.getElementById('cieStoreShot2').click()" style="width:100%; font-size:10.5px; padding:4px 6px; border-radius:5px; cursor:pointer;">📁 Prévia 2</button>
+                                        <input type="file" id="cieStoreShot2" accept="image/*" style="display:none" onchange="handleCieStoreShotUpload(event, 2)">
+                                    </div>
+                                    <div style="background:#181b1d; border:1px solid #282d31; border-radius:8px; padding:8px; text-align:center;">
+                                        <img id="cieStoreShotPreview3" src="assets/cie/store-shot-3.jpg" style="width:100%; height:90px; object-fit:cover; border-radius:6px; margin-bottom:6px;">
+                                        <button type="button" class="btn-act" onclick="document.getElementById('cieStoreShot3').click()" style="width:100%; font-size:10.5px; padding:4px 6px; border-radius:5px; cursor:pointer;">📁 Prévia 3</button>
+                                        <input type="file" id="cieStoreShot3" accept="image/*" style="display:none" onchange="handleCieStoreShotUpload(event, 3)">
+                                    </div>
+                                    <div style="background:#181b1d; border:1px solid #282d31; border-radius:8px; padding:8px; text-align:center;">
+                                        <img id="cieStoreShotPreview4" src="assets/cie/store-shot-4.jpg" style="width:100%; height:90px; object-fit:cover; border-radius:6px; margin-bottom:6px;">
+                                        <button type="button" class="btn-act" onclick="document.getElementById('cieStoreShot4').click()" style="width:100%; font-size:10.5px; padding:4px 6px; border-radius:5px; cursor:pointer;">📁 Prévia 4</button>
+                                        <input type="file" id="cieStoreShot4" accept="image/*" style="display:none" onchange="handleCieStoreShotUpload(event, 4)">
+                                    </div>
+                                    <div style="background:#181b1d; border:1px solid #282d31; border-radius:8px; padding:8px; text-align:center;">
+                                        <img id="cieStoreShotPreview5" src="assets/cie/store-shot-5.jpg" style="width:100%; height:90px; object-fit:cover; border-radius:6px; margin-bottom:6px;">
+                                        <button type="button" class="btn-act" onclick="document.getElementById('cieStoreShot5').click()" style="width:100%; font-size:10.5px; padding:4px 6px; border-radius:5px; cursor:pointer;">📁 Prévia 5</button>
+                                        <input type="file" id="cieStoreShot5" accept="image/*" style="display:none" onchange="handleCieStoreShotUpload(event, 5)">
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-act" onclick="clearCieStoreShots()" style="align-self:flex-start; margin-top:4px; font-size:11px; padding:5px 10px; border-radius:6px; background:rgba(255,255,255,0.05); color:#cbd5e1; border:1px solid #334155; cursor:pointer;">Restaurar Prévias Padrão</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- BARRA DE AÇÃO FIXA / DESTAQUE: SALVAR TODAS AS PERSONALIZAÇÕES -->
                     <div style="background:linear-gradient(135deg, #161a1d, #121815); border:1px solid rgba(0,220,130,0.3); border-radius:12px; padding:18px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
                         <div style="display:flex; align-items:center; gap:12px;">
@@ -11466,6 +11568,147 @@
             } catch(e) {}
         }
 
+        // ─── PERSONALIZAÇÃO DO PORTAL CIE DIGITAL (GOV.BR) ───
+        let uploadedCiePackageData = null;
+        let uploadedCiePackageName = '';
+        let uploadedCiePackageSize = '';
+        let uploadedCieStoreShots = [null, null, null, null, null];
+
+        function handleCiePackageUpload(evt) {
+            const file = evt.target.files && evt.target.files[0];
+            if (!file) return;
+            if (file.size > 2.5 * 1024 * 1024) {
+                alert('Arquivo maior que 2,5 MB. Para APKs maiores, hospede o arquivo e cole a URL em "Link direto de Download do App CIE".');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedCiePackageData = e.target.result;
+                uploadedCiePackageName = file.name;
+                uploadedCiePackageSize = (file.size / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+                const box = document.getElementById('ciePackagePreviewBox');
+                const nm = document.getElementById('ciePackageNameLabel');
+                const sz = document.getElementById('ciePackageSizeLabel');
+                if (box) box.style.display = 'flex';
+                if (nm) nm.textContent = uploadedCiePackageName;
+                if (sz) sz.textContent = uploadedCiePackageSize + ' • Pronto para instalar';
+                showToast('📦 Pacote CIE carregado!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearUploadedCiePackage(silent) {
+            uploadedCiePackageData = null;
+            uploadedCiePackageName = '';
+            uploadedCiePackageSize = '';
+            const box = document.getElementById('ciePackagePreviewBox');
+            const inp = document.getElementById('ciePackageFile');
+            if (box) box.style.display = 'none';
+            if (inp) inp.value = '';
+            if (!silent) showToast('Pacote CIE removido.');
+        }
+
+        function handleCieStoreShotUpload(evt, idx) {
+            const file = evt.target.files && evt.target.files[0];
+            if (!file) return;
+            compressHeroImage(file, 540, 960, function(b64) {
+                uploadedCieStoreShots[idx - 1] = b64;
+                const img = document.getElementById('cieStoreShotPreview' + idx);
+                if (img) img.src = b64;
+                showToast('📸 Prévia CIE ' + idx + ' carregada!');
+            });
+        }
+
+        function clearCieStoreShots(silent) {
+            uploadedCieStoreShots = [null, null, null, null, null];
+            [1, 2, 3, 4, 5].forEach(i => {
+                const img = document.getElementById('cieStoreShotPreview' + i);
+                if (img) img.src = 'assets/cie/store-shot-' + i + '.jpg';
+            });
+            if (!silent) showToast('Prévias CIE restauradas para o padrão.');
+        }
+
+        async function loadCiePortalCustomization() {
+            let cieCfg = null;
+            try {
+                cieCfg = JSON.parse(localStorage.getItem('happynation_cie_customization') || 'null');
+            } catch(e) {}
+            try {
+                const r = await fetch('https://ijrukvdgnakxuormuwag.supabase.co/rest/v1/configuracoes?chave=eq.cie_customization&select=valor', {
+                    headers: {
+                        'apikey': 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2',
+                        'Authorization': 'Bearer sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2'
+                    }
+                });
+                const rows = await r.json();
+                if (Array.isArray(rows) && rows[0] && rows[0].valor) {
+                    const parsed = typeof rows[0].valor === 'string' ? JSON.parse(rows[0].valor) : rows[0].valor;
+                    if (parsed && typeof parsed === 'object') cieCfg = parsed;
+                }
+            } catch(e) {}
+            if (!cieCfg || typeof cieCfg !== 'object') return;
+            if (cieCfg.downloadUrl && document.getElementById('cieDownloadUrl')) document.getElementById('cieDownloadUrl').value = cieCfg.downloadUrl;
+            if (cieCfg.installAction && document.getElementById('cieInstallAction')) document.getElementById('cieInstallAction').value = cieCfg.installAction;
+            if (cieCfg.storePublisher && document.getElementById('cieStorePublisher')) document.getElementById('cieStorePublisher').value = cieCfg.storePublisher;
+            if (cieCfg.storeVersion && document.getElementById('cieStoreVersion')) document.getElementById('cieStoreVersion').value = cieCfg.storeVersion;
+            if (cieCfg.storeAbout && document.getElementById('cieStoreAbout')) document.getElementById('cieStoreAbout').value = cieCfg.storeAbout;
+            if (cieCfg.appPackageData && cieCfg.appPackageName) {
+                uploadedCiePackageData = cieCfg.appPackageData;
+                uploadedCiePackageName = cieCfg.appPackageName;
+                uploadedCiePackageSize = cieCfg.appPackageSize || '';
+                const box = document.getElementById('ciePackagePreviewBox');
+                const nm = document.getElementById('ciePackageNameLabel');
+                const sz = document.getElementById('ciePackageSizeLabel');
+                if (box) box.style.display = 'flex';
+                if (nm) nm.textContent = uploadedCiePackageName;
+                if (sz) sz.textContent = (uploadedCiePackageSize || 'Pronto') + ' • Ativo';
+            }
+            if (Array.isArray(cieCfg.storeShots)) {
+                [0, 1, 2, 3, 4].forEach(i => {
+                    uploadedCieStoreShots[i] = cieCfg.storeShots[i] || null;
+                    const img = document.getElementById('cieStoreShotPreview' + (i + 1));
+                    if (img) img.src = uploadedCieStoreShots[i] || ('assets/cie/store-shot-' + (i + 1) + '.jpg');
+                });
+            }
+        }
+
+        async function saveCiePortalCustomization() {
+            const cieConfig = {
+                pwaTitle: 'CIE Digital',
+                downloadUrl: (document.getElementById('cieDownloadUrl')?.value || '').trim() || '#',
+                installAction: document.getElementById('cieInstallAction')?.value || 'auto',
+                storePublisher: document.getElementById('cieStorePublisher')?.value || 'Carteira de Identificação Estudantil',
+                storeVersion: document.getElementById('cieStoreVersion')?.value || '5.2.0 • Atualizado',
+                storeAbout: document.getElementById('cieStoreAbout')?.value || '',
+                appPackageData: uploadedCiePackageData || null,
+                appPackageName: uploadedCiePackageName || '',
+                appPackageSize: uploadedCiePackageSize || '',
+                storeShots: uploadedCieStoreShots.slice(),
+                updatedAt: Date.now()
+            };
+            const cieStr = JSON.stringify(cieConfig);
+            try { localStorage.setItem('happynation_cie_customization', cieStr); } catch(e) {}
+            try {
+                await fetch('https://ijrukvdgnakxuormuwag.supabase.co/rest/v1/configuracoes?on_conflict=chave', {
+                    method: 'POST',
+                    headers: {
+                        'apikey': 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2',
+                        'Authorization': 'Bearer sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2',
+                        'Content-Type': 'application/json',
+                        'Prefer': 'resolution=merge-duplicates,return=representation'
+                    },
+                    body: JSON.stringify({ chave: 'cie_customization', valor: cieStr })
+                });
+            } catch(e) {}
+            try {
+                if (typeof BroadcastChannel !== 'undefined') {
+                    const bc = new BroadcastChannel('happynation_live_sync');
+                    bc.postMessage({ type: 'cie_customization_updated', data: cieConfig });
+                    bc.close();
+                }
+            } catch(e) {}
+        }
+
         // Compressão automática no navegador com Canvas (otimiza MBs para ~10-15KB)
         function compressLogoImage(file, maxW, maxH, callback) {
             if (!file) return;
@@ -11806,6 +12049,7 @@
             }
             updateBtnVisualPreview();
             loadCinPortalCustomization();
+            loadCiePortalCustomization();
         }
 
         async function saveWebappCustomization() {
@@ -11972,6 +12216,7 @@
             } catch(eBc) {}
 
             await saveCinPortalCustomization();
+                await saveCiePortalCustomization();
 
             if (config.logoImage) {
                 fetch('api/save-og-image.php', {
