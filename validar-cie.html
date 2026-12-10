@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validação Oficial — CIE Digital (Lei nº 12.933/2013)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', Arial, sans-serif; }
+        body { background: #f3f6fb; color: #0f172a; min-height: 100vh; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; }
+        .val-card { width: 100%; max-width: 520px; background: #ffffff; border-radius: 16px; border: 1px solid #dbe4f3; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); overflow: hidden; }
+        .val-top { background: linear-gradient(135deg, #0d9488, #1e40af); color: #fff; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; }
+        .val-top h1 { font-size: 18px; font-weight: 800; }
+        .val-top p { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+        .status-banner { background: #ecfdf5; border-bottom: 1px solid #a7f3d0; padding: 14px 24px; display: flex; align-items: center; gap: 10px; color: #065f46; font-weight: 700; font-size: 13.5px; }
+        .val-body { padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; }
+        .row { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+        .lbl { color: #64748b; font-weight: 600; }
+        .val { color: #0f172a; font-weight: 700; text-align: right; }
+        .foot { padding: 16px 24px; background: #f8fafc; font-size: 11.5px; color: #475569; text-align: center; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div class="val-card">
+        <div class="val-top">
+            <div>
+                <h1>CIE Digital — Validação Oficial</h1>
+                <p>Carteira de Identificação Estudantil • Lei 12.933/2013</p>
+            </div>
+            <span style="background:rgba(255,255,255,0.2); padding:6px 12px; border-radius:999px; font-size:12px; font-weight:800;" id="vEnt">UES</span>
+        </div>
+        <div class="status-banner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>DOCUMENTO ESTUDANTIL VÁLIDO E AUTÊNTICO</span>
+        </div>
+        <div class="val-body">
+            <div class="row"><span class="lbl">Estudante</span><span class="val" id="vNome">--</span></div>
+            <div class="row"><span class="lbl">CPF / CIN</span><span class="val" id="vCpf">--</span></div>
+            <div class="row"><span class="lbl">Data de Nascimento</span><span class="val" id="vNasc">--</span></div>
+            <div class="row"><span class="lbl">Nível / Curso</span><span class="val" id="vCurso">--</span></div>
+            <div class="row"><span class="lbl">Instituição</span><span class="val" id="vInst">--</span></div>
+            <div class="row"><span class="lbl">Código de Uso / CIE</span><span class="val" id="vCod">--</span></div>
+            <div class="row" style="border-bottom:none;"><span class="lbl">Validade</span><span class="val" id="vValidade">--</span></div>
+        </div>
+        <div class="foot">
+            Documento padronizado nacionalmente conforme a Lei Federal nº 12.933/2013.<br>
+            Certificado digital padrão ICP-Brasil / ITI.
+        </div>
+    </div>
+    <script>
+        (function() {
+            const p = new URLSearchParams(window.location.search);
+            const ano = parseInt(p.get('ano') || '2026', 10) || 2026;
+            document.getElementById('vNome').textContent = (p.get('nome') || 'ESTUDANTE').toUpperCase();
+            document.getElementById('vCpf').textContent = p.get('cpf') || '--';
+            document.getElementById('vNasc').textContent = p.get('nasc') || '--';
+            document.getElementById('vCurso').textContent = [p.get('nivel'), p.get('curso')].filter(Boolean).join(' — ') || '--';
+            document.getElementById('vInst').textContent = (p.get('inst') || '--').toUpperCase();
+            document.getElementById('vCod').textContent = (p.get('cod') || '--').toUpperCase();
+            document.getElementById('vEnt').textContent = (p.get('ent') || 'UES').toUpperCase();
+            document.getElementById('vValidade').textContent = `31/03/${ano + 1}`;
+        })();
+    </script>
+</body>
+</html>

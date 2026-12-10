@@ -2779,6 +2779,58 @@
                 </div>
             </article>
 
+            <!-- 13. CARTEIRA ESTUDANTIL CIE (MODO DEV ADMIN) -->
+            <article class="doc-card card-crlv-em-desenvolvimento" data-category="identidade" data-name="cie carteira de identificacao estudantil estudante ues une lei 12933" onclick="window.location.href='cie.html'" style="--card-accent:#0ea5e9; --card-glow:rgba(14,165,233,0.2); --card-icon-bg:rgba(14,165,233,0.1); --card-icon-border:rgba(14,165,233,0.3); --card-pill-bg:rgba(14,165,233,0.12); --card-pill-border:rgba(14,165,233,0.3); --card-btn-bg:#0ea5e9; --card-btn-glow:rgba(14,165,233,0.35); --card-border-hover:rgba(14,165,233,0.4);">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon-box" style="color:#0ea5e9; background:rgba(14,165,233,0.1); border-color:rgba(14,165,233,0.25);">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M14 9h4M14 13h4M6 16h12"/></svg>
+                        </div>
+                        <span class="card-badge-pill" style="color:#f59e0b; border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.1);">MODO DEV • ADM</span>
+                    </div>
+
+                    <div class="card-title-group">
+                        <div class="card-category-lbl">ESTUDANTIL • LEI Nº 12.933/2013</div>
+                        <h2 class="card-title">Carteira Estudantil (CIE Digital A4)</h2>
+                    </div>
+
+                    <p class="card-desc">
+                        Editor completo da Carteira de Identificação Estudantil (CIE) padrão UES/ITI/ICP-Brasil com foto 3×4, QR Code funcional, código de uso e exportação em PDF A4.
+                    </p>
+
+                    <ul class="card-features">
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Layout oficial CIE 2026 com selos Brasão, ITI e ICP-Brasil</span>
+                        </li>
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>QR Code dinâmico vinculado à validação online da CIE</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-footer">
+                    <div class="price-row">
+                        <div class="price-info">
+                            <span class="price-sub">Valor Unitário</span>
+                            <div class="price-main"><span class="price-currency" style="color:#0ea5e9;">R$</span><span id="priceCie">25,00</span></div>
+                        </div>
+                        <div class="delivery-pill" style="color:#f59e0b; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.25);">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span>Dev Adm</span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions-group">
+                        <a href="cie.html" onclick="event.stopPropagation()" class="btn-card-emitir" style="background:linear-gradient(135deg,#0ea5e9,#0284c7); color:#fff; border:none;">
+                            <span>Emitir Carteira CIE</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </article>
+
             </div>
 
             <div class="ver-mais-wrap" id="verMaisWrap" style="display: none;">
@@ -2900,7 +2952,8 @@
             { id: 'priceCtps',           keys: ['ctps_price', 'ctps'],                           ls: 'happynation_ctps_price' },
             { id: 'priceCinPapel',       keys: ['cin_papel_price', 'cin_papel'],                 ls: 'happynation_cin_papel_price' },
             { id: 'priceOab',            keys: ['oab_price', 'oab'],                             ls: 'happynation_oab_price' },
-            { id: 'priceObito',          keys: ['obito_price', 'obito'],                         ls: 'happynation_obito_price' }
+            { id: 'priceObito',          keys: ['obito_price', 'obito'],                         ls: 'happynation_obito_price' },
+            { id: 'priceCie',            keys: ['cie_price', 'cie'],                             ls: 'happynation_cie_price' }
         ];
 
         // Carrega tabela de preços configurada no sistema (localStorage + Supabase em tempo real)

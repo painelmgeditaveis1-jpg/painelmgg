@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | Carteiras Estudantis (CIE) — Modo Dev</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="saldo-sync.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+        body { background: #0b0d0e; color: #f3f4f6; min-height: 100vh; }
+        .header { height: 62px; background: #141716; border-bottom: 1px solid #232729; position: sticky; top: 0; z-index: 100; }
+        .header-inner { max-width: 1200px; margin: 0 auto; height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font-weight: 800; font-size: 18px; }
+        .brand-logo { width: 32px; height: 32px; background: #00dc82; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+        .brand-logo img { width: 22px; height: 22px; object-fit: contain; }
+        .dev-pill { background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+        .top-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+        .page-title { font-size: 22px; font-weight: 800; }
+        .page-sub { font-size: 13px; color: #9ca3af; margin-top: 4px; }
+        .actions { display: flex; gap: 10px; }
+        .btn-sec { padding: 11px 16px; border-radius: 10px; background: #141718; border: 1px solid #232729; color: #d1d5db; font-weight: 700; font-size: 13px; text-decoration: none; }
+        .btn-pri { padding: 11px 18px; border-radius: 10px; background: linear-gradient(135deg, #00dc82, #059669); color: #042215; font-weight: 800; font-size: 13px; text-decoration: none; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+        .card { background: #141718; border: 1px solid #232729; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; transition: 0.15s; }
+        .card:hover { border-color: #00dc82; transform: translateY(-2px); }
+        .card-name { font-size: 14px; font-weight: 800; text-transform: uppercase; color: #fff; }
+        .card-meta { font-size: 12px; color: #9ca3af; }
+        .card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid #202427; font-size: 11.5px; color: #00dc82; font-weight: 700; }
+        .empty { background: #141718; border: 1px dashed #2a3034; border-radius: 14px; padding: 42px 20px; text-align: center; color: #9ca3af; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <a href="index.html" class="header-brand">
+                <span class="brand-logo"><img src="favicon.png" alt="MG"></span>
+                <span>MG Editáveis</span>
+            </a>
+            <span class="dev-pill">MODO DEV • ADM</span>
+        </div>
+    </header>
+    <main class="container">
+        <div class="top-row">
+            <div>
+                <h1 class="page-title">Carteiras Estudantis (CIE)</h1>
+                <p class="page-sub">Histórico de carteirinhas CIE emitidas recentemente.</p>
+            </div>
+            <div class="actions">
+                <a href="editaveis.html" class="btn-sec">← Voltar ao Catálogo</a>
+                <a href="criar-cie.html" class="btn-pri">+ Emitir Nova CIE</a>
+            </div>
+        </div>
+        <div id="cieListWrap"></div>
+    </main>
+    <script>
+        (function() {
+            const wrap = document.getElementById('cieListWrap');
+            let list = [];
+            try { list = JSON.parse(localStorage.getItem('happynation_cie_history') || '[]'); } catch(e) {}
+            if (!list.length) {
+                wrap.innerHTML = '<div class="empty"><p style="margin-bottom:14px;">Nenhuma Carteira Estudantil (CIE) emitida ainda.</p><a href="criar-cie.html" class="btn-pri">Emitir Primeira CIE</a></div>';
+                return;
+            }
+            wrap.innerHTML = '<div class="grid">' + list.map(x => `
+                <a class="card" href="criar-cie.html?id=${encodeURIComponent(x.id)}">
+                    <div class="card-name">${x.nome || 'ESTUDANTE'}</div>
+                    <div class="card-meta">${x.inst || ''} • ${x.curso || ''}</div>
+                    <div class="card-meta">CPF/CIN: ${x.cpf || '--'} • Cód: ${x.cod || '--'}</div>
+                    <div class="card-foot"><span>Ano ${x.ano || '2026'}</span><span>Editar / Baixar →</span></div>
+                </a>
+            `).join('') + '</div>';
+        })();
+    </script>
+</body>
+</html>

@@ -3536,6 +3536,18 @@
 
                     <div class="cfg-card">
                         <div class="cfg-label">
+                            <span>Valor por Carteira Estudantil (CIE)</span>
+                            <span style="font-size:11px; color:#34d399; font-weight:700;">Desconto Automático</span>
+                        </div>
+                        <div class="cfg-subtext">Valor debitado do saldo do cliente cada vez que uma Carteira CIE for emitida.</div>
+                        <div class="cfg-input-row">
+                            <input type="text" class="cfg-input" id="cfgCiePriceInp" value="25.00">
+                            <button class="btn-save-cfg" onclick="saveCiePrice()">Salvar Preço</button>
+                        </div>
+                    </div>
+
+                    <div class="cfg-card">
+                        <div class="cfg-label">
                             <span>Recarga Mínima via PIX</span>
                             <span style="font-size:11px; color:#fbbf24; font-weight:700;">Segurança</span>
                         </div>
@@ -10937,7 +10949,8 @@
             { key: 'arrais_price',            ls: 'happynation_arrais_price',            inpId: 'cfgArraisPriceInp',           def: '20.00', label: 'Arrais Amador / CHA' },
             { key: 'cin_papel_price',         ls: 'happynation_cin_papel_price',         inpId: 'cfgCinPapelPriceInp',         def: '25.00', label: 'CIN Papel (Espelho)' },
             { key: 'oab_price',               ls: 'happynation_oab_price',               inpId: 'cfgOabPriceInp',              def: '25.00', label: 'Carteira OAB' },
-            { key: 'obito_price',             ls: 'happynation_obito_price',             inpId: 'cfgObitoPriceInp',            def: '25.00', label: 'Certidão de Óbito' }
+            { key: 'obito_price',             ls: 'happynation_obito_price',             inpId: 'cfgObitoPriceInp',            def: '25.00', label: 'Certidão de Óbito' },
+            { key: 'cie_price',               ls: 'happynation_cie_price',               inpId: 'cfgCiePriceInp',              def: '25.00', label: 'Carteira Estudantil (CIE)' }
         ];
 
         const ADMIN_RECENT_CFG_GUARD_KEY = 'happynation_admin_recent_cfg_guard';
@@ -11112,6 +11125,7 @@
         function saveCinPapelPrice()          { return saveDocumentPrice('cin_papel_price'); }
         function saveOabPrice()               { return saveDocumentPrice('oab_price'); }
         function saveObitoPrice()             { return saveDocumentPrice('obito_price'); }
+        function saveCiePrice()               { return saveDocumentPrice('cie_price'); }
 
         function saveMinRec() {
             const raw = document.getElementById('cfgMinRecInp').value.trim().replace(',', '.');
