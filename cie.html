@@ -72,7 +72,7 @@
                 return;
             }
             wrap.innerHTML = '<div class="grid">' + list.map(x => `
-                <a class="card" href="criar-cie.html?id=${encodeURIComponent(x.id)}">
+                <a class="card" href="ver-cie.html?id=${encodeURIComponent(x.id)}">
                     <div class="card-name">${x.nome || 'ESTUDANTE'}</div>
                     <div class="card-meta">${x.inst || ''} • ${x.curso || ''}</div>
                     <div class="card-meta">CPF/CIN: ${x.cpf || '--'} • Cód: ${x.cod || '--'}</div>

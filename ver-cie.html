@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | CIE — Informações e Acesso</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="saldo-sync.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: #0b0d0e; color: #f3f4f6; min-height: 100vh; }
+        .header { height: 62px; background: #141716; border-bottom: 1px solid #232729; position: sticky; top: 0; z-index: 100; }
+        .header-inner { max-width: 1260px; margin: 0 auto; height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font-weight: 800; font-size: 18px; }
+        .brand-logo { width: 32px; height: 32px; background: #00dc82; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+        .brand-logo img { width: 22px; height: 22px; object-fit: contain; }
+        .dev-pill { background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+
+        .page { max-width: 640px; margin: 0 auto; padding: 22px 16px 60px; display: flex; flex-direction: column; gap: 16px; }
+        .page-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .page-top-left { display: flex; align-items: center; gap: 12px; }
+        .btn-back { display: inline-flex; align-items: center; gap: 6px; color: #9ca3af; text-decoration: none; font-size: 13px; font-weight: 600; }
+        .btn-back:hover { color: #00dc82; }
+        .page-title { font-size: 18px; font-weight: 800; }
+        .btn-edit { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; background: #141718; border: 1px solid #2a3034; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+        .btn-edit:hover { border-color: #00dc82; color: #00dc82; }
+
+        .info-card { background: #141718; border: 1px solid #232729; border-radius: 14px; padding: 18px; }
+        .card-sec-header { font-size: 11px; font-weight: 800; color: #6b7a90; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 14px; }
+
+        .dados-grid { display: grid; grid-template-columns: 108px 1fr 1fr; gap: 12px 16px; }
+        .foto-box { grid-row: span 3; }
+        .lbl { font-size: 11px; color: #8a95a3; margin-bottom: 4px; }
+        .foto-img { width: 108px; height: 140px; border-radius: 10px; background: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .foto-img img { width: 100%; height: 100%; object-fit: cover; }
+        .val-strong { font-size: 13px; font-weight: 800; color: #fff; word-break: break-word; }
+        .status-pill { display: inline-block; font-size: 11px; font-weight: 700; color: #00dc82; background: rgba(0,220,130,0.12); border: 1px solid rgba(0,220,130,0.3); padding: 2px 9px; border-radius: 6px; }
+        @media (max-width: 520px) { .dados-grid { grid-template-columns: 96px 1fr; } .foto-box { grid-row: span 4; } }
+
+        .link-block-item { margin-bottom: 14px; }
+        .link-title-bold { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+        .link-sub-desc { font-size: 12px; color: #6b7a90; margin-bottom: 7px; }
+        .link-instruct-txt { font-size: 13px; color: #d1d5db; margin-bottom: 8px; }
+        .input-actions-wrap { display: flex; align-items: center; gap: 4px; background: #0e1112; border: 1px solid #232729; border-radius: 10px; padding: 4px 6px 4px 14px; }
+        .link-field-input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #e5e7eb; font-size: 12.5px; font-family: 'Roboto Mono', monospace; padding: 10px 0; text-overflow: ellipsis; }
+        .btn-action-icon { width: 34px; height: 34px; background: transparent; border: none; border-radius: 8px; color: #9ca3af; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .btn-action-icon:hover { background: rgba(255,255,255,0.07); color: #00dc82; }
+        .btn-action-icon svg { width: 16px; height: 16px; }
+        .btn-green-download-pdf { width: 100%; padding: 14px; border: none; border-radius: 12px; background: #00dc82; color: #05261a; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 6px 20px rgba(0,220,130,0.22); }
+        .btn-green-download-pdf svg { width: 18px; height: 18px; }
+        .btn-green-download-pdf:hover { filter: brightness(1.06); }
+
+        .field-label { font-size: 12px; color: #8a95a3; margin: 4px 0 6px; }
+        .row-inline { display: flex; gap: 8px; margin-bottom: 12px; }
+        .access-input { flex: 1; min-width: 0; background: #0e1112; border: 1px solid #232729; border-radius: 10px; padding: 12px 14px; color: #fff; font-family: 'Roboto Mono', monospace; font-size: 13px; outline: none; }
+        .btn-mini { background: #1a1f22; border: 1px solid #2a3034; border-radius: 10px; color: #e5e7eb; font-size: 12.5px; font-weight: 700; padding: 0 14px; cursor: pointer; white-space: nowrap; }
+        .btn-mini:hover { border-color: #00dc82; color: #00dc82; }
+
+        .msg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .msg-head .card-sec-header { margin-bottom: 0; }
+        .msg-box { width: 100%; min-height: 220px; background: #0e1112; border: 1px solid #232729; border-radius: 10px; color: #e5e7eb; padding: 14px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; outline: none; resize: vertical; }
+
+        .toast-msg { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #141718; border: 1px solid #00dc82; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 3000; }
+        .toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .empty-box { background: #141718; border: 1px dashed #2a3034; border-radius: 14px; padding: 40px 20px; text-align: center; color: #9ca3af; }
+        .empty-box a { color: #00dc82; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <a href="index.html" class="header-brand">
+                <span class="brand-logo"><img src="favicon.png" alt="MG"></span>
+                <span>MG Editáveis</span>
+            </a>
+            <span class="dev-pill">MODO DEV • ADM</span>
+        </div>
+    </header>
+
+    <main class="page" id="pageRoot">
+        <div class="page-top">
+            <div class="page-top-left">
+                <a href="cie.html" class="btn-back">← Voltar</a>
+                <h1 class="page-title">Informações e Acesso</h1>
+            </div>
+            <a href="criar-cie.html" id="btnEditCie" class="btn-edit">✎ Editar CIE</a>
+        </div>
+
+        <div id="contentBox"></div>
+    </main>
+
+    <div class="toast-msg" id="toastMsg"></div>
+
+    <script>
+        const APP_DOMAIN = 'https://cie-digital.vercel.app';
+        const params = new URLSearchParams(window.location.search);
+        const recId = params.get('id');
+        let rec = null;
+
+        function showToast(msg) {
+            const t = document.getElementById('toastMsg');
+            t.textContent = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2400);
+        }
+        function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+        function loadRec() {
+            let list = [];
+            try { list = JSON.parse(localStorage.getItem('happynation_cie_history') || '[]'); } catch (e) {}
+            if (recId) return list.find(x => x.id === recId) || null;
+            return list[0] || null;
+        }
+
+        function copyVal(id, msg) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const v = el.value !== undefined ? el.value : el.textContent;
+            const done = () => showToast(msg || 'Copiado!');
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done).catch(() => { el.select && el.select(); document.execCommand('copy'); done(); });
+            else { el.select && el.select(); document.execCommand('copy'); done(); }
+        }
+        function openVal(id) { const el = document.getElementById(id); if (el && el.value) window.open(el.value, '_blank'); }
+
+        const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        const ICON_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+        function linkRow(id, value, copyMsg) {
+            return `<div class="input-actions-wrap">
+                <input type="text" class="link-field-input" id="${id}" value="${esc(value)}" readonly>
+                <button type="button" class="btn-action-icon" title="Copiar Link" onclick="copyVal('${id}', '${copyMsg}')">${ICON_COPY}</button>
+                <button type="button" class="btn-action-icon" title="Abrir Link" onclick="openVal('${id}')">${ICON_OPEN}</button>
+            </div>`;
+        }
+
+        function buildMessage(r) {
+            const first = String(r.nome || 'Cliente').split(' ')[0];
+            return `Pronto! Sua CIE já está disponível.\n\nAcesse o aplicativo pelo link abaixo:\n${APP_DOMAIN}\n\nOu instale pela Play Store:\n${APP_DOMAIN}/app/\n\nDados de acesso:\nCPF: ${r.cpf || ''}\nSenha: ${r.senha || '840169'}\n\nValide sua carteira estudantil pelo QR Code ou pelo link:\n${r.valUrl || (APP_DOMAIN + '/validacao')}\n\nQualquer dúvida, estamos à disposição, ${first}! 🚀`;
+        }
+
+        function render() {
+            rec = loadRec();
+            const box = document.getElementById('contentBox');
+            if (!rec) {
+                box.innerHTML = '<div class="empty-box">Nenhuma CIE encontrada.<br><br><a href="criar-cie.html">Emitir nova CIE</a></div>';
+                return;
+            }
+            document.getElementById('btnEditCie').href = 'criar-cie.html?id=' + encodeURIComponent(rec.id);
+            const valUrl = rec.valUrl || (APP_DOMAIN + '/validacao');
+            const senha = rec.senha || '840169';
+            const foto = rec.foto ? `<img src="${esc(rec.foto)}" alt="Foto">` : '<span style="color:#94a3b8;font-size:11px;">Sem foto</span>';
+
+            box.innerHTML = `
+            <div class="info-card" style="margin-bottom:16px;">
+                <div class="card-sec-header">Dados da CIE</div>
+                <div class="dados-grid">
+                    <div class="foto-box"><div class="lbl">Foto</div><div class="foto-img">${foto}</div></div>
+                    <div><div class="lbl">Nome</div><div class="val-strong">${esc(String(rec.nome || '').toUpperCase())}</div></div>
+                    <div><div class="lbl">CPF</div><div class="val-strong">${esc(rec.cpf)}</div></div>
+                    <div><div class="lbl">Curso</div><div class="val-strong">${esc([rec.nivel, rec.curso].filter(Boolean).join(' — '))}</div></div>
+                    <div><div class="lbl">Instituição</div><div class="val-strong">${esc(String(rec.inst || '').toUpperCase())}</div></div>
+                    <div><div class="lbl">Cód. uso/CIE</div><div class="val-strong">${esc(String(rec.cod || '').toUpperCase())}</div></div>
+                    <div><div class="lbl">Status</div><span class="status-pill">Gerada</span></div>
+                </div>
+            </div>
+
+            <div class="info-card" style="margin-bottom:16px;">
+                <div class="card-sec-header">Links e Download</div>
+
+                <div class="link-block-item">
+                    <div class="link-instruct-txt">Compartilhe este link para que o cliente possa visualizar e validar a CIE.</div>
+                    ${linkRow('inpValidaLink', valUrl, 'Link de validação copiado!')}
+                </div>
+
+                <div class="link-block-item">
+                    <div class="link-title-bold">Link do webApp</div>
+                    <div class="link-sub-desc">Use este link para baixar e instalar o WebApp no dispositivo do cliente.</div>
+                    ${linkRow('inpAppWebLink', APP_DOMAIN, 'Link do WebApp copiado!')}
+                </div>
+
+                <div class="link-block-item">
+                    <div class="link-title-bold">App da Play Store</div>
+                    <div class="link-sub-desc">Use este link para o cliente baixar e instalar o aplicativo CIE Digital pela Play Store.</div>
+                    ${linkRow('inpPlayStoreLink', APP_DOMAIN + '/app/', 'Link da Play Store copiado!')}
+                </div>
+
+                <div class="link-block-item" style="margin-bottom:0;">
+                    <div class="link-title-bold">Download do PDF</div>
+                    <div class="link-sub-desc">Use o botão abaixo para realizar novamente o download do PDF da CIE gerada.</div>
+                    <button type="button" class="btn-green-download-pdf" onclick="reDownloadPdf()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Baixar novamente o PDF da CIE
+                    </button>
+                </div>
+            </div>
+
+            <div class="info-card" style="margin-bottom:16px;">
+                <div class="card-sec-header">Dados de Acesso</div>
+                <div class="field-label">Login (CPF)</div>
+                <div class="row-inline">
+                    <input type="text" class="access-input" id="inpLoginCpf" value="${esc(rec.cpf)}" readonly>
+                    <button type="button" class="btn-mini" onclick="copyVal('inpLoginCpf', 'Login copiado!')">Copiar</button>
+                </div>
+                <div class="field-label">Senha</div>
+                <div class="row-inline" style="margin-bottom:0;">
+                    <input type="text" class="access-input" id="inpPassVal" value="${esc(senha)}" readonly>
+                    <button type="button" class="btn-mini" onclick="copyVal('inpPassVal', 'Senha copiada!')">Copiar</button>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="msg-head">
+                    <div class="card-sec-header">Mensagem para o Cliente</div>
+                    <button type="button" class="btn-mini" style="height:34px;" onclick="copyVal('clientMsg', 'Mensagem copiada!')">Copiar mensagem</button>
+                </div>
+                <textarea class="msg-box" id="clientMsg" readonly>${esc(buildMessage(rec))}</textarea>
+            </div>`;
+        }
+
+        function reDownloadPdf() {
+            if (!rec) return;
+            const data = sessionStorage.getItem('happynation_cie_pdf_' + rec.id);
+            const name = sessionStorage.getItem('happynation_cie_pdf_name_' + rec.id) || ('CIE_' + String(rec.nome || 'ESTUDANTE').trim().replace(/\s+/g, '_') + '.pdf');
+            if (data) {
+                const a = document.createElement('a');
+                a.href = data; a.download = name;
+                document.body.appendChild(a); a.click();
+                setTimeout(() => a.remove(), 800);
+                showToast('✓ Download do PDF iniciado!');
+            } else {
+                showToast('Abrindo o editor para gerar o PDF novamente...');
+                setTimeout(() => { window.location.href = 'criar-cie.html?id=' + encodeURIComponent(rec.id); }, 900);
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>

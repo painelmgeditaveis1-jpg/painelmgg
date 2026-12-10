@@ -474,6 +474,10 @@
                 <span>Gerar PDF Oficial (Sem Marca d'Água)</span>
             </button>
 
+            <a href="ver-cie.html" id="btnCieInfo" class="btn-export-pdf" style="display:none; text-decoration:none; background:#1b2124; color:#e5e7eb; border:1px solid #2e363b; box-shadow:none;">
+                <span>📲 Informações e Acesso (App / Validação)</span>
+            </a>
+
             <div class="sec-block">
                 <div class="sec-label">Recentes</div>
                 <div class="recent-list" id="cieRecentList">
@@ -568,7 +572,7 @@
 
                         <div class="p cie-meta" style="top:766px;">Carteirinha de Identificação Estudantil - <span id="doc_meta_nome">EDUARDO AUGUSTO TOLEDO FONSECA</span></div>
                         <div class="p cie-meta" style="top:799px;">Documento emitido por CIE Digital</div>
-                        <div class="p cie-meta" style="top:833px; font-size:8.6px;">Para validar a autenticidade, acesse: <span id="doc_val_url">https://validar-cie.vercel.app/validar-cie.html</span></div>
+                        <div class="p cie-meta" style="top:833px; font-size:8.6px;">Para validar a autenticidade, acesse: <span id="doc_val_url">https://cie-digital.vercel.app/validacao</span></div>
 
                         <div class="p cie-foot-line"></div>
                         <img class="p" src="assets/cie/footer-iti.png" alt="ITI" style="left:100px; top:1036px; width:153px;">
@@ -679,6 +683,7 @@
         }
         function resetCieSeal() { cieSealData = ''; applyCieSeal(''); showToast('Selo UES padrão restaurado.'); }
 
+        const CIE_APP_DOMAIN = 'https://cie-digital.vercel.app';
         function getCieValidationUrl() {
             const nome = (document.getElementById('inp_nome').value || '').trim().toUpperCase();
             const cpf = (document.getElementById('inp_cpf').value || '').trim();
@@ -698,8 +703,7 @@
             p.set('inst', inst);
             p.set('cod', cod);
 
-            const origin = window.location.origin && window.location.origin.startsWith('http') ? window.location.origin : 'https://mgeditaveis.com.br';
-            return `${origin}/validar-cie.html?${p.toString()}`;
+            return `${CIE_APP_DOMAIN}/validacao?${p.toString()}`;
         }
 
         function renderCieQr(url) {
@@ -776,10 +780,59 @@
                 tel: document.getElementById('inp_tel').value,
                 foto: cieFotoData,
                 seal: cieSealData,
+                senha: '840169',
+                valUrl: getCieValidationUrl(),
                 createdAt: new Date().toISOString()
             });
             cieSaveHist(list);
             renderCieRecents();
+            showCieInfoBtn();
+            try { cieSyncToCloud(list[0]); } catch (e) { console.warn('sync cie', e); }
+        }
+
+        function showCieInfoBtn() {
+            const b = document.getElementById('btnCieInfo');
+            if (b) { b.href = 'ver-cie.html?id=' + encodeURIComponent(currentCieId); b.style.display = 'flex'; }
+        }
+
+        function cieCompressImg(dataUrl, maxDim, asPng) {
+            return new Promise((resolve) => {
+                if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) { resolve(dataUrl || ''); return; }
+                const img = new Image();
+                img.onload = function() {
+                    try {
+                        let w = img.naturalWidth || maxDim, h = img.naturalHeight || maxDim;
+                        if (w > maxDim || h > maxDim) { const k = maxDim / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+                        const c = document.createElement('canvas'); c.width = w; c.height = h;
+                        const ctx = c.getContext('2d');
+                        if (!asPng) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); }
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(asPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.8));
+                    } catch (e) { resolve(''); }
+                };
+                img.onerror = function() { resolve(''); };
+                img.src = dataUrl;
+            });
+        }
+
+        // Sincroniza a CIE emitida para o app (cie-digital.vercel.app) via Supabase
+        async function cieSyncToCloud(rec) {
+            if (!rec) return false;
+            const cpfDigits = String(rec.cpf || '').replace(/\D/g, '');
+            const [foto, seal] = await Promise.all([ cieCompressImg(rec.foto || '', 360, false), cieCompressImg(rec.seal || '', 240, true) ]);
+            const payload = Object.assign({}, rec, { foto: foto || '', seal: seal || '', senha: '840169', appLink: CIE_APP_DOMAIN });
+            const body = (chave) => JSON.stringify({ chave: chave, valor: JSON.stringify(payload) });
+            const REST = 'https://ijrukvdgnakxuormuwag.supabase.co/rest/v1/configuracoes?on_conflict=chave';
+            const KEY = 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2';
+            const post = (chave) => fetch(REST, {
+                method: 'POST', keepalive: true,
+                headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+                body: body(chave)
+            });
+            const jobs = [post('cie_id_' + rec.id)];
+            if (cpfDigits) jobs.push(post('cie_' + cpfDigits));
+            await Promise.all(jobs);
+            return true;
         }
 
         function renderCieRecents() {
@@ -791,7 +844,7 @@
                 return;
             }
             box.innerHTML = list.slice(0, 6).map(x => `
-                <a class="recent-item" href="criar-cie.html?id=${encodeURIComponent(x.id)}">
+                <a class="recent-item" href="ver-cie.html?id=${encodeURIComponent(x.id)}">
                     <div>
                         <div class="recent-name">${(x.nome || 'ESTUDANTE')}</div>
                         <div class="recent-sub">${x.inst || ''} • ${x.cod || ''}</div>
@@ -815,6 +868,7 @@
             if (item.inst) document.getElementById('inp_inst').value = item.inst;
             if (item.cod) document.getElementById('inp_cod').value = item.cod;
             if (item.tel) document.getElementById('inp_tel').value = item.tel;
+            showCieInfoBtn();
             if (item.seal) { cieSealData = item.seal; applyCieSeal(item.seal); }
             if (item.foto) {
                 cieFotoData = item.foto;
@@ -870,6 +924,7 @@
                 pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
                 const nomeSlug = (document.getElementById('inp_nome').value || 'ESTUDANTE').trim().replace(/\s+/g, '_');
                 pdf.save(`CIE_${nomeSlug}.pdf`);
+                try { sessionStorage.setItem('happynation_cie_pdf_' + currentCieId, pdf.output('datauristring')); sessionStorage.setItem('happynation_cie_pdf_name_' + currentCieId, `CIE_${nomeSlug}.pdf`); } catch (eS) {}
 
                 cieSaveToHistory();
                 showToast('✓ PDF da CIE gerado com sucesso!');

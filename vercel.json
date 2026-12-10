@@ -1,6 +1,28 @@
 {
   "redirects": [
     {
+      "source": "/app",
+      "has": [
+        {
+          "type": "host",
+          "value": "cie-digital.vercel.app"
+        }
+      ],
+      "destination": "/instalar-cie",
+      "permanent": false
+    },
+    {
+      "source": "/app/",
+      "has": [
+        {
+          "type": "host",
+          "value": "cie-digital.vercel.app"
+        }
+      ],
+      "destination": "/instalar-cie",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {
@@ -183,6 +205,28 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "cie-digital.vercel.app"
+        }
+      ],
+      "destination": "/app-cie/index.html"
+    },
+    {
+      "source": "/validacao",
+      "destination": "/validar-cie.html"
+    },
+    {
+      "source": "/validacao/",
+      "destination": "/validar-cie.html"
+    },
+    {
+      "source": "/instalar-cie",
+      "destination": "/instalar-cie.html"
+    },
     {
       "source": "/",
       "has": [

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CIE Digital</title>
+<meta name="theme-color" content="#0d9488">
+<meta property="og:title" content="CIE Digital">
+<meta property="og:description" content="Carteira de Identificação Estudantil digital">
+<meta property="og:image" content="https://cie-digital.vercel.app/assets/cie/app-icon-512.png">
+<link rel="icon" type="image/png" href="/assets/cie/app-icon-192.png">
+<link rel="apple-touch-icon" href="/assets/cie/app-icon-512.png">
+<link rel="manifest" href="/app-cie/manifest.json">
+<script src="/js/qrcode.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: Arial, Helvetica, sans-serif; background: #eef2fb; color: #0f172a; min-height: 100vh; }
+.topbar { background: linear-gradient(135deg, #0d9488, #1e40af); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 18px 14px; display: flex; align-items: center; justify-content: space-between; }
+.topbar .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
+.topbar .brand img { width: 30px; height: 30px; border-radius: 8px; background: #fff; padding: 2px; }
+.topbar button { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.4); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; display: none; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 18px 14px 40px; }
+.login-box { background: #fff; border-radius: 16px; padding: 22px 18px; box-shadow: 0 8px 28px rgba(15,23,42,0.1); margin-top: 18px; }
+.login-box h1 { font-size: 20px; margin-bottom: 4px; }
+.login-box p { font-size: 13px; color: #64748b; margin-bottom: 16px; }
+.login-box label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin: 12px 0 5px; }
+.login-box input { width: 100%; padding: 13px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 16px; outline: none; }
+.login-box input:focus { border-color: #0d9488; }
+.btn { width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, #0d9488, #1e40af); color: #fff; font-size: 15px; font-weight: 800; }
+.btn.sec { background: #fff; color: #1e40af; border: 1.5px solid #1e40af; margin-top: 10px; }
+.err { color: #dc2626; font-size: 13px; font-weight: 700; margin-top: 12px; display: none; }
+#cardScreen { display: none; }
+.card-stage { width: 100%; display: flex; justify-content: center; }
+.card-holder { position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 10px 30px rgba(15,23,42,0.18); }
+.card-holder .cie-card { transform-origin: top left; }
+.hint { text-align: center; font-size: 12px; color: #64748b; margin: 12px 0; line-height: 1.5; }
+.p { position: absolute; }
+.cie-card {
+            position: absolute; left: 126px; top: 65px; width: 542px; height: 680px;
+            background: #e0e6fe; overflow: hidden;
+        }
+        .cie-arcs { position: absolute; left: 0; top: 0; width: 542px; height: 338.3px; overflow: hidden; }
+
+        .cie-vertical-micro {
+            position: absolute; left: 21px; top: 671px; width: 335px; height: 7px; line-height: 7px;
+            transform: rotate(-90deg); transform-origin: 0 0;
+            font-size: 4.6px; color: #5f7ccf; white-space: nowrap; overflow: hidden;
+        }
+
+        .cie-name { left: 46.7px; top: 110px; line-height: 20px; font-size: 14.7px; font-weight: 700; color: #111; white-space: nowrap; text-transform: uppercase; }
+        .cie-photo { left: 45px; top: 158px; width: 133px; height: 176px; background: #ffffff; overflow: hidden; }
+        .cie-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+        .cie-row { line-height: 20px; white-space: nowrap; color: #111; }
+        .cie-row b { font-weight: 700; font-size: 13.7px; display: inline-block; }
+        .cie-row span { font-size: 12.05px; }
+
+        .cie-panel { left: 402px; top: 98px; width: 108px; height: 240.5px; background: #ffffff; }
+        .cie-panel .qr { position: absolute; left: 16px; top: 17px; width: 82px; height: 82px; }
+        .cie-panel .qr canvas, .cie-panel .qr img { width: 82px !important; height: 82px !important; display: block; }
+        .cie-panel .cod-l { position: absolute; left: 0; right: 0; top: 104px; text-align: center; font-size: 11.9px; line-height: 16px; color: #222; }
+        .cie-panel .cod-v { position: absolute; left: 0; right: 0; top: 117.5px; text-align: center; font-size: 13.2px; line-height: 16px; font-weight: 700; color: #111; }
+        .cie-panel .yr { position: absolute; left: 14px; top: 174px; width: 82.5px; }
+
+        .cie-svc { left: 53px; top: 447px; display: flex; align-items: center; gap: 7px; line-height: 22px; color: #1a1a1a; white-space: nowrap; }
+        .cie-svc .t { font-size: 15.5px; }
+        .cie-svc .n { font-size: 15.4px; font-weight: 700; }
+        .cie-cta { left: 0; top: 472px; width: 525px; text-align: center; font-size: 14.4px; font-weight: 700; line-height: 16.4px; color: #1a1a1a; }
+        .cie-valid { left: 124px; top: 520px; width: 298px; text-align: center; font-size: 19.2px; font-weight: 700; line-height: 20px; color: #111; white-space: nowrap; }
+        .cie-legal { left: 127px; top: 626px; font-size: 10.9px; font-weight: 700; line-height: 15.3px; color: #111; white-space: nowrap; }
+
+        
+.cie-card { left: 0 !important; top: 0 !important; }
+.cie-card img { display: block; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><img src="/assets/cie/app-icon-192.png" alt="CIE"><span>CIE Digital</span></div>
+  <button type="button" id="btnSair" onclick="logout()">Sair</button>
+</div>
+
+<div class="wrap">
+  <div id="loginScreen" class="login-box">
+    <h1>Acesse sua CIE</h1>
+    <p>Entre com o CPF e a senha informados para ver sua Carteira de Identificação Estudantil digital.</p>
+    <label for="inpCpf">CPF</label>
+    <input id="inpCpf" inputmode="numeric" autocomplete="username" placeholder="000.000.000-00" maxlength="14">
+    <label for="inpSenha">Senha</label>
+    <input id="inpSenha" type="password" autocomplete="current-password" placeholder="Senha de acesso">
+    <button class="btn" id="btnEntrar" onclick="doLogin()">Entrar</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="cardScreen">
+    <div class="card-stage"><div class="card-holder" id="cardHolder">
+<div class="cie-card">
+                            <svg class="cie-arcs" viewBox="0 0 604 377" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="gMag" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="262" y2="0">
+                                        <stop offset="0" stop-color="#d0309e"/>
+                                        <stop offset="0.3" stop-color="#bd31a6"/>
+                                        <stop offset="0.75" stop-color="#8334c3"/>
+                                        <stop offset="1" stop-color="#6836c7"/>
+                                    </linearGradient>
+                                    <linearGradient id="gBlue" gradientUnits="userSpaceOnUse" x1="312" y1="377" x2="604" y2="280">
+                                        <stop offset="0" stop-color="#6a3fc9"/>
+                                        <stop offset="0.45" stop-color="#4656d7"/>
+                                        <stop offset="1" stop-color="#3a50d7"/>
+                                    </linearGradient>
+                                </defs>
+                                <path fill-rule="evenodd" fill="url(#gMag)" d="M-83,404 a173,173 0 1,0 346,0 a173,173 0 1,0 -346,0 Z M23,372 a72,72 0 1,0 144,0 a72,72 0 1,0 -144,0 Z"/>
+                                <path fill="url(#gBlue)" d="M312,377 C380,325 470,282 540,272 C570,269 590,274 604,282 L604,317 C590,310 570,305 540,305 C470,308 425,335 388,377 Z"/>
+                            </svg>
+
+                            <div class="cie-vertical-micro" id="doc_micro">Carteira de identificação estudantil documento 2026 • Carteira de identificação estudantil - documento 2026 • Carteira de identificação estudantil documento 2026 • Carteira de identificação estudantil - documento 2026 • Carteira de identificação estudantil documento 2026 • Carteira de identificação estudantil - documento 2026 • Carteira de identificação estudantil documento 2026 • Carteira de identificação estudantil - documento 2026</div>
+
+                            <img class="p" src="/assets/cie/cie-logo.png" alt="CIE" style="left:28.7px; top:26.9px; width:171px;">
+                            <img class="p" id="doc_ues_top" src="/assets/cie/ues-top.png" alt="UES" style="left:414.5px; top:8.8px; width:83.5px; height:82.5px; object-fit:contain;">
+
+                            <div class="p cie-name" id="doc_nome">EDUARDO AUGUSTO TOLEDO FONSECA</div>
+
+                            <div class="p cie-photo"><img id="doc_foto" alt="Foto 3x4" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='134' height='178'%3E%3Crect width='100%25' height='100%25' fill='%23ffffff'/%3E%3Ccircle cx='67' cy='68' r='30' fill='%23cbd5e1'/%3E%3Cpath d='M12 178c4-44 28-62 55-62s51 18 55 62z' fill='%23cbd5e1'/%3E%3C/svg%3E"></div>
+
+                            <div class="p cie-row" style="left:198px; top:152px;"><b style="width:73.6px;">CPF/CIN:</b><span id="doc_cpf">701.376.826-03</span></div>
+                            <div class="p cie-row" style="left:198px; top:170px;"><b style="width:85.3px;">Data nasc.:</b><span id="doc_nasc">26/08/1999</span></div>
+                            <div class="p cie-row" style="left:199px; top:208px;"><b id="doc_nivel" style="font-size:13.6px;">Graduação</b></div>
+                            <div class="p cie-row" style="left:199px; top:228px;"><b id="doc_curso" style="font-size:13.4px;">Administração</b></div>
+                            <div class="p cie-row" style="left:198px; top:253px;"><span id="doc_inst" style="margin-left:0; text-transform:uppercase;">UNIP</span></div>
+
+                            <div class="p cie-panel">
+                                <div class="qr" id="cieQrBox"></div>
+                                <div class="cod-l">Cód. uso/CIE</div>
+                                <div class="cod-v" id="doc_cod">9563G903</div>
+                                <img class="yr" src="/assets/cie/year-big.png" alt="2026">
+                            </div>
+
+                            <img class="p" id="doc_ues_mid" src="/assets/cie/ues-mid.png" alt="UES" style="left:228px; top:364px; width:76px; height:71px; object-fit:contain;">
+
+                            <div class="p cie-svc">
+                                <span class="t">Serviço de Atendimento ao Estudante:</span>
+                                <span class="n" id="doc_tel">(11) 97503-5335</span>
+                                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9 9.5c.3 2 2.2 4 4.5 4.8l1.2-1.2-1.6-1-.8.6c-.8-.4-1.5-1.1-1.9-1.9l.6-.8-1-1.6z" fill="#111" stroke="none"/></svg>
+                            </div>
+                            <div class="p cie-cta">Baixe o Aplicativo CIE digital ou CIE carteira de estudante<br>na Play ou AppStore para acessar sua carteira digital</div>
+
+                            <div class="p cie-valid">VALIDADE GARANTIDA POR LEI</div>
+                            <img class="p" src="/assets/cie/brasao.png" alt="Brasão" style="left:101px; top:539px; width:88px;">
+                            <img class="p" src="/assets/cie/iti.png" alt="ITI" style="left:207px; top:539px; width:150px;">
+                            <img class="p" src="/assets/cie/icp.png" alt="ICP-Brasil" style="left:386px; top:545px; width:67px;">
+
+                            <img class="p" src="/assets/cie/year-small.png" alt="2026" style="left:32px; top:585px; width:75px;">
+                            <div class="p cie-legal">Documento padronizado nacionalmente conforme a lei 12.933/2013.<br>Válido em todo território nacional até 31 de março do ano seguinte.</div>
+</div>
+    </div></div>
+    <p class="hint">Documento padronizado nacionalmente conforme a Lei nº 12.933/2013.</p>
+    <button class="btn" onclick="openValidation()">Validar autenticidade (QR Code)</button>
+    <button class="btn sec" onclick="installApp()" id="btnInstall" style="display:none;">Instalar aplicativo</button>
+  </div>
+</div>
+
+<script>
+const SUPA = 'https://ijrukvdgnakxuormuwag.supabase.co/rest/v1/configuracoes';
+const KEY = 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2';
+const APP_DOMAIN = 'https://cie-digital.vercel.app';
+let currentRec = null;
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('btnInstall').style.display = 'block'; });
+function installApp() { if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; document.getElementById('btnInstall').style.display = 'none'; } }
+
+document.getElementById('inpCpf').addEventListener('input', (e) => {
+  let d = e.target.value.replace(/\D/g, '').slice(0, 11);
+  d = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  e.target.value = d;
+});
+document.getElementById('inpSenha').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+
+async function fetchRec(chave) {
+  const r = await fetch(SUPA + '?select=valor&chave=eq.' + encodeURIComponent(chave), { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+  const rows = await r.json();
+  if (Array.isArray(rows) && rows[0] && rows[0].valor) return typeof rows[0].valor === 'string' ? JSON.parse(rows[0].valor) : rows[0].valor;
+  return null;
+}
+
+async function doLogin() {
+  const err = document.getElementById('loginErr');
+  err.style.display = 'none';
+  const digits = document.getElementById('inpCpf').value.replace(/\D/g, '');
+  const senha = document.getElementById('inpSenha').value.trim();
+  if (digits.length < 11) { err.textContent = 'Informe um CPF válido.'; err.style.display = 'block'; return; }
+  const btn = document.getElementById('btnEntrar'); btn.disabled = true; btn.textContent = 'Entrando...';
+  try {
+    const rec = await fetchRec('cie_' + digits);
+    if (!rec) throw new Error('Nenhuma CIE encontrada para este CPF.');
+    if (String(rec.senha || '840169') !== senha) throw new Error('Senha incorreta.');
+    try { localStorage.setItem('cie_app_cpf', digits); localStorage.setItem('cie_app_senha', senha); } catch (e) {}
+    showCard(rec);
+  } catch (e) {
+    err.textContent = e.message || 'Erro ao entrar.'; err.style.display = 'block';
+  } finally { btn.disabled = false; btn.textContent = 'Entrar'; }
+}
+
+function logout() {
+  try { localStorage.removeItem('cie_app_cpf'); localStorage.removeItem('cie_app_senha'); } catch (e) {}
+  location.reload();
+}
+
+function fitCard() {
+  const holder = document.getElementById('cardHolder');
+  const card = holder.querySelector('.cie-card');
+  const avail = Math.min(window.innerWidth - 28, 520);
+  const k = avail / 542;
+  card.style.transform = 'scale(' + k + ')';
+  holder.style.width = (542 * k) + 'px';
+  holder.style.height = (680 * k) + 'px';
+}
+
+function showCard(rec) {
+  currentRec = rec;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || ''; };
+  set('doc_nome', (rec.nome || '').toUpperCase());
+  set('doc_cpf', rec.cpf); set('doc_nasc', rec.nasc);
+  set('doc_nivel', rec.nivel); set('doc_curso', rec.curso);
+  set('doc_inst', (rec.inst || '').toUpperCase());
+  set('doc_cod', (rec.cod || '').toUpperCase());
+  set('doc_tel', rec.tel);
+  if (rec.foto) document.getElementById('doc_foto').src = rec.foto;
+  if (rec.seal) { document.getElementById('doc_ues_top').src = rec.seal; document.getElementById('doc_ues_mid').src = rec.seal; }
+  const box = document.getElementById('cieQrBox'); box.innerHTML = '';
+  new QRCode(box, { text: rec.valUrl || (APP_DOMAIN + '/validacao'), width: 82, height: 82, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('cardScreen').style.display = 'block';
+  document.getElementById('btnSair').style.display = 'inline-block';
+  fitCard();
+}
+
+function openValidation() { if (currentRec && currentRec.valUrl) window.location.href = currentRec.valUrl; else window.location.href = APP_DOMAIN + '/validacao'; }
+window.addEventListener('resize', () => { if (currentRec) fitCard(); });
+
+(async function autoLogin() {
+  try {
+    const cpf = localStorage.getItem('cie_app_cpf');
+    if (!cpf) return;
+    const rec = await fetchRec('cie_' + cpf);
+    if (rec) showCard(rec);
+  } catch (e) {}
+})();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app-cie/sw.js').catch(() => {});
+</script>
+</body>
+</html>

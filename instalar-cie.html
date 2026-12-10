@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CIE Digital — Instalar App</title>
+    <!-- Open Graph / Compartilhamento de Links (Banner Grande em Cima no WhatsApp e Telegram) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CIE Digital">
+    <meta property="og:title" content="CIE Digital">
+    <meta property="og:description" content="Instale o aplicativo no seu dispositivo.">
+    <meta property="og:image" content="https://cie-digital.vercel.app/assets/cie/app-icon-512.png">
+    <meta property="og:image:secure_url" content="https://cie-digital.vercel.app/assets/cie/app-icon-512.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta property="og:image:alt" content="CIE Digital">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CIE Digital">
+    <meta name="twitter:description" content="Instale o aplicativo no seu dispositivo.">
+    <meta name="twitter:image" content="https://cie-digital.vercel.app/assets/cie/app-icon-512.png">
+    <link rel="image_src" href="https://cie-digital.vercel.app/assets/cie/app-icon-512.png">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/png" href="assets/cie/app-icon-192.png">
+    <link rel="apple-touch-icon" href="assets/cie/app-icon-512.png">
+    <link rel="manifest" href="app-cie/manifest.json">
+    <script src="js/supabase-client.js"></script>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f8f9fa;
+            --border: #e5e7eb;
+            --text: #1f1f1f;
+            --muted: #5f6368;
+            --emerald: #01875f;
+            --emerald-hover: #016e4d;
+            --emerald-soft: #e6f4ea;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #f1f3f4;
+            color: var(--text);
+            font-family: "Inter", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.5;
+        }
+        .page-shell {
+            max-width: 560px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: var(--bg);
+            box-shadow: 0 0 32px rgba(0, 0, 0, 0.06);
+            padding-bottom: 92px;
+        }
+        .play-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 560px;
+            background: #f3f6fc;
+            border-top: 1px solid #e3e8f0;
+            padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            align-items: center;
+            z-index: 30;
+            pointer-events: none;
+            user-select: none;
+        }
+        .play-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: #444746;
+            font-size: 11.5px;
+            font-weight: 500;
+        }
+        .play-nav-pill {
+            width: 56px;
+            height: 30px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .play-nav-item.active .play-nav-pill {
+            background: #c2e7ff;
+            color: #001d35;
+        }
+        .play-nav-item.active span {
+            color: #004a77;
+            font-weight: 700;
+        }
+
+        /* Header próprio da Central */
+        .portal-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header-icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: #3c4043;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .header-icon-btn:active {
+            background: #f1f3f4;
+        }
+        .header-menu-wrap {
+            position: relative;
+        }
+        .header-menu-dropdown {
+            display: none;
+            position: absolute;
+            right: 4px;
+            top: 44px;
+            min-width: 195px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+            padding: 6px;
+            z-index: 40;
+        }
+        .header-menu-item {
+            width: 100%;
+            border: none;
+            background: none;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: #202124;
+            cursor: pointer;
+            font-family: inherit;
+            display: block;
+            text-decoration: none;
+        }
+        .header-menu-item:hover {
+            background: #f8fafc;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        /* Bloco principal do App */
+        .app-hero {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        .app-icon-wrap {
+            width: 76px;
+            height: 76px;
+            min-width: 76px;
+            border-radius: 18px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+        }
+        .app-icon-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .app-title {
+            font-size: 23px;
+            font-weight: 700;
+            color: #202124;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+        .app-publisher {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #0b57d0;
+            margin-bottom: 2px;
+        }
+        .app-submeta {
+            display: none;
+        }
+
+        /* Faixa de especificações estilo Play Store (rolagem lateral) */
+        .specs-row {
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: 10px 0;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+        .specs-row::-webkit-scrollbar { display: none; }
+        .spec-item {
+            position: relative;
+            flex: 0 0 auto;
+            min-width: 0;
+            padding: 0 16px;
+        }
+        .spec-item:first-child {
+            padding-left: 4px;
+            padding-right: 18px;
+        }
+        .spec-item + .spec-item::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 1px;
+            background: #e5e7eb;
+        }
+        .spec-val {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #202124;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+        .spec-lbl {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        /* Botão Instalar Azul Play Store Split Pill */
+        .actions-row {
+            display: flex;
+            align-items: stretch;
+            gap: 2px;
+            margin-bottom: 12px;
+        }
+        .btn-install {
+            flex: 1;
+            height: 44px;
+            border: none;
+            border-radius: 999px 4px 4px 999px;
+            background: #0b57d0;
+            color: #ffffff;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+        .btn-install:hover {
+            background: #0842a0;
+        }
+        .btn-install:active {
+            transform: scale(0.99);
+        }
+        .btn-install:disabled {
+            opacity: 0.75;
+            cursor: wait;
+        }
+        .btn-install-drop {
+            width: 48px;
+            height: 44px;
+            border: none;
+            border-radius: 4px 999px 999px 4px;
+            background: #0b57d0;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+        .btn-install-drop:hover {
+            background: #0842a0;
+        }
+
+        .progress-wrap {
+            display: none;
+            margin-bottom: 14px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+        }
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #cbd5e1;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--emerald);
+            transition: width 0.25s ease;
+        }
+
+        .device-note {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        /* Carrossel de Prévias (2 fotos visíveis por vez com arraste lateral) */
+        .shots-strip {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 8px;
+            margin-bottom: 22px;
+            scrollbar-width: none;
+        }
+        .shots-strip::-webkit-scrollbar {
+            display: none;
+        }
+        .shot-card {
+            flex: 0 0 calc((100% - 12px) / 2);
+            width: calc((100% - 12px) / 2);
+            min-width: calc((100% - 12px) / 2);
+            aspect-ratio: 9 / 16;
+            height: auto;
+            max-height: 360px;
+            scroll-snap-align: start;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            background: #f8fafc;
+            cursor: pointer;
+        }
+        .shot-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Seções Sobre & Recursos */
+        .section-block {
+            padding: 18px 0;
+            border-top: 1px solid #eef0f2;
+        }
+        .section-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #202124;
+        }
+        .section-text {
+            font-size: 13.8px;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+        .chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .chip {
+            border: 1px solid #dadce0;
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #3c4043;
+            background: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .chip.active {
+            background: var(--emerald-soft);
+            border-color: #a7f3d0;
+            color: var(--emerald);
+            font-weight: 600;
+        }
+
+        .section-arrow {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: #5f6368;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .section-arrow:active {
+            background: #f1f3f4;
+        }
+        .meta-updated-block {
+            margin-top: 14px;
+        }
+        .meta-updated-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #202124;
+            margin-bottom: 2px;
+        }
+        .meta-updated-val {
+            font-size: 13px;
+            color: #5f6368;
+        }
+        .info-card {
+            border: 1px solid #dadce0;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 14px;
+            font-size: 13px;
+            color: #4b5563;
+            background: #ffffff;
+        }
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            line-height: 1.45;
+        }
+        .info-item svg {
+            flex-shrink: 0;
+            margin-top: 2px;
+            color: #5f6368;
+        }
+        .info-more-link {
+            display: inline-block;
+            margin-top: 2px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--emerald);
+            text-decoration: none;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            text-align: left;
+            font-family: inherit;
+        }
+        .compat-note-box {
+            margin-top: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 13px;
+            color: #3c4043;
+            line-height: 1.55;
+        }
+        .dev-reply-box {
+            margin-top: 12px;
+            background: #f1f3f4;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 12.8px;
+            color: #3c4043;
+            line-height: 1.55;
+        }
+        .info-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background: rgba(0, 0, 0, 0.52);
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .info-modal-sheet {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            padding: 20px 20px 26px;
+            box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.25);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        /* Classificações e comentários reais */
+        .rating-summary-grid {
+            display: grid;
+            grid-template-columns: 108px 1fr;
+            gap: 18px;
+            align-items: center;
+            margin: 18px 0 14px;
+        }
+        .rating-big-score {
+            font-size: 52px;
+            font-weight: 500;
+            line-height: 1;
+            color: #0b57d0;
+            letter-spacing: -0.02em;
+        }
+        .rating-stars-row {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            margin: 8px 0 6px;
+        }
+        .rating-count-txt {
+            font-size: 12px;
+            color: #444746;
+        }
+        .rating-bars-col {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .rating-bar-row {
+            display: grid;
+            grid-template-columns: 12px 1fr;
+            gap: 10px;
+            align-items: center;
+            font-size: 12px;
+            color: #444746;
+        }
+        .rating-bar-track {
+            width: 100%;
+            height: 9px;
+            border-radius: 999px;
+            background: #e8f0fe;
+            overflow: hidden;
+        }
+        .rating-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: #0b57d0;
+            transition: width 0.25s ease;
+        }
+        .btn-write-review {
+            width: 100%;
+            margin-top: 6px;
+            padding: 10px 14px;
+            border: 1px solid #dadce0;
+            border-radius: 10px;
+            background: #ffffff;
+            color: var(--emerald);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-write-review:active {
+            background: var(--emerald-soft);
+        }
+        .reviews-list {
+            display: flex;
+            flex-direction: row;
+            gap: 12px;
+            margin-top: 18px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding-bottom: 4px;
+        }
+        .reviews-list::-webkit-scrollbar { display: none; }
+        .reviews-list-modal {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .review-card {
+            flex: 0 0 84%;
+            scroll-snap-align: start;
+            background: #f0f4f9;
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .reviews-list-modal .review-card {
+            flex: 0 0 auto;
+            width: 100%;
+        }
+        .review-author-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .review-author-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .review-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .review-author-name {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #202124;
+        }
+        .review-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #5f6368;
+        }
+        .review-body {
+            font-size: 13.5px;
+            color: #3c4043;
+            line-height: 1.55;
+        }
+        .review-helpful-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+            font-size: 12px;
+            color: #5f6368;
+        }
+        .review-vote-btn {
+            border: 1px solid #dadce0;
+            border-radius: 999px;
+            padding: 3px 12px;
+            background: #ffffff;
+            color: #3c4043;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .review-vote-btn.voted {
+            border-color: var(--emerald);
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            font-weight: 600;
+        }
+        .star-picker-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 2px;
+        }
+        .review-form-input {
+            width: 100%;
+            border: 1px solid #dadce0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13.5px;
+            font-family: inherit;
+            color: #202124;
+            outline: none;
+        }
+        .review-form-input:focus {
+            border-color: var(--emerald);
+        }
+        .flag-report-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+            background: none;
+            border: none;
+            padding: 6px 0;
+            color: #3c4043;
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .portal-footer {
+            border-top: 1px solid #dadce0;
+            margin-top: 10px;
+            padding: 24px 0 36px;
+            font-size: 13px;
+            color: #5f6368;
+        }
+        .footer-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 20px;
+            margin-bottom: 24px;
+        }
+        .footer-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .footer-link {
+            color: #5f6368;
+            text-decoration: none;
+            font-size: 13px;
+            cursor: default;
+            user-select: none;
+            background: none;
+            border: none;
+            padding: 0;
+            text-align: left;
+            font-family: inherit;
+        }
+        .footer-bottom-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 18px;
+            margin-bottom: 14px;
+            font-size: 12px;
+        }
+        .footer-locale-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 12px;
+            color: #5f6368;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.86);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .lightbox img {
+            max-width: 100%;
+            max-height: 90vh;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="portal-header">
+            <button type="button" class="header-icon-btn" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='index.html'; }" aria-label="Voltar">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            </button>
+            <div class="header-menu-wrap" style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="header-icon-btn" onclick="this.classList.toggle('saved')" aria-label="Adicionar à lista de desejos" title="Adicionar à lista de desejos">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="14"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
+                </button>
+                <button type="button" class="header-icon-btn" id="btnHeaderMoreMenu" onclick="togglePortalMoreMenu(event)" aria-label="Mais opções">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                </button>
+                <div class="header-menu-dropdown" id="portalMoreMenuDropdown">
+                    <button type="button" class="header-menu-item" onclick="togglePortalMoreMenu();sharePortalPage()">Compartilhar link</button>
+                    <button type="button" class="header-menu-item" onclick="togglePortalMoreMenu();openInfoModal('about')">Sobre este app</button>
+                    <button type="button" class="header-menu-item" onclick="togglePortalMoreMenu();openInfoModal('safety')">Segurança dos dados</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- Cabeçalho do App -->
+            <section class="app-hero">
+                <div class="app-icon-wrap">
+                    <img id="portalAppIcon" src="assets/cie/app-icon-512.png" alt="Ícone do App">
+                </div>
+                <div>
+                    <h1 class="app-title" id="portalAppTitle">CIE Digital</h1>
+                    <div class="app-publisher" id="portalAppPublisher">Carteira de Identificação Estudantil</div>
+                    <div class="app-submeta" id="portalPackageMeta">Pronto para instalação no dispositivo</div>
+                </div>
+            </section>
+
+            <!-- Faixa de métricas estilo Play Store -->
+            <section class="specs-row">
+                <div class="spec-item">
+                    <div class="spec-val">
+                        <span>4,9</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="#0b57d0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </div>
+                    <div class="spec-lbl">14 mi avaliações</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-val">
+                        <span aria-label="Classificação Livre" title="Classificação Livre" style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:2px; background:#00a859; color:#ffffff; font-size:12px; font-weight:800; line-height:1;">L</span>
+                    </div>
+                    <div class="spec-lbl">
+                        <span>Classificação Livre</span>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    </div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-val">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="M19 21V10"/><path d="M2 10l10-6 10 6H2z"/></svg>
+                    </div>
+                    <div class="spec-lbl">
+                        <span>Governo</span>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    </div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-val" id="portalFormatVal">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </div>
+                    <div class="spec-lbl" id="portalSizeVal">27 MB</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-val">Mais de 100 mi</div>
+                    <div class="spec-lbl">Downloads</div>
+                </div>
+            </section>
+
+            <!-- Botão Instalar Azul Split Pill -->
+            <div class="actions-row">
+                <button type="button" class="btn-install" id="btnInstalarPortal" onclick="startPortalInstall()">
+                    <span id="btnInstalarLabel">Instalar</span>
+                </button>
+                <button type="button" class="btn-install-drop" onclick="sharePortalPage()" title="Compartilhar link de instalação" aria-label="Mais opções de instalação">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+            </div>
+
+            <!-- Barra de Progresso ao Clicar -->
+            <div class="progress-wrap" id="installProgressBox">
+                <div class="progress-top">
+                    <span id="installStatusMsg">Preparando arquivo do app...</span>
+                    <span id="installPercentMsg">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="installProgressFill"></div>
+                </div>
+            </div>
+
+            <div class="device-note" style="justify-content:center; text-align:center; font-size:12.5px;">
+                <span>Instalar em smartphone. Mais dispositivos estão disponíveis.</span>
+            </div>
+
+            <!-- Galeria de Prévias (até 5 fotos, 2 por vez com arraste lateral) -->
+            <section class="shots-strip" id="portalShotsGrid">
+                <div class="shot-card" id="portalShotCard1" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
+                    <img id="portalShot1" src="assets/cie/store-shot-1.jpg?v=1" alt="Prévia 1" style="opacity:1; transition:opacity 0.18s ease;">
+                </div>
+                <div class="shot-card" id="portalShotCard2" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
+                    <img id="portalShot2" src="assets/cie/store-shot-2.jpg?v=1" alt="Prévia 2" style="opacity:1; transition:opacity 0.18s ease;">
+                </div>
+                <div class="shot-card" id="portalShotCard3" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
+                    <img id="portalShot3" src="assets/cie/store-shot-3.jpg?v=1" alt="Prévia 3" style="opacity:1; transition:opacity 0.18s ease;">
+                </div>
+                <div class="shot-card" id="portalShotCard4" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
+                    <img id="portalShot4" src="assets/cie/store-shot-4.jpg?v=1" alt="Prévia 4" style="opacity:1; transition:opacity 0.18s ease;">
+                </div>
+                <div class="shot-card" id="portalShotCard5" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
+                    <img id="portalShot5" src="assets/cie/store-shot-5.jpg?v=1" alt="Prévia 5" style="opacity:1; transition:opacity 0.18s ease;">
+                </div>
+            </section>
+            <script>
+                (function applyCachedShotsImmediate() {
+                    try {
+                        var raw = localStorage.getItem('happynation_cie_customization');
+                        if (!raw) return;
+                        var c = JSON.parse(raw);
+                        if (!c || !Array.isArray(c.storeShots)) return;
+                        var hasCustom = c.storeShots.some(function(s){ return typeof s === 'string' && s.trim() !== ''; });
+                        if (!hasCustom) return;
+                        for (var i = 0; i < 5; i++) {
+                            var card = document.getElementById('portalShotCard' + (i + 1));
+                            var img = document.getElementById('portalShot' + (i + 1));
+                            var val = (c.storeShots[i] || '').trim();
+                            if (card) card.style.display = val ? 'block' : 'none';
+                            if (img && val) { img.src = val; img.style.opacity = '1'; }
+                        }
+                    } catch(e) {}
+                })();
+            </script>
+
+            <!-- Sobre este app -->
+            <section class="section-block">
+                <div class="section-title-row">
+                    <h2 class="section-title">Sobre este app</h2>
+                    <button type="button" class="section-arrow" onclick="openInfoModal('about')" aria-label="Mais sobre o app">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                </div>
+                <p class="section-text" id="portalAboutText">
+                    Acesse sua Carteira de Identificação Estudantil (CIE) digital de forma rápida e segura, com QR Code de validação, direto no aplicativo instalado no seu aparelho.
+                </p>
+                <div class="meta-updated-block">
+                    <div class="meta-updated-label">Atualizado em</div>
+                    <div class="meta-updated-val" id="portalUpdatedDate">02 de dez. de 2026</div>
+                </div>
+                <div class="chips-row">
+                    <span class="chip">Documentos</span>
+                    <span class="chip">Ferramentas</span>
+                </div>
+            </section>
+
+            <!-- Segurança dos dados -->
+            <section class="section-block">
+                <div class="section-title-row">
+                    <h2 class="section-title">Segurança dos dados</h2>
+                    <button type="button" class="section-arrow" onclick="openInfoModal('safety')" aria-label="Mais sobre segurança dos dados">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                </div>
+                <p class="section-text">
+                    Sua segurança começa quando você entende como seus dados são armazenados e utilizados no aplicativo durante o acesso aos documentos.
+                </p>
+                <div class="info-card">
+                    <div class="info-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        <div>
+                            <strong style="color:#202124; font-weight:600;">Sem venda de dados para anúncios</strong><br>
+                            <span style="font-size:12px; color:#5f6368;">As informações do documento ficam vinculadas somente ao uso do aplicativo</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                        <div>
+                            <strong style="color:#202124; font-weight:600;">Dados utilizados no acesso e exibição</strong><br>
+                            <span style="font-size:12px; color:#5f6368;">Identificação do usuário e arquivos necessários para consulta e PDF</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <div>Conexão protegida via HTTPS durante o carregamento do aplicativo</div>
+                    </div>
+                    <div class="info-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                        <div>Cache local pode ser limpo a qualquer momento nas configurações do navegador</div>
+                    </div>
+                    <button type="button" class="info-more-link" onclick="openInfoModal('safety')">Mais detalhes</button>
+                </div>
+            </section>
+
+            <!-- Avaliações e comentários (dados reais enviados pelos usuários) -->
+            <section class="section-block" id="reviewsSection">
+                <div class="section-title-row">
+                    <h2 class="section-title">Avaliações e comentários</h2>
+                    <button type="button" class="section-arrow" onclick="openReviewModal()" aria-label="Escrever avaliação">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                </div>
+                <p class="section-text" style="font-size:12.5px; color:#444746; line-height:1.45;">
+                    As notas e avaliações são verificadas e enviadas por usuários com o mesmo tipo de dispositivo que você
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px; margin-left:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </p>
+
+                <div class="rating-summary-grid">
+                    <div style="text-align:center;">
+                        <div class="rating-big-score" id="ratingAvgValue">4,7</div>
+                        <div class="rating-stars-row" id="ratingAvgStars" style="justify-content:center;"></div>
+                        <div class="rating-count-txt" id="ratingTotalCount">14.293.562</div>
+                    </div>
+                    <div class="rating-bars-col" id="ratingHistogramBars">
+                        <div class="rating-bar-row"><span>5</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar5" style="width:88%;"></div></div></div>
+                        <div class="rating-bar-row"><span>4</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar4" style="width:7%;"></div></div></div>
+                        <div class="rating-bar-row"><span>3</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar3" style="width:6%;"></div></div></div>
+                        <div class="rating-bar-row"><span>2</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar2" style="width:6%;"></div></div></div>
+                        <div class="rating-bar-row"><span>1</span><div class="rating-bar-track"><div class="rating-bar-fill" id="ratingBar1" style="width:6%;"></div></div></div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-write-review" id="btnOpenReviewModal" onclick="openReviewModal()">
+                    Avaliar este aplicativo
+                </button>
+
+                <div class="reviews-list" id="reviewsList"></div>
+                <button type="button" id="btnSeeAllReviews" onclick="openAllReviewsModal()" style="margin-top:12px; background:none; border:none; color:#0b57d0; font-size:14px; font-weight:700; cursor:pointer; padding:6px 0;">
+                    Ver mais avaliações
+                </button>
+            </section>
+
+            <!-- Segurança dos dados (Estilo Play Store) -->
+            <section class="section-block" style="border-bottom:none; padding-bottom:10px;">
+                <div class="section-title-row" style="margin-bottom:14px;">
+                    <h2 class="section-title" style="font-size:18px; font-weight:600; color:#202124;">Segurança dos dados</h2>
+                    <button type="button" onclick="openInfoModal('safety')" aria-label="Segurança dos dados" style="width:32px; height:32px; border-radius:50%; border:none; background:#f0f4f9; color:#444746; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                </div>
+
+                <div style="display:flex; gap:12px; overflow-x:auto; scrollbar-width:none; padding-bottom:6px; scroll-snap-type:x mandatory;">
+                    <!-- Card 1 -->
+                    <div style="flex:0 0 185px; background:#f0f4f9; border-radius:18px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; scroll-snap-align:start;">
+                        <div>
+                            <div style="display:flex; align-items:center; justify-content:space-between; color:#202124; margin-bottom:12px;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                            </div>
+                            <div style="font-size:13.5px; font-weight:600; color:#202124; line-height:1.35;">Os dados não são compartilhados com terceiros</div>
+                        </div>
+                        <div style="font-size:12px; color:#444746; line-height:1.35;">
+                            <span style="text-decoration:underline; cursor:pointer;" onclick="openInfoModal('safety')">Saiba mais</span> sobre como os desenvolvedores declaram o compartilhamento
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div style="flex:0 0 185px; background:#f0f4f9; border-radius:18px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; scroll-snap-align:start;">
+                        <div>
+                            <div style="display:flex; align-items:center; justify-content:space-between; color:#202124; margin-bottom:12px;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                            </div>
+                            <div style="font-size:13.5px; font-weight:600; color:#202124; line-height:1.35;">Coleta até 8 tipos de dados</div>
+                        </div>
+                        <div style="font-size:12px; color:#444746; line-height:1.45;">
+                            Local<br>Informações pessoais<br>Mensagens<br>+ 5 outros
+                        </div>
+                    </div>
+
+                    <!-- Coluna 3 (2 cards empilhados) -->
+                    <div style="flex:0 0 185px; display:flex; flex-direction:column; gap:12px; scroll-snap-align:start;">
+                        <div style="flex:1; background:#f0f4f9; border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:8px;">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="1.9"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <div style="font-size:13px; font-weight:600; color:#202124; line-height:1.3;">Os dados são criptografados</div>
+                        </div>
+                        <div style="flex:1; background:#f0f4f9; border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:8px;">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                            <div style="font-size:13px; font-weight:600; color:#202124; line-height:1.3;">Exclusão de dados disponível</div>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="font-size:12.5px; color:#444746; line-height:1.5; margin-top:16px;">
+                    As práticas de segurança e privacidade de dados podem variar de acordo com o uso, a região e a idade. O desenvolvedor forneceu as informações, que podem ser atualizadas ao longo do tempo.
+                </p>
+
+                <div style="display:flex; align-items:center; gap:12px; margin-top:20px; color:#202124; font-size:14px; font-weight:500;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                    <span>Política de reembolso do Google Play</span>
+                </div>
+
+                <div style="margin-top:18px; font-size:12.5px; color:#444746;">
+                    Todos os preços incluem Tributos.
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal Ver Mais Avaliações (300 avaliações) -->
+    <div class="info-modal-backdrop" id="allReviewsModalBackdrop" onclick="if(event.target===this)this.style.display='none'">
+        <div class="info-modal-sheet" style="max-width:560px; max-height:82vh; display:flex; flex-direction:column;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-shrink:0;">
+                <div>
+                    <h3 style="font-size:17px; font-weight:700; color:#202124;">Avaliações e comentários</h3>
+                    <div style="font-size:12px; color:#5f6368; margin-top:2px;" id="allReviewsModalSubtitle">Mostrando 300 avaliações recentes</div>
+                </div>
+                <button type="button" onclick="document.getElementById('allReviewsModalBackdrop').style.display='none'" style="background:none; border:none; font-size:22px; color:#5f6368; cursor:pointer; padding:4px 8px;">&times;</button>
+            </div>
+            <div class="reviews-list-modal" id="allReviewsModalList" style="overflow-y:auto; padding-right:4px; flex:1;"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Nova Avaliação -->
+    <div class="info-modal-backdrop" id="reviewModalBackdrop" onclick="if(event.target===this)this.style.display='none'">
+        <div class="info-modal-sheet">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <h3 style="font-size:17px; font-weight:700; color:#202124;">Avaliar este aplicativo</h3>
+                <button type="button" onclick="document.getElementById('reviewModalBackdrop').style.display='none'" style="background:none; border:none; font-size:20px; color:#5f6368; cursor:pointer; padding:4px 8px;">&times;</button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                    <div style="font-size:12.5px; font-weight:600; color:#3c4043; margin-bottom:6px;">Sua nota</div>
+                    <div id="modalStarPicker" style="display:flex; align-items:center; gap:6px;"></div>
+                </div>
+                <div>
+                    <label for="revAuthorInput" style="display:block; font-size:12.5px; font-weight:600; color:#3c4043; margin-bottom:4px;">Seu nome</label>
+                    <input type="text" id="revAuthorInput" class="review-form-input" placeholder="Ex: João Silva" maxlength="60">
+                </div>
+                <div>
+                    <label for="revDeviceSelect" style="display:block; font-size:12.5px; font-weight:600; color:#3c4043; margin-bottom:4px;">Dispositivo usado</label>
+                    <select id="revDeviceSelect" class="review-form-input">
+                        <option value="phone">Telefone</option>
+                        <option value="desktop">Desktop</option>
+                        <option value="tablet">Tablet</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="revCommentInput" style="display:block; font-size:12.5px; font-weight:600; color:#3c4043; margin-bottom:4px;">Comentário</label>
+                    <textarea id="revCommentInput" class="review-form-input" rows="3" placeholder="Conte como foi sua experiência ao instalar e usar o aplicativo..." maxlength="400"></textarea>
+                </div>
+                <button type="button" class="btn-install" style="width:100%;" onclick="submitPortalReview()">Enviar avaliação</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Informativo (Sobre / Segurança / Pacote) -->
+    <div class="info-modal-backdrop" id="infoModalBackdrop" onclick="if(event.target===this)this.style.display='none'">
+        <div class="info-modal-sheet">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <h3 style="font-size:17px; font-weight:700; color:#202124;" id="infoModalTitle">Detalhes</h3>
+                <button type="button" onclick="document.getElementById('infoModalBackdrop').style.display='none'" style="background:none; border:none; font-size:20px; color:#5f6368; cursor:pointer; padding:4px 8px;">&times;</button>
+            </div>
+            <div id="infoModalBody" style="font-size:13.5px; color:#3c4043; line-height:1.6;"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Prévia Ampliada -->
+    <div class="lightbox" id="shotLightbox" onclick="this.style.display='none'">
+        <img id="lightboxImg" src="" alt="Prévia ampliada">
+    </div>
+
+    <script>
+        let currentPortalConfig = {};
+        let deferredPwaPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPwaPrompt = e;
+        });
+
+        function openShotModal(src) {
+            if (!src) return;
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('shotLightbox').style.display = 'flex';
+        }
+
+        function resolveCustomMedia(val, fallback) {
+            if (!val || typeof val !== 'string' || !val.trim()) return fallback;
+            return val.trim();
+        }
+
+        function applyPortalConfig(cfg) {
+            if (!cfg || typeof cfg !== 'object') return;
+            currentPortalConfig = cfg;
+
+            const title = (cfg.pwaTitle || 'CIE Digital').trim();
+            const publisher = (cfg.storePublisher && cfg.storePublisher.trim() && cfg.storePublisher.trim() !== 'Aplicativo Oficial WebApp')
+                ? cfg.storePublisher.trim()
+                : 'Carteira de Identificação Estudantil';
+            const versionRaw = (cfg.storeVersion || '5.2.0').trim();
+            const about = (cfg.storeAbout || 'Acesse sua Carteira de Identificação Estudantil (CIE) digital de forma rápida e segura, com QR Code de validação, direto no aplicativo instalado no seu aparelho.').trim();
+
+            document.title = title + ' — Instalar Aplicativo';
+            document.getElementById('portalAppTitle').textContent = title;
+            document.getElementById('portalAppPublisher').textContent = publisher;
+            const cleanVer = versionRaw.split('•')[0].trim() || '5.2.0';
+            document.getElementById('portalVersionVal').textContent = cleanVer;
+            document.getElementById('portalAboutText').textContent = about;
+            const devVerEl = document.getElementById('portalDevVersionTag');
+            if (devVerEl) devVerEl.textContent = cleanVer;
+            const devTitleEl = document.getElementById('portalDevTitle');
+            if (devTitleEl) devTitleEl.innerHTML = `${publisher} • <span id="portalDevVersionTag">${cleanVer}</span>`;
+            const updEl = document.getElementById('portalUpdatedDate');
+            if (updEl) {
+                const afterBullet = versionRaw.includes('•') ? versionRaw.split('•').slice(1).join('•').trim() : '';
+                if (afterBullet && !/^atualizado$/i.test(afterBullet)) {
+                    updEl.textContent = afterBullet;
+                }
+            }
+
+            const iconEl = document.getElementById('portalAppIcon');
+            if (iconEl) {
+                iconEl.src = resolveCustomMedia(cfg.logoImage, 'assets/cie/app-icon-512.png');
+            }
+            const ogTitle = document.querySelector('meta[property="og:title"]');
+            const twTitle = document.querySelector('meta[name="twitter:title"]');
+            if (ogTitle) ogTitle.setAttribute('content', title);
+            if (twTitle) twTitle.setAttribute('content', title);
+            if (cfg.logoImage && /^https?:\/\//i.test(cfg.logoImage.trim())) {
+                const ogImg = document.querySelector('meta[property="og:image"]');
+                const ogSec = document.querySelector('meta[property="og:image:secure_url"]');
+                const twImg = document.querySelector('meta[name="twitter:image"]');
+                const imgSrc = document.querySelector('link[rel="image_src"]');
+                if (ogImg) ogImg.setAttribute('content', cfg.logoImage.trim());
+                if (ogSec) ogSec.setAttribute('content', cfg.logoImage.trim());
+                if (twImg) twImg.setAttribute('content', cfg.logoImage.trim());
+                if (imgSrc) imgSrc.setAttribute('href', cfg.logoImage.trim());
+            }
+
+            if (Array.isArray(cfg.storeShots)) {
+                const defs = ['assets/cie/store-shot-1.jpg?v=1', 'assets/cie/store-shot-2.jpg?v=1', 'assets/cie/store-shot-3.jpg?v=1', 'assets/cie/store-shot-4.jpg?v=1', 'assets/cie/store-shot-5.jpg?v=1'];
+                const hasCustomShot = cfg.storeShots.some(s => typeof s === 'string' && s.trim() !== '');
+                [0, 1, 2, 3, 4].forEach(i => {
+                    const card = document.getElementById('portalShotCard' + (i + 1));
+                    const el = document.getElementById('portalShot' + (i + 1));
+                    const customVal = (cfg.storeShots[i] || '').trim();
+                    if (hasCustomShot) {
+                        if (card) card.style.display = customVal ? 'block' : 'none';
+                        if (el && customVal) { el.src = customVal; el.style.opacity = '1'; }
+                    } else {
+                        if (card) card.style.display = 'block';
+                        if (el) { el.src = defs[i]; el.style.opacity = '1'; }
+                    }
+                });
+            }
+
+            const hasPackage = Boolean(cfg.appPackageData && cfg.appPackageName);
+            const hasUrl = Boolean(cfg.downloadUrl && cfg.downloadUrl.trim() && cfg.downloadUrl.trim() !== '#');
+            const sizeEl = document.getElementById('portalSizeVal');
+            const metaEl = document.getElementById('portalPackageMeta');
+            const detailEl = document.getElementById('portalPackageDetailText');
+
+            if (hasPackage && cfg.installAction !== 'pwa') {
+                if (sizeEl) sizeEl.textContent = cfg.appPackageSize || 'Arquivo';
+                if (metaEl) metaEl.textContent = cfg.appPackageName + (cfg.appPackageSize ? ' (' + cfg.appPackageSize + ')' : '');
+                if (detailEl) detailEl.textContent = 'Arquivo pronto para download: ' + cfg.appPackageName + (cfg.appPackageSize ? ' • ' + cfg.appPackageSize : '');
+            } else if (hasUrl && cfg.installAction !== 'pwa') {
+                if (sizeEl) sizeEl.textContent = cfg.appPackageSize || 'Download';
+                if (metaEl) metaEl.textContent = 'Versão ' + (versionRaw.split('•')[0].trim() || '5.2.0');
+                if (detailEl) detailEl.textContent = 'Download direto configurado pelo administrador.';
+            } else {
+                if (sizeEl) sizeEl.textContent = '5,7 MB';
+                if (metaEl) metaEl.textContent = 'Versão ' + versionRaw;
+                if (detailEl) detailEl.textContent = 'Instalação rápida do WebApp oficial (/app/).';
+            }
+        }
+
+        function triggerFileDownload(urlOrDataUri, filename) {
+            const a = document.createElement('a');
+            a.href = urlOrDataUri;
+            if (filename) a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        async function startPortalInstall() {
+            const btn = document.getElementById('btnInstalarPortal');
+            const lbl = document.getElementById('btnInstalarLabel');
+            const box = document.getElementById('installProgressBox');
+            const msg = document.getElementById('installStatusMsg');
+            const pct = document.getElementById('installPercentMsg');
+            const fill = document.getElementById('installProgressFill');
+
+            if (btn) btn.disabled = true;
+            if (lbl) lbl.textContent = 'Instalando...';
+            if (box) box.style.display = 'block';
+
+            for (const step of [25, 55, 85, 100]) {
+                if (fill) fill.style.width = step + '%';
+                if (pct) pct.textContent = step + '%';
+                if (msg) {
+                    msg.textContent = step < 100 ? 'Preparando arquivo do aplicativo...' : 'Iniciando instalação...';
+                }
+                await new Promise(r => setTimeout(r, 220));
+            }
+
+            const cfg = currentPortalConfig || {};
+            const action = cfg.installAction || 'auto';
+            const hasPackage = Boolean(cfg.appPackageData && cfg.appPackageName);
+            const url = (cfg.downloadUrl || '').trim();
+            const hasUrl = Boolean(url && url !== '#');
+
+            if (action !== 'pwa' && hasPackage) {
+                triggerFileDownload(cfg.appPackageData, cfg.appPackageName);
+                if (msg) msg.textContent = 'Download iniciado (' + cfg.appPackageName + ')!';
+                if (lbl) lbl.textContent = 'Baixar Novamente';
+            } else if (action !== 'pwa' && hasUrl) {
+                if (/^https?:\/\//i.test(url) && !/\.(apk|zip|ipa|exe|msix)(\?|$)/i.test(url)) {
+                    window.location.href = url;
+                } else {
+                    triggerFileDownload(url, cfg.appPackageName || 'aplicativo.apk');
+                }
+                if (msg) msg.textContent = 'Download iniciado!';
+                if (lbl) lbl.textContent = 'Instalar Novamente';
+            } else if (deferredPwaPrompt) {
+                try {
+                    deferredPwaPrompt.prompt();
+                    await deferredPwaPrompt.userChoice;
+                    deferredPwaPrompt = null;
+                } catch(e) {}
+                if (msg) msg.textContent = 'Abrindo aplicativo...';
+                if (lbl) lbl.textContent = 'Abrir Aplicativo';
+            } else {
+                if (msg) msg.textContent = 'Redirecionando para o WebApp...';
+                setTimeout(() => { window.location.href = 'app-cie/index.html'; }, 350);
+            }
+
+            if (btn) btn.disabled = false;
+        }
+
+        function openInfoModal(kind) {
+            const backdrop = document.getElementById('infoModalBackdrop');
+            const titleEl = document.getElementById('infoModalTitle');
+            const bodyEl = document.getElementById('infoModalBody');
+            if (!backdrop || !titleEl || !bodyEl) return;
+            const cfg = currentPortalConfig || {};
+            const appName = (cfg.pwaTitle || 'CNH do Brasil').trim();
+            const ver = (cfg.storeVersion || '5.2.0').split('•')[0].trim() || '5.2.0';
+            const pub = (cfg.storePublisher || 'Aplicativo Oficial WebApp').trim();
+            if (kind === 'about') {
+                titleEl.textContent = 'Sobre ' + appName;
+                const pkgSize = document.getElementById('portalSizeVal')?.textContent || '5,7 MB';
+                bodyEl.innerHTML = `<p style="margin-bottom:10px;">${document.getElementById('portalAboutText').textContent}</p><p><strong>Versão:</strong> ${ver}<br><strong>Publicador:</strong> ${pub}<br><strong>Tamanho:</strong> ${escapePortalHtml(pkgSize)}</p>`;
+            } else if (kind === 'safety' || kind === 'privacy') {
+                titleEl.textContent = 'Segurança e privacidade dos dados';
+                bodyEl.innerHTML = '<p style="margin-bottom:10px;">O aplicativo acessa apenas os dados necessários para carregar e exibir os documentos digitais vinculados ao CPF autenticado.</p><ul style="padding-left:18px;"><li>Comunicação protegida por HTTPS.</li><li>Nenhuma comercialização de dados com redes de anúncios.</li><li>Arquivos temporários e cache podem ser removidos limpando os dados do navegador ou desinstalando o WebApp.</li></ul>';
+            } else if (kind === 'guide') {
+                titleEl.textContent = 'Guia de instalação';
+                bodyEl.innerHTML = '<p style="margin-bottom:10px;">Para instalar no celular ou computador:</p><ul style="padding-left:18px;"><li><strong>Android / Chrome:</strong> clique em <strong>Instalar</strong> e confirme a instalação ou o download do arquivo configurado.</li><li><strong>iPhone (Safari):</strong> abra o menu <strong>Compartilhar</strong> e toque em <strong>Adicionar à Tela de Início</strong>.</li><li><strong>Desktop:</strong> clique no ícone de instalação na barra do navegador ou no botão <strong>Instalar</strong>.</li></ul>';
+            } else if (kind === 'terms') {
+                titleEl.textContent = 'Termos de Uso';
+                bodyEl.innerHTML = '<p>Esta página disponibiliza o acesso de instalação ao WebApp e aos arquivos configurados diretamente pelo administrador do sistema.</p>';
+            } else if (kind === 'report') {
+                titleEl.textContent = 'Suporte e sinalização';
+                bodyEl.innerHTML = '<p style="margin-bottom:10px;">Encontrou algum problema na instalação ou no arquivo disponibilizado? Entre em contato com o administrador responsável ou acesse o suporte no painel.</p><a href="index.html" style="display:inline-block; margin-top:6px; color:#01875f; font-weight:700; text-decoration:none;">Ir para o sistema principal &rarr;</a>';
+            } else {
+                titleEl.textContent = 'Detalhes do pacote e instalação';
+                const pkgMeta = document.getElementById('portalPackageMeta')?.textContent || 'WebApp (/app/)';
+                const pkgSize = document.getElementById('portalSizeVal')?.textContent || '5,7 MB';
+                bodyEl.innerHTML = `<p style="margin-bottom:10px;">Origem ativa: ${escapePortalHtml(pkgMeta)} (${escapePortalHtml(pkgSize)}).</p><p><strong>Compatibilidade:</strong> Android, iOS (WebApp Safari) e navegadores desktop modernos.</p>`;
+            }
+            backdrop.style.display = 'flex';
+        }
+
+        function togglePortalMoreMenu(ev) {
+            if (ev) ev.stopPropagation();
+            const menu = document.getElementById('portalMoreMenuDropdown');
+            if (!menu) return;
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+        document.addEventListener('click', (ev) => {
+            const menu = document.getElementById('portalMoreMenuDropdown');
+            if (menu && menu.style.display === 'block' && !ev.target.closest('.header-menu-wrap')) {
+                menu.style.display = 'none';
+            }
+        });
+
+        function sharePortalPage() {
+            const url = window.location.href;
+            const title = document.getElementById('portalAppTitle')?.textContent || 'Aplicativo';
+            if (navigator.share) {
+                navigator.share({ title, url }).catch(() => {});
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => alert('Link copiado para compartilhar!')).catch(() => {});
+            }
+        }
+
+        async function loadPortalCustomization() {
+            try {
+                const local = JSON.parse(localStorage.getItem('happynation_cie_customization') || 'null');
+                if (local && typeof local === 'object') applyPortalConfig(local);
+            } catch(e) {}
+
+            try {
+                const r = await fetch('https://ijrukvdgnakxuormuwag.supabase.co/rest/v1/configuracoes?chave=eq.cie_customization&select=valor', {
+                    headers: {
+                        'apikey': 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2',
+                        'Authorization': 'Bearer sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2'
+                    }
+                });
+                const rows = await r.json();
+                if (Array.isArray(rows) && rows[0] && rows[0].valor) {
+                    const parsed = typeof rows[0].valor === 'string' ? JSON.parse(rows[0].valor) : rows[0].valor;
+                    if (parsed && typeof parsed === 'object') {
+                        const cur = JSON.parse(localStorage.getItem('happynation_cie_customization') || '{}');
+                        const curTs = Number(cur && cur.updatedAt) || 0;
+                        const incTs = Number(parsed && parsed.updatedAt) || 0;
+                        const finalCfg = (curTs > incTs) ? Object.assign({}, parsed, cur) : Object.assign({}, parsed);
+                        try { localStorage.setItem('happynation_cie_customization', JSON.stringify(finalCfg)); } catch(eQ) {}
+                        applyPortalConfig(finalCfg);
+                    }
+                }
+            } catch(eSupa) {}
+            // Garante exibição das prévias padrão caso não haja customização salva
+            const defsFallback = ['assets/cie/store-shot-1.jpg?v=1', 'assets/cie/store-shot-2.jpg?v=1', 'assets/cie/store-shot-3.jpg?v=1', 'assets/cie/store-shot-4.jpg?v=1', 'assets/cie/store-shot-5.jpg?v=1'];
+            const firstShot = document.getElementById('portalShot1');
+            if (firstShot && firstShot.style.opacity !== '1') {
+                [0, 1, 2, 3, 4].forEach(i => {
+                    const el = document.getElementById('portalShot' + (i + 1));
+                    if (el && !el.getAttribute('src')) el.src = defsFallback[i];
+                    if (el) el.style.opacity = '1';
+                });
+            }
+        }
+
+        let activeReviewDeviceFilter = 'all';
+        let selectedReviewRating = 5;
+
+        function escapePortalHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        function renderStarIcons(count, size) {
+            let html = '';
+            const s = size || 13;
+            const val = Number(count) || 0;
+            for (let i = 1; i <= 5; i++) {
+                if (val >= i) {
+                    html += `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="#0b57d0"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+                } else if (val > i - 1) {
+                    const pct = Math.round((val - (i - 1)) * 100);
+                    const gid = 'sg_' + i + '_' + s;
+                    html += `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><defs><linearGradient id="${gid}"><stop offset="${pct}%" stop-color="#0b57d0"/><stop offset="${pct}%" stop-color="#e8eaed"/></linearGradient></defs><polygon fill="url(#${gid})" points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+                } else {
+                    html += `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="#e8eaed"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+                }
+            }
+            return html;
+        }
+
+        const PORTAL_DEFAULT_REVIEWS = (function buildDefault300Reviews() {
+            const firstNames = ['Lucas', 'Mariana', 'Gabriel', 'Ana Paula', 'Rafael', 'Juliana', 'Bruno', 'Camila', 'Thiago', 'Larissa', 'Felipe', 'Beatriz', 'Rodrigo', 'Fernanda', 'Gustavo', 'Amanda', 'Matheus', 'Letícia', 'Eduardo', 'Patrícia', 'Vinícius', 'Carolina', 'Leonardo', 'Isabela', 'Henrique', 'Renata', 'Diego', 'Aline', 'Caio', 'Natália'];
+            const lastNames = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Pereira', 'Costa', 'Rodrigues', 'Almeida', 'Nascimento', 'Lima', 'Araújo', 'Fernandes', 'Carvalho', 'Gomes', 'Martins', 'Rocha', 'Ribeiro', 'Alves', 'Monteiro', 'Mendes'];
+            const months = ['dezembro', 'novembro', 'outubro', 'setembro', 'agosto'];
+            const comments = [
+                'Aplicativo muito rápido e prático, abri meu documento em segundos sem travamentos.',
+                'Excelente! Interface idêntica à oficial e muito fácil de instalar no celular.',
+                'Recomendo demais, funciona perfeitamente offline e o QR Code abre na hora.',
+                'Muito bom, super leve e organizado. Facilitou muito no meu dia a dia.',
+                'Instalei em menos de um minuto, layout perfeito e carregamento instantâneo.',
+                'Nota 10! Bem estável, bonito e sem anúncios atrapalhando.',
+                'Sensacional, recomendo para todos. Tudo atualizado e com ótima qualidade.',
+                'Funciona muito bem no Android e no iPhone, acesso rápido direto pela tela inicial.',
+                'Gostei bastante da praticidade, recomendo muito este aplicativo.',
+                'Perfeito, nunca falha quando preciso consultar meus dados rapidamente.'
+            ];
+            const out = [];
+            for (let i = 0; i < 300; i++) {
+                const fn = firstNames[i % firstNames.length];
+                const ln = lastNames[(i * 7 + 3) % lastNames.length];
+                const day = 28 - (i % 27);
+                const mNum = 12 - (Math.floor(i / 60) % 5);
+                const rating = (i % 9 === 4) ? 4 : 5;
+                out.push({
+                    id: 'def_' + (i + 1),
+                    author: fn + ' ' + ln,
+                    rating: rating,
+                    date: `${day < 10 ? '0' + day : day}/${mNum < 10 ? '0' + mNum : mNum}/2026`,
+                    comment: comments[(i * 3) % comments.length],
+                    helpfulYes: 124 + ((i * 37) % 1850),
+                    voted: ''
+                });
+            }
+            return out;
+        })();
+
+        function getPortalReviews() {
+            let saved = [];
+            try {
+                const list = JSON.parse(localStorage.getItem('happynation_cie_portal_reviews') || '[]');
+                if (Array.isArray(list)) saved = list;
+            } catch(e) {}
+            return saved.concat(PORTAL_DEFAULT_REVIEWS);
+        }
+
+        function savePortalReviews(list) {
+            try { localStorage.setItem('happynation_cie_portal_reviews', JSON.stringify(list)); } catch(e) {}
+        }
+
+        function openReviewModal() {
+            selectedReviewRating = 5;
+            updateModalStarPicker();
+            document.getElementById('reviewModalBackdrop').style.display = 'flex';
+        }
+
+        function updateModalStarPicker() {
+            const box = document.getElementById('modalStarPicker');
+            if (!box) return;
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                const active = i <= selectedReviewRating;
+                html += `<button type="button" class="star-picker-btn" onclick="selectedReviewRating=${i};updateModalStarPicker();" aria-label="${i} estrelas"><svg width="26" height="26" viewBox="0 0 24 24" fill="${active ? '#01875f' : '#dadce0'}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>`;
+            }
+            box.innerHTML = html;
+        }
+
+        function submitPortalReview() {
+            const author = (document.getElementById('revAuthorInput')?.value || '').trim();
+            const device = document.getElementById('revDeviceSelect')?.value || 'phone';
+            const comment = (document.getElementById('revCommentInput')?.value || '').trim();
+            if (!author || !comment) {
+                alert('Preencha seu nome e comentário para enviar a avaliação.');
+                return;
+            }
+            const nowStr = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+            const list = getPortalReviews();
+            list.unshift({
+                id: 'rev_' + Date.now(),
+                author,
+                device,
+                rating: selectedReviewRating,
+                date: nowStr,
+                comment,
+                helpfulYes: 0,
+                voted: ''
+            });
+            savePortalReviews(list);
+            document.getElementById('revAuthorInput').value = '';
+            document.getElementById('revCommentInput').value = '';
+            document.getElementById('reviewModalBackdrop').style.display = 'none';
+            renderPortalReviews();
+        }
+
+        function voteReviewHelpful(revId, kind) {
+            const list = getPortalReviews();
+            const item = list.find(r => r.id === revId);
+            if (!item) return;
+            if (kind === 'yes' && item.voted !== 'yes') {
+                item.helpfulYes = (Number(item.helpfulYes) || 0) + 1;
+                item.voted = 'yes';
+            } else if (kind === 'no') {
+                if (item.voted === 'yes' && item.helpfulYes > 0) item.helpfulYes -= 1;
+                item.voted = 'no';
+            }
+            savePortalReviews(list);
+            renderPortalReviews();
+        }
+
+        function renderReviewCardsHtml(items) {
+            return items.map(r => {
+                const initial = escapePortalHtml((r.author || 'U').trim().charAt(0).toUpperCase());
+                const helpfulCnt = Number(r.helpfulYes) || 0;
+                return `
+                    <article class="review-card">
+                        <div>
+                            <div class="review-author-row">
+                                <div class="review-author-info">
+                                    <div class="review-avatar" style="background:#dbeafe; color:#0b57d0;">${initial}</div>
+                                    <div class="review-author-name">${escapePortalHtml(r.author)}</div>
+                                </div>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#5f6368"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+                            </div>
+                            <div class="review-meta-row" style="margin-top:8px;">
+                                <span style="display:inline-flex; gap:1px;">${renderStarIcons(r.rating, 12)}</span>
+                                <span>${escapePortalHtml(r.date)}</span>
+                            </div>
+                            <p class="review-body" style="margin-top:8px;">${escapePortalHtml(r.comment)}</p>
+                        </div>
+                        <div class="review-helpful-row" style="justify-content:space-between; margin-top:6px;">
+                            <span style="font-size:12px; color:#444746; line-height:1.25;">Você achou esta<br>avaliação útil?</span>
+                            <div style="display:flex; align-items:center; gap:14px;">
+                                <button type="button" onclick="voteReviewHelpful('${r.id}', 'yes')" style="background:none; border:none; display:inline-flex; align-items:center; gap:5px; color:${r.voted === 'yes' ? '#0b57d0' : '#444746'}; font-size:12.5px; font-weight:600; cursor:pointer;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                                    <span>${helpfulCnt}</span>
+                                </button>
+                                <button type="button" onclick="voteReviewHelpful('${r.id}', 'no')" style="background:none; border:none; display:inline-flex; align-items:center; color:${r.voted === 'no' ? '#0b57d0' : '#444746'}; cursor:pointer;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        ${r.reply ? `<div class="dev-reply-box" style="margin-top:6px;"><div style="font-weight:700; color:#202124; margin-bottom:4px;">${escapePortalHtml(document.getElementById('portalAppPublisher')?.textContent || 'Desenvolvedor')}</div><div>${escapePortalHtml(r.reply)}</div></div>` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function openAllReviewsModal() {
+            const all = getPortalReviews();
+            const listBox = document.getElementById('allReviewsModalList');
+            const sub = document.getElementById('allReviewsModalSubtitle');
+            if (sub) sub.textContent = `Mostrando ${all.length} avaliações recentes`;
+            if (listBox) listBox.innerHTML = renderReviewCardsHtml(all);
+            const modal = document.getElementById('allReviewsModalBackdrop');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function renderPortalReviews() {
+            const filtered = getPortalReviews();
+            const userCount = (function() { try { return (JSON.parse(localStorage.getItem('happynation_cie_portal_reviews') || '[]') || []).length; } catch(e) { return 0; } })();
+            const total = filtered.length;
+            const avg = 4.7;
+
+            const avgEl = document.getElementById('ratingAvgValue');
+            const starsEl = document.getElementById('ratingAvgStars');
+            const countEl = document.getElementById('ratingTotalCount');
+            if (avgEl) avgEl.textContent = '4,7';
+            if (starsEl) starsEl.innerHTML = renderStarIcons(avg, 16);
+            if (countEl) countEl.textContent = (14293562 + userCount).toLocaleString('pt-BR');
+
+            const defaultBarWidths = { 5: '88%', 4: '7%', 3: '6%', 2: '6%', 1: '6%' };
+            for (let s = 1; s <= 5; s++) {
+                const bar = document.getElementById('ratingBar' + s);
+                if (bar) bar.style.width = defaultBarWidths[s];
+            }
+
+            const listEl = document.getElementById('reviewsList');
+            if (!listEl) return;
+            listEl.innerHTML = renderReviewCardsHtml(filtered.slice(0, 5));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPortalReviews();
+            loadPortalCustomization();
+            window.addEventListener('storage', (ev) => {
+                if (!ev || !ev.key || ev.key === 'happynation_cie_customization') {
+                    try {
+                        const c = JSON.parse(localStorage.getItem('happynation_cie_customization') || 'null');
+                        if (c) applyPortalConfig(c);
+                    } catch(e) {}
+                }
+            });
+            if (typeof BroadcastChannel !== 'undefined') {
+                try {
+                    const bc = new BroadcastChannel('happynation_live_sync');
+                    bc.onmessage = (ev) => {
+                        if (ev.data && ev.data.type === 'cie_customization_updated' && ev.data.data) {
+                            applyPortalConfig(ev.data.data);
+                        }
+                    };
+                } catch(e) {}
+            }
+        });
+    </script>
+
+    <!-- Barra inferior decorativa fixa estilo Play Store -->
+    <nav class="play-bottom-nav" aria-hidden="true">
+        <div class="play-nav-item">
+            <div class="play-nav-pill">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>
+            </div>
+            <span>Jogos</span>
+        </div>
+        <div class="play-nav-item">
+            <div class="play-nav-pill">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <span>Apps</span>
+        </div>
+        <div class="play-nav-item active">
+            <div class="play-nav-pill">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <span>Pesquisa</span>
+        </div>
+        <div class="play-nav-item">
+            <div class="play-nav-pill">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <span>Livros</span>
+        </div>
+        <div class="play-nav-item">
+            <div class="play-nav-pill">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <span>Você</span>
+        </div>
+    </nav>
+</body>
+</html>
