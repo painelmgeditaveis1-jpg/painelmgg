@@ -1172,6 +1172,7 @@ OLIVEIRA&lt;&lt;GABRIEL&lt;HENRIQUE&lt;&lt;&lt;&lt;</div>
 
                 const nomeSlug = (document.getElementById('inp_nome')?.value || 'TITULAR').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
                 pdf.save(`CIN_PAPEL_ESPELHO_${nomeSlug}.pdf`);
+                try { saveCinPapelHistory(); } catch (eHist) {}
             } catch (err) {
                 alert('Erro ao gerar PDF: ' + (err && err.message ? err.message : err));
             } finally {
@@ -1179,8 +1180,32 @@ OLIVEIRA&lt;&lt;GABRIEL&lt;HENRIQUE&lt;&lt;&lt;&lt;</div>
             }
         }
 
+        function saveCinPapelHistory() {
+            const ids = ['inp_uf_hdr','inp_ssp_hdr','inp_nome','inp_nome_social','inp_cpf','inp_sexo','inp_nasc','inp_nacion','inp_natur','inp_valid','inp_pai','inp_mae','inp_orgao','inp_local','inp_emissao','inp_controle','inp_doc_code','inp_mrz_mode','inp_mrz_manual'];
+            const fields = {};
+            ids.forEach(id => { fields[id] = document.getElementById(id)?.value || ''; });
+            const list = JSON.parse(localStorage.getItem('cin_papel_historico') || '[]');
+            const existing = new URLSearchParams(window.location.search).get('id');
+            const id = existing || ('cinp_' + Date.now());
+            const item = { id, ts: Date.now(), nome: fields.inp_nome, cpf: fields.inp_cpf, fields };
+            const idx = list.findIndex(x => x.id === id);
+            if (idx >= 0) list.splice(idx, 1);
+            list.unshift(item);
+            localStorage.setItem('cin_papel_historico', JSON.stringify(list.slice(0, 40)));
+        }
+        function loadCinPapelFromHistory() {
+            const id = new URLSearchParams(window.location.search).get('id');
+            if (!id) return;
+            try {
+                const item = (JSON.parse(localStorage.getItem('cin_papel_historico') || '[]')).find(x => x.id === id);
+                if (!item) return;
+                Object.entries(item.fields || {}).forEach(([k, v]) => { const el = document.getElementById(k); if (el) el.value = v; });
+            } catch (e) {}
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             fitZoom();
+            loadCinPapelFromHistory();
             ['inp_uf_hdr','inp_ssp_hdr','inp_nome','inp_nome_social','inp_cpf','inp_sexo','inp_nasc','inp_nacion','inp_natur','inp_valid','inp_pai','inp_mae','inp_orgao','inp_local','inp_emissao','inp_controle','inp_doc_code','inp_mrz_manual']
                 .forEach(id => {
                     const el = document.getElementById(id);
