@@ -470,9 +470,9 @@ body.home-view { overflow: hidden; height: 100dvh; }
     </div>
 
     <!-- SOLICITAR / RENOVAR / ACOMPANHAR / HUB -->
-    <div class="body view" id="v-solicitar" style="display:none;"><div class="panel"><h2>Solicitar Carteirinha</h2><p>Para solicitar a sua Carteira de Identificação Estudantil, fale com o Serviço de Atendimento ao Estudante.</p><a class="btn" href="https://wa.me/5511975035335" target="_blank" rel="noopener">Solicitar pelo WhatsApp</a></div></div>
-    <div class="body view" id="v-renovar" style="display:none;"><div class="panel"><h2>Renovar Carteirinha</h2><p>Renove sua CIE todo ano para manter o direito à Meia-Entrada. Fale com o atendimento para renovar.</p><a class="btn" href="https://wa.me/5511975035335" target="_blank" rel="noopener">Renovar pelo WhatsApp</a></div></div>
-    <div class="body view" id="v-acompanhar" style="display:none;"><div class="panel"><h2>Acompanhar Solicitação</h2><p>Acompanhe o andamento da sua solicitação diretamente com o Serviço de Atendimento ao Estudante.</p><a class="btn" href="https://wa.me/5511975035335" target="_blank" rel="noopener">Acompanhar pelo WhatsApp</a></div></div>
+    <div class="body view" id="v-solicitar" style="display:none;"><div class="panel" id="panelSolicitar"><h2>Solicitar Carteirinha</h2><p style="color:#047857;font-weight:700;">✓ Você já possui uma carteirinha CIE ativa!</p><p>Sua Carteira de Identificação Estudantil já foi emitida e está disponível para uso imediato.</p><button type="button" class="btn" onclick="openAccess()">Acessar Minha Carteirinha</button></div></div>
+    <div class="body view" id="v-renovar" style="display:none;"><div class="panel" id="panelRenovar"><h2>Renovar Carteirinha</h2><p>Sua CIE está ativa e válida em todo o território nacional até <strong id="renValidade">31/03/2027</strong> (Lei nº 12.933/2013).</p><p>A renovação será liberada próximo à data de vencimento.</p><button type="button" class="btn" onclick="openAccess()">Ver Minha Carteirinha</button></div></div>
+    <div class="body view" id="v-acompanhar" style="display:none;"><div class="panel" id="panelAcompanhar"><h2>Acompanhar Solicitação</h2><p style="color:#047857;font-weight:700;">✓ Solicitação Concluída e Emitida</p><p id="acompTexto">Sua Carteira de Identificação Estudantil (CIE) foi emitida e já está liberada para uso digital.</p><button type="button" class="btn" onclick="openAccess()">Acessar Carteirinha</button></div></div>
     <div class="body view" id="v-hub" style="display:none;"><div class="panel"><h2>Hub de Benefícios</h2><p>Em breve você encontrará aqui descontos e benefícios exclusivos para estudantes.</p></div></div>
   </section>
 
@@ -516,6 +516,7 @@ function go(view) {
   const tab = ['home', 'carteirinha', 'ajuda', 'solicitar'].includes(view) ? view : (view === 'renovar' || view === 'acompanhar' ? 'solicitar' : 'home');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
   window.scrollTo(0, 0);
+  if (view === 'acompanhar' || view === 'renovar' || view === 'solicitar') updateStatusViews();
   if (isCie && currentRec) { switchCieTab('digital'); requestAnimationFrame(fitCard); }
 }
 function finishWelcome() { try { localStorage.setItem('cie_welcome_seen', '1'); } catch (e) {} go('home'); }
@@ -708,6 +709,22 @@ function showCard(rec) {
 
   fitCard();
 }
+function updateStatusViews() {
+  const rec = currentRec;
+  const ano = rec ? (parseInt(rec.ano || '2026', 10) || 2026) : 2026;
+  const valStr = '31/03/' + (ano + 1);
+  const dt = rec && rec.createdAt ? new Date(rec.createdAt) : new Date();
+  const dtStr = isNaN(dt.getTime()) ? new Date().toLocaleDateString('pt-BR') : dt.toLocaleDateString('pt-BR');
+  const renEl = document.getElementById('renValidade');
+  if (renEl) renEl.textContent = valStr;
+  const acEl = document.getElementById('acompTexto');
+  if (acEl) {
+    acEl.textContent = rec
+      ? `Sua Carteira de Identificação Estudantil (CIE) de ${(rec.nome || '').toUpperCase()} (${(rec.inst || '').toUpperCase()}) foi emitida em ${dtStr} e já está disponível para uso digital e físico.`
+      : `Sua Carteira de Identificação Estudantil (CIE) foi emitida em ${dtStr} e já está disponível para uso digital.`;
+  }
+}
+
 function downloadCieFromApp() { window.print(); }
 function openValidation() { window.location.href = (currentRec && currentRec.valUrl) ? currentRec.valUrl : (APP_DOMAIN + '/validacao'); }
 window.addEventListener('resize', () => { if (currentRec) fitCard(); });
