@@ -61,8 +61,8 @@
     }
 
 
-    const SUP_URL = 'https://ijrukvdgnakxuormuwag.supabase.co';
-    const SUP_KEY = 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2';
+    const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
+    const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
 
     let _cachedIp = null;
     let _detectingPromise = null;

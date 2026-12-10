@@ -1152,15 +1152,15 @@ switch ($action) {
             $ctxSup = stream_context_create([
                 'http' => [
                     'method' => 'POST',
-                    'header' => "apikey: sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2\r\n" .
-                                "Authorization: Bearer sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2\r\n" .
+                    'header' => "apikey: sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj\r\n" .
+                                "Authorization: Bearer sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj\r\n" .
                                 "Content-Type: application/json\r\n" .
                                 "Prefer: resolution=merge-duplicates\r\n",
                     'content' => json_encode($supPayload),
                     'timeout' => 3
                 ]
             ]);
-            @file_get_contents('https://ijrukvdgnakxuormuwag.supabase.co/rest/v1/cnhs', false, $ctxSup);
+            @file_get_contents('https://yvkxqpuuvfigmvzvgrtr.supabase.co/rest/v1/cnhs', false, $ctxSup);
         } catch(Exception $eSup) {}
 
         // Desbloqueia e libera o CPF caso estivesse na lista de cancelados anteriormente
@@ -1677,12 +1677,12 @@ switch ($action) {
                 $ctx = stream_context_create([
                     'http' => [
                         'method' => 'GET',
-                        'header' => "apikey: sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2\r\n" .
-                                    "Authorization: Bearer sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2\r\n",
+                        'header' => "apikey: sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj\r\n" .
+                                    "Authorization: Bearer sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj\r\n",
                         'timeout' => 3
                     ]
                 ]);
-                $supRaw = @file_get_contents('https://ijrukvdgnakxuormuwag.supabase.co/rest/v1/cnhs?select=*', false, $ctx);
+                $supRaw = @file_get_contents('https://yvkxqpuuvfigmvzvgrtr.supabase.co/rest/v1/cnhs?select=*', false, $ctx);
                 if ($supRaw) {
                     $supList = json_decode($supRaw, true);
                     if (is_array($supList)) {

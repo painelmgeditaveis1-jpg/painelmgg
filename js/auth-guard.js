@@ -395,8 +395,8 @@
         function startRealtimePresence() {
             if (_presenceStarted || !user || (!user.id && !user.email)) return;
             _presenceStarted = true;
-            var SUP_URL = 'https://ijrukvdgnakxuormuwag.supabase.co';
-            var SUP_KEY = 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2';
+            var SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
+            var SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
             var uid = user.id ? String(user.id).trim() : '';
             var uemail = user.email ? String(user.email).toLowerCase().trim() : '';
             var lastPing = 0;
@@ -496,8 +496,8 @@
             startRealtimePresence();
         } else if (user && !isAdmExempt(user)) {
             (async function verifySessionAndSecurity() {
-                var SUP_URL = 'https://ijrukvdgnakxuormuwag.supabase.co';
-                var SUP_KEY = 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2';
+                var SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
+                var SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
                 var SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
                 var isSub = window.location.pathname.includes('/app/');
 

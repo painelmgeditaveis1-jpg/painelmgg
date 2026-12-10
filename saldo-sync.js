@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  const SUPABASE_URL      = 'https://ijrukvdgnakxuormuwag.supabase.co';
-  const SUPABASE_KEY      = 'sb_publishable_mu-Zdw6mMArsNTubmVtglw_3r4jcLk2';
+  const SUPABASE_URL      = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
+  const SUPABASE_KEY      = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
   const USER_KEY          = 'happynation_user';
   const ADMIN_KEY         = 'happynation_admin_users';
   const REG_KEY           = 'happynation_registered_users';
