@@ -2486,14 +2486,14 @@
                 </div>
             </article>
 
-            <!-- 6. RG DIGITAL APP / CIN GOV.BR (EM DESENVOLVIMENTO) -->
-            <article class="doc-card card-crlv-em-desenvolvimento" data-category="identidade" data-name="rg digital cin aplicativo carteira identidade nacional govbr qr code biometria" onclick="handleRgEmBreve(event)" style="--card-accent:#3b82f6; --card-glow:rgba(59,130,246,0.2); --card-icon-bg:rgba(59,130,246,0.1); --card-icon-border:rgba(59,130,246,0.3); --card-pill-bg:rgba(59,130,246,0.12); --card-pill-border:rgba(59,130,246,0.3); --card-btn-bg:#3b82f6; --card-btn-glow:rgba(59,130,246,0.35); --card-border-hover:rgba(59,130,246,0.4);">
+            <!-- 6. RG DIGITAL APP / CIN GOV.BR -->
+            <article class="doc-card" data-category="identidade" data-name="rg digital cin aplicativo carteira identidade nacional govbr qr code biometria" onclick="handleCardOptionClick(event, 'rg.html')" title="Clique para acessar o RG Digital (CIN)" style="cursor:pointer; --card-accent:#3b82f6; --card-glow:rgba(59,130,246,0.2); --card-icon-bg:rgba(59,130,246,0.1); --card-icon-border:rgba(59,130,246,0.3); --card-pill-bg:rgba(59,130,246,0.12); --card-pill-border:rgba(59,130,246,0.3); --card-btn-bg:#3b82f6; --card-btn-glow:rgba(59,130,246,0.35); --card-border-hover:rgba(59,130,246,0.4);">
                 <div>
                     <div class="card-top">
                         <div class="card-icon-box" style="color:#3b82f6; background:rgba(59,130,246,0.1); border-color:rgba(59,130,246,0.25);">
                             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><line x1="15" y1="8" x2="17" y2="8"/><line x1="15" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg>
                         </div>
-                        <span class="card-badge-pill" style="color:#f59e0b; border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.1);">🔧 EM DESENVOLVIMENTO</span>
+                        <span class="card-badge-pill" style="color:#60a5fa; border-color:rgba(59,130,246,0.4); background:rgba(59,130,246,0.12);">★ NOVO MODELO</span>
                     </div>
 
                     <div class="card-title-group">
@@ -2531,18 +2531,18 @@
                             <span class="price-sub">Valor Unitário</span>
                             <div class="price-main"><span class="price-currency" style="color:#3b82f6;">R$</span><span id="priceRg">25,00</span></div>
                         </div>
-                        <div class="delivery-pill" style="color:#f59e0b; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.25);">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                            <span>Em breve</span>
+                        <div class="delivery-pill" style="color:#60a5fa; background:rgba(59,130,246,0.08); border-color:rgba(59,130,246,0.25);">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            <span>Imediato &lt; 20s</span>
                         </div>
                     </div>
 
                     <div class="card-actions-group">
-                        <a href="javascript:void(0)" onclick="handleRgEmBreve(event)" class="btn-card-emitir" style="background:#222629; color:#8d989e; border:1px solid #333a3d; box-shadow:none; cursor:pointer;">
-                            <span>Em desenvolvimento</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <a href="criar-rg.html" onclick="event.stopPropagation()" class="btn-card-emitir" style="background:#3b82f6; color:#fff; box-shadow:0 4px 14px -2px rgba(59,130,246,0.35);">
+                            <span>Emitir RG Digital</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                         </a>
-                        <button type="button" class="btn-card-preview" onclick="openDocModal('rg')" title="Ver detalhes do RG Digital">
+                        <button type="button" class="btn-card-preview" onclick="event.stopPropagation(); openDocModal('rg');" title="Ver detalhes do RG Digital">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
                     </div>
@@ -2614,14 +2614,14 @@
                 </div>
             </article>
 
-            <!-- 10. CIN PAPEL ESPELHO ABERTO (MODO DEV INVISÍVEL) -->
-            <article class="doc-card card-crlv-em-desenvolvimento" data-category="identidade" data-name="cin papel carteira identidade nacional espelho aberto mrz frente verso" onclick="handleCinPapelEmBreve(event)" style="--card-accent:#10b981; --card-glow:rgba(16,185,129,0.2); --card-icon-bg:rgba(16,185,129,0.1); --card-icon-border:rgba(16,185,129,0.3); --card-pill-bg:rgba(16,185,129,0.12); --card-pill-border:rgba(16,185,129,0.3); --card-btn-bg:#10b981; --card-btn-glow:rgba(16,185,129,0.35); --card-border-hover:rgba(16,185,129,0.4);">
+            <!-- 10. CIN PAPEL ESPELHO ABERTO -->
+            <article class="doc-card" data-category="identidade" data-name="cin papel carteira identidade nacional espelho aberto mrz frente verso" onclick="handleCardOptionClick(event, 'criar-cin-papel.html')" title="Clique para emitir a CIN Papel (Espelho Completo)" style="cursor:pointer; --card-accent:#10b981; --card-glow:rgba(16,185,129,0.2); --card-icon-bg:rgba(16,185,129,0.1); --card-icon-border:rgba(16,185,129,0.3); --card-pill-bg:rgba(16,185,129,0.12); --card-pill-border:rgba(16,185,129,0.3); --card-btn-bg:#10b981; --card-btn-glow:rgba(16,185,129,0.35); --card-border-hover:rgba(16,185,129,0.4);">
                 <div>
                     <div class="card-top">
                         <div class="card-icon-box" style="color:#10b981; background:rgba(16,185,129,0.1); border-color:rgba(16,185,129,0.25);">
                             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.2"/><line x1="13" y1="10" x2="19" y2="10"/><line x1="13" y1="14" x2="18" y2="14"/></svg>
                         </div>
-                        <span class="card-badge-pill" style="color:#f59e0b; border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.1);">EM DESENVOLVIMENTO</span>
+                        <span class="card-badge-pill" style="color:#34d399; border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.12);">★ NOVO MODELO</span>
                     </div>
 
                     <div class="card-title-group">
@@ -2651,18 +2651,18 @@
                             <span class="price-sub">Valor Unitário</span>
                             <div class="price-main"><span class="price-currency" style="color:#10b981;">R$</span><span>25,00</span></div>
                         </div>
-                        <div class="delivery-pill" style="color:#f59e0b; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.25);">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                            <span>Em breve</span>
+                        <div class="delivery-pill" style="color:#34d399; background:rgba(16,185,129,0.08); border-color:rgba(16,185,129,0.25);">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            <span>Imediato &lt; 20s</span>
                         </div>
                     </div>
 
                     <div class="card-actions-group">
-                        <a href="javascript:void(0)" onclick="handleCinPapelEmBreve(event)" class="btn-card-emitir" style="background:#222629; color:#8d989e; border:1px solid #333a3d; box-shadow:none; cursor:pointer;">
-                            <span>Em desenvolvimento</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <a href="criar-cin-papel.html" onclick="event.stopPropagation()" class="btn-card-emitir" style="background:#10b981; color:#000; box-shadow:0 4px 14px -2px rgba(16,185,129,0.35);">
+                            <span>Emitir CIN Papel</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                         </a>
-                        <button type="button" class="btn-card-preview" onclick="openDocModal('cin_papel')" title="Ver detalhes da CIN Papel">
+                        <button type="button" class="btn-card-preview" onclick="event.stopPropagation(); openDocModal('cin_papel');" title="Ver detalhes da CIN Papel">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
                     </div>
@@ -3222,8 +3222,8 @@
                 accent: '#3b82f6',
                 link: 'criar-rg.html',
                 devLink: 'criar-rg.html',
-                btnText: '🔧 Em Desenvolvimento',
-                isDev: true,
+                btnText: 'Emitir RG Digital Agora',
+                isDev: false,
                 html: `
                     <div class="doc-modal-intro">
                         A <strong>Nova Carteira de Identidade Nacional (CIN / RG Digital)</strong> segue o padrão unificado federal com o número de CPF como registro geral único em todo o território brasileiro, com QR Code funcional do Gov.br e zona MRZ.
@@ -3241,8 +3241,8 @@
                         </ul>
                     </div>
                     <div class="doc-modal-note">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                        <span>Módulo em fase de desenvolvimento. Em breve disponível no painel.</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                        <span>Documento ativo e liberado para emissão imediata para todos os usuários.</span>
                     </div>
                 `
             },
@@ -3636,8 +3636,8 @@
                 accent: '#10b981',
                 link: 'criar-cin-papel.html',
                 devLink: 'criar-cin-papel.html',
-                btnText: 'Abrir Editor (Dev)',
-                isDev: true,
+                btnText: 'Emitir CIN Papel Agora',
+                isDev: false,
                 html: `
                     <div class="doc-modal-intro">
                         O editor de <strong>CIN em Papel (Espelho Duplo)</strong> gera tanto o lado interno (Frente + Verso com foto 3x4, foto fantasma, QR Code dinâmico e rubricas) quanto o lado externo (fundo com Brasão em guilochê, códigos de barras verticais, numeração de controle e MRZ OCR-B automático).
@@ -3860,9 +3860,7 @@
             }
 
             const devCards = [
-                { match: 'cin', link: 'criar-rg.html', history: 'rg.html', name: 'RG Digital', accent: '#3b82f6' },
-                { match: 'ctps', link: 'criar-ctps.html', name: 'CTPS Digital', accent: '#0284c7' },
-                { match: 'espelho aberto mrz frente verso', link: 'criar-cin-papel.html', name: 'CIN Papel (Espelho)', accent: '#10b981' }
+                { match: 'ctps', link: 'criar-ctps.html', name: 'CTPS Digital', accent: '#0284c7' }
             ];
 
             devCards.forEach(item => {
