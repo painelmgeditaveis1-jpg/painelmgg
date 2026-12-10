@@ -24,37 +24,234 @@
 
     <style>
         :root {
-            --bg-dark: #070a09;
-            --surface: #111615;
-            --surface-2: #171d1b;
-            --border: rgba(255, 255, 255, 0.08);
+            --bg-dark: #0b0d0e;
+            --bg-color: #0b0d0e;
+            --surface: #141718;
+            --surface-2: #181c1d;
+            --border: #232729;
+            --border-light: rgba(255, 255, 255, 0.08);
             --accent: #dc2626;
-            --text: #f8fafc;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body {
             background: var(--bg-dark);
             color: var(--text);
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: var(--font-ui);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
         }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0d0e; }
+        ::-webkit-scrollbar-thumb { background: #232729; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00dc82; }
+
+        /* ─── CABEÇALHO OFICIAL PADRÃO MG EDITÁVEIS (62px) ─── */
         .header {
-            background: rgba(11, 15, 14, 0.92);
+            height: 62px;
+            background: #141716;
             border-bottom: 1px solid var(--border);
-            backdrop-filter: blur(14px);
-            position: sticky; top: 0; z-index: 100;
+            position: sticky;
+            top: 0;
+            z-index: 1000 !important;
         }
         .header-inner {
-            max-width: 1580px; margin: 0 auto; padding: 12px 24px;
-            display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+            max-width: 1600px;
+            width: 100%;
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-sizing: border-box;
         }
-        .badge-dev-admin {
-            display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
-            background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35);
-            color: #fbbf24; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+        .header-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #ffffff;
+            flex-shrink: 0;
         }
+        .brand-logo {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            min-height: 32px;
+            background: #00dc82;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #062517;
+            box-shadow: 0 2px 10px rgba(0, 220, 130, 0.3);
+            border: none;
+            overflow: hidden;
+        }
+        .brand-icon-img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+        .brand-text {
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+            white-space: nowrap;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+        }
+        .saldo-pill {
+            background: rgba(0, 220, 130, 0.08) !important;
+            color: #00dc82 !important;
+            border: 1px solid #00dc82 !important;
+            font-weight: 700 !important;
+            font-size: 13px !important;
+            padding: 6px 14px !important;
+            border-radius: 20px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 7px !important;
+            text-decoration: none !important;
+            transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+            cursor: pointer !important;
+            box-shadow: 0 0 10px rgba(0, 220, 130, 0.15) !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+        }
+        .saldo-pill:hover {
+            background: rgba(0, 220, 130, 0.16) !important;
+            box-shadow: 0 0 16px rgba(0, 220, 130, 0.35) !important;
+            transform: translateY(-1px) !important;
+        }
+        .saldo-pill svg { width: 15px !important; height: 15px !important; stroke: #00dc82 !important; stroke-width: 2.2 !important; flex-shrink: 0 !important; }
+        .saldo-pill span { color: #00dc82 !important; font-weight: 700 !important; }
+        .header-link {
+            color: #94a3b8;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .header-link svg { width: 14px; height: 14px; flex-shrink: 0; }
+        .header-link:hover { color: #ffffff; }
+        .header-icon {
+            color: #94a3b8;
+            cursor: pointer;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #191c1d;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .header-icon svg { width: 16px; height: 16px; }
+        .header-icon:hover { color: #ffffff; border-color: #383e3c; }
+        .btn-voltar {
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .btn-voltar:hover { color: #ffffff; }
+        .btn-voltar svg { width: 14px; height: 14px; }
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #00dc82;
+            color: #062517;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            box-shadow: 0 0 10px rgba(0, 220, 130, 0.25);
+        }
+        .avatar-circle:hover { transform: scale(1.05); box-shadow: 0 0 14px rgba(0, 220, 130, 0.45); }
+        .avatar-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: #191c1d;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px;
+            min-width: 200px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 99999 !important;
+        }
+        .avatar-dropdown.show { display: flex; }
+        .dropdown-header { padding: 8px 12px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+        .dropdown-name { font-size: 13px; font-weight: 700; color: #fff; }
+        .dropdown-email { font-size: 11px; color: var(--text-muted); }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.15s;
+        }
+        .dropdown-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+        .dropdown-item:hover { background: #232729; color: #fff; }
+        .dropdown-item.danger { color: #f87171; }
+        .dropdown-item.danger:hover { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+        .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+        @media (max-width: 900px) {
+            .header-link, .header-icon { display: none !important; }
+        }
+
+        /* ─── RECENTES ─── */
+        .recent-list { display: flex; flex-direction: column; gap: 6px; }
+        .recent-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px;
+            background: #0f1213; border: 1px solid var(--border); border-radius: 9px; text-decoration: none; color: #e2e8f0; transition: all 0.15s;
+        }
+        .recent-item:hover { border-color: #3a4144; background: #151819; }
+        .recent-name { font-size: 12px; font-weight: 700; color: #fff; text-transform: uppercase; }
+        .recent-sub { font-size: 10.5px; color: #9ca3af; margin-top: 2px; }
+        .recent-empty { font-size: 11.5px; color: #6b7280; text-align: center; padding: 10px; border: 1px dashed var(--border); border-radius: 9px; }
+        .btn-historico {
+            background: #141718; border: 1px solid #232729; color: #94a3b8; padding: 11px 14px; border-radius: 8px; display: flex;
+            align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.15s;
+        }
+        .btn-historico:hover { color: #fff; border-color: #333; }
         .workspace {
             flex: 1; max-width: 1580px; width: 100%; margin: 0 auto; padding: 20px 24px 36px;
             display: grid; grid-template-columns: 440px 1fr; gap: 22px; align-items: start;
@@ -167,21 +364,60 @@
 
     <header class="header">
         <div class="header-inner">
-            <a href="editaveis.html" style="display:flex; align-items:center; gap:12px; text-decoration:none; color:#fff;">
-                <div style="width:32px; height:32px; background:#dc2626; border-radius:9px; display:flex; align-items:center; justify-content:center;">
-                    <img src="logo-icone.png" alt="MG" style="width:20px; height:20px; object-fit:contain;">
+            <a href="index.html" class="header-brand">
+                <div class="brand-logo">
+                    <img src="logo-icone.png" alt="MG Logo" class="brand-icon-img">
                 </div>
-                <span style="font-weight:800; font-size:17px;">MG Editáveis</span>
+                <span class="brand-text">MG Editáveis</span>
             </a>
-            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                <span class="badge-dev-admin">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    MODO DEV ADMIN • EM HOMOLOGAÇÃO
-                </span>
-                <a href="recargas.html" style="background:#141f1a; border:1px solid #1a3f2b; color:#00dc82; font-weight:700; font-size:12px; padding:6px 12px; border-radius:20px; text-decoration:none;">
+
+            <div class="header-right">
+                <a href="recargas.html" class="saldo-pill" title="Clique para recarregar saldo">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                     <span id="userHeaderSaldo">Saldo R$ 0,00</span>
                 </a>
-                <a href="editaveis.html" style="background:rgba(255,255,255,0.06); border:1px solid var(--border); color:#e2e8f0; padding:7px 14px; border-radius:9px; text-decoration:none; font-size:12.5px; font-weight:700;">← Catálogo</a>
+
+                <a href="indicacoes.html" class="header-link" title="Indique e Ganhe">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <span>Indique e Ganhe</span>
+                </a>
+
+                <div class="header-icon" onclick="typeof showToast === 'function' ? showToast('Sem novas notificações no momento.') : alert('Sem novas notificações no momento.')" title="Notificações">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </div>
+
+                <a href="oab.html" class="btn-voltar" title="Voltar às Carteiras OAB Emitidas">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    <span>Voltar</span>
+                </a>
+
+                <div class="avatar-circle" id="userHeaderAvatar" onclick="toggleAvatarDropdown(event)" title="Meu Perfil">M</div>
+
+                <div class="avatar-dropdown" id="avatarDropdown">
+                    <div class="dropdown-header">
+                        <div class="dropdown-name" id="dropUserName">MG Editáveis</div>
+                        <div class="dropdown-email" id="dropUserEmail">admin@mgeditaveis.com.br</div>
+                    </div>
+                    <div class="dropdown-menu">
+                        <a href="perfil.html" class="dropdown-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <span>Perfil</span>
+                        </a>
+                        <a href="recargas.html" class="dropdown-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                            <span>Recargas</span>
+                        </a>
+                        <a href="suporte.html" class="dropdown-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <span>Suporte</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="login.html" class="dropdown-item danger" onclick="handleLogout(event)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            <span>Sair</span>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -278,6 +514,9 @@
                 <input type="text" class="form-input" id="inp_presidente" value="ALDO DE MEDEIROS LIMA FILHO">
             </div>
 
+            <div class="form-section-title">5. Emissões Recentes</div>
+            <div class="recent-list" id="oabRecentList"><div class="recent-empty">Nenhuma carteira emitida ainda.</div></div>
+
             <div class="checkout-actions-card">
                 <div class="checkout-price-row">
                     <span class="price-label">Modo Dev Admin • Emissão</span>
@@ -288,6 +527,11 @@
                     <span>Gerar Folha A4 (Frente e Verso)</span>
                 </button>
             </div>
+
+            <a href="oab.html" class="btn-historico">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Ver Carteiras OAB Emitidas (Histórico / Recentes)</span>
+            </a>
         </aside>
 
         <section class="preview-panel">
@@ -338,7 +582,7 @@
                         <div class="oab-card" id="oabVerso">
                             <img class="oab-base" src="assets/oab_verso_clean.png" alt="">
 
-                            <div class="f f-l" id="prev_controle" style="left:540px; top:38px; font-size:17.5px; font-weight:500; letter-spacing:0.2px;">12806775</div>
+                            <div class="f f-c" id="prev_controle" style="left:585px; top:39.5px; font-size:17.5px; font-weight:500; letter-spacing:0.2px;">12806775</div>
 
                             <img class="oab-img" id="prev_photo34" src="assets/oab_foto_exemplo.png" alt="" style="left:140px; top:88px; width:162px; height:217px; object-fit:cover;">
 
@@ -371,6 +615,94 @@
         };
         const SHEETS_H = 1135;
         let currentZoom = 1.0;
+
+
+        // ─── CABEÇALHO PADRÃO: avatar / logout ───
+        function toggleAvatarDropdown(e) {
+            if (e) e.stopPropagation();
+            const drop = document.getElementById('avatarDropdown');
+            if (drop) drop.classList.toggle('show');
+        }
+        function handleLogout(e) {
+            if (e) e.preventDefault();
+            localStorage.removeItem('happynation_user');
+            sessionStorage.removeItem('happynation_user');
+            localStorage.removeItem('happynation_admin_auth');
+            sessionStorage.removeItem('happynation_admin_auth');
+            window.location.href = 'login.html';
+        }
+        document.addEventListener('click', (e) => {
+            const drop = document.getElementById('avatarDropdown');
+            if (drop && drop.classList.contains('show') && !e.target.closest('#avatarDropdown') && !e.target.closest('#userHeaderAvatar')) drop.classList.remove('show');
+        });
+        function initHeaderUser() {
+            try {
+                const u = JSON.parse(localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user') || '{}');
+                const uname = (u && (u.name || u.nome)) ? (u.name || u.nome) : 'MG Editáveis';
+                const uemail = (u && u.email) ? u.email : 'admin@mgeditaveis.com.br';
+                const av = document.getElementById('userHeaderAvatar');
+                const dn = document.getElementById('dropUserName');
+                const de = document.getElementById('dropUserEmail');
+                if (av) av.textContent = uname.trim().charAt(0).toUpperCase() || 'M';
+                if (dn) dn.textContent = uname;
+                if (de) de.textContent = uemail;
+            } catch (e) {}
+        }
+
+        // ─── HISTÓRICO / RECENTES ───
+        const OAB_HIST_KEY = 'oab_historico';
+        function oabLoadHist() { try { return JSON.parse(localStorage.getItem(OAB_HIST_KEY) || '[]'); } catch (e) { return []; } }
+        function oabSaveHist(list) {
+            let arr = list.slice(0, 40);
+            while (arr.length) {
+                try { localStorage.setItem(OAB_HIST_KEY, JSON.stringify(arr)); return; }
+                catch (e) { arr = arr.slice(0, Math.max(0, arr.length - 5)); }
+            }
+        }
+        function oabCurrentSnapshot() {
+            const fields = {};
+            Object.keys(OAB_DEFAULTS).forEach(id => { fields[id] = document.getElementById(id)?.value || ''; });
+            const media = (id) => { const s = document.getElementById(id)?.getAttribute('src') || ''; return s.startsWith('data:') ? s : null; };
+            return { fields, photo: media('prev_photo34'), sigPort: media('prev_sig_portador'), sigPres: media('prev_sig_pres') };
+        }
+        function oabSaveToHistory() {
+            const snap = oabCurrentSnapshot();
+            const params = new URLSearchParams(window.location.search);
+            const existing = params.get('id');
+            const list = oabLoadHist();
+            const id = existing || ('oab_' + Date.now());
+            const item = Object.assign({ id, ts: Date.now(), nome: snap.fields.inp_nome, inscricao: snap.fields.inp_inscricao, seccional: snap.fields.inp_seccional }, snap);
+            const idx = list.findIndex(x => x.id === id);
+            if (idx >= 0) list.splice(idx, 1);
+            list.unshift(item);
+            oabSaveHist(list);
+            renderOabRecents();
+        }
+        function renderOabRecents() {
+            const box = document.getElementById('oabRecentList');
+            if (!box) return;
+            const list = oabLoadHist().slice(0, 5);
+            if (!list.length) { box.innerHTML = '<div class="recent-empty">Nenhuma carteira emitida ainda.</div>'; return; }
+            const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+            box.innerHTML = list.map(x => {
+                const d = new Date(x.ts || Date.now());
+                const dt = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                return `<a class="recent-item" href="criar-oab.html?id=${encodeURIComponent(x.id)}"><div><div class="recent-name">${esc(x.nome)}</div><div class="recent-sub">OAB ${esc(x.inscricao)} • ${dt}</div></div><span style="font-size:11px; color:#9ca3af;">Editar →</span></a>`;
+            }).join('');
+        }
+        function loadOabFromHistory() {
+            const id = new URLSearchParams(window.location.search).get('id');
+            if (!id) return;
+            const item = oabLoadHist().find(x => x.id === id);
+            if (!item) return;
+            Object.entries(item.fields || {}).forEach(([k, v]) => { const el = document.getElementById(k); if (el) el.value = v; });
+            if (item.photo) ['thumbPhoto', 'prev_photo34'].forEach(i => document.getElementById(i).src = item.photo);
+            if (item.sigPort) ['thumbSigPort', 'prev_sig_portador'].forEach(i => document.getElementById(i).src = item.sigPort);
+            if (item.sigPres) ['thumbSigPres', 'prev_sig_pres'].forEach(i => document.getElementById(i).src = item.sigPres);
+            window._oabDeducted = true;   // edição de carteira já emitida não cobra de novo
+            const wms = ['wmFrente', 'wmVerso'];
+            wms.forEach(i => { const w = document.getElementById(i); if (w) w.style.display = 'none'; });
+        }
 
         function syncOabFields() {
             const gv = id => (document.getElementById(id)?.value || '').trim();
@@ -482,6 +814,7 @@
                 pdf.addImage(cvs.toDataURL('image/png'), 'PNG', 0, 0, 210, 297, undefined, 'FAST');
                 const nomeSlug = (document.getElementById('inp_nome')?.value || 'ADVOGADO').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
                 pdf.save(`CARTEIRA_OAB_${nomeSlug}.pdf`);
+                try { oabSaveToHistory(); } catch (e) { console.warn('hist', e); }
             } catch (err) {
                 alert('Erro ao gerar PDF: ' + (err && err.message ? err.message : err));
             } finally {
@@ -492,7 +825,10 @@
         document.addEventListener('DOMContentLoaded', () => {
             fitZoom();
             Object.keys(OAB_DEFAULTS).forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', syncOabFields); });
+            initHeaderUser();
+            loadOabFromHistory();
             syncOabFields();
+            renderOabRecents();
             refreshUserSaldoUI();
             window.addEventListener('resize', fitZoom);
             window.addEventListener('mg_saldo_updated', refreshUserSaldoUI);
