@@ -597,11 +597,15 @@ function doVerifyPass() {
   const pass = document.getElementById('inpSenhaModal').value.trim();
   if (!pass) { err.textContent = 'Informe a senha de acesso.'; return; }
   if (pass !== '840169') { err.textContent = 'Senha incorreta.'; return; }
-  try { localStorage.setItem('cie_app_key', pendingChave); } catch (e) {}
-  const rec = pendingRec;
-  closeAccess();
-  showCard(rec);
-  go('carteirinha');
+  try {
+    try { localStorage.setItem('cie_app_key', pendingChave); } catch (e) {}
+    const rec = pendingRec;
+    closeAccess();
+    showCard(rec);
+    go('carteirinha');
+  } catch (e) {
+    err.textContent = e && e.message ? e.message : 'Erro ao abrir a carteirinha.';
+  }
 }
 function logout() {
   try { localStorage.removeItem('cie_app_key'); } catch (e) {}
@@ -634,6 +638,22 @@ function fitCard() {
   });
 }
 
+function renderSafeQr(el, text, size) {
+  if (!el || typeof QRCode === 'undefined') return;
+  el.innerHTML = '';
+  const lvls = [QRCode.CorrectLevel.M, QRCode.CorrectLevel.L];
+  for (const lvl of lvls) {
+    try {
+      new QRCode(el, { text: String(text || ''), width: size, height: size, colorDark: '#000000', colorLight: '#ffffff', correctLevel: lvl });
+      return;
+    } catch (e) { el.innerHTML = ''; }
+  }
+  try {
+    const fallback = APP_DOMAIN + '/validacao?cod=' + encodeURIComponent((currentRec && currentRec.cod) || '');
+    new QRCode(el, { text: fallback, width: size, height: size, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+  } catch (e2) {}
+}
+
 function showCard(rec) {
   currentRec = rec;
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || ''; };
@@ -648,10 +668,15 @@ function showCard(rec) {
   set('doc_cpf', rec.cpf); set('doc_nasc', rec.nasc);
   set('doc_nivel', rec.nivel); set('doc_curso', rec.curso);
   set('doc_inst', instUp); set('doc_cod', codUp); set('doc_tel', rec.tel);
-  if (rec.foto) document.getElementById('doc_foto').src = rec.foto;
-  if (rec.seal) { document.getElementById('doc_ues_top').src = rec.seal; document.getElementById('doc_ues_mid').src = rec.seal; }
-  const box = document.getElementById('cieQrBox'); box.innerHTML = '';
-  new QRCode(box, { text: valUrl, width: 82, height: 82, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  const docFoto = document.getElementById('doc_foto');
+  if (rec.foto && docFoto) docFoto.src = rec.foto;
+  if (rec.seal) {
+    const ut = document.getElementById('doc_ues_top');
+    const um = document.getElementById('doc_ues_mid');
+    if (ut) ut.src = rec.seal;
+    if (um) um.src = rec.seal;
+  }
+  renderSafeQr(document.getElementById('cieQrBox'), valUrl, 82);
 
   // Clona o cartão para o host do Verso
   const vHost = document.getElementById('versoCloneHost');
@@ -672,14 +697,14 @@ function showCard(rec) {
   const ano = parseInt(rec.ano || '2026', 10) || 2026;
   set('cd_validade', '31/03/' + (ano + 1));
 
-  const fallbackFoto = document.getElementById('doc_foto').src;
-  document.getElementById('cd_foto').src = rec.foto || fallbackFoto;
-  document.getElementById('ch_foto').src = rec.foto || fallbackFoto;
+  const fallbackFoto = docFoto ? docFoto.src : '';
+  const cdFoto = document.getElementById('cd_foto');
+  const chFoto = document.getElementById('ch_foto');
+  if (cdFoto) cdFoto.src = rec.foto || fallbackFoto;
+  if (chFoto) chFoto.src = rec.foto || fallbackFoto;
 
-  const cdQr = document.getElementById('cd_qr'); cdQr.innerHTML = '';
-  new QRCode(cdQr, { text: valUrl, width: 116, height: 116, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-  const cqQr = document.getElementById('cq_qr'); cqQr.innerHTML = '';
-  new QRCode(cqQr, { text: valUrl, width: 210, height: 210, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  renderSafeQr(document.getElementById('cd_qr'), valUrl, 116);
+  renderSafeQr(document.getElementById('cq_qr'), valUrl, 210);
 
   fitCard();
 }
