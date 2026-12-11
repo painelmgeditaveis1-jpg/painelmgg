@@ -1039,6 +1039,11 @@
                 Escolha o plano ideal para escalar suas vendas: descontos progressivos em todos os documentos, comissões recorrentes por indicação e ativação imediata. Assinatura mensal acessível, lucro real.
             </p>
 
+            <div id="activePlanBanner" style="display:none; max-width:760px; margin:0 auto 24px; background:rgba(0,220,130,0.08); border:1px solid rgba(0,220,130,0.35); border-radius:14px; padding:14px 18px; text-align:center;">
+                <div id="activePlanBannerTitle" style="font-size:15px; font-weight:800; color:#00dc82; margin-bottom:4px;"></div>
+                <div id="activePlanBannerSub" style="font-size:13px; color:#d1d5db;"></div>
+            </div>
+
             <div class="planos-cards-grid">
                 <!-- CARD 1: STARTER -->
                 <div class="plano-card card-starter">
@@ -1588,9 +1593,38 @@
             } catch (e) {}
         }
 
+        function formatBrDate(isoOrDate) {
+            const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+            if (isNaN(d.getTime())) return '—';
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+        }
+
+        function renderActivePlanBanner() {
+            const banner = document.getElementById('activePlanBanner');
+            if (!banner) return;
+            try {
+                const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+                if (u && u.plano && u.plano !== 'Nenhum' && String(u.plano_status || '').toLowerCase() === 'ativo') {
+                    const ini = u.plano_ativado_em ? formatBrDate(u.plano_ativado_em) : formatBrDate(new Date());
+                    const fim = (u.plano_validade && u.plano_validade !== 'Vitalício')
+                        ? formatBrDate(u.plano_validade)
+                        : formatBrDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
+                    document.getElementById('activePlanBannerTitle').textContent = `✅ Plano ${u.plano} Ativo`;
+                    document.getElementById('activePlanBannerSub').textContent = `Validade do dia ${ini} até o dia ${fim} (Assinatura Mensal) • ${u.plano_desconto || 0}% OFF em documentos e ${u.plano_comissao || 0}% de comissão.`;
+                    banner.style.display = 'block';
+                    return;
+                }
+            } catch (e) {}
+            banner.style.display = 'none';
+        }
+
         async function ativarPlanoLocal(planMeta) {
             const now = new Date();
-            const validade = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+            const exp = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+            const validade = exp.toISOString();
+            const iniBr = formatBrDate(now);
+            const fimBr = formatBrDate(exp);
             try {
                 let user = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
                 user.plano = planMeta.nome;
@@ -1616,9 +1650,11 @@
                 }
             } catch (e) {}
 
+            renderActivePlanBanner();
+            try { window.dispatchEvent(new Event('storage')); } catch (e) {}
             document.getElementById('pmStepQr').style.display = 'none';
             document.getElementById('pmStepPaid').style.display = 'flex';
-            document.getElementById('pmPaidDesc').textContent = `Plano ${planMeta.nome} (${planMeta.desc}% OFF em docs e ${planMeta.com}% de comissão) ativado por 30 dias!`;
+            document.getElementById('pmPaidDesc').innerHTML = `<strong>Plano ${planMeta.nome}</strong> ativado automaticamente!<br>Validade do dia <strong>${iniBr}</strong> até o dia <strong>${fimBr}</strong> (Assinatura Mensal).<br><span style="font-size:12px; color:#94a3b8;">${planMeta.desc}% OFF em documentos e ${planMeta.com}% de comissão já liberados.</span>`;
         }
 
         function handlePlanoOverlayClick(e) {
@@ -1655,11 +1691,13 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             initUserData();
+            renderActivePlanBanner();
             loadConfigWhatsApp();
         });
 
         window.addEventListener('storage', () => {
             initUserData();
+            renderActivePlanBanner();
         });
     </script>
 
