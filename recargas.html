@@ -1951,7 +1951,7 @@
             </div>
 
             <!-- FALLBACK MANUAL WHATSAPP -->
-            <div id="pixManualWrap">
+            <div id="pixManualWrap" style="display:none;">
                 <div class="modal-info-box" style="margin-bottom:14px;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                     <span>Entre em contato pelo WhatsApp abaixo para concluir sua recarga ou aguarde a ativação do PIX automático.</span>
@@ -2133,6 +2133,22 @@
 
         let _vexaChargeId = null;
         let _vexaPollTimer = null;
+        let _vexaEnabledCache = (localStorage.getItem('happynation_vexapay_enabled') === 'true');
+
+        async function preloadVexaStatus() {
+            try {
+                const res = await fetch('/api/vexapay', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'status' })
+                });
+                const st = await res.json();
+                if (res.ok && st.ok) {
+                    _vexaEnabledCache = !!st.enabled;
+                    localStorage.setItem('happynation_vexapay_enabled', _vexaEnabledCache ? 'true' : 'false');
+                }
+            } catch(e) {}
+        }
 
         async function openPixModal() {
             const min = getMinRecharge();
@@ -2142,7 +2158,6 @@
             }
             const formatted = 'R$ ' + currentValorNumber.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             document.getElementById('modalValorTxt').textContent = formatted;
-            document.getElementById('pixModal').classList.add('show');
 
             // Reset modal steps
             if (_vexaPollTimer) { clearInterval(_vexaPollTimer); _vexaPollTimer = null; }
@@ -2157,9 +2172,21 @@
                 if (nmEl && !nmEl.value && u.nome) nmEl.value = u.nome;
             } catch(e) {}
 
-            // Verifica se VexaPay está ativo no servidor
             const autoWrap = document.getElementById('pixAutoWrap');
             const manWrap = document.getElementById('pixManualWrap');
+
+            // Aplica instantaneamente se já sabemos que VexaPay está ativa (sem piscar WhatsApp)
+            if (_vexaEnabledCache) {
+                autoWrap.style.display = 'flex';
+                manWrap.style.display = 'none';
+                document.getElementById('pixModal').classList.add('show');
+                return;
+            }
+
+            autoWrap.style.display = 'none';
+            manWrap.style.display = 'none';
+            document.getElementById('pixModal').classList.add('show');
+
             try {
                 const res = await fetch('/api/vexapay', {
                     method: 'POST',
@@ -2168,6 +2195,8 @@
                 });
                 const st = await res.json();
                 if (res.ok && st.ok && st.enabled) {
+                    _vexaEnabledCache = true;
+                    localStorage.setItem('happynation_vexapay_enabled', 'true');
                     autoWrap.style.display = 'flex';
                     manWrap.style.display = 'none';
                     return;
@@ -2397,6 +2426,7 @@
             initUserData();
             applyMinRechargeUI();
             syncMinRechargeFromSupabase();
+            preloadVexaStatus();
         });
 
         window.addEventListener('storage', (e) => {
