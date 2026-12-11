@@ -1,0 +1,180 @@
+/**
+ * VexaPay PIX API v1 — Vercel Serverless Proxy
+ * Docs: https://vexapay.site/docs/
+ * Base URL: https://vexapay.site/api/v1
+ */
+
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+const VEXAPAY_BASE = 'https://vexapay.site/api/v1';
+
+async function getVexaPayConfig() {
+    const cfg = {
+        enabled: false,
+        clientId: process.env.VEXAPAY_CLIENT_ID || '',
+        clientSecret: process.env.VEXAPAY_CLIENT_SECRET || ''
+    };
+
+    try {
+        const url = `${SUPABASE_URL}/rest/v1/configuracoes?select=chave,valor&chave=in.(vexapay_enabled,vexapay_client_id,vexapay_client_secret)`;
+        const res = await fetch(url, {
+            headers: {
+                apikey: SUPABASE_KEY,
+                Authorization: `Bearer ${SUPABASE_KEY}`
+            }
+        });
+        if (res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows)) {
+                rows.forEach((r) => {
+                    if (r.chave === 'vexapay_enabled') cfg.enabled = String(r.valor).toLowerCase() === 'true' || String(r.valor) === '1';
+                    if (r.chave === 'vexapay_client_id' && r.valor) cfg.clientId = String(r.valor).trim();
+                    if (r.chave === 'vexapay_client_secret' && r.valor) cfg.clientSecret = String(r.valor).trim();
+                });
+            }
+        }
+    } catch (err) {
+        console.error('[VexaPay] Erro ao ler configuracoes do Supabase:', err.message);
+    }
+
+    if (!cfg.enabled && process.env.VEXAPAY_CLIENT_ID && process.env.VEXAPAY_CLIENT_SECRET) {
+        cfg.enabled = true;
+    }
+    return cfg;
+}
+
+function sendJson(res, status, payload) {
+    res.statusCode = status;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.end(JSON.stringify(payload));
+}
+
+async function vexaRequest(path, method, cfg, bodyObj) {
+    const headers = {
+        Authorization: `Bearer ${cfg.clientSecret}`,
+        'X-Client-Id': cfg.clientId
+    };
+    const init = { method, headers };
+    if (bodyObj !== undefined) {
+        headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(bodyObj);
+    }
+    const resp = await fetch(`${VEXAPAY_BASE}${path}`, init);
+    const text = await resp.text();
+    let data = {};
+    try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { raw: text }; }
+    return { status: resp.status, ok: resp.ok, data };
+}
+
+module.exports = async function handler(req, res) {
+    if (req.method === 'OPTIONS') {
+        return sendJson(res, 200, { ok: true });
+    }
+
+    let body = {};
+    if (req.method === 'POST') {
+        if (req.body && typeof req.body === 'object') {
+            body = req.body;
+        } else {
+            try {
+                const chunks = [];
+                for await (const chunk of req) chunks.push(chunk);
+                const raw = Buffer.concat(chunks).toString('utf8');
+                if (raw) body = JSON.parse(raw);
+            } catch (e) {
+                return sendJson(res, 400, { ok: false, error: 'JSON inválido na requisição.' });
+            }
+        }
+    } else if (req.method === 'GET') {
+        body = req.query || {};
+    } else {
+        return sendJson(res, 405, { ok: false, error: 'Método não permitido.' });
+    }
+
+    const action = String(body.action || 'status').trim();
+    const cfg = await getVexaPayConfig();
+    const configured = Boolean(cfg.clientId && cfg.clientSecret);
+
+    if (action === 'status') {
+        return sendJson(res, 200, { ok: true, enabled: cfg.enabled && configured, configured });
+    }
+
+    // Permite testar credenciais passadas pelo Admin antes de salvar, se enviadas
+    const activeCfg = {
+        clientId: (body.client_id ? String(body.client_id).trim() : cfg.clientId),
+        clientSecret: (body.client_secret ? String(body.client_secret).trim() : cfg.clientSecret)
+    };
+
+    if (!activeCfg.clientId || !activeCfg.clientSecret) {
+        return sendJson(res, 400, { ok: false, error: 'Credenciais VexaPay (Client ID / Client Secret) não configuradas.' });
+    }
+
+    try {
+        if (action === 'balance') {
+            const r = await vexaRequest('/balance', 'GET', activeCfg);
+            if (!r.ok) {
+                return sendJson(res, r.status || 400, { ok: false, error: r.data?.message || r.data?.error || 'Erro ao consultar saldo VexaPay.', details: r.data });
+            }
+            return sendJson(res, 200, { ok: true, balance: r.data });
+        }
+
+        if (action === 'create_charge') {
+            if (!cfg.enabled) {
+                return sendJson(res, 400, { ok: false, error: 'Gateway VexaPay está desativado no painel Admin.' });
+            }
+            const amount = Number(parseFloat(body.amount).toFixed(2));
+            if (isNaN(amount) || amount < 1.0) {
+                return sendJson(res, 400, { ok: false, error: 'Valor mínimo para cobrança PIX é R$ 1,00.' });
+            }
+            const payerName = String(body.payer_name || 'Cliente MG Editaveis').trim().slice(0, 100);
+            const payerDoc = String(body.payer_document || '').replace(/\D/g, '');
+            if (payerDoc.length !== 11) {
+                return sendJson(res, 400, { ok: false, error: 'Informe um CPF válido (11 dígitos) para gerar o PIX.' });
+            }
+            const externalId = String(body.external_id || `mg-${Date.now()}-${Math.floor(Math.random() * 10000)}`).slice(0, 120);
+            const description = String(body.description || `Recarga MG Editaveis - ${externalId}`).slice(0, 140);
+
+            const r = await vexaRequest('/charges', 'POST', activeCfg, {
+                amount,
+                external_id: externalId,
+                payer: {
+                    name: payerName,
+                    document: payerDoc
+                },
+                description
+            });
+
+            if (!r.ok) {
+                return sendJson(res, r.status || 400, {
+                    ok: false,
+                    error: r.data?.message || r.data?.error || 'Erro ao criar cobrança PIX na VexaPay.',
+                    details: r.data
+                });
+            }
+            return sendJson(res, 200, { ok: true, charge: r.data });
+        }
+
+        if (action === 'check_charge') {
+            const chargeId = String(body.id || '').trim();
+            if (!chargeId) {
+                return sendJson(res, 400, { ok: false, error: 'ID da cobrança não informado.' });
+            }
+            const r = await vexaRequest(`/charges/${encodeURIComponent(chargeId)}`, 'GET', activeCfg);
+            if (!r.ok) {
+                return sendJson(res, r.status || 400, {
+                    ok: false,
+                    error: r.data?.message || r.data?.error || 'Erro ao consultar cobrança PIX.',
+                    details: r.data
+                });
+            }
+            return sendJson(res, 200, { ok: true, charge: r.data });
+        }
+
+        return sendJson(res, 400, { ok: false, error: 'Ação inválida.' });
+    } catch (err) {
+        return sendJson(res, 500, { ok: false, error: 'Falha na comunicação com a API VexaPay: ' + err.message });
+    }
+};

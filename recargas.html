@@ -27,6 +27,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
     <title>MG Editáveis | Recargas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="js/security-guard.js"></script>
     <script src="js/auth-guard.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1904,21 +1905,61 @@
                 <button class="modal-close-btn" onclick="closePixModal()">&times;</button>
             </div>
 
-            <div class="modal-info-box">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                <span>Em breve o sistema de recargas via Pix será ativado automaticamente. Por enquanto, entre em contato para realizar sua recarga.</span>
-            </div>
-
             <div class="modal-selected-amount">
                 Valor selecionado: <span id="modalValorTxt">R$ 100,00</span>
             </div>
 
-            <button type="button" class="btn-whatsapp-action" onclick="enviarRecargaWhatsApp()">
-                <svg viewBox="0 0 24 24">
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.652c1.746.951 3.71 1.452 5.711 1.453h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.411z"/>
-                </svg>
-                <span>Entrar em contato via WhatsApp</span>
-            </button>
+            <!-- FLUXO AUTOMÁTICO VEXAPAY -->
+            <div id="pixAutoWrap" style="display:none; flex-direction:column; gap:12px;">
+                <div id="vexaStepForm" style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                        <label style="font-size:11.5px; color:#94a3b8; font-weight:600;">Nome Completo do Pagador</label>
+                        <input type="text" id="vexaPayerName" placeholder="Ex: Maria da Silva" style="width:100%; background:#0f1213; border:1px solid #262b2e; color:#fff; padding:10px 12px; border-radius:9px; font-size:13px;">
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                        <label style="font-size:11.5px; color:#94a3b8; font-weight:600;">CPF do Pagador (obrigatório para PIX)</label>
+                        <input type="text" id="vexaPayerCpf" maxlength="14" placeholder="000.000.000-00" style="width:100%; background:#0f1213; border:1px solid #262b2e; color:#fff; padding:10px 12px; border-radius:9px; font-size:13px;">
+                    </div>
+                    <button type="button" id="btnGerarPixVexa" onclick="gerarPixVexaPay()" style="width:100%; background:#00dc82; color:#052315; border:none; border-radius:10px; padding:12px; font-size:14px; font-weight:800; cursor:pointer;">
+                        Gerar QR Code PIX Instantâneo
+                    </button>
+                </div>
+
+                <div id="vexaStepQr" style="display:none; flex-direction:column; align-items:center; gap:12px;">
+                    <div style="background:#ffffff; padding:10px; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                        <img id="vexaQrImg" src="" alt="QR Code PIX" style="width:200px; height:200px; display:none; object-fit:contain;">
+                        <div id="vexaQrFallback" style="display:none;"></div>
+                    </div>
+                    <div style="width:100%;">
+                        <label style="font-size:11px; color:#94a3b8; font-weight:600; display:block; margin-bottom:4px;">PIX Copia e Cola</label>
+                        <textarea id="vexaCopyPaste" readonly rows="3" style="width:100%; background:#0f1213; border:1px solid #262b2e; color:#e5e7eb; padding:8px 10px; border-radius:8px; font-size:11.5px; font-family:monospace; resize:none;"></textarea>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;">
+                        <button type="button" onclick="copiarPixVexaPay()" style="background:#1b2022; border:1px solid #2d3438; color:#fff; padding:10px; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer;">Copiar Código PIX</button>
+                        <button type="button" id="btnCheckVexa" onclick="verificarPixVexaPay(true)" style="background:rgba(0,220,130,0.14); border:1px solid rgba(0,220,130,0.4); color:#00dc82; padding:10px; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer;">Já paguei • Verificar</button>
+                    </div>
+                    <div id="vexaPollStatus" style="font-size:12px; color:#fbbf24; font-weight:600; text-align:center;">⏳ Aguardando pagamento via PIX...</div>
+                </div>
+
+                <div id="vexaStepPaid" style="display:none; flex-direction:column; align-items:center; gap:10px; padding:16px; background:rgba(0,220,130,0.1); border:1px solid rgba(0,220,130,0.35); border-radius:12px; text-align:center;">
+                    <div style="font-size:16px; font-weight:800; color:#00dc82;">✅ Pagamento Confirmado!</div>
+                    <div id="vexaPaidDesc" style="font-size:13px; color:#d1d5db;">Seu saldo foi creditado automaticamente.</div>
+                </div>
+            </div>
+
+            <!-- FALLBACK MANUAL WHATSAPP -->
+            <div id="pixManualWrap">
+                <div class="modal-info-box" style="margin-bottom:14px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>Entre em contato pelo WhatsApp abaixo para concluir sua recarga ou aguarde a ativação do PIX automático.</span>
+                </div>
+                <button type="button" class="btn-whatsapp-action" onclick="enviarRecargaWhatsApp()">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.652c1.746.951 3.71 1.452 5.711 1.453h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.411z"/>
+                    </svg>
+                    <span>Entrar em contato via WhatsApp</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -2087,7 +2128,10 @@
             }
         }
 
-        function openPixModal() {
+        let _vexaChargeId = null;
+        let _vexaPollTimer = null;
+
+        async function openPixModal() {
             const min = getMinRecharge();
             if (currentValorNumber < min) {
                 showToastNotification(`O valor mínimo de recarga é de R$ ${min.toFixed(2).replace('.', ',')}.`);
@@ -2096,10 +2140,169 @@
             const formatted = 'R$ ' + currentValorNumber.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             document.getElementById('modalValorTxt').textContent = formatted;
             document.getElementById('pixModal').classList.add('show');
+
+            // Reset modal steps
+            if (_vexaPollTimer) { clearInterval(_vexaPollTimer); _vexaPollTimer = null; }
+            _vexaChargeId = null;
+            document.getElementById('vexaStepForm').style.display = 'flex';
+            document.getElementById('vexaStepQr').style.display = 'none';
+            document.getElementById('vexaStepPaid').style.display = 'none';
+
+            try {
+                const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+                const nmEl = document.getElementById('vexaPayerName');
+                if (nmEl && !nmEl.value && u.nome) nmEl.value = u.nome;
+            } catch(e) {}
+
+            // Verifica se VexaPay está ativo no servidor
+            const autoWrap = document.getElementById('pixAutoWrap');
+            const manWrap = document.getElementById('pixManualWrap');
+            try {
+                const res = await fetch('/api/vexapay', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'status' })
+                });
+                const st = await res.json();
+                if (res.ok && st.ok && st.enabled) {
+                    autoWrap.style.display = 'flex';
+                    manWrap.style.display = 'none';
+                    return;
+                }
+            } catch(e) {}
+            autoWrap.style.display = 'none';
+            manWrap.style.display = 'block';
         }
 
         function closePixModal() {
+            if (_vexaPollTimer) { clearInterval(_vexaPollTimer); _vexaPollTimer = null; }
             document.getElementById('pixModal').classList.remove('show');
+        }
+
+        async function gerarPixVexaPay() {
+            const name = (document.getElementById('vexaPayerName')?.value || '').trim();
+            const cpf = (document.getElementById('vexaPayerCpf')?.value || '').replace(/\D/g, '');
+            if (!name) { showToastNotification('Digite o nome completo do pagador.'); return; }
+            if (cpf.length !== 11) { showToastNotification('Digite um CPF válido com 11 dígitos.'); return; }
+
+            const btn = document.getElementById('btnGerarPixVexa');
+            const orig = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '⏳ Gerando QR Code PIX...';
+
+            try {
+                let user = {};
+                try { user = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}'); } catch(e) {}
+                const extId = `rec-${user.id || 'u'}-${Date.now()}`;
+                const res = await fetch('/api/vexapay', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'create_charge',
+                        amount: currentValorNumber,
+                        payer_name: name,
+                        payer_document: cpf,
+                        external_id: extId,
+                        description: `Recarga MG Editaveis - R$ ${currentValorNumber.toFixed(2)}`
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok || !data.charge) {
+                    showToastNotification(data.error || 'Erro ao gerar cobrança PIX na VexaPay.');
+                    return;
+                }
+                const ch = data.charge;
+                _vexaChargeId = ch.id;
+                document.getElementById('vexaStepForm').style.display = 'none';
+                document.getElementById('vexaStepQr').style.display = 'flex';
+                document.getElementById('vexaCopyPaste').value = ch.pix_copy_paste || '';
+
+                const qrImg = document.getElementById('vexaQrImg');
+                const qrFb = document.getElementById('vexaQrFallback');
+                if (ch.qr_code_base64) {
+                    qrImg.src = ch.qr_code_base64;
+                    qrImg.style.display = 'block';
+                    qrFb.style.display = 'none';
+                } else if (ch.pix_copy_paste && typeof QRCode !== 'undefined') {
+                    qrImg.style.display = 'none';
+                    qrFb.innerHTML = '';
+                    qrFb.style.display = 'block';
+                    new QRCode(qrFb, { text: ch.pix_copy_paste, width: 200, height: 200, colorDark: '#000000', colorLight: '#ffffff' });
+                }
+
+                document.getElementById('vexaPollStatus').textContent = '⏳ Aguardando pagamento via PIX...';
+                _vexaPollTimer = setInterval(() => verificarPixVexaPay(false), 4000);
+            } catch (err) {
+                showToastNotification('Erro ao conectar com a VexaPay.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = orig;
+            }
+        }
+
+        function copiarPixVexaPay() {
+            const val = document.getElementById('vexaCopyPaste')?.value || '';
+            if (!val) return;
+            navigator.clipboard.writeText(val).then(() => showToastNotification('Código PIX copiado!')).catch(() => {});
+        }
+
+        async function verificarPixVexaPay(manual) {
+            if (!_vexaChargeId) return;
+            try {
+                const res = await fetch('/api/vexapay', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'check_charge', id: _vexaChargeId })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok || !data.charge) return;
+                const ch = data.charge;
+                if (ch.status === 'paid') {
+                    if (_vexaPollTimer) { clearInterval(_vexaPollTimer); _vexaPollTimer = null; }
+                    await creditarSaldoVexaPay(ch);
+                } else if (manual) {
+                    showToastNotification('Pagamento ainda pendente. Aguarde alguns segundos após pagar.');
+                }
+            } catch(e) {}
+        }
+
+        async function creditarSaldoVexaPay(charge) {
+            const guardKey = `vexapay_credited_${charge.id}`;
+            if (localStorage.getItem(guardKey)) return;
+            localStorage.setItem(guardKey, '1');
+
+            const val = parseFloat(charge.amount || currentValorNumber) || 0;
+            try {
+                let user = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+                const curSaldo = parseFloat(user.saldo) || 0;
+                const newSaldo = +(curSaldo + val).toFixed(2);
+                user.saldo = newSaldo;
+                localStorage.setItem('happynation_user', JSON.stringify(user));
+                localStorage.setItem('happynation_saldo', String(newSaldo));
+                if (sessionStorage.getItem('happynation_user')) {
+                    sessionStorage.setItem('happynation_user', JSON.stringify(user));
+                }
+
+                const client = window.supabaseInstance || window.supabaseClient;
+                if (client && user.id) {
+                    await client.from('usuarios').update({ saldo: newSaldo }).eq('id', user.id);
+                    try {
+                        await client.from('recargas').insert({
+                            usuario_id: user.id,
+                            valor: val,
+                            status: 'aprovado',
+                            metodo: 'VexaPay PIX',
+                            referencia: charge.id
+                        });
+                    } catch(e) {}
+                }
+            } catch(e) {}
+
+            document.getElementById('vexaStepQr').style.display = 'none';
+            document.getElementById('vexaStepPaid').style.display = 'flex';
+            document.getElementById('vexaPaidDesc').textContent = `R$ ${val.toFixed(2).replace('.', ',')} creditados automaticamente na sua conta!`;
+            initUserData();
+            showToastNotification(`✅ Recarga de R$ ${val.toFixed(2).replace('.', ',')} aprovada!`);
         }
 
         function handleOverlayClick(e) {

@@ -3593,6 +3593,36 @@
                         </div>
                     </div>
 
+                    <div class="cfg-card" style="grid-column: 1 / -1; border-color: rgba(139, 92, 246, 0.35); background: rgba(139, 92, 246, 0.05);">
+                        <div class="cfg-label">
+                            <span>Gateway PIX Automático — VexaPay (vexapay.site)</span>
+                            <span style="font-size:11px; color:#a78bfa; font-weight:700;">API v1 • QR Code Automático</span>
+                        </div>
+                        <div class="cfg-subtext">Configure seu <strong>Client ID</strong> (<code>X-Client-Id</code>) e <strong>Client Secret</strong> (<code>Bearer</code>) da VexaPay para gerar QR Code PIX e aprovar recargas automaticamente via <code>/api/vexapay</code>.</div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 10px;">
+                            <div>
+                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Status da Integração</label>
+                                <select class="cfg-input" id="cfgVexaEnabledSel">
+                                    <option value="false">🔴 Desativado (Usar WhatsApp)</option>
+                                    <option value="true">🟢 Ativo (PIX Automático VexaPay)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Client ID (X-Client-Id)</label>
+                                <input type="text" class="cfg-input" id="cfgVexaClientIdInp" placeholder="ci_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
+                            </div>
+                            <div>
+                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Client Secret (Bearer Token)</label>
+                                <input type="password" class="cfg-input" id="cfgVexaClientSecretInp" placeholder="cs_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <button class="btn-save-cfg" onclick="saveVexaPayConfig()">Salvar VexaPay</button>
+                            <button class="btn-save-cfg" style="background:rgba(139,92,246,0.18); color:#c4b5fd; border:1px solid rgba(139,92,246,0.4);" onclick="testVexaPayConnection()">Testar Conexão &amp; Saldo</button>
+                            <span id="vexaStatusTxt" style="font-size:12px; color:var(--text-secondary);"></span>
+                        </div>
+                    </div>
+
                     <div class="cfg-card">
                         <div class="cfg-label">
                             <span>Modo de Operação do Sistema</span>
@@ -11279,6 +11309,49 @@
             showToast(`✅ Chave PIX atualizada para: ${val}`);
         }
 
+        function saveVexaPayConfig() {
+            const enabled = document.getElementById('cfgVexaEnabledSel')?.value || 'false';
+            const clientId = (document.getElementById('cfgVexaClientIdInp')?.value || '').trim();
+            const clientSecret = (document.getElementById('cfgVexaClientSecretInp')?.value || '').trim();
+            localStorage.setItem('happynation_vexapay_enabled', enabled);
+            localStorage.setItem('happynation_vexapay_client_id', clientId);
+            localStorage.setItem('happynation_vexapay_client_secret', clientSecret);
+            syncPriceToServer('vexapay_enabled', enabled);
+            syncPriceToServer('vexapay_client_id', clientId);
+            syncPriceToServer('vexapay_client_secret', clientSecret);
+            const st = document.getElementById('vexaStatusTxt');
+            if (st) st.textContent = enabled === 'true' ? '✅ Salvo e ativo na página de Recargas.' : '✅ Salvo (desativado).';
+            showToast('✅ Credenciais VexaPay salvas e sincronizadas com o servidor!');
+        }
+
+        async function testVexaPayConnection() {
+            const st = document.getElementById('vexaStatusTxt');
+            const clientId = (document.getElementById('cfgVexaClientIdInp')?.value || '').trim();
+            const clientSecret = (document.getElementById('cfgVexaClientSecretInp')?.value || '').trim();
+            if (!clientId || !clientSecret) {
+                if (st) st.textContent = '⚠️ Preencha Client ID e Client Secret para testar.';
+                return;
+            }
+            if (st) st.textContent = '⏳ Consultando saldo na VexaPay...';
+            try {
+                const res = await fetch('/api/vexapay', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'balance', client_id: clientId, client_secret: clientSecret })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    if (st) st.textContent = '❌ ' + (data.error || 'Falha ao conectar na VexaPay.');
+                    return;
+                }
+                const avail = Number(data.balance?.available || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                if (st) st.textContent = `✅ Conectado! Saldo disponível VexaPay: ${avail}`;
+                showToast(`✅ VexaPay conectada! Saldo: ${avail}`);
+            } catch (err) {
+                if (st) st.textContent = '❌ Erro de rede ao chamar /api/vexapay (teste no deploy Vercel).';
+            }
+        }
+
         function saveWhatsapp() {
             const val = document.getElementById('cfgWhatsappInp').value.trim().replace(/\D/g, '');
             if (!val) {
@@ -11320,6 +11393,16 @@
             const minInp = document.getElementById('cfgMinRecInp');
             if (minInp && minRec) minInp.value = minRec;
 
+            const vxEn = localStorage.getItem('happynation_vexapay_enabled');
+            const vxEnSel = document.getElementById('cfgVexaEnabledSel');
+            if (vxEnSel && vxEn) vxEnSel.value = vxEn;
+            const vxId = localStorage.getItem('happynation_vexapay_client_id');
+            const vxIdInp = document.getElementById('cfgVexaClientIdInp');
+            if (vxIdInp && vxId) vxIdInp.value = vxId;
+            const vxSec = localStorage.getItem('happynation_vexapay_client_secret');
+            const vxSecInp = document.getElementById('cfgVexaClientSecretInp');
+            if (vxSecInp && vxSec) vxSecInp.value = vxSec;
+
             ADMIN_PRICE_FIELDS.forEach(field => {
                 const guarded = getRecentConfigGuard(field.key);
                 const cached = guarded !== null ? guarded : (localStorage.getItem(field.ls) || field.def);
@@ -11359,6 +11442,18 @@
                         if (cfg.senha_suporte) {
                             localStorage.setItem('happynation_senha_suporte', cfg.senha_suporte);
                             if (supInp) supInp.value = cfg.senha_suporte;
+                        }
+                        if (cfg.vexapay_enabled !== undefined) {
+                            localStorage.setItem('happynation_vexapay_enabled', String(cfg.vexapay_enabled));
+                            if (vxEnSel) vxEnSel.value = String(cfg.vexapay_enabled);
+                        }
+                        if (cfg.vexapay_client_id) {
+                            localStorage.setItem('happynation_vexapay_client_id', cfg.vexapay_client_id);
+                            if (vxIdInp) vxIdInp.value = cfg.vexapay_client_id;
+                        }
+                        if (cfg.vexapay_client_secret) {
+                            localStorage.setItem('happynation_vexapay_client_secret', cfg.vexapay_client_secret);
+                            if (vxSecInp) vxSecInp.value = cfg.vexapay_client_secret;
                         }
                     }
                 }
