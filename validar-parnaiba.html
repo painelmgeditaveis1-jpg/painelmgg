@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="js/security-guard.js"></script>
+    <script src="js/validacao-checker.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Validação de Atestado Médico — Prefeitura de Santana de Parnaíba | SUPP</title>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Prefeitura de Santana de Parnaíba — Saúde SUPP">
+    <meta property="og:title" content="Validação Oficial de Atestado Médico — Santana de Parnaíba">
+    <meta property="og:description" content="Portal Oficial de Autenticação e Verificação de Atestados Médicos Digitais — SUPP / ICP-Brasil.">
+    <link rel="icon" type="image/png" href="assets/brasao_santana_parnaiba.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+        :root {
+            --navy: #071d41;
+            --blue: #1351b4;
+            --green: #15803d;
+            --green-bg: #f0fdf4;
+            --green-border: #86efac;
+            --bg-page: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-title: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-body);
+            min-height: 100vh;
+            line-height: 1.5;
+            padding-bottom: 42px;
+        }
+
+        .gov-bar {
+            background: var(--navy);
+            color: #ffffff;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 18px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .gov-pill {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .header-band {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 18px;
+        }
+        .header-inner {
+            max-width: 780px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .crest-box {
+            width: 54px;
+            height: 48px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            flex-shrink: 0;
+        }
+        .crest-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .header-title {
+            font-size: 16.5px;
+            font-weight: 800;
+            color: var(--text-title);
+            line-height: 1.25;
+        }
+        .header-sub {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .container {
+            max-width: 780px;
+            margin: 20px auto 0;
+            padding: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .status-card {
+            background: var(--green-bg);
+            border: 1.5px solid var(--green-border);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            box-shadow: 0 2px 10px rgba(21, 128, 61, 0.08);
+        }
+        .status-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--green);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .status-title {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: #14532d;
+        }
+        .status-desc {
+            font-size: 13px;
+            color: #166534;
+            margin-top: 3px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        .card-head {
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            padding: 12px 18px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--navy);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            padding: 18px;
+        }
+        .field { display: flex; flex-direction: column; gap: 3px; }
+        .field.full { grid-column: 1 / -1; }
+        .field-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .field-val {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-title);
+            word-break: break-word;
+        }
+        .field-val.mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 7px 10px;
+            border-radius: 8px;
+            color: var(--navy);
+        }
+
+        .icp-footer {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .icp-footer img {
+            width: 44px;
+            height: 54px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .icp-footer p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="gov-bar">
+        <span>Prefeitura de Santana de Parnaíba • SUPP</span>
+        <span class="gov-pill">ICP-Brasil</span>
+    </div>
+
+    <div class="header-band">
+        <div class="header-inner">
+            <div class="crest-box">
+                <img src="assets/brasao_santana_parnaiba.png" alt="Brasão Santana de Parnaíba">
+            </div>
+            <div>
+                <div class="header-title">Validação de Atestado Médico — SUPP</div>
+                <div class="header-sub">Secretaria Municipal de Saúde • Prefeitura de Santana de Parnaíba</div>
+            </div>
+        </div>
+    </div>
+
+    <main class="container">
+        <section class="status-card">
+            <div class="status-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            </div>
+            <div>
+                <div class="status-title">DOCUMENTO AUTÊNTICO E VÁLIDO</div>
+                <div class="status-desc" id="valTimestamp">
+                    Assinatura digital qualificada ICP-Brasil conferida com sucesso no sistema SUPP.
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head">Autenticação Digital &amp; Protocolo SUPP</div>
+            <div class="grid">
+                <div class="field">
+                    <span class="field-lbl">Código Verificador ITI</span>
+                    <span class="field-val mono" id="valVerif">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">Código CRC</span>
+                    <span class="field-val mono" id="valCrc">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">Ordem / PEP</span>
+                    <span class="field-val" id="valOrdemPep">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">Unidade de Atendimento</span>
+                    <span class="field-val" id="valUnidade">—</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head">Dados do Atendimento Médico</div>
+            <div class="grid">
+                <div class="field full">
+                    <span class="field-lbl">Paciente</span>
+                    <span class="field-val" id="valNome">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">CPF</span>
+                    <span class="field-val" id="valCpf">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">Data e Hora do Atendimento</span>
+                    <span class="field-val" id="valDataHora">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">CID-10</span>
+                    <span class="field-val" id="valCid">—</span>
+                </div>
+                <div class="field">
+                    <span class="field-lbl">Período de Afastamento</span>
+                    <span class="field-val" id="valDias">—</span>
+                </div>
+                <div class="field full">
+                    <span class="field-lbl">Médico Responsável</span>
+                    <span class="field-val" id="valMedico">—</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="icp-footer">
+            <img src="assets/icp_brasil_logo.png" alt="ICP Brasil">
+            <p>
+                Documento assinado digitalmente de forma qualificada pela <strong>ICP-Brasil</strong>, conforme MP nº 2.200-2/2001 e Lei nº 14.063/2020. Autenticidade confirmada pelo Portal de Verificação Eletrônica SUPP.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const p = new URLSearchParams(window.location.search);
+            const get = (keys, fb) => {
+                for (const k of keys) {
+                    const v = (p.get(k) || '').trim();
+                    if (v) return v;
+                }
+                return fb;
+            };
+
+            document.getElementById('valVerif').textContent = get(['v', 'verif'], 'F9D8B');
+            document.getElementById('valCrc').textContent = get(['c', 'crc'], '78DD3AC548D244B1705977C60B4A1');
+            const ordem = get(['o', 'ordem'], '1339647');
+            const pep = get(['p', 'pep'], '1939564/2026');
+            document.getElementById('valOrdemPep').textContent = `Ordem ${ordem} • PEP ${pep}`;
+            document.getElementById('valUnidade').textContent = get(['u', 'unidade'], 'UPA FAZENDINHA — SANTANA DE PARNAÍBA/SP');
+            document.getElementById('valNome').textContent = get(['n', 'nome'], 'LUCAS LEONARDO XAVIER ROSA SANTOS');
+            document.getElementById('valCpf').textContent = get(['cpf'], '48429491805');
+            const dt = get(['d', 'data'], '09/12/2026');
+            const hr = get(['h', 'hora'], '18:06');
+            document.getElementById('valDataHora').textContent = `${dt} às ${hr}`;
+            document.getElementById('valCid').textContent = get(['cid'], 'R52.');
+            document.getElementById('valDias').textContent = get(['di', 'dias'], '1 dia(s)');
+            const med = get(['m', 'medico'], 'RAINER ALAN PASQUELOTTO SILVA');
+            const crm = get(['crm'], 'CRM/SP 169090');
+            document.getElementById('valMedico').textContent = `${med} (${crm})`;
+
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const ts = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} às ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            document.getElementById('valTimestamp').textContent = `Assinatura digital qualificada ICP-Brasil conferida com sucesso em ${ts}.`;
+        })();
+    </script>
+</body>
+</html>

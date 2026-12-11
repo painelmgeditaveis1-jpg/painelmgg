@@ -2831,6 +2831,58 @@
                 </div>
             </article>
 
+            <!-- 14. ATESTADO UPA SANTANA DE PARNAÍBA (MODO DEV ADMIN) -->
+            <article class="doc-card card-crlv-em-desenvolvimento" data-category="saude" data-name="atestado medico santana de parnaiba upa fazendinha supp icp brasil" onclick="handleAtestadoSantanaEmBreve(event)" style="--card-accent:#10b981; --card-glow:rgba(16,185,129,0.2); --card-icon-bg:rgba(16,185,129,0.1); --card-icon-border:rgba(16,185,129,0.3); --card-pill-bg:rgba(16,185,129,0.12); --card-pill-border:rgba(16,185,129,0.3); --card-btn-bg:#10b981; --card-btn-glow:rgba(16,185,129,0.35); --card-border-hover:rgba(16,185,129,0.4);">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon-box" style="color:#10b981; background:rgba(16,185,129,0.1); border-color:rgba(16,185,129,0.25);">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
+                        </div>
+                        <span class="card-badge-pill" style="color:#f59e0b; border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.1);">MODO DEV • ADM</span>
+                    </div>
+
+                    <div class="card-title-group">
+                        <div class="card-category-lbl">SAÚDE • PREFEITURA DE SANTANA DE PARNAÍBA</div>
+                        <h2 class="card-title">Atestado UPA Santana de Parnaíba (SUPP)</h2>
+                    </div>
+
+                    <p class="card-desc">
+                        Atestado médico oficial modelo SUPP da Prefeitura de Santana de Parnaíba (UPA Fazendinha) com quadro completo do paciente, assinatura médica, ICP-Brasil e QR Code ITI.
+                    </p>
+
+                    <ul class="card-features">
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Brasão oficial, Identificação do Paciente, Ordem, PEP e CNS</span>
+                        </li>
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Assinatura médica sobreposta, selo ICP-Brasil e QR Code</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-footer">
+                    <div class="price-row">
+                        <div class="price-info">
+                            <span class="price-sub">Valor Unitário</span>
+                            <div class="price-main"><span class="price-currency" style="color:#10b981;">R$</span><span id="priceAtestadoSantana">20,00</span></div>
+                        </div>
+                        <div class="delivery-pill" style="color:#f59e0b; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.25);">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span>Modo Dev</span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions-group">
+                        <a href="javascript:void(0)" onclick="handleAtestadoSantanaEmBreve(event)" class="btn-card-emitir" style="background:#222629; color:#8d989e; border:1px solid #333a3d; box-shadow:none; cursor:pointer;">
+                            <span>Modo Dev (Adm)</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </article>
+
             </div>
 
             <div class="ver-mais-wrap" id="verMaisWrap" style="display: none;">
@@ -2953,7 +3005,8 @@
             { id: 'priceCinPapel',       keys: ['cin_papel_price', 'cin_papel'],                 ls: 'happynation_cin_papel_price' },
             { id: 'priceOab',            keys: ['oab_price', 'oab'],                             ls: 'happynation_oab_price' },
             { id: 'priceObito',          keys: ['obito_price', 'obito'],                         ls: 'happynation_obito_price' },
-            { id: 'priceCie',            keys: ['cie_price', 'cie'],                             ls: 'happynation_cie_price' }
+            { id: 'priceCie',            keys: ['cie_price', 'cie'],                             ls: 'happynation_cie_price' },
+            { id: 'priceAtestadoSantana', keys: ['atestado_santana_price', 'atestado_santana'], ls: 'happynation_atestado_santana_price' }
         ];
 
         // Carrega tabela de preços configurada no sistema (localStorage + Supabase em tempo real)
@@ -4203,6 +4256,28 @@
                 e.stopPropagation();
             }
             showToastDev('Certidão de Óbito', 'Este módulo está em homologação (Modo Dev) restrito à administração.');
+            return false;
+        }
+
+        function handleAtestadoSantanaEmBreve(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            try {
+                const uStr = localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user');
+                const u = uStr ? JSON.parse(uStr) : null;
+                const email = (u && u.email) ? u.email.toLowerCase().trim() : '';
+                const isAdm = (u && (u.role === 'admin' || u.isAdmin === true || u.is_admin === true || email.includes('admin') || email === 'mg' || email === 'br7'))
+                    || localStorage.getItem('happynation_admin_auth')
+                    || sessionStorage.getItem('happynation_admin_auth')
+                    || localStorage.getItem('happynation_is_admin') === 'true';
+                if (isAdm) {
+                    window.location.href = 'atestado-santana.html';
+                    return true;
+                }
+            } catch (err) {}
+            showToastDev('Atestado UPA Santana de Parnaíba', 'Este módulo está em homologação (Modo Dev) restrito à administração.');
             return false;
         }
 

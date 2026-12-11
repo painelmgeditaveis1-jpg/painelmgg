@@ -104,6 +104,17 @@
       "has": [
         {
           "type": "host",
+          "value": "atestado-parnaiba.vercel.app"
+        }
+      ],
+      "destination": "/validar-parnaiba.html",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "validar-atestado.vercel.app"
         }
       ],
@@ -390,6 +401,20 @@
     {
       "source": "/validar-obito",
       "destination": "/validar-obito.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "atestado-parnaiba.vercel.app"
+        }
+      ],
+      "destination": "/validar-parnaiba.html"
+    },
+    {
+      "source": "/validar-parnaiba",
+      "destination": "/validar-parnaiba.html"
     },
     {
       "source": "/",

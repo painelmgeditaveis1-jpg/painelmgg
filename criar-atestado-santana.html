@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/dev-guard.js"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | Atestado UPA Santana de Parnaíba (Modo Dev)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="saldo-sync.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0b0d0e;
+            --surface: #141718;
+            --surface-2: #181c1d;
+            --border: #232729;
+            --border-light: rgba(255, 255, 255, 0.08);
+            --accent: #00dc82;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: var(--bg-dark);
+            color: var(--text);
+            font-family: var(--font-ui);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0d0e; }
+        ::-webkit-scrollbar-thumb { background: #232729; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00dc82; }
+
+        .header {
+            height: 62px;
+            background: #141716;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000 !important;
+        }
+        .header-inner {
+            max-width: 1480px;
+            margin: 0 auto;
+            height: 100%;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .header-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+        .brand-logo { width: 34px; height: 34px; border-radius: 9px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #191c1d; border: 1px solid var(--border); }
+        .brand-icon-img { width: 100%; height: 100%; object-fit: contain; }
+        .brand-text { font-weight: 800; font-size: 16px; letter-spacing: -0.3px; }
+        .header-right { display: flex; align-items: center; gap: 10px; position: relative; }
+        .dev-pill {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .saldo-pill {
+            display: flex; align-items: center; gap: 7px;
+            background: rgba(0, 220, 130, 0.1);
+            border: 1px solid rgba(0, 220, 130, 0.25);
+            color: #00dc82;
+            padding: 6px 12px; border-radius: 999px;
+            font-size: 12.5px; font-weight: 700; text-decoration: none;
+        }
+        .btn-voltar {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #1b2022; border: 1px solid var(--border); color: #e5e7eb;
+            padding: 7px 12px; border-radius: 9px; text-decoration: none; font-size: 12.5px; font-weight: 600;
+        }
+        .btn-voltar svg { width: 15px; height: 15px; }
+
+        .main-grid {
+            max-width: 1480px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 410px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+        .sidebar-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .panel-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding-bottom: 12px; border-bottom: 1px solid var(--border-light);
+        }
+        .panel-title { font-size: 15.5px; font-weight: 800; color: #fff; }
+        .panel-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+        .btn-reset {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border-light); color: #d1d5db;
+            padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+        }
+        .btn-reset:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+        .form-section {
+            background: var(--surface-2);
+            border: 1px solid var(--border-light);
+            border-radius: 11px;
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .sec-title {
+            font-size: 11px; font-weight: 800; color: #00dc82; text-transform: uppercase; letter-spacing: 0.7px;
+        }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+        .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+        .form-input {
+            width: 100%; background: #0f1213; border: 1px solid #262b2e; color: #f3f4f6;
+            padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-family: var(--font-ui);
+            outline: none; transition: border-color 0.15s;
+        }
+        .form-input:focus { border-color: #00dc82; }
+
+        .upload-row { display: flex; align-items: center; gap: 10px; }
+        .sig-thumb {
+            width: 78px; height: 40px; border-radius: 7px; background: #fff; border: 1px solid var(--border);
+            object-fit: contain; padding: 3px; flex-shrink: 0;
+        }
+        .btn-upload {
+            flex: 1; background: rgba(0, 220, 130, 0.1); border: 1px dashed rgba(0, 220, 130, 0.4);
+            color: #00dc82; padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+            cursor: pointer; text-align: center;
+        }
+
+        .checkout-card {
+            background: rgba(0, 220, 130, 0.06);
+            border: 1px solid rgba(0, 220, 130, 0.22);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .price-row { display: flex; align-items: center; justify-content: space-between; }
+        .price-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .price-value { font-size: 19px; font-weight: 800; color: #00dc82; }
+        .btn-emitir {
+            width: 100%; background: #00dc82; color: #052315; border: none; border-radius: 10px;
+            padding: 12px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 16px rgba(0, 220, 130, 0.28);
+        }
+        .btn-emitir:disabled { opacity: 0.6; cursor: wait; }
+
+        .preview-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .preview-toolbar {
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+        }
+        .preview-badge {
+            display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #d1d5db;
+        }
+        .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #00dc82; box-shadow: 0 0 8px #00dc82; }
+        .zoom-controls { display: flex; align-items: center; gap: 6px; }
+        .zoom-btn {
+            background: #1b2022; border: 1px solid var(--border); color: #e5e7eb;
+            width: 30px; height: 30px; border-radius: 7px; font-weight: 700; cursor: pointer;
+        }
+        .zoom-lbl { font-size: 12px; font-weight: 700; color: var(--text-muted); min-width: 44px; text-align: center; }
+
+        .preview-viewport {
+            width: 100%; overflow: auto; background: #0a0d0c; border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px; padding: 18px; display: flex; justify-content: center;
+        }
+        .zoom-wrapper { transform-origin: top center; transition: transform 0.15s ease; }
+
+        /* ═══ FOLHA A4 ATESTADO SANTANA DE PARNAÍBA (724 x 1024 px) ═══ */
+        .santana-sheet {
+            position: relative;
+            width: 724px;
+            height: 1024px;
+            background: #ffffff;
+            color: #111111;
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 20px 24px 18px 24px;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .st-top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+        .st-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .st-crest {
+            width: 46px;
+            height: 38px;
+            object-fit: contain;
+        }
+        .st-pref {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.08;
+        }
+        .st-pref-top {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #111111;
+            letter-spacing: 0.2px;
+        }
+        .st-pref-city {
+            font-size: 14.5px;
+            font-weight: 900;
+            color: #111111;
+            letter-spacing: -0.2px;
+        }
+        .st-doc-type {
+            font-size: 17px;
+            font-weight: 800;
+            color: #111111;
+            letter-spacing: 0.3px;
+            margin-right: 42px;
+        }
+
+        .st-unit-line {
+            text-align: center;
+            font-size: 9px;
+            font-weight: 700;
+            color: #111111;
+            margin-bottom: 6px;
+            letter-spacing: 0.1px;
+        }
+
+        .st-ordem-bar {
+            background: #dcdfe4;
+            padding: 5px 10px;
+            text-align: right;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.35;
+            color: #111111;
+            margin-bottom: 4px;
+        }
+
+        .st-patient-box {
+            border: 1.2px solid #222222;
+            margin-bottom: 34px;
+        }
+        .st-patient-head {
+            background: #dcdfe4;
+            border-bottom: 1.2px solid #222222;
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 4px 8px;
+            letter-spacing: 0.3px;
+            color: #111111;
+        }
+        .st-patient-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 14px;
+            padding: 8px 10px;
+            font-size: 10.8px;
+            line-height: 1.48;
+            color: #111111;
+        }
+        .st-p-row strong {
+            font-weight: 700;
+        }
+
+        .st-main-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: #111111;
+            margin-bottom: 24px;
+            letter-spacing: -0.3px;
+        }
+
+        .st-body-text {
+            font-size: 13.5px;
+            line-height: 1.62;
+            color: #111111;
+            text-align: left;
+            margin-bottom: 52px;
+        }
+        .st-body-text strong {
+            font-weight: 700;
+        }
+
+        .st-doc-sig-wrap {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 10px;
+            margin-bottom: 22px;
+        }
+        .st-doc-sig-img {
+            position: relative;
+            width: 115px;
+            height: 72px;
+            object-fit: contain;
+            margin-bottom: -24px;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .st-sig-line {
+            width: 390px;
+            border-top: 1.2px solid #222222;
+            margin-bottom: 6px;
+        }
+        .st-doc-info {
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.42;
+            color: #111111;
+        }
+
+        .st-notice-bold {
+            text-align: center;
+            font-size: 12.2px;
+            font-weight: 700;
+            color: #111111;
+            margin-bottom: 18px;
+        }
+        .st-notice-auth {
+            text-align: center;
+            font-size: 11.5px;
+            color: #111111;
+            margin-bottom: 40px;
+        }
+
+        .st-pat-sig-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: auto;
+        }
+        .st-pat-sig-line {
+            width: 500px;
+            border-top: 1.2px solid #222222;
+            margin-bottom: 6px;
+        }
+        .st-pat-sig-name {
+            font-size: 12px;
+            color: #111111;
+            text-align: center;
+        }
+
+        .st-icp-box {
+            border: 1.2px solid #222222;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .st-icp-logo {
+            width: 52px;
+            height: 64px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .st-icp-text {
+            flex: 1;
+            font-size: 9.2px;
+            line-height: 1.38;
+            color: #111111;
+        }
+        .st-icp-text p + p {
+            margin-top: 6px;
+        }
+        .st-qr-wrap {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            padding: 3px;
+            background: #ffffff;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .st-qr-wrap img,
+        .st-qr-wrap canvas {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain;
+            image-rendering: pixelated;
+            display: block;
+        }
+        .st-qr-wrap.locked img,
+        .st-qr-wrap.locked canvas {
+            filter: blur(4px);
+            opacity: 0.65;
+        }
+        .st-qr-lock {
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #111111;
+            font-size: 8px;
+            font-weight: 800;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .st-footer-meta {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 8.8px;
+            line-height: 1.35;
+            color: #111111;
+        }
+
+        .st-wm {
+            position: absolute;
+            inset: -120px;
+            z-index: 50;
+            pointer-events: none;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            align-items: center;
+            justify-items: center;
+            transform: rotate(-24deg);
+        }
+        .st-wm span {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: rgba(16, 185, 129, 0.24);
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 1120px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="header-brand">
+            <div class="brand-logo"><img src="logo-icone.png" alt="MG Logo" class="brand-icon-img"></div>
+            <span class="brand-text">MG Editáveis</span>
+        </a>
+        <div class="header-right">
+            <span class="dev-pill">MODO DEV • ADM</span>
+            <a href="recargas.html" class="saldo-pill" title="Clique para recarregar saldo">
+                <span id="userHeaderSaldo">Saldo R$ 0,00</span>
+            </a>
+            <a href="atestado-santana.html" class="btn-voltar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Recentes</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="main-grid">
+    <aside class="sidebar-panel">
+        <div class="panel-head">
+            <div>
+                <h1 class="panel-title">Atestado UPA Santana de Parnaíba</h1>
+                <p class="panel-sub">Modelo oficial SUPP • Prefeitura de Santana de Parnaíba (A4)</p>
+            </div>
+            <button type="button" class="btn-reset" onclick="resetDefaults()">Restaurar</button>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">Unidade &amp; Controle</span>
+            <div class="form-group">
+                <label class="form-label">Cabeçalho da Unidade</label>
+                <input type="text" class="form-input" id="inp_unidade_hdr" value="UPA FAZENDINHA - RUA SALVADOR, 51 - JARDIM BAIAÁH - FAZENDINHA | TELEFONE: (11) 4623-6300">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Ordem</label>
+                    <input type="text" class="form-input" id="inp_ordem" value="1339647">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">PEP</label>
+                    <input type="text" class="form-input" id="inp_pep" value="1939564/2026">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">Identificação do Paciente</span>
+            <div class="form-group">
+                <label class="form-label">Nome Completo</label>
+                <input type="text" class="form-input" id="inp_nome" value="LUCAS LEONARDO XAVIER ROSA SANTOS">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Nascimento</label>
+                    <input type="text" class="form-input" id="inp_nasc" value="10/10/1998">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Idade</label>
+                    <input type="text" class="form-input" id="inp_idade" value="28 anos, 1 mês e 30 dias">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Código Municipal</label>
+                    <input type="text" class="form-input" id="inp_cod_mun" value="951047">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Matrícula Unidade</label>
+                    <input type="text" class="form-input" id="inp_mat_unid" value="">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nome da Mãe</label>
+                <input type="text" class="form-input" id="inp_mae" value="SUELI ROSA DOS SANTOS">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Nº CNS</label>
+                    <input type="text" class="form-input" id="inp_cns" value="8011440429986205">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Código IBGE</label>
+                    <input type="text" class="form-input" id="inp_ibge" value="3547304">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Sexo</label>
+                    <input type="text" class="form-input" id="inp_sexo" value="Masculino">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Raça/Cor</label>
+                    <input type="text" class="form-input" id="inp_raca" value="Branca">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">RG</label>
+                    <input type="text" class="form-input" id="inp_rg" value="484294918-05">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CPF</label>
+                    <input type="text" class="form-input" id="inp_cpf" value="48429491805">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Endereço</label>
+                <input type="text" class="form-input" id="inp_endereco" value="RUA JOÃO DAMIÃO, Nº 162">
+            </div>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">Bairro</label>
+                    <input type="text" class="form-input" id="inp_bairro" value="JARDIM RACHEL">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CEP</label>
+                    <input type="text" class="form-input" id="inp_cep" value="06532651">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Cidade</label>
+                    <input type="text" class="form-input" id="inp_cidade" value="SANTANA DE PARNAÍBA">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">Atendimento &amp; Afastamento</span>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Unidade no Texto</label>
+                    <input type="text" class="form-input" id="inp_unid_txt" value="UPA FAZENDINHA">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CID-10</label>
+                    <input type="text" class="form-input" id="inp_cid" value="R52.">
+                </div>
+            </div>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">Data</label>
+                    <input type="text" class="form-input" id="inp_data" value="09/12/2026">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hora</label>
+                    <input type="text" class="form-input" id="inp_hora" value="18:06">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Dias</label>
+                    <input type="text" class="form-input" id="inp_dias" value="1 dia(s)">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">Médico, Assinatura &amp; ICP-Brasil</span>
+            <div class="form-group">
+                <label class="form-label">Nome do Médico</label>
+                <input type="text" class="form-input" id="inp_medico" value="RAINER ALAN PASQUELOTTO SILVA">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Especialidade / Setor</label>
+                    <input type="text" class="form-input" id="inp_esp" value="CLINICA MEDICA - UPA URGENCIA">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CRM</label>
+                    <input type="text" class="form-input" id="inp_crm" value="CRM/SP 169090">
+                </div>
+            </div>
+            <div class="upload-row">
+                <img id="thumbSig" class="sig-thumb" src="assets/sig_santana_default.png" alt="Assinatura">
+                <label class="btn-upload">
+                    Trocar Assinatura (PNG)
+                    <input type="file" id="inp_sig_file" accept="image/*" style="display:none;">
+                </label>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Data/Hora Assinatura ICP</label>
+                    <input type="text" class="form-input" id="inp_icp_data" value="09/12/2026 16:06:29 -03:00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Cód. Verificador ITI</label>
+                    <input type="text" class="form-input" id="inp_verif" value="F9D8B">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Código CRC</label>
+                <input type="text" class="form-input" id="inp_crc" value="78DD3AC548D244B1705977C60B4A1">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Emitir (CRM)</label>
+                    <input type="text" class="form-input" id="inp_emitir_cod" value="169090">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Impressão SUPP (Data/IP)</label>
+                    <input type="text" class="form-input" id="inp_supp_meta" value="09/12/2026 16:06:48 - 172.16.145.144">
+                </div>
+            </div>
+        </div>
+
+        <div class="checkout-card">
+            <div class="price-row">
+                <span class="price-label">Taxa de emissão (PDF sem marca d'água)</span>
+                <span class="price-value" id="custoDisplay">R$ 20,00</span>
+            </div>
+            <button type="button" class="btn-emitir" id="btnEmitirPdf" onclick="exportSantanaPdf()">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Gerar PDF Oficial (Sem Marca d'Água)</span>
+            </button>
+        </div>
+    </aside>
+
+    <section class="preview-panel">
+        <div class="preview-toolbar">
+            <div class="preview-badge">
+                <span class="pulse-dot"></span>
+                <span>Pré-visualização em Tempo Real • Folha A4</span>
+            </div>
+            <div class="zoom-controls">
+                <button type="button" class="zoom-btn" onclick="changeZoom(-0.1)">−</button>
+                <span class="zoom-lbl" id="zoomLbl">100%</span>
+                <button type="button" class="zoom-btn" onclick="changeZoom(0.1)">+</button>
+            </div>
+        </div>
+
+        <div class="preview-viewport">
+            <div class="zoom-wrapper" id="zoomWrapper">
+                <div class="santana-sheet" id="santanaSheet">
+                    <div class="st-top-header">
+                        <div class="st-brand">
+                            <img class="st-crest" src="assets/brasao_santana_parnaiba.png" alt="Brasão Santana de Parnaíba">
+                            <div class="st-pref">
+                                <span class="st-pref-top">PREFEITURA DE</span>
+                                <span class="st-pref-city">SANTANA DE PARNAÍBA</span>
+                            </div>
+                        </div>
+                        <div class="st-doc-type">ATESTADO</div>
+                    </div>
+
+                    <div class="st-unit-line" id="prev_unidade_hdr">UPA FAZENDINHA - RUA SALVADOR, 51 - JARDIM BAIAÁH - FAZENDINHA | TELEFONE: (11) 4623-6300</div>
+
+                    <div class="st-ordem-bar">
+                        <div>ORDEM: <span id="prev_ordem">1339647</span></div>
+                        <div>PEP: <span id="prev_pep">1939564/2026</span></div>
+                    </div>
+
+                    <div class="st-patient-box">
+                        <div class="st-patient-head">IDENTIFICAÇÃO DO PACIENTE</div>
+                        <div class="st-patient-grid">
+                            <div>
+                                <div class="st-p-row"><strong>Nome:</strong> <span id="prev_nome">LUCAS LEONARDO XAVIER ROSA SANTOS</span></div>
+                                <div class="st-p-row"><strong>Código municipal:</strong> <span id="prev_cod_mun">951047</span></div>
+                                <div class="st-p-row"><strong>Idade:</strong> <span id="prev_idade">28 anos, 1 mês e 30 dias</span></div>
+                                <div class="st-p-row"><strong>Mãe:</strong> <span id="prev_mae">SUELI ROSA DOS SANTOS</span></div>
+                                <div class="st-p-row"><strong>Nº CNS:</strong> <span id="prev_cns">8011440429986205</span></div>
+                                <div class="st-p-row"><strong>CEP:</strong> <span id="prev_cep">06532651</span></div>
+                                <div class="st-p-row"><strong>Bairro:</strong> <span id="prev_bairro">JARDIM RACHEL</span></div>
+                                <div class="st-p-row"><strong>Código IBGE:</strong> <span id="prev_ibge">3547304</span></div>
+                            </div>
+                            <div>
+                                <div class="st-p-row"><strong>Nascimento:</strong> <span id="prev_nasc">10/10/1998</span></div>
+                                <div class="st-p-row"><strong>Matrícula Unidade:</strong> <span id="prev_mat_unid"></span></div>
+                                <div class="st-p-row"><strong>Sexo:</strong> <span id="prev_sexo">Masculino</span> &nbsp; <strong>Raça/Cor:</strong> <span id="prev_raca">Branca</span></div>
+                                <div class="st-p-row"><strong>RG:</strong> <span id="prev_rg">484294918-05</span></div>
+                                <div class="st-p-row"><strong>CPF:</strong> <span id="prev_cpf">48429491805</span></div>
+                                <div class="st-p-row"><strong>Endereço:</strong> <span id="prev_endereco">RUA JOÃO DAMIÃO, Nº 162</span></div>
+                                <div class="st-p-row"><strong>Cidade:</strong> <span id="prev_cidade">SANTANA DE PARNAÍBA</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="st-main-title">Atestado</div>
+
+                    <div class="st-body-text">
+                        Atesto, para os devidos fins, que o(a) <strong id="prev_body_nome">LUCAS LEONARDO XAVIER ROSA SANTOS</strong> do CNS <span id="prev_body_cns">8011440429986205</span> foi atendido(a) na <span id="prev_unid_txt">UPA FAZENDINHA</span> no dia <strong id="prev_data">09/12/2026</strong> às <strong id="prev_hora">18:06</strong>, com hipótese diagnóstica segundo CID10 ( <strong id="prev_cid">R52.</strong> ). Em decorrência, deverá permanecer afastado de suas atividades laborativas por um período de <strong id="prev_dias">1 dia(s)</strong> a partir desta data.
+                    </div>
+
+                    <div class="st-doc-sig-wrap">
+                        <img class="st-doc-sig-img" id="prev_sig" src="assets/sig_santana_default.png" alt="Assinatura Médica">
+                        <div class="st-sig-line"></div>
+                        <div class="st-doc-info">
+                            <div id="prev_medico">RAINER ALAN PASQUELOTTO SILVA</div>
+                            <div id="prev_esp">CLINICA MEDICA - UPA URGENCIA</div>
+                            <div id="prev_crm">CRM/SP 169090</div>
+                        </div>
+                    </div>
+
+                    <div class="st-notice-bold">Imprimir, carimbar e assinar esse documento.</div>
+                    <div class="st-notice-auth">A hipótese diagnóstica foi fornecida com a autorização do paciente.</div>
+
+                    <div class="st-pat-sig-wrap">
+                        <div class="st-pat-sig-line"></div>
+                        <div class="st-pat-sig-name" id="prev_pat_sig_nome">LUCAS LEONARDO XAVIER ROSA SANTOS</div>
+                    </div>
+
+                    <div class="st-icp-box">
+                        <img class="st-icp-logo" src="assets/icp_brasil_logo.png" alt="ICP Brasil">
+                        <div class="st-icp-text">
+                            <p>Documento assinado digitalmente por <span id="prev_icp_medico">Rainer Alan Pasquelotto Silva</span> de forma qualificada pela ICP-Brasil, conforme MP nº 2.200-2/2001 e lei 14.063/2020, em <span id="prev_icp_data">09/12/2026 16:06:29 -03:00</span>.</p>
+                            <p>A autenticidade deste documento pode ser verificada no site https://verificador.iti.gov.br/, informando o código verificador: <span id="prev_verif">F9D8B</span> e o código CRC: <span id="prev_crc">78DD3AC548D244B1705977C60B4A1</span>.</p>
+                        </div>
+                        <div class="st-qr-wrap locked" id="santanaQrWrap">
+                            <div id="santanaQrCanvas"></div>
+                            <div class="st-qr-lock" id="santanaQrLock">QR<br>Bloq.</div>
+                        </div>
+                    </div>
+
+                    <div class="st-footer-meta">
+                        <div>
+                            <div>Emitir: <span id="prev_emitir_cod">169090</span></div>
+                            <div>SUPP - Impressão por: <span id="prev_supp_medico">Rainer Alan Pasquelotto Silva</span> em <span id="prev_supp_meta">09/12/2026 16:06:48 - 172.16.145.144</span></div>
+                        </div>
+                        <div>Página 1 de 1</div>
+                    </div>
+
+                    <div class="st-wm" id="wmSantana">
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    const HIST_KEY = 'mg_atestado_santana_hist';
+    let currentZoom = 1;
+    let _lastQr = '';
+
+    function toTitleName(str) {
+        const lowerWords = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
+        return String(str || '').trim().toLowerCase().split(/\s+/).map((w, i) => (
+            (i > 0 && lowerWords.has(w)) ? w : (w.charAt(0).toUpperCase() + w.slice(1))
+        )).join(' ');
+    }
+
+    function changeZoom(delta) {
+        currentZoom = Math.min(1.3, Math.max(0.45, +(currentZoom + delta).toFixed(2)));
+        const zw = document.getElementById('zoomWrapper');
+        if (zw) zw.style.transform = `scale(${currentZoom})`;
+        const lbl = document.getElementById('zoomLbl');
+        if (lbl) lbl.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function updateQr() {
+        const box = document.getElementById('santanaQrCanvas');
+        if (!box || typeof QRCode === 'undefined') return;
+        const params = new URLSearchParams({
+            v: (document.getElementById('inp_verif')?.value || '').trim(),
+            c: (document.getElementById('inp_crc')?.value || '').trim(),
+            o: (document.getElementById('inp_ordem')?.value || '').trim(),
+            p: (document.getElementById('inp_pep')?.value || '').trim(),
+            n: (document.getElementById('inp_nome')?.value || '').trim().slice(0, 45),
+            cpf: (document.getElementById('inp_cpf')?.value || '').trim(),
+            d: (document.getElementById('inp_data')?.value || '').trim(),
+            h: (document.getElementById('inp_hora')?.value || '').trim(),
+            cid: (document.getElementById('inp_cid')?.value || '').trim(),
+            di: (document.getElementById('inp_dias')?.value || '').trim(),
+            m: (document.getElementById('inp_medico')?.value || '').trim().slice(0, 35),
+            crm: (document.getElementById('inp_crm')?.value || '').trim()
+        });
+        const payload = `https://atestado-parnaiba.vercel.app/?${params.toString()}`;
+        if (payload === _lastQr && box.childElementCount > 0) return;
+        _lastQr = payload;
+        box.innerHTML = '';
+        new QRCode(box, {
+            text: payload,
+            width: 240,
+            height: 240,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.L
+        });
+    }
+
+    function syncFields() {
+        const direct = [
+            ['inp_unidade_hdr', 'prev_unidade_hdr'],
+            ['inp_ordem', 'prev_ordem'],
+            ['inp_pep', 'prev_pep'],
+            ['inp_nome', 'prev_nome'],
+            ['inp_nome', 'prev_body_nome'],
+            ['inp_nome', 'prev_pat_sig_nome'],
+            ['inp_cod_mun', 'prev_cod_mun'],
+            ['inp_idade', 'prev_idade'],
+            ['inp_mae', 'prev_mae'],
+            ['inp_cns', 'prev_cns'],
+            ['inp_cns', 'prev_body_cns'],
+            ['inp_cep', 'prev_cep'],
+            ['inp_bairro', 'prev_bairro'],
+            ['inp_ibge', 'prev_ibge'],
+            ['inp_nasc', 'prev_nasc'],
+            ['inp_mat_unid', 'prev_mat_unid'],
+            ['inp_sexo', 'prev_sexo'],
+            ['inp_raca', 'prev_raca'],
+            ['inp_rg', 'prev_rg'],
+            ['inp_cpf', 'prev_cpf'],
+            ['inp_endereco', 'prev_endereco'],
+            ['inp_cidade', 'prev_cidade'],
+            ['inp_unid_txt', 'prev_unid_txt'],
+            ['inp_data', 'prev_data'],
+            ['inp_hora', 'prev_hora'],
+            ['inp_cid', 'prev_cid'],
+            ['inp_dias', 'prev_dias'],
+            ['inp_medico', 'prev_medico'],
+            ['inp_esp', 'prev_esp'],
+            ['inp_crm', 'prev_crm'],
+            ['inp_icp_data', 'prev_icp_data'],
+            ['inp_verif', 'prev_verif'],
+            ['inp_crc', 'prev_crc'],
+            ['inp_emitir_cod', 'prev_emitir_cod'],
+            ['inp_supp_meta', 'prev_supp_meta']
+        ];
+        direct.forEach(([inpId, prevId]) => {
+            const inp = document.getElementById(inpId);
+            const prev = document.getElementById(prevId);
+            if (inp && prev) prev.textContent = inp.value;
+        });
+
+        const medTitle = toTitleName(document.getElementById('inp_medico')?.value || '');
+        const icpMed = document.getElementById('prev_icp_medico');
+        const suppMed = document.getElementById('prev_supp_medico');
+        if (icpMed) icpMed.textContent = medTitle;
+        if (suppMed) suppMed.textContent = medTitle;
+
+        updateQr();
+    }
+
+    function refreshSaldoUI() {
+        try {
+            const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+            const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function')
+                ? window.MGSaldo.get()
+                : (parseFloat(u.saldo) || 0);
+            const el = document.getElementById('userHeaderSaldo');
+            if (el) el.textContent = `Saldo R$ ${saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        } catch (e) {}
+    }
+
+    function refreshPriceUI() {
+        try {
+            const raw = parseFloat(localStorage.getItem('happynation_atestado_santana_price'));
+            const base = (!isNaN(raw) && raw >= 0) ? raw : 20.00;
+            const custo = (window.MGSaldo && typeof window.MGSaldo.calcDiscount === 'function') ? window.MGSaldo.calcDiscount(base) : base;
+            const el = document.getElementById('custoDisplay');
+            if (el) el.textContent = `R$ ${custo.toFixed(2).replace('.', ',')}`;
+        } catch (e) {}
+    }
+
+    function loadHist() {
+        try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]') || []; } catch (e) { return []; }
+    }
+
+    function saveHistEntry() {
+        const fields = {};
+        document.querySelectorAll('.sidebar-panel input[id^="inp_"]').forEach(el => {
+            if (el.type !== 'file') fields[el.id] = el.value;
+        });
+        const list = loadHist();
+        const entry = {
+            id: 'st_' + Date.now(),
+            nome: document.getElementById('inp_nome')?.value || 'PACIENTE',
+            ordem: document.getElementById('inp_ordem')?.value || '',
+            cid: document.getElementById('inp_cid')?.value || '',
+            createdAt: new Date().toISOString(),
+            sig: document.getElementById('prev_sig')?.src || 'assets/sig_santana_default.png',
+            fields
+        };
+        list.unshift(entry);
+        try { localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {}
+    }
+
+    function loadFromQuery() {
+        const id = new URLSearchParams(window.location.search).get('id');
+        if (!id) return;
+        const item = loadHist().find(x => x.id === id);
+        if (!item) return;
+        Object.entries(item.fields || {}).forEach(([k, v]) => {
+            const el = document.getElementById(k);
+            if (el) el.value = v;
+        });
+        if (item.sig) {
+            document.getElementById('thumbSig').src = item.sig;
+            document.getElementById('prev_sig').src = item.sig;
+        }
+        window._santanaDeducted = true;
+        unlockDoc();
+    }
+
+    function unlockDoc() {
+        const qrWrap = document.getElementById('santanaQrWrap');
+        if (qrWrap) qrWrap.classList.remove('locked');
+        const qrLock = document.getElementById('santanaQrLock');
+        if (qrLock) qrLock.style.display = 'none';
+        const wm = document.getElementById('wmSantana');
+        if (wm) wm.style.display = 'none';
+    }
+
+    function resetDefaults() {
+        if (!confirm('Restaurar os dados de exemplo padrão?')) return;
+        location.href = 'criar-atestado-santana.html';
+    }
+
+    async function exportSantanaPdf() {
+        const btn = document.getElementById('btnEmitirPdf');
+        const origHtml = btn ? btn.innerHTML : '';
+        const custo = parseFloat(localStorage.getItem('happynation_atestado_santana_price')) || 20.00;
+
+        if (!window._santanaDeducted) {
+            if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                const ok = await window.MGSaldo.deduct(custo, 'Emissão Atestado UPA Santana de Parnaíba');
+                if (!ok) return;
+                window._santanaDeducted = true;
+            }
+        }
+
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳ Gerando PDF Oficial...</span>';
+        }
+        try {
+            unlockDoc();
+            const sheet = document.getElementById('santanaSheet');
+            const zw = document.getElementById('zoomWrapper');
+            const origTransform = zw ? zw.style.transform : '';
+            const origShadow = sheet ? sheet.style.boxShadow : '';
+
+            if (zw) zw.style.transform = 'none';
+            if (sheet) sheet.style.boxShadow = 'none';
+            await new Promise(r => setTimeout(r, 80));
+
+            let cvs;
+            try {
+                cvs = await html2canvas(sheet, {
+                    scale: 2.5,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff',
+                    width: 724,
+                    height: 1024,
+                    logging: false
+                });
+            } finally {
+                if (zw) zw.style.transform = origTransform;
+                if (sheet) sheet.style.boxShadow = origShadow;
+            }
+
+            const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+            const pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            pdf.addImage(cvs.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, 210, 297);
+
+            const nomeSlug = (document.getElementById('inp_nome')?.value || 'ATESTADO').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+            const filename = `ATESTADO_SANTANA_${nomeSlug}.pdf`;
+            pdf.save(filename);
+            saveHistEntry();
+            refreshSaldoUI();
+        } catch (err) {
+            alert('Erro ao gerar PDF: ' + (err && err.message ? err.message : err));
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFromQuery();
+        syncFields();
+        refreshSaldoUI();
+        refreshPriceUI();
+
+        document.querySelectorAll('.sidebar-panel input[id^="inp_"]').forEach(el => {
+            if (el.type !== 'file') el.addEventListener('input', syncFields);
+        });
+
+        const sigFile = document.getElementById('inp_sig_file');
+        if (sigFile) {
+            sigFile.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    document.getElementById('thumbSig').src = reader.result;
+                    document.getElementById('prev_sig').src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (window.innerWidth < 780) {
+            const fit = Math.max(0.45, Math.min(0.95, (window.innerWidth - 56) / 724));
+            currentZoom = +fit.toFixed(2);
+            const zw = document.getElementById('zoomWrapper');
+            if (zw) zw.style.transform = `scale(${currentZoom})`;
+            const lbl = document.getElementById('zoomLbl');
+            if (lbl) lbl.textContent = Math.round(currentZoom * 100) + '%';
+        }
+    });
+</script>
+</body>
+</html>

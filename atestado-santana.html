@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/dev-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | Atestados Santana de Parnaíba Emitidos (Modo Dev)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="saldo-sync.js"></script>
+    <style>
+        :root {
+            --bg-body: #0b0d0e;
+            --bg-header: #141716;
+            --bg-card: #141718;
+            --border-color: #232729;
+            --text-primary: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary: #00dc82;
+            --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+        body { background: var(--bg-body); color: var(--text-primary); min-height: 100vh; display: flex; flex-direction: column; }
+        .header { height: 62px; background: var(--bg-header); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; }
+        .header-inner { max-width: 1280px; margin: 0 auto; height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 16px; }
+        .brand-logo { width: 34px; height: 34px; border-radius: 9px; overflow: hidden; background: #191c1d; border: 1px solid var(--border-color); }
+        .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .dev-pill { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fbbf24; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+        .saldo-pill { background: rgba(0,220,130,0.1); border: 1px solid rgba(0,220,130,0.25); color: #00dc82; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+        .btn-voltar { display: inline-flex; align-items: center; gap: 6px; background: #1b2022; border: 1px solid var(--border-color); color: #e5e7eb; padding: 7px 12px; border-radius: 9px; text-decoration: none; font-size: 12.5px; font-weight: 600; }
+        .page-container { max-width: 1280px; width: 100%; margin: 26px auto; padding: 0 20px; }
+        .page-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; }
+        .page-title { font-size: 22px; font-weight: 900; color: #fff; }
+        .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+        .btn-novo { background: var(--primary); color: #052315; padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 800; text-decoration: none; }
+        .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
+        th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); background: #101314; }
+        .btn-abrir { background: rgba(0,220,130,0.12); border: 1px solid rgba(0,220,130,0.3); color: #00dc82; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; }
+        .empty { padding: 42px 20px; text-align: center; color: var(--text-muted); font-size: 13.5px; }
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="header-brand">
+            <div class="brand-logo"><img src="logo-icone.png" alt="MG Logo"></div>
+            <span>MG Editáveis</span>
+        </a>
+        <div class="header-right">
+            <span class="dev-pill">MODO DEV • ADM</span>
+            <a href="recargas.html" class="saldo-pill" id="userHeaderSaldo">Saldo R$ 0,00</a>
+            <a href="editaveis.html" class="btn-voltar">← Voltar ao Catálogo</a>
+        </div>
+    </div>
+</header>
+
+<main class="page-container">
+    <div class="page-top">
+        <div>
+            <h1 class="page-title">Atestados UPA Santana de Parnaíba</h1>
+            <p class="page-sub">Histórico de atestados emitidos no modelo oficial SUPP • Prefeitura de Santana de Parnaíba.</p>
+        </div>
+        <a href="criar-atestado-santana.html" class="btn-novo">+ Emitir Novo Atestado</a>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Paciente</th>
+                    <th>Ordem / CID-10</th>
+                    <th>Data</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody id="histBody"></tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        try {
+            const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+            const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);
+            document.getElementById('userHeaderSaldo').textContent = `Saldo R$ ${saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        } catch (e) {}
+
+        const tbody = document.getElementById('histBody');
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem('mg_atestado_santana_hist') || '[]') || []; } catch (e) {}
+
+        if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="4" class="empty">Nenhum atestado emitido ainda. Clique em <strong>+ Emitir Novo Atestado</strong> para começar.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = list.map(item => {
+            const dt = item.createdAt ? new Date(item.createdAt).toLocaleString('pt-BR') : '—';
+            return `<tr>
+                <td><strong>${item.nome || '—'}</strong></td>
+                <td>Ordem ${item.ordem || '—'} • CID ${item.cid || '—'}</td>
+                <td>${dt}</td>
+                <td><a class="btn-abrir" href="criar-atestado-santana.html?id=${encodeURIComponent(item.id)}">Abrir no Editor →</a></td>
+            </tr>`;
+        }).join('');
+    });
+</script>
+</body>
+</html>
