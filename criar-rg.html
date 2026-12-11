@@ -2637,7 +2637,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
             clone.querySelectorAll('.rg-locked').forEach(o => o.classList.remove('rg-locked'));
 
             const container = document.createElement('div');
-            container.style.cssText = `position:fixed; left:0; top:0; width:${width}px; height:${height}px; background:#ffffff; z-index:9999999; margin:0; padding:0; overflow:hidden; pointer-events:none;`;
+            container.style.cssText = `position:fixed; left:0; top:0; width:${width}px; height:${height}px; background:#ffffff; z-index:-9999; margin:0; padding:0; overflow:hidden; pointer-events:none;`;
             container.appendChild(clone);
             document.body.appendChild(container);
 
