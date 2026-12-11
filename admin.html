@@ -2707,6 +2707,14 @@
                         </div>
                     </li>
                     <li>
+                        <div class="nav-item" onclick="switchTab('gateway', this)">
+                            <div class="nav-item-left">
+                                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>
+                                <span>Gateway</span>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
                         <div class="nav-item" onclick="switchTab('cloaker', this)">
                             <div class="nav-item-left">
                                 <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
@@ -3593,36 +3601,6 @@
                         </div>
                     </div>
 
-                    <div class="cfg-card" style="grid-column: 1 / -1; border-color: rgba(139, 92, 246, 0.35); background: rgba(139, 92, 246, 0.05);">
-                        <div class="cfg-label">
-                            <span>Gateway PIX Automático — VexaPay (vexapay.site)</span>
-                            <span style="font-size:11px; color:#a78bfa; font-weight:700;">API v1 • QR Code Automático</span>
-                        </div>
-                        <div class="cfg-subtext">Configure seu <strong>Client ID</strong> (<code>X-Client-Id</code>) e <strong>Client Secret</strong> (<code>Bearer</code>) da VexaPay para gerar QR Code PIX e aprovar recargas automaticamente via <code>/api/vexapay</code>.</div>
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 10px;">
-                            <div>
-                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Status da Integração</label>
-                                <select class="cfg-input" id="cfgVexaEnabledSel">
-                                    <option value="false">🔴 Desativado (Usar WhatsApp)</option>
-                                    <option value="true">🟢 Ativo (PIX Automático VexaPay)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Client ID (X-Client-Id)</label>
-                                <input type="text" class="cfg-input" id="cfgVexaClientIdInp" placeholder="ci_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
-                            </div>
-                            <div>
-                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Client Secret (Bearer Token)</label>
-                                <input type="password" class="cfg-input" id="cfgVexaClientSecretInp" placeholder="cs_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
-                            </div>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                            <button class="btn-save-cfg" onclick="saveVexaPayConfig()">Salvar VexaPay</button>
-                            <button class="btn-save-cfg" style="background:rgba(139,92,246,0.18); color:#c4b5fd; border:1px solid rgba(139,92,246,0.4);" onclick="testVexaPayConnection()">Testar Conexão &amp; Saldo</button>
-                            <span id="vexaStatusTxt" style="font-size:12px; color:var(--text-secondary);"></span>
-                        </div>
-                    </div>
-
                     <div class="cfg-card">
                         <div class="cfg-label">
                             <span>Modo de Operação do Sistema</span>
@@ -3651,6 +3629,48 @@
                                 <span>🔗 Abrir Painel ADM BR7 (/adm-br7)</span>
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                             </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: GATEWAY DE PAGAMENTO -->
+            <div class="view-panel" id="view-gateway">
+                <div class="section-header">
+                    <div class="sec-title-group">
+                        <div class="sec-title">Gateway de Pagamento PIX</div>
+                        <div class="sec-subtitle">Configure e gerencie a integração automática de cobranças PIX (VexaPay) usada nas recargas do painel.</div>
+                    </div>
+                </div>
+
+                <div class="config-grid">
+                    <div class="cfg-card" style="grid-column: 1 / -1; border-color: rgba(139, 92, 246, 0.35); background: rgba(139, 92, 246, 0.05);">
+                        <div class="cfg-label">
+                            <span>Gateway PIX Automático — VexaPay (vexapay.site)</span>
+                            <span style="font-size:11px; color:#a78bfa; font-weight:700;">API v1 • QR Code Automático</span>
+                        </div>
+                        <div class="cfg-subtext">Configure seu <strong>Client ID</strong> (<code>X-Client-Id</code>) e <strong>Client Secret</strong> (<code>Bearer</code>) da VexaPay para gerar QR Code PIX e aprovar recargas automaticamente via <code>/api/vexapay</code>.</div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 10px;">
+                            <div>
+                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Status da Integração</label>
+                                <select class="cfg-input" id="cfgVexaEnabledSel">
+                                    <option value="false">🔴 Desativado (Usar WhatsApp)</option>
+                                    <option value="true">🟢 Ativo (PIX Automático VexaPay)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Client ID (X-Client-Id)</label>
+                                <input type="text" class="cfg-input" id="cfgVexaClientIdInp" placeholder="ci_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
+                            </div>
+                            <div>
+                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Client Secret (Bearer Token)</label>
+                                <input type="password" class="cfg-input" id="cfgVexaClientSecretInp" placeholder="cs_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <button class="btn-save-cfg" onclick="saveVexaPayConfig()">Salvar VexaPay</button>
+                            <button class="btn-save-cfg" style="background:rgba(139,92,246,0.18); color:#c4b5fd; border:1px solid rgba(139,92,246,0.4);" onclick="testVexaPayConnection()">Testar Conexão &amp; Saldo</button>
+                            <span id="vexaStatusTxt" style="font-size:12px; color:var(--text-secondary);"></span>
                         </div>
                     </div>
                 </div>
