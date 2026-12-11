@@ -2883,6 +2883,58 @@
                 </div>
             </article>
 
+            <!-- 15. COMPROVANTE PIX SANTANDER (MODO DEV ADMIN) -->
+            <article class="doc-card card-crlv-em-desenvolvimento" data-category="comprovantes" data-name="comprovante pix santander banco 2 paginas" onclick="handleSantanderEmBreve(event)" style="--card-accent:#ec0000; --card-glow:rgba(236,0,0,0.2); --card-icon-bg:rgba(236,0,0,0.1); --card-icon-border:rgba(236,0,0,0.3); --card-pill-bg:rgba(236,0,0,0.12); --card-pill-border:rgba(236,0,0,0.3); --card-btn-bg:#ec0000; --card-btn-glow:rgba(236,0,0,0.35); --card-border-hover:rgba(236,0,0,0.4);">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon-box" style="color:#ec0000; background:rgba(236,0,0,0.1); border-color:rgba(236,0,0,0.25);">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        </div>
+                        <span class="card-badge-pill" style="color:#f59e0b; border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.1);">MODO DEV • ADM</span>
+                    </div>
+
+                    <div class="card-title-group">
+                        <div class="card-category-lbl">COMPROVANTES • BANCO SANTANDER</div>
+                        <h2 class="card-title">Comprovante Pix Santander (2 Páginas)</h2>
+                    </div>
+
+                    <p class="card-desc">
+                        Comprovante oficial do Pix Santander em PDF com 2 páginas (1/2 e 2/2), código de autenticação, ID/Transação e Central de Atendimento.
+                    </p>
+
+                    <ul class="card-features">
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Dados do recebedor, pagador, ID/Transação e autenticação</span>
+                        </li>
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Exportação em PDF completo com página 1/2 e página 2/2</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-footer">
+                    <div class="price-row">
+                        <div class="price-info">
+                            <span class="price-sub">Valor Unitário</span>
+                            <div class="price-main"><span class="price-currency" style="color:#ec0000;">R$</span><span id="priceSantander">20,00</span></div>
+                        </div>
+                        <div class="delivery-pill" style="color:#f59e0b; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.25);">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span>Modo Dev</span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions-group">
+                        <a href="javascript:void(0)" onclick="handleSantanderEmBreve(event)" class="btn-card-emitir" style="background:#222629; color:#8d989e; border:1px solid #333a3d; box-shadow:none; cursor:pointer;">
+                            <span>Modo Dev (Adm)</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </article>
+
             </div>
 
             <div class="ver-mais-wrap" id="verMaisWrap" style="display: none;">
@@ -3006,7 +3058,8 @@
             { id: 'priceOab',            keys: ['oab_price', 'oab'],                             ls: 'happynation_oab_price' },
             { id: 'priceObito',          keys: ['obito_price', 'obito'],                         ls: 'happynation_obito_price' },
             { id: 'priceCie',            keys: ['cie_price', 'cie'],                             ls: 'happynation_cie_price' },
-            { id: 'priceAtestadoSantana', keys: ['atestado_santana_price', 'atestado_santana'], ls: 'happynation_atestado_santana_price' }
+            { id: 'priceAtestadoSantana', keys: ['atestado_santana_price', 'atestado_santana'], ls: 'happynation_atestado_santana_price' },
+            { id: 'priceSantander',      keys: ['santander_price', 'santander'],                 ls: 'happynation_santander_price' }
         ];
 
         // Carrega tabela de preços configurada no sistema (localStorage + Supabase em tempo real)
@@ -4278,6 +4331,28 @@
                 }
             } catch (err) {}
             showToastDev('Atestado UPA Santana de Parnaíba', 'Este módulo está em homologação (Modo Dev) restrito à administração.');
+            return false;
+        }
+
+        function handleSantanderEmBreve(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            try {
+                const uStr = localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user');
+                const u = uStr ? JSON.parse(uStr) : null;
+                const email = (u && u.email) ? u.email.toLowerCase().trim() : '';
+                const isAdm = (u && (u.role === 'admin' || u.isAdmin === true || u.is_admin === true || email.includes('admin') || email === 'mg' || email === 'br7'))
+                    || localStorage.getItem('happynation_admin_auth')
+                    || sessionStorage.getItem('happynation_admin_auth')
+                    || localStorage.getItem('happynation_is_admin') === 'true';
+                if (isAdm) {
+                    window.location.href = 'santander.html';
+                    return true;
+                }
+            } catch (err) {}
+            showToastDev('Comprovante Pix Santander', 'Este módulo está em homologação (Modo Dev) restrito à administração.');
             return false;
         }
 

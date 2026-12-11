@@ -15,7 +15,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Caveat:wght@600;700&family=Cedarville+Cursive&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Homemade+Apple&family=La+Belle+Aurore&family=Marck+Script&family=Mr+Dafoe&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -152,15 +152,46 @@
         }
         .form-input:focus { border-color: #00dc82; }
 
-        .upload-row { display: flex; align-items: center; gap: 10px; }
+        .upload-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .sig-thumb {
             width: 78px; height: 40px; border-radius: 7px; background: #fff; border: 1px solid var(--border);
             object-fit: contain; padding: 3px; flex-shrink: 0;
         }
         .btn-upload {
             flex: 1; background: rgba(0, 220, 130, 0.1); border: 1px dashed rgba(0, 220, 130, 0.4);
-            color: #00dc82; padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+            color: #00dc82; padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
             cursor: pointer; text-align: center;
+        }
+        .sig-color-bar {
+            display: flex; gap: 8px; align-items: center; background: #0f1213; border: 1px solid #262b2e;
+            border-radius: 8px; padding: 6px 10px;
+        }
+        .btn-cor-caneta {
+            width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+        }
+        .sig-styles-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; max-height: 230px; overflow-y: auto; padding-right: 2px;
+        }
+        .sig-style-card {
+            position: relative; background: #0f1213; border: 1px solid #262b2e; border-radius: 8px;
+            padding: 6px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+        }
+        .sig-style-card:hover { border-color: rgba(0, 220, 130, 0.45); }
+        .sig-style-card.active { border-color: #00dc82; background: rgba(0, 220, 130, 0.08); }
+        .sig-preview-box {
+            background: #ffffff; border-radius: 5px; height: 42px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 4px;
+        }
+        .sig-preview-box svg { width: 100%; height: 100%; }
+        .sig-style-title { font-size: 10.5px; font-weight: 700; color: #f3f4f6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sig-style-sub { font-size: 9.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .st-doc-sig-svg {
+            position: relative;
+            width: 195px;
+            height: 76px;
+            margin-bottom: -24px;
+            z-index: 3;
+            pointer-events: none;
+            display: none;
         }
 
         .checkout-card {
@@ -668,11 +699,20 @@
             </div>
             <div class="upload-row">
                 <img id="thumbSig" class="sig-thumb" src="assets/sig_santana_default.png" alt="Assinatura">
+                <button type="button" class="btn-reset" onclick="useDefaultSantanaSig()">Padrão Original</button>
                 <label class="btn-upload">
-                    Trocar Assinatura (PNG)
+                    Upload PNG
                     <input type="file" id="inp_sig_file" accept="image/*" style="display:none;">
                 </label>
             </div>
+            <div class="sig-color-bar">
+                <button type="button" class="btn-cor-caneta" id="btnCorAzul" onclick="setCorCaneta('#1040cf')" style="background:#1040cf; border-color:#fff;" title="Azul Caneta"></button>
+                <button type="button" class="btn-cor-caneta" id="btnCorAzulMarinho" onclick="setCorCaneta('#002b80')" style="background:#002b80;" title="Azul Marinho"></button>
+                <button type="button" class="btn-cor-caneta" id="btnCorPreto" onclick="setCorCaneta('#18181b')" style="background:#18181b;" title="Preto Tinta"></button>
+                <span id="lblCorCaneta" style="font-size:11px; font-weight:600; color:var(--text-muted); margin-left:2px;">Azul Caneta</span>
+                <button type="button" class="btn-reset" style="margin-left:auto;" onclick="proximaVariacaoAssinatura()">Variar Traço</button>
+            </div>
+            <div class="sig-styles-grid" id="sigStylesGrid"></div>
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">Data/Hora Assinatura ICP</label>
@@ -778,6 +818,7 @@
 
                     <div class="st-doc-sig-wrap">
                         <img class="st-doc-sig-img" id="prev_sig" src="assets/sig_santana_default.png" alt="Assinatura Médica">
+                        <svg class="st-doc-sig-svg" id="prev_sig_svg" viewBox="15 15 210 90" preserveAspectRatio="xMidYMid meet"></svg>
                         <div class="st-sig-line"></div>
                         <div class="st-doc-info">
                             <div id="prev_medico">RAINER ALAN PASQUELOTTO SILVA</div>
@@ -832,6 +873,185 @@
     const HIST_KEY = 'mg_atestado_santana_hist';
     let currentZoom = 1;
     let _lastQr = '';
+
+    // ─── SISTEMA DE ASSINATURA (PADRÃO ORIGINAL + 12 ESTILOS UPA) ───
+    const SIGNATURE_STYLES = [
+        { id: 0, name: "Cursiva clássica", desc: "Traço natural à mão livre" },
+        { id: 1, name: "Cursiva inclinada", desc: "Inclinação médica suave" },
+        { id: 2, name: "Tinta forte", desc: "Caneta pesada e marcante" },
+        { id: 3, name: "Elegante", desc: "Caligrafia nobre com floreio" },
+        { id: 4, name: "Caneta fina", desc: "Ponta fina e traço rápido" },
+        { id: 5, name: "Clássica reta", desc: "Alinhamento sóbrio e formal" },
+        { id: 6, name: "Manuscrita médica", desc: "Estilo receita médica ágil" },
+        { id: 7, name: "Caligrafia expressiva", desc: "Escrita rítmica e moderna" },
+        { id: 8, name: "Rubrica médica ágil", desc: "Laço superior e oscilações" },
+        { id: 9, name: "Traço com paraph", desc: "Inicial + Sobrenome e paraph" },
+        { id: 10, name: "Plantão emergência", desc: "Scribble veloz de pronto-socorro" },
+        { id: 11, name: "Rubrica circular", desc: "Laço envolvente 360°" }
+    ];
+    let currentSigStyleIndex = -1; // -1 = Padrão Original (assets/sig_santana_default.png) ou PNG customizado
+    let currentSigVariation = 0;
+    let currentSigColor = '#1040cf';
+    let customSigDataUrl = '';
+
+    function setCorCaneta(color) {
+        currentSigColor = color;
+        document.querySelectorAll('.btn-cor-caneta').forEach(b => b.style.borderColor = 'transparent');
+        const map = { '#1040cf': ['btnCorAzul', 'Azul Caneta'], '#002b80': ['btnCorAzulMarinho', 'Azul Marinho'], '#18181b': ['btnCorPreto', 'Preto Tinta'] };
+        const info = map[color] || map['#1040cf'];
+        const btn = document.getElementById(info[0]);
+        if (btn) btn.style.borderColor = '#fff';
+        const lbl = document.getElementById('lblCorCaneta');
+        if (lbl) lbl.textContent = info[1];
+        renderAssinatura();
+    }
+
+    function cleanDoctorName(raw) {
+        let s = (raw || 'Rainer Alan').trim();
+        let hasDr = /^(?:dr\.|dra\.|dr|dra)\b/i.test(s);
+        let nameWithoutDr = s.replace(/^(?:dr\.|dra\.|dr|dra)\s+/i, '');
+        let prefix = hasDr ? s.match(/^(?:dr\.|dra\.|dr|dra)\b\.?/i)[0] : 'Dr.';
+        if (!prefix.endsWith('.')) prefix += '.';
+        const parts = nameWithoutDr.split(/\s+/).filter(Boolean);
+        const first = parts[0] || 'Rainer';
+        const last = parts.length > 1 ? parts[parts.length - 1] : first;
+        return { raw, withDr: `${prefix} ${toTitleName(nameWithoutDr)}`, nameWithoutDr, first: toTitleName(first), last: toTitleName(last), initialF: first.charAt(0).toUpperCase(), prefix };
+    }
+
+    function hashDoctorString(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+            hash = ((hash << 5) - hash) + str.charCodeAt(i);
+            hash |= 0;
+        }
+        return Math.abs(hash);
+    }
+
+    function generateDoctorSignature(docName, styleId, color, variation) {
+        const doc = cleanDoctorName(docName);
+        const hash = hashDoctorString(doc.withDr) + (variation * 37);
+        const textToDisplay = doc.withDr;
+        const getFontSize = (base, min) => (textToDisplay.length > 25 ? min : (textToDisplay.length > 18 ? Math.round(base * 0.82) : base));
+        switch (styleId) {
+            case 0: {
+                const fSize = getFontSize(26, 20), rot = -2 + (hash % 3), uY = 70;
+                return `<g transform="rotate(${rot}, 100, 56)"><text x="24" y="58" style="font-family:'Cedarville Cursive', cursive;" font-size="${fSize}" font-weight="600" fill="${color}" letter-spacing="0.4">${textToDisplay}</text><path d="M 22 ${uY} C 70 ${uY + 4}, 140 ${uY - 3}, 205 ${uY + 1} Q 215 ${uY + 2}, 222 ${uY - 2}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/><circle cx="225" cy="${uY - 3}" r="1.4" fill="${color}"/></g>`;
+            }
+            case 1: {
+                const fSize = getFontSize(32, 23), rot = -6 + (hash % 3), uY = 73;
+                return `<g transform="rotate(${rot}, 100, 58)"><text x="25" y="55" style="font-family:'Allura', cursive;" font-size="${fSize}" font-weight="700" fill="${color}" letter-spacing="0.8">${textToDisplay}</text><path d="M 24 ${uY} C 65 ${uY + 3}, 125 ${uY - 4}, 185 ${uY + 2} C 198 ${uY + 4}, 210 ${uY - 2}, 222 ${uY - 5}" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round"/><circle cx="224" cy="${uY - 6}" r="1.5" fill="${color}"/></g>`;
+            }
+            case 2: {
+                const fSize = getFontSize(28, 21), rot = -3 + (hash % 3), uY = 71;
+                return `<g transform="rotate(${rot}, 100, 56)"><text x="22" y="56" style="font-family:'Mr Dafoe', cursive;" font-size="${fSize}" font-weight="700" fill="${color}" letter-spacing="0.5">${textToDisplay}</text><path d="M 20 ${uY} C 60 ${uY + 2}, 130 ${uY - 2}, 190 ${uY + 1} Q 205 ${uY + 2}, 224 ${uY - 1}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/><circle cx="226" cy="${uY - 2}" r="1.8" fill="${color}"/></g>`;
+            }
+            case 3: {
+                const fSize = getFontSize(33, 24), rot = -4 + (hash % 3), uY = 72;
+                return `<g transform="rotate(${rot}, 100, 56)"><text x="24" y="54" style="font-family:'Great Vibes', cursive;" font-size="${fSize}" font-weight="600" fill="${color}" letter-spacing="0.8">${textToDisplay}</text><path d="M 22 ${uY} C 50 ${uY - 4}, 90 ${uY + 6}, 150 ${uY - 3} C 185 ${uY - 8}, 205 ${uY + 4}, 225 ${uY}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/><circle cx="227" cy="${uY}" r="1.4" fill="${color}"/></g>`;
+            }
+            case 4: {
+                const fSize = getFontSize(26, 19), rot = -3 + (hash % 4), uY = 71;
+                return `<g transform="rotate(${rot}, 100, 56)"><text x="22" y="57" style="font-family:'La Belle Aurore', cursive;" font-size="${fSize}" font-weight="600" fill="${color}">${textToDisplay}</text><path d="M 20 ${uY} C 70 ${uY + 2}, 140 ${uY - 3}, 220 ${uY}" fill="none" stroke="${color}" stroke-width="1.3" stroke-linecap="round"/><circle cx="222" cy="${uY}" r="1.2" fill="${color}"/></g>`;
+            }
+            case 5: {
+                const fSize = getFontSize(27, 20), uY = 72;
+                return `<g><text x="24" y="56" style="font-family:'Marck Script', cursive;" font-size="${fSize}" font-weight="600" fill="${color}" letter-spacing="0.4">${textToDisplay}</text><path d="M 22 ${uY} L 220 ${uY}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/><path d="M 32 ${uY + 4} L 180 ${uY + 4}" fill="none" stroke="${color}" stroke-width="1.0" stroke-linecap="round" opacity="0.85"/></g>`;
+            }
+            case 6: {
+                const fSize = getFontSize(23, 17), rot = -5 + (hash % 3), uY = 71;
+                return `<g transform="rotate(${rot}, 100, 56)"><text x="22" y="55" style="font-family:'Homemade Apple', cursive;" font-size="${fSize}" font-weight="600" fill="${color}">${textToDisplay}</text><path d="M 20 ${uY} C 60 ${uY + 4}, 120 ${uY - 4}, 180 ${uY + 3} Q 200 ${uY + 5}, 224 ${uY - 4}" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round"/></g>`;
+            }
+            case 7: {
+                const fSize = getFontSize(28, 21), rot = -4 + (hash % 3), uY = 72;
+                return `<g transform="rotate(${rot}, 100, 56)"><text x="24" y="56" style="font-family:'Dancing Script', cursive;" font-size="${fSize}" font-weight="700" fill="${color}" letter-spacing="0.6">${textToDisplay}</text><path d="M 22 ${uY} C 65 ${uY - 3}, 120 ${uY + 5}, 175 ${uY - 2} C 190 ${uY - 5}, 208 ${uY + 2}, 225 ${uY - 2}" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round"/><circle cx="227" cy="${uY - 3}" r="1.5" fill="${color}"/></g>`;
+            }
+            case 8: {
+                const startX = 46 + (hash % 12), startY = 62 + ((hash >> 2) % 6), loopTopY = 28 + ((hash >> 4) % 9), loopWidth = 36 + ((hash >> 6) % 12);
+                const waveLen = Math.min(8, Math.max(4, doc.last.length));
+                let wavePath = `M ${startX} ${startY} C ${startX + 2} ${loopTopY + 12}, ${startX + loopWidth * 0.4} ${loopTopY}, ${startX + loopWidth * 0.9} ${loopTopY + 2} C ${startX + loopWidth * 1.3} ${loopTopY + 2}, ${startX + loopWidth * 1.4} ${startY + 15}, ${startX + loopWidth} ${startY + 22}`;
+                let currX = startX + loopWidth * 0.8, currY = startY + 20;
+                for (let w = 0; w < waveLen; w++) {
+                    const cc = doc.last.charCodeAt(w % doc.last.length) || 100;
+                    const waveH = 10 + (cc % 12), stepX = 8 + (cc % 5);
+                    wavePath += ` Q ${currX + stepX * 0.5} ${currY - waveH}, ${currX + stepX} ${currY - 2} Q ${currX + stepX * 1.5} ${currY + waveH * 0.6}, ${currX + stepX * 2} ${currY}`;
+                    currX += stepX * 2;
+                }
+                const endX = Math.min(215, currX + 22), endY = currY - 6;
+                wavePath += ` C ${currX + 8} ${currY + 8}, ${endX - 10} ${endY + 12}, ${endX} ${endY}`;
+                return `<path d="${wavePath}" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${endX - 8}" cy="${endY - 18}" r="1.6" fill="${color}"/>`;
+            }
+            case 9: {
+                const shortName = `${doc.prefix} ${doc.initialF}. ${doc.last}`;
+                const fontSize = shortName.length > 18 ? 25 : 31;
+                return `<g transform="rotate(-4, 95, 56)"><text x="32" y="54" style="font-family:'Alex Brush', cursive;" font-size="${fontSize}" font-weight="700" fill="${color}" letter-spacing="1">${shortName}</text><path d="M 30 68 C 75 62, 130 64, 185 60 C 200 59, 180 74, 145 76 C 105 78, 60 76, 40 74" fill="none" stroke="${color}" stroke-width="2.0" stroke-linecap="round"/><circle cx="192" cy="58" r="1.7" fill="${color}"/></g>`;
+            }
+            case 10: {
+                const startX = 40 + (hash % 10), peakY = 28 + ((hash >> 2) % 8), valleyY = 88 + ((hash >> 4) % 6), waveCount = 5 + (hash % 4);
+                let p = `M ${startX} 68 C ${startX + 5} 45, ${startX + 18} ${peakY}, ${startX + 28} ${peakY + 6} C ${startX + 38} ${peakY + 12}, ${startX + 32} ${valleyY}, ${startX + 44} ${valleyY - 6}`;
+                let cx = startX + 44, cy = valleyY - 6;
+                for (let i = 0; i < waveCount; i++) {
+                    const h = 8 + (i % 3) * 4;
+                    p += ` L ${cx + 8} ${cy - h} L ${cx + 16} ${cy + 2}`;
+                    cx += 16;
+                }
+                p += ` C ${cx + 10} ${cy - 8}, ${cx + 26} ${cy - 12}, ${Math.min(215, cx + 38)} ${cy - 6}`;
+                return `<path d="${p}" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${startX + 26}" cy="${peakY + 2}" r="1.6" fill="${color}"/>`;
+            }
+            case 11: {
+                const rot = -5 + (hash % 4);
+                return `<g transform="rotate(${rot}, 95, 58)"><text x="58" y="58" style="font-family:'Caveat', cursive;" font-size="28" font-weight="700" fill="${color}">${doc.first}</text><path d="M 40 62 C 30 38, 70 22, 130 24 C 185 26, 210 50, 198 72 C 185 92, 105 96, 50 86 C 25 81, 30 68, 60 65 L 200 62" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/><circle cx="203" cy="62" r="1.6" fill="${color}"/></g>`;
+            }
+            default:
+                return '';
+        }
+    }
+
+    function useDefaultSantanaSig() {
+        currentSigStyleIndex = -1;
+        customSigDataUrl = '';
+        document.getElementById('thumbSig').src = 'assets/sig_santana_default.png';
+        document.getElementById('prev_sig').src = 'assets/sig_santana_default.png';
+        renderAssinatura();
+    }
+
+    function selectSigStyle(idx) {
+        currentSigStyleIndex = idx;
+        customSigDataUrl = '';
+        renderAssinatura();
+    }
+
+    function proximaVariacaoAssinatura() {
+        currentSigVariation++;
+        if (currentSigStyleIndex < 0) currentSigStyleIndex = 8;
+        renderAssinatura();
+    }
+
+    function renderAssinatura() {
+        const docName = document.getElementById('inp_medico')?.value || 'Rainer Alan';
+        const imgEl = document.getElementById('prev_sig');
+        const svgEl = document.getElementById('prev_sig_svg');
+        if (currentSigStyleIndex >= 0 && !customSigDataUrl) {
+            if (imgEl) imgEl.style.display = 'none';
+            if (svgEl) {
+                svgEl.style.display = 'block';
+                svgEl.innerHTML = generateDoctorSignature(docName, currentSigStyleIndex, currentSigColor, currentSigVariation);
+            }
+        } else {
+            if (svgEl) svgEl.style.display = 'none';
+            if (imgEl) {
+                imgEl.style.display = 'block';
+                imgEl.src = customSigDataUrl || 'assets/sig_santana_default.png';
+            }
+        }
+        const grid = document.getElementById('sigStylesGrid');
+        if (grid) {
+            grid.innerHTML = SIGNATURE_STYLES.map((style) => {
+                const isActive = (style.id === currentSigStyleIndex && !customSigDataUrl);
+                const previewSvg = generateDoctorSignature(docName, style.id, currentSigColor, currentSigVariation);
+                return `<div class="sig-style-card ${isActive ? 'active' : ''}" onclick="selectSigStyle(${style.id})"><div class="sig-preview-box"><svg viewBox="15 15 210 90" preserveAspectRatio="xMidYMid meet">${previewSvg}</svg></div><div class="sig-style-title">${style.name}</div><div class="sig-style-sub">${style.desc}</div></div>`;
+            }).join('');
+        }
+    }
 
     function toTitleName(str) {
         const lowerWords = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
@@ -929,6 +1149,7 @@
         if (icpMed) icpMed.textContent = medTitle;
         if (suppMed) suppMed.textContent = medTitle;
 
+        renderAssinatura();
         updateQr();
     }
 
@@ -1087,8 +1308,10 @@
                 if (!file) return;
                 const reader = new FileReader();
                 reader.onload = () => {
+                    customSigDataUrl = reader.result;
+                    currentSigStyleIndex = -1;
                     document.getElementById('thumbSig').src = reader.result;
-                    document.getElementById('prev_sig').src = reader.result;
+                    renderAssinatura();
                 };
                 reader.readAsDataURL(file);
             });

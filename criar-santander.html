@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/dev-guard.js"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | Comprovante Pix Santander (Modo Dev)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="saldo-sync.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0b0d0e;
+            --surface: #141718;
+            --surface-2: #181c1d;
+            --border: #232729;
+            --border-light: rgba(255, 255, 255, 0.08);
+            --accent: #00dc82;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: var(--bg-dark);
+            color: var(--text);
+            font-family: var(--font-ui);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0d0e; }
+        ::-webkit-scrollbar-thumb { background: #232729; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00dc82; }
+
+        .header {
+            height: 62px;
+            background: #141716;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000 !important;
+        }
+        .header-inner {
+            max-width: 1480px; margin: 0 auto; height: 100%; padding: 0 20px;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        }
+        .header-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+        .brand-logo { width: 34px; height: 34px; border-radius: 9px; overflow: hidden; background: #191c1d; border: 1px solid var(--border); }
+        .brand-icon-img { width: 100%; height: 100%; object-fit: contain; }
+        .brand-text { font-weight: 800; font-size: 16px; }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .dev-pill {
+            background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+        }
+        .saldo-pill {
+            background: rgba(0, 220, 130, 0.1); border: 1px solid rgba(0, 220, 130, 0.25);
+            color: #00dc82; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none;
+        }
+        .btn-voltar {
+            display: inline-flex; align-items: center; gap: 6px; background: #1b2022;
+            border: 1px solid var(--border); color: #e5e7eb; padding: 7px 12px; border-radius: 9px;
+            text-decoration: none; font-size: 12.5px; font-weight: 600;
+        }
+        .btn-voltar svg { width: 15px; height: 15px; }
+
+        .main-grid {
+            max-width: 1480px; width: 100%; margin: 0 auto; padding: 20px;
+            display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: start;
+        }
+        .sidebar-panel {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+            padding: 18px; display: flex; flex-direction: column; gap: 14px;
+        }
+        .panel-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding-bottom: 12px; border-bottom: 1px solid var(--border-light);
+        }
+        .panel-title { font-size: 15.5px; font-weight: 800; color: #fff; }
+        .panel-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+        .btn-reset {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border-light); color: #d1d5db;
+            padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+        }
+        .btn-reset:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .form-section {
+            background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 11px;
+            padding: 13px; display: flex; flex-direction: column; gap: 10px;
+        }
+        .sec-title { font-size: 11px; font-weight: 800; color: #ec0000; text-transform: uppercase; letter-spacing: 0.7px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+        .form-input {
+            width: 100%; background: #0f1213; border: 1px solid #262b2e; color: #f3f4f6;
+            padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-family: var(--font-ui); outline: none;
+        }
+        .form-input:focus { border-color: #00dc82; }
+        .inp-with-btn { display: flex; gap: 6px; }
+        .btn-gen {
+            background: #1f2427; border: 1px solid var(--border); color: #e5e7eb;
+            padding: 0 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        }
+
+        .checkout-card {
+            background: rgba(0, 220, 130, 0.06); border: 1px solid rgba(0, 220, 130, 0.22);
+            border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+        }
+        .price-row { display: flex; align-items: center; justify-content: space-between; }
+        .price-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .price-value { font-size: 19px; font-weight: 800; color: #00dc82; }
+        .btn-emitir {
+            width: 100%; background: #00dc82; color: #052315; border: none; border-radius: 10px;
+            padding: 12px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 16px rgba(0, 220, 130, 0.28);
+        }
+        .btn-emitir:disabled { opacity: 0.6; cursor: wait; }
+
+        .preview-panel {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+            padding: 16px; display: flex; flex-direction: column; gap: 14px;
+        }
+        .preview-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .preview-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #d1d5db; }
+        .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #00dc82; box-shadow: 0 0 8px #00dc82; }
+        .zoom-controls { display: flex; align-items: center; gap: 6px; }
+        .zoom-btn { background: #1b2022; border: 1px solid var(--border); color: #e5e7eb; width: 30px; height: 30px; border-radius: 7px; font-weight: 700; cursor: pointer; }
+        .zoom-lbl { font-size: 12px; font-weight: 700; color: var(--text-muted); min-width: 44px; text-align: center; }
+
+        .preview-viewport {
+            width: 100%; overflow: auto; background: #0a0d0c; border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px; padding: 20px; display: flex; justify-content: center;
+        }
+        .zoom-wrapper {
+            transform-origin: top center; transition: transform 0.15s ease;
+            display: flex; flex-direction: column; gap: 22px; align-items: center;
+        }
+
+        /* ═══ COMPROVANTE PIX SANTANDER (2 PÁGINAS: 540 x 960 px cada) ═══ */
+        .san-page {
+            position: relative;
+            width: 540px;
+            height: 960px;
+            background: #ffffff;
+            color: #111111;
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 46px 52px 44px 52px;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        .san-logo-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        .san-logo {
+            height: 28px;
+            object-fit: contain;
+        }
+        .san-title {
+            text-align: center;
+            font-size: 21px;
+            font-weight: 400;
+            color: #111111;
+            letter-spacing: 0.2px;
+            margin-bottom: 10px;
+        }
+        .san-datetime {
+            text-align: center;
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 18px;
+        }
+        .san-hr {
+            border: none;
+            border-top: 1px solid #d1d5db;
+            margin: 0 0 14px 0;
+        }
+        .san-hr-after-val {
+            border: none;
+            border-top: 1px solid #d1d5db;
+            margin: 14px 0 22px 0;
+        }
+
+        .san-field {
+            margin-bottom: 18px;
+        }
+        .san-lbl {
+            font-size: 12.5px;
+            color: #6b7280;
+            margin-bottom: 4px;
+            line-height: 1.25;
+        }
+        .san-val {
+            font-size: 15px;
+            color: #111111;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+        .san-section-lbl {
+            font-size: 12.5px;
+            color: #6b7280;
+            margin: 8px 0 14px 0;
+        }
+
+        .san-footer {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            color: #6b7280;
+        }
+
+        /* Página 2 */
+        .san-p2-top {
+            margin-top: 22px;
+        }
+        .san-hr-p2 {
+            border: none;
+            border-top: 1px solid #d1d5db;
+            margin: 22px 0 54px 0;
+        }
+        .san-sac-title {
+            text-align: center;
+            font-size: 18px;
+            color: #111111;
+            margin-bottom: 18px;
+        }
+        .san-sac-lines {
+            text-align: center;
+            font-size: 13.5px;
+            color: #6b7280;
+            line-height: 1.85;
+        }
+
+        .san-wm {
+            position: absolute;
+            inset: -120px;
+            z-index: 50;
+            pointer-events: none;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            align-items: center;
+            justify-items: center;
+            transform: rotate(-24deg);
+        }
+        .san-wm span {
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 2.5px;
+            color: rgba(236, 0, 0, 0.22);
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 1020px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="header-brand">
+            <div class="brand-logo"><img src="logo-icone.png" alt="MG Logo" class="brand-icon-img"></div>
+            <span class="brand-text">MG Editáveis</span>
+        </a>
+        <div class="header-right">
+            <span class="dev-pill">MODO DEV • ADM</span>
+            <a href="recargas.html" class="saldo-pill" id="userHeaderSaldo">Saldo R$ 0,00</a>
+            <a href="santander.html" class="btn-voltar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Recentes</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="main-grid">
+    <aside class="sidebar-panel">
+        <div class="panel-head">
+            <div>
+                <h1 class="panel-title">Comprovante Pix Santander</h1>
+                <p class="panel-sub">Modelo oficial em 2 páginas (1/2 e 2/2)</p>
+            </div>
+            <button type="button" class="btn-reset" onclick="resetDefaults()">Restaurar</button>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">Transação &amp; Pagamento</span>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Valor Pago</label>
+                    <input type="text" class="form-input" id="inp_valor" value="R$ 8.944,50">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Data e Hora</label>
+                    <input type="text" class="form-input" id="inp_data_hora" value="04/12/2026 - 10:17:27">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Forma de pagamento</label>
+                <input type="text" class="form-input" id="inp_forma" value="Ag 2973 Cc 302434-8">
+            </div>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">Dados do Recebedor</span>
+            <div class="form-group">
+                <label class="form-label">Para (Nome / Razão Social)</label>
+                <input type="text" class="form-input" id="inp_para" value="Z&X BAZAR">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Rótulo (CPF ou CNPJ)</label>
+                    <input type="text" class="form-input" id="inp_rec_doc_lbl" value="CNPJ">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CPF / CNPJ Recebedor</label>
+                    <input type="text" class="form-input" id="inp_rec_doc" value="45../0001-6*">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Chave Pix</label>
+                <input type="text" class="form-input" id="inp_chave" value="45../0001-6*">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Instituição Recebedora</label>
+                <input type="text" class="form-input" id="inp_rec_inst" value="001 - BANCO DO BRASIL">
+            </div>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">Dados do Pagador</span>
+            <div class="form-group">
+                <label class="form-label">De (Nome do Pagador)</label>
+                <input type="text" class="form-input" id="inp_de" value="GABRIEL LEITE">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">CPF Pagador</label>
+                    <input type="text" class="form-input" id="inp_pag_cpf" value="***.898.986-**">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Instituição Pagadora</label>
+                    <input type="text" class="form-input" id="inp_pag_inst" value="033 - BANCO SANTANDER S.A.">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">ID &amp; Autenticação (Pág. 1 e 2)</span>
+            <div class="form-group">
+                <label class="form-label">ID/Transação</label>
+                <div class="inp-with-btn">
+                    <input type="text" class="form-input" id="inp_id_trans" value="E9240055520263344133374605219083">
+                    <button type="button" class="btn-gen" onclick="genIdTrans()">Gerar</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Código de autenticação (Página 2/2)</label>
+                <div class="inp-with-btn">
+                    <input type="text" class="form-input" id="inp_auth" value="A228BAD38CCD2ABD1983672">
+                    <button type="button" class="btn-gen" onclick="genAuthCode()">Gerar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="checkout-card">
+            <div class="price-row">
+                <span class="price-label">Taxa de emissão (PDF 2 Páginas)</span>
+                <span class="price-value" id="custoDisplay">R$ 20,00</span>
+            </div>
+            <button type="button" class="btn-emitir" id="btnEmitirPdf" onclick="exportSantanderPdf()">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Gerar PDF Oficial (2 Páginas)</span>
+            </button>
+        </div>
+    </aside>
+
+    <section class="preview-panel">
+        <div class="preview-toolbar">
+            <div class="preview-badge">
+                <span class="pulse-dot"></span>
+                <span>Pré-visualização em Tempo Real • 2 Páginas (1/2 e 2/2)</span>
+            </div>
+            <div class="zoom-controls">
+                <button type="button" class="zoom-btn" onclick="changeZoom(-0.1)">−</button>
+                <span class="zoom-lbl" id="zoomLbl">100%</span>
+                <button type="button" class="zoom-btn" onclick="changeZoom(0.1)">+</button>
+            </div>
+        </div>
+
+        <div class="preview-viewport">
+            <div class="zoom-wrapper" id="zoomWrapper">
+                <!-- PÁGINA 1/2 -->
+                <div class="san-page" id="sanPage1">
+                    <div class="san-logo-wrap">
+                        <img class="san-logo" src="assets/logo_santander_pix.png" alt="Santander">
+                    </div>
+                    <div class="san-title">Comprovante do &nbsp;Pix</div>
+                    <div class="san-datetime" id="prev_data_hora_top">04/12/2026 - 10:17:27</div>
+                    <hr class="san-hr">
+
+                    <div class="san-field" style="margin-bottom:0;">
+                        <div class="san-lbl">Valor pago</div>
+                        <div class="san-val" id="prev_valor">R$ 8.944,50</div>
+                    </div>
+                    <hr class="san-hr-after-val">
+
+                    <div class="san-field">
+                        <div class="san-lbl">Forma de &nbsp;pagamento</div>
+                        <div class="san-val" id="prev_forma">Ag 2973 Cc 302434-8</div>
+                    </div>
+
+                    <div class="san-section-lbl">Dados do recebedor</div>
+
+                    <div class="san-field">
+                        <div class="san-lbl">Para</div>
+                        <div class="san-val" id="prev_para">Z&amp;X BAZAR</div>
+                    </div>
+                    <div class="san-field">
+                        <div class="san-lbl" id="prev_rec_doc_lbl">CNPJ</div>
+                        <div class="san-val" id="prev_rec_doc">45../0001-6*</div>
+                    </div>
+                    <div class="san-field">
+                        <div class="san-lbl">Chave</div>
+                        <div class="san-val" id="prev_chave">45../0001-6*</div>
+                    </div>
+                    <div class="san-field">
+                        <div class="san-lbl">Instituição</div>
+                        <div class="san-val" id="prev_rec_inst">001 - BANCO DO BRASIL</div>
+                    </div>
+
+                    <div class="san-section-lbl">Dados do pagador</div>
+
+                    <div class="san-field">
+                        <div class="san-lbl">De</div>
+                        <div class="san-val" id="prev_de">GABRIEL LEITE</div>
+                    </div>
+                    <div class="san-field">
+                        <div class="san-lbl">CPF</div>
+                        <div class="san-val" id="prev_pag_cpf">***.898.986-**</div>
+                    </div>
+                    <div class="san-field">
+                        <div class="san-lbl">Instituição</div>
+                        <div class="san-val" id="prev_pag_inst">033 - BANCO SANTANDER S.A.</div>
+                    </div>
+                    <div class="san-field">
+                        <div class="san-lbl">ID/Transação</div>
+                        <div class="san-val" id="prev_id_trans">E9240055520263344133374605219083</div>
+                    </div>
+                    <div class="san-field" style="margin-bottom:0;">
+                        <div class="san-lbl">Data e hora da transação</div>
+                        <div class="san-val" id="prev_data_hora_bot">04/12/2026 - 10:17:27</div>
+                    </div>
+
+                    <div class="san-footer">
+                        <span>Comprovante do &nbsp;Pix</span>
+                        <span>1/2</span>
+                    </div>
+
+                    <div class="san-wm" id="wmSan1">
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                    </div>
+                </div>
+
+                <!-- PÁGINA 2/2 -->
+                <div class="san-page" id="sanPage2">
+                    <div class="san-p2-top">
+                        <div class="san-lbl">Código de autenticação</div>
+                        <div class="san-val" id="prev_auth">A228BAD38CCD2ABD1983672</div>
+                    </div>
+                    <hr class="san-hr-p2">
+
+                    <div class="san-sac-title">Central &nbsp;de Atendimento &nbsp;Santander</div>
+                    <div class="san-sac-lines">
+                        <div>4004-3535 (Capitais e Regiões Metropolitanas)</div>
+                        <div>0800-702-3535 &nbsp;(Demais Localidades)</div>
+                        <div>SAC 0800-762-7777</div>
+                        <div>Ouvidoria &nbsp; 0800-726-0322</div>
+                    </div>
+
+                    <div class="san-footer">
+                        <span>Comprovante do &nbsp;Pix</span>
+                        <span>2/2</span>
+                    </div>
+
+                    <div class="san-wm" id="wmSan2">
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span><span>PRÉVIA • MG EDITÁVEIS</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    const HIST_KEY = 'mg_santander_hist';
+    let currentZoom = 1;
+
+    function changeZoom(delta) {
+        currentZoom = Math.min(1.3, Math.max(0.45, +(currentZoom + delta).toFixed(2)));
+        const zw = document.getElementById('zoomWrapper');
+        if (zw) zw.style.transform = `scale(${currentZoom})`;
+        const lbl = document.getElementById('zoomLbl');
+        if (lbl) lbl.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function genIdTrans() {
+        const digits = Array.from({ length: 23 }, () => Math.floor(Math.random() * 10)).join('');
+        document.getElementById('inp_id_trans').value = 'E92400555' + digits;
+        syncFields();
+    }
+
+    function genAuthCode() {
+        const chars = '0123456789ABCDEF';
+        const code = Array.from({ length: 23 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        document.getElementById('inp_auth').value = code;
+        syncFields();
+    }
+
+    function syncFields() {
+        const map = [
+            ['inp_data_hora', 'prev_data_hora_top'],
+            ['inp_data_hora', 'prev_data_hora_bot'],
+            ['inp_valor', 'prev_valor'],
+            ['inp_forma', 'prev_forma'],
+            ['inp_para', 'prev_para'],
+            ['inp_rec_doc_lbl', 'prev_rec_doc_lbl'],
+            ['inp_rec_doc', 'prev_rec_doc'],
+            ['inp_chave', 'prev_chave'],
+            ['inp_rec_inst', 'prev_rec_inst'],
+            ['inp_de', 'prev_de'],
+            ['inp_pag_cpf', 'prev_pag_cpf'],
+            ['inp_pag_inst', 'prev_pag_inst'],
+            ['inp_id_trans', 'prev_id_trans'],
+            ['inp_auth', 'prev_auth']
+        ];
+        map.forEach(([i, p]) => {
+            const inp = document.getElementById(i);
+            const prev = document.getElementById(p);
+            if (inp && prev) prev.textContent = inp.value;
+        });
+    }
+
+    function refreshSaldoUI() {
+        try {
+            const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+            const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);
+            const el = document.getElementById('userHeaderSaldo');
+            if (el) el.textContent = `Saldo R$ ${saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        } catch (e) {}
+    }
+
+    function refreshPriceUI() {
+        try {
+            const raw = parseFloat(localStorage.getItem('happynation_santander_price'));
+            const base = (!isNaN(raw) && raw >= 0) ? raw : 20.00;
+            const custo = (window.MGSaldo && typeof window.MGSaldo.calcDiscount === 'function') ? window.MGSaldo.calcDiscount(base) : base;
+            const el = document.getElementById('custoDisplay');
+            if (el) el.textContent = `R$ ${custo.toFixed(2).replace('.', ',')}`;
+        } catch (e) {}
+    }
+
+    function loadHist() {
+        try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]') || []; } catch (e) { return []; }
+    }
+
+    function saveHistEntry() {
+        const fields = {};
+        document.querySelectorAll('.sidebar-panel input[id^="inp_"]').forEach(el => { fields[el.id] = el.value; });
+        const list = loadHist();
+        list.unshift({
+            id: 'san_' + Date.now(),
+            nome: document.getElementById('inp_para')?.value || 'RECEBEDOR',
+            valor: document.getElementById('inp_valor')?.value || '',
+            de: document.getElementById('inp_de')?.value || '',
+            ts: Date.now(),
+            fields
+        });
+        try { localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {}
+    }
+
+    function loadFromQuery() {
+        const id = new URLSearchParams(window.location.search).get('id');
+        if (!id) return;
+        const item = loadHist().find(x => x.id === id);
+        if (!item) return;
+        Object.entries(item.fields || {}).forEach(([k, v]) => {
+            const el = document.getElementById(k);
+            if (el) el.value = v;
+        });
+        window._santanderDeducted = true;
+        hideWatermarks();
+    }
+
+    function hideWatermarks() {
+        ['wmSan1', 'wmSan2'].forEach(id => {
+            const w = document.getElementById(id);
+            if (w) w.style.display = 'none';
+        });
+    }
+
+    function resetDefaults() {
+        if (!confirm('Restaurar os dados de exemplo padrão?')) return;
+        location.href = 'criar-santander.html';
+    }
+
+    async function exportSantanderPdf() {
+        const btn = document.getElementById('btnEmitirPdf');
+        const origHtml = btn ? btn.innerHTML : '';
+        const custo = parseFloat(localStorage.getItem('happynation_santander_price')) || 20.00;
+
+        if (!window._santanderDeducted) {
+            if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                const ok = await window.MGSaldo.deduct(custo, 'Emissão Comprovante Pix Santander');
+                if (!ok) return;
+                window._santanderDeducted = true;
+            }
+        }
+
+        if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ Gerando PDF (2 Páginas)...</span>'; }
+        try {
+            hideWatermarks();
+            const zw = document.getElementById('zoomWrapper');
+            const origTransform = zw ? zw.style.transform : '';
+            if (zw) zw.style.transform = 'none';
+
+            const p1 = document.getElementById('sanPage1');
+            const p2 = document.getElementById('sanPage2');
+            const s1 = p1.style.boxShadow, s2 = p2.style.boxShadow;
+            p1.style.boxShadow = 'none';
+            p2.style.boxShadow = 'none';
+            await new Promise(r => setTimeout(r, 80));
+
+            let cvs1, cvs2;
+            try {
+                cvs1 = await html2canvas(p1, { scale: 2.5, useCORS: true, backgroundColor: '#ffffff', width: 540, height: 960, logging: false });
+                cvs2 = await html2canvas(p2, { scale: 2.5, useCORS: true, backgroundColor: '#ffffff', width: 540, height: 960, logging: false });
+            } finally {
+                if (zw) zw.style.transform = origTransform;
+                p1.style.boxShadow = s1;
+                p2.style.boxShadow = s2;
+            }
+
+            const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+            const pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: [142.88, 254] });
+            pdf.addImage(cvs1.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, 142.88, 254);
+            pdf.addPage([142.88, 254], 'portrait');
+            pdf.addImage(cvs2.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, 142.88, 254);
+
+            const slug = (document.getElementById('inp_para')?.value || 'SANTANDER').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+            pdf.save(`COMPROVANTE_PIX_SANTANDER_${slug}.pdf`);
+            saveHistEntry();
+            refreshSaldoUI();
+        } catch (err) {
+            alert('Erro ao gerar PDF: ' + (err && err.message ? err.message : err));
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFromQuery();
+        syncFields();
+        refreshSaldoUI();
+        refreshPriceUI();
+
+        document.querySelectorAll('.sidebar-panel input[id^="inp_"]').forEach(el => {
+            el.addEventListener('input', syncFields);
+        });
+
+        if (window.innerWidth < 680) {
+            const fit = Math.max(0.45, Math.min(0.95, (window.innerWidth - 56) / 540));
+            currentZoom = +fit.toFixed(2);
+            const zw = document.getElementById('zoomWrapper');
+            if (zw) zw.style.transform = `scale(${currentZoom})`;
+            const lbl = document.getElementById('zoomLbl');
+            if (lbl) lbl.textContent = Math.round(currentZoom * 100) + '%';
+        }
+    });
+</script>
+</body>
+</html>

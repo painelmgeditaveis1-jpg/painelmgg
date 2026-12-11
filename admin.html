@@ -3560,6 +3560,18 @@
 
                     <div class="cfg-card">
                         <div class="cfg-label">
+                            <span>Valor por Comprovante Pix Santander</span>
+                            <span style="font-size:11px; color:#fbbf24; font-weight:700;">Modo Dev • Adm</span>
+                        </div>
+                        <div class="cfg-subtext">Valor debitado do saldo cada vez que um Comprovante Pix Santander for emitido.</div>
+                        <div class="cfg-input-row">
+                            <input type="text" class="cfg-input" id="cfgSantanderPriceInp" value="20.00">
+                            <button class="btn-save-cfg" onclick="saveSantanderPrice()">Salvar Preço</button>
+                        </div>
+                    </div>
+
+                    <div class="cfg-card">
+                        <div class="cfg-label">
                             <span>Recarga Mínima via PIX</span>
                             <span style="font-size:11px; color:#fbbf24; font-weight:700;">Segurança</span>
                         </div>
@@ -11065,7 +11077,8 @@
             { key: 'oab_price',               ls: 'happynation_oab_price',               inpId: 'cfgOabPriceInp',              def: '20.00', label: 'Carteira OAB' },
             { key: 'obito_price',             ls: 'happynation_obito_price',             inpId: 'cfgObitoPriceInp',            def: '20.00', label: 'Certidão de Óbito' },
             { key: 'cie_price',               ls: 'happynation_cie_price',               inpId: 'cfgCiePriceInp',              def: '20.00', label: 'Carteira Estudantil (CIE)' },
-            { key: 'atestado_santana_price',  ls: 'happynation_atestado_santana_price',  inpId: 'cfgAtestadoSantanaPriceInp',  def: '20.00', label: 'Atestado Santana de Parnaíba' }
+            { key: 'atestado_santana_price',  ls: 'happynation_atestado_santana_price',  inpId: 'cfgAtestadoSantanaPriceInp',  def: '20.00', label: 'Atestado Santana de Parnaíba' },
+            { key: 'santander_price',         ls: 'happynation_santander_price',         inpId: 'cfgSantanderPriceInp',         def: '20.00', label: 'Comprovante Pix Santander' }
         ];
 
         const ADMIN_RECENT_CFG_GUARD_KEY = 'happynation_admin_recent_cfg_guard';
@@ -11242,6 +11255,7 @@
         function saveObitoPrice()             { return saveDocumentPrice('obito_price'); }
         function saveCiePrice()               { return saveDocumentPrice('cie_price'); }
         function saveAtestadoSantanaPrice()   { return saveDocumentPrice('atestado_santana_price'); }
+        function saveSantanderPrice()         { return saveDocumentPrice('santander_price'); }
 
         function saveMinRec() {
             const raw = document.getElementById('cfgMinRecInp').value.trim().replace(',', '.');
