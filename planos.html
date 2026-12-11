@@ -1518,6 +1518,9 @@
                         amount: p.valorNum,
                         payer_name: name,
                         payer_document: cpf,
+                        user_id: user.id || null,
+                        user_nome: user.nome || name,
+                        metodo: `VexaPay Plano ${p.name}`,
                         external_id: extId,
                         description: `Assinatura ${p.name} - MG Editaveis`
                     })
@@ -1529,6 +1532,15 @@
                 }
                 const ch = data.charge;
                 _pmVexaChargeId = ch.id;
+                if (!data.recarga_saved && window.MGSupabase && typeof window.MGSupabase.solicitarRecarga === 'function') {
+                    window.MGSupabase.solicitarRecarga({
+                        id: ch.id,
+                        userId: user.id || null,
+                        userNome: user.nome || name,
+                        valor: p.valorNum,
+                        comprovante: extId
+                    }).catch(() => {});
+                }
                 document.getElementById('pmStepForm').style.display = 'none';
                 document.getElementById('pmStepQr').style.display = 'flex';
                 document.getElementById('pmVexaCopyPaste').value = ch.pix_copy_paste || '';

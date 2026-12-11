@@ -6028,6 +6028,10 @@
             const target = document.getElementById(`view-${panelId}`);
             if (target) target.classList.add('active');
 
+            if (panelId === 'recargas' && typeof refreshRecargasFromSupabase === 'function') {
+                refreshRecargasFromSupabase();
+            }
+
             // Salva a aba ativa no localStorage e atualiza a hash para persistir em F5/recarregar
             try {
                 localStorage.setItem('happynation_admin_active_tab', panelId);
@@ -8586,6 +8590,34 @@
             renderRecargasTable();
         }
 
+        async function refreshRecargasFromSupabase() {
+            try {
+                const res = await fetch(`${SUP_PROJECT_URL}/rest/v1/recargas?select=*&order=data.desc`, {
+                    headers: { 'apikey': SUP_PUB_KEY, 'Authorization': `Bearer ${SUP_PUB_KEY}` }
+                });
+                if (!res.ok) return;
+                const sRecargas = await res.json();
+                if (!Array.isArray(sRecargas)) return;
+                let deletedRecargas = [];
+                try { deletedRecargas = JSON.parse(localStorage.getItem('happynation_deleted_recargas') || '[]'); } catch(e){}
+                recargasData = sRecargas
+                    .filter(r => !deletedRecargas.includes(String(r.id)))
+                    .map(r => ({
+                        id: r.id,
+                        user_id: r.user_id,
+                        user: r.user_nome || 'Cliente',
+                        user_nome: r.user_nome || '',
+                        valor: parseFloat(r.valor || 0),
+                        metodo: r.metodo || 'PIX QrCode',
+                        data: r.data,
+                        status: r.status || 'pending',
+                        comprovante: r.comprovante
+                    }));
+                localStorage.setItem('happynation_admin_recargas', JSON.stringify(recargasData));
+                renderRecargasTable();
+            } catch(e) {}
+        }
+
         function renderRecargasTable() {
             const tbody = document.getElementById('recargasTableBody');
             tbody.innerHTML = '';
@@ -8622,12 +8654,19 @@
                     : (r.status === 'pending' ? `<span class="badge pending">⏳ Pendente</span>` : `<span class="badge blocked">❌ Recusado</span>`);
 
                 const tr = document.createElement('tr');
+                let fmtData = r.data || '-';
+                try {
+                    const dt = new Date(r.data);
+                    if (!isNaN(dt.getTime())) {
+                        fmtData = dt.toLocaleDateString('pt-BR') + ' às ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                    }
+                } catch(e) {}
                 tr.innerHTML = `
                     <td><strong style="color:#38bdf8; font-family:var(--font-mono);">${r.id}</strong></td>
                     <td><strong>${r.user}</strong></td>
                     <td style="color:#34d399; font-weight:800; font-size:14px;">R$ ${parseFloat(r.valor).toFixed(2).replace('.', ',')}</td>
                     <td><span class="badge" style="background:rgba(255,255,255,0.05); color:#cbd5e1;">${r.metodo}</span></td>
-                    <td style="font-size:12px; color:var(--text-muted);">${r.data}</td>
+                    <td style="font-size:12px; color:var(--text-muted);">${fmtData}</td>
                     <td>${badge}</td>
                     <td>
                         <div class="actions-row">

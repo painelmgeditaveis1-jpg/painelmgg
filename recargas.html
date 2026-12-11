@@ -2234,6 +2234,9 @@
                         amount: currentValorNumber,
                         payer_name: name,
                         payer_document: cpf,
+                        user_id: user.id || null,
+                        user_nome: user.nome || name,
+                        metodo: 'VexaPay PIX',
                         external_id: extId,
                         description: `Recarga MG Editaveis - R$ ${currentValorNumber.toFixed(2)}`
                     })
@@ -2245,6 +2248,15 @@
                 }
                 const ch = data.charge;
                 _vexaChargeId = ch.id;
+                if (!data.recarga_saved && window.MGSupabase && typeof window.MGSupabase.solicitarRecarga === 'function') {
+                    window.MGSupabase.solicitarRecarga({
+                        id: ch.id,
+                        userId: user.id || null,
+                        userNome: user.nome || name,
+                        valor: currentValorNumber,
+                        comprovante: extId
+                    }).catch(() => {});
+                }
                 document.getElementById('vexaStepForm').style.display = 'none';
                 document.getElementById('vexaStepQr').style.display = 'flex';
                 document.getElementById('vexaCopyPaste').value = ch.pix_copy_paste || '';

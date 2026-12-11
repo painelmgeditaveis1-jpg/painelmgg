@@ -154,7 +154,36 @@ module.exports = async function handler(req, res) {
                     details: r.data
                 });
             }
-            return sendJson(res, 200, { ok: true, charge: r.data });
+
+            const charge = r.data || {};
+            let recargaSaved = false;
+            // Registra imediatamente em recargas como 'pending' para aparecer no Admin
+            try {
+                const recRes = await fetch(`${SUPABASE_URL}/rest/v1/recargas`, {
+                    method: 'POST',
+                    headers: {
+                        apikey: SUPABASE_KEY,
+                        Authorization: `Bearer ${SUPABASE_KEY}`,
+                        'Content-Type': 'application/json',
+                        Prefer: 'resolution=merge-duplicates'
+                    },
+                    body: JSON.stringify({
+                        id: String(charge.id || externalId),
+                        user_id: body.user_id || null,
+                        user_nome: body.user_nome ? String(body.user_nome) : payerName,
+                        valor: amount,
+                        metodo: body.metodo ? String(body.metodo) : 'VexaPay PIX',
+                        status: 'pending',
+                        comprovante: externalId,
+                        data: new Date().toISOString()
+                    })
+                });
+                recargaSaved = recRes.ok;
+            } catch (errInsert) {
+                console.error('[VexaPay] Erro ao registrar recarga pending:', errInsert.message);
+            }
+
+            return sendJson(res, 200, { ok: true, charge, recarga_saved: recargaSaved });
         }
 
         if (action === 'check_charge') {
@@ -175,15 +204,19 @@ module.exports = async function handler(req, res) {
             let newSaldo = null;
             let planActivated = false;
             const charge = r.data || {};
-            if (charge.status === 'paid' && body.user_id) {
+            if (charge.status === 'paid') {
                 try {
-                    const userId = encodeURIComponent(String(body.user_id));
-                    const chkRes = await fetch(`${SUPABASE_URL}/rest/v1/recargas?select=id&referencia=eq.${encodeURIComponent(chargeId)}&limit=1`, {
+                    const chkRes = await fetch(`${SUPABASE_URL}/rest/v1/recargas?select=id,status,user_id,valor&id=eq.${encodeURIComponent(chargeId)}&limit=1`, {
                         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
                     });
                     const existing = chkRes.ok ? await chkRes.json() : [];
-                    if (!Array.isArray(existing) || existing.length === 0) {
-                        const uRes = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id,saldo&id=eq.${userId}&limit=1`, {
+                    const recRow = Array.isArray(existing) && existing.length > 0 ? existing[0] : null;
+                    const alreadyApproved = recRow && recRow.status === 'approved';
+                    const targetUserId = body.user_id || (recRow && recRow.user_id) || null;
+
+                    if (!alreadyApproved && targetUserId) {
+                        const userIdEnc = encodeURIComponent(String(targetUserId));
+                        const uRes = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id,saldo&id=eq.${userIdEnc}&limit=1`, {
                             headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
                         });
                         const users = uRes.ok ? await uRes.json() : [];
@@ -192,7 +225,7 @@ module.exports = async function handler(req, res) {
                             if (body.plan && body.plan.nome) {
                                 const now = new Date();
                                 const validade = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
-                                await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${userId}`, {
+                                await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${userIdEnc}`, {
                                     method: 'PATCH',
                                     headers: {
                                         apikey: SUPABASE_KEY,
@@ -212,7 +245,7 @@ module.exports = async function handler(req, res) {
                             } else {
                                 const cur = parseFloat(users[0].saldo) || 0;
                                 newSaldo = +(cur + val).toFixed(2);
-                                await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${userId}`, {
+                                await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${userIdEnc}`, {
                                     method: 'PATCH',
                                     headers: {
                                         apikey: SUPABASE_KEY,
@@ -223,6 +256,21 @@ module.exports = async function handler(req, res) {
                                 });
                                 credited = true;
                             }
+                        }
+                    }
+
+                    if (!alreadyApproved) {
+                        if (recRow) {
+                            await fetch(`${SUPABASE_URL}/rest/v1/recargas?id=eq.${encodeURIComponent(chargeId)}`, {
+                                method: 'PATCH',
+                                headers: {
+                                    apikey: SUPABASE_KEY,
+                                    Authorization: `Bearer ${SUPABASE_KEY}`,
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({ status: 'approved' })
+                            });
+                        } else {
                             await fetch(`${SUPABASE_URL}/rest/v1/recargas`, {
                                 method: 'POST',
                                 headers: {
@@ -231,11 +279,13 @@ module.exports = async function handler(req, res) {
                                     'Content-Type': 'application/json'
                                 },
                                 body: JSON.stringify({
-                                    usuario_id: users[0].id,
-                                    valor: val,
-                                    status: 'aprovado',
+                                    id: chargeId,
+                                    user_id: targetUserId,
+                                    user_nome: body.user_nome || 'Cliente PIX',
+                                    valor: parseFloat(charge.amount) || 0,
                                     metodo: body.plan ? `VexaPay Plano ${body.plan.nome}` : 'VexaPay PIX',
-                                    referencia: chargeId
+                                    status: 'approved',
+                                    data: new Date().toISOString()
                                 })
                             });
                         }
