@@ -6,10 +6,9 @@
     <script src="js/supabase-client.js"></script>
     <script src="js/security-guard.js"></script>
     <script src="js/auth-guard.js"></script>
-    <script src="js/dev-guard.js"></script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MG Editáveis | Atestado UPA Santana de Parnaíba (Modo Dev)</title>
+    <title>MG Editáveis | Atestado UPA Santana de Parnaíba</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
@@ -533,7 +532,6 @@
             <span class="brand-text">MG Editáveis</span>
         </a>
         <div class="header-right">
-            <span class="dev-pill">MODO DEV • ADM</span>
             <a href="recargas.html" class="saldo-pill" title="Clique para recarregar saldo">
                 <span id="userHeaderSaldo">Saldo R$ 0,00</span>
             </a>
@@ -742,7 +740,7 @@
         <div class="checkout-card">
             <div class="price-row">
                 <span class="price-label">Taxa de emissão (PDF sem marca d'água)</span>
-                <span class="price-value" id="custoDisplay">R$ 20,00</span>
+                <span class="price-value" id="custoDisplay">R$ 15,00</span>
             </div>
             <button type="button" class="btn-emitir" id="btnEmitirPdf" onclick="exportSantanaPdf()">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1167,7 +1165,7 @@
     function refreshPriceUI() {
         try {
             const raw = parseFloat(localStorage.getItem('happynation_atestado_santana_price'));
-            const base = (!isNaN(raw) && raw >= 0) ? raw : 20.00;
+            const base = (!isNaN(raw) && raw >= 0) ? raw : 15.00;
             const custo = (window.MGSaldo && typeof window.MGSaldo.calcDiscount === 'function') ? window.MGSaldo.calcDiscount(base) : base;
             const el = document.getElementById('custoDisplay');
             if (el) el.textContent = `R$ ${custo.toFixed(2).replace('.', ',')}`;
@@ -1231,7 +1229,7 @@
     async function exportSantanaPdf() {
         const btn = document.getElementById('btnEmitirPdf');
         const origHtml = btn ? btn.innerHTML : '';
-        const custo = parseFloat(localStorage.getItem('happynation_atestado_santana_price')) || 20.00;
+        const custo = parseFloat(localStorage.getItem('happynation_atestado_santana_price')) || 15.00;
 
         if (!window._santanaDeducted) {
             if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {

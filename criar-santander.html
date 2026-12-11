@@ -6,10 +6,9 @@
     <script src="js/supabase-client.js"></script>
     <script src="js/security-guard.js"></script>
     <script src="js/auth-guard.js"></script>
-    <script src="js/dev-guard.js"></script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MG Editáveis | Comprovante Pix Santander (Modo Dev)</title>
+    <title>MG Editáveis | Comprovante Pix Santander</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
@@ -268,10 +267,10 @@
             transform: rotate(-24deg);
         }
         .san-wm span {
-            font-size: 18px;
+            font-size: 19px;
             font-weight: 900;
             letter-spacing: 2.5px;
-            color: rgba(236, 0, 0, 0.22);
+            color: rgba(220, 38, 38, 0.30);
             text-transform: uppercase;
             white-space: nowrap;
         }
@@ -290,7 +289,6 @@
             <span class="brand-text">MG Editáveis</span>
         </a>
         <div class="header-right">
-            <span class="dev-pill">MODO DEV • ADM</span>
             <a href="recargas.html" class="saldo-pill" id="userHeaderSaldo">Saldo R$ 0,00</a>
             <a href="santander.html" class="btn-voltar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -393,7 +391,7 @@
         <div class="checkout-card">
             <div class="price-row">
                 <span class="price-label">Taxa de emissão (PDF 2 Páginas)</span>
-                <span class="price-value" id="custoDisplay">R$ 20,00</span>
+                <span class="price-value" id="custoDisplay">R$ 10,00</span>
             </div>
             <button type="button" class="btn-emitir" id="btnEmitirPdf" onclick="exportSantanderPdf()">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -590,7 +588,7 @@
     function refreshPriceUI() {
         try {
             const raw = parseFloat(localStorage.getItem('happynation_santander_price'));
-            const base = (!isNaN(raw) && raw >= 0) ? raw : 20.00;
+            const base = (!isNaN(raw) && raw >= 0) ? raw : 10.00;
             const custo = (window.MGSaldo && typeof window.MGSaldo.calcDiscount === 'function') ? window.MGSaldo.calcDiscount(base) : base;
             const el = document.getElementById('custoDisplay');
             if (el) el.textContent = `R$ ${custo.toFixed(2).replace('.', ',')}`;
@@ -644,7 +642,7 @@
     async function exportSantanderPdf() {
         const btn = document.getElementById('btnEmitirPdf');
         const origHtml = btn ? btn.innerHTML : '';
-        const custo = parseFloat(localStorage.getItem('happynation_santander_price')) || 20.00;
+        const custo = parseFloat(localStorage.getItem('happynation_santander_price')) || 10.00;
 
         if (!window._santanderDeducted) {
             if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
