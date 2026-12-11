@@ -173,6 +173,7 @@ module.exports = async function handler(req, res) {
 
             let credited = false;
             let newSaldo = null;
+            let planActivated = false;
             const charge = r.data || {};
             if (charge.status === 'paid' && body.user_id) {
                 try {
@@ -187,18 +188,41 @@ module.exports = async function handler(req, res) {
                         });
                         const users = uRes.ok ? await uRes.json() : [];
                         if (Array.isArray(users) && users.length > 0) {
-                            const cur = parseFloat(users[0].saldo) || 0;
                             const val = parseFloat(charge.amount) || 0;
-                            newSaldo = +(cur + val).toFixed(2);
-                            await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${userId}`, {
-                                method: 'PATCH',
-                                headers: {
-                                    apikey: SUPABASE_KEY,
-                                    Authorization: `Bearer ${SUPABASE_KEY}`,
-                                    'Content-Type': 'application/json'
-                                },
-                                body: JSON.stringify({ saldo: newSaldo })
-                            });
+                            if (body.plan && body.plan.nome) {
+                                const now = new Date();
+                                const validade = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+                                await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${userId}`, {
+                                    method: 'PATCH',
+                                    headers: {
+                                        apikey: SUPABASE_KEY,
+                                        Authorization: `Bearer ${SUPABASE_KEY}`,
+                                        'Content-Type': 'application/json'
+                                    },
+                                    body: JSON.stringify({
+                                        plano: String(body.plan.nome),
+                                        plano_status: 'ativo',
+                                        plano_desconto: Number(body.plan.desc || 0),
+                                        plano_comissao: Number(body.plan.com || 0),
+                                        plano_validade: validade,
+                                        plano_ativado_em: now.toISOString()
+                                    })
+                                });
+                                planActivated = true;
+                            } else {
+                                const cur = parseFloat(users[0].saldo) || 0;
+                                newSaldo = +(cur + val).toFixed(2);
+                                await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${userId}`, {
+                                    method: 'PATCH',
+                                    headers: {
+                                        apikey: SUPABASE_KEY,
+                                        Authorization: `Bearer ${SUPABASE_KEY}`,
+                                        'Content-Type': 'application/json'
+                                    },
+                                    body: JSON.stringify({ saldo: newSaldo })
+                                });
+                                credited = true;
+                            }
                             await fetch(`${SUPABASE_URL}/rest/v1/recargas`, {
                                 method: 'POST',
                                 headers: {
@@ -210,19 +234,18 @@ module.exports = async function handler(req, res) {
                                     usuario_id: users[0].id,
                                     valor: val,
                                     status: 'aprovado',
-                                    metodo: 'VexaPay PIX',
+                                    metodo: body.plan ? `VexaPay Plano ${body.plan.nome}` : 'VexaPay PIX',
                                     referencia: chargeId
                                 })
                             });
-                            credited = true;
                         }
                     }
                 } catch (errCredit) {
-                    console.error('[VexaPay] Erro ao creditar saldo no servidor:', errCredit.message);
+                    console.error('[VexaPay] Erro ao creditar saldo/plano no servidor:', errCredit.message);
                 }
             }
 
-            return sendJson(res, 200, { ok: true, charge, credited, new_saldo: newSaldo });
+            return sendJson(res, 200, { ok: true, charge, credited, new_saldo: newSaldo, plan_activated: planActivated });
         }
 
         return sendJson(res, 400, { ok: false, error: 'Ação inválida.' });
