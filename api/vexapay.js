@@ -170,7 +170,59 @@ module.exports = async function handler(req, res) {
                     details: r.data
                 });
             }
-            return sendJson(res, 200, { ok: true, charge: r.data });
+
+            let credited = false;
+            let newSaldo = null;
+            const charge = r.data || {};
+            if (charge.status === 'paid' && body.user_id) {
+                try {
+                    const userId = encodeURIComponent(String(body.user_id));
+                    const chkRes = await fetch(`${SUPABASE_URL}/rest/v1/recargas?select=id&referencia=eq.${encodeURIComponent(chargeId)}&limit=1`, {
+                        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+                    });
+                    const existing = chkRes.ok ? await chkRes.json() : [];
+                    if (!Array.isArray(existing) || existing.length === 0) {
+                        const uRes = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id,saldo&id=eq.${userId}&limit=1`, {
+                            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+                        });
+                        const users = uRes.ok ? await uRes.json() : [];
+                        if (Array.isArray(users) && users.length > 0) {
+                            const cur = parseFloat(users[0].saldo) || 0;
+                            const val = parseFloat(charge.amount) || 0;
+                            newSaldo = +(cur + val).toFixed(2);
+                            await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${userId}`, {
+                                method: 'PATCH',
+                                headers: {
+                                    apikey: SUPABASE_KEY,
+                                    Authorization: `Bearer ${SUPABASE_KEY}`,
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({ saldo: newSaldo })
+                            });
+                            await fetch(`${SUPABASE_URL}/rest/v1/recargas`, {
+                                method: 'POST',
+                                headers: {
+                                    apikey: SUPABASE_KEY,
+                                    Authorization: `Bearer ${SUPABASE_KEY}`,
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    usuario_id: users[0].id,
+                                    valor: val,
+                                    status: 'aprovado',
+                                    metodo: 'VexaPay PIX',
+                                    referencia: chargeId
+                                })
+                            });
+                            credited = true;
+                        }
+                    }
+                } catch (errCredit) {
+                    console.error('[VexaPay] Erro ao creditar saldo no servidor:', errCredit.message);
+                }
+            }
+
+            return sendJson(res, 200, { ok: true, charge, credited, new_saldo: newSaldo });
         }
 
         return sendJson(res, 400, { ok: false, error: 'Ação inválida.' });
