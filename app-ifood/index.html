@@ -485,25 +485,36 @@
 <div class="app-shell">
     <!-- TELA 1: MAPA / INÍCIO DAS ROTAS & NOVA ROTA -->
     <section id="screenHome" class="screen map-screen active">
-        <div class="map-canvas" style="background:#edf0ec;">
+        <div class="map-canvas" style="background:#f3f3ef;">
             <svg viewBox="0 0 430 680" preserveAspectRatio="none" style="position:absolute; inset:0; width:100%; height:100%; display:block;">
-                <!-- Terreno verde sutil -->
-                <path d="M0,120 Q80,140 130,220 T220,360 T110,560 L0,680 Z" fill="#e2ebd9" opacity="0.7"/>
-                <path d="M180,80 Q240,120 260,210 T310,330 L210,350 Z" fill="#e5eedc" opacity="0.65"/>
-                <!-- Oceano Atlântico (Costa SC) -->
-                <path d="M315,0 L430,0 L430,680 L280,680 Q295,620 278,565 Q255,515 292,475 Q325,445 365,435 Q395,425 405,395 Q365,390 345,355 Q330,320 335,280 Q332,240 315,205 Q295,175 298,135 Q305,70 315,0 Z" fill="#b8d9f3"/>
-                <!-- Rio Itajaí-Açu e rios secundários -->
-                <path d="M0,215 Q75,205 140,175 T265,162 T304,142" fill="none" stroke="#b8d9f3" stroke-width="5" stroke-linecap="round"/>
-                <path d="M60,550 Q145,510 215,530 T295,555" fill="none" stroke="#b8d9f3" stroke-width="3.5" stroke-linecap="round"/>
-                <!-- Malha viária secundária -->
-                <path d="M0,85 L310,120 M0,320 L335,260 M0,485 L295,435 M120,0 L165,680 M240,0 L215,680 M40,260 L280,410 M85,620 L300,520" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.85"/>
-                <path d="M15,160 L290,220 M30,410 L270,340 M180,150 L295,310 M110,380 L240,590" fill="none" stroke="#e2e5e0" stroke-width="1.5"/>
-                <!-- Rodovia BR-101 -->
-                <path d="M235,0 Q222,95 238,165 T275,285 T258,415 T232,575 L220,680" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                <path d="M235,0 Q222,95 238,165 T275,285 T258,415 T232,575 L220,680" fill="none" stroke="#f7e29c" stroke-width="2.4" stroke-linecap="round"/>
-                <!-- Rodovia SC-108 -->
-                <path d="M45,0 Q38,150 52,275 T68,480 L35,680" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-                <path d="M45,0 Q38,150 52,275 T68,480 L35,680" fill="none" stroke="#f5dfa0" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- Áreas verdes (morros e parques estilo Mapbox) -->
+                <path d="M0,0 L165,0 Q190,65 145,115 Q110,155 170,210 Q140,260 115,315 Q165,335 195,365 Q140,415 80,445 Q40,475 0,460 Z" fill="#c3e39a"/>
+                <path d="M225,0 L285,0 Q295,45 268,95 Q240,120 225,75 Z" fill="#c7e5a0"/>
+                <path d="M135,345 Q175,335 198,370 Q180,410 140,395 Z" fill="#c3e39a"/>
+                <path d="M0,595 Q85,575 155,610 Q235,620 275,585 Q315,615 355,680 L0,680 Z" fill="#c3e39a"/>
+                <path d="M350,360 Q395,380 430,365 L430,490 Q375,470 350,410 Z" fill="#c3e39a" opacity="0.85"/>
+                <!-- Oceano à direita -->
+                <path d="M342,0 L430,0 L430,335 Q395,310 382,275 Q365,225 355,175 Q342,115 342,0 Z" fill="#9ed0f6"/>
+                <!-- Lagos e rios azuis sinuosos -->
+                <path d="M0,455 Q75,475 145,442 Q205,415 265,385 Q325,355 395,332 L430,322" fill="none" stroke="#9ed0f6" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M175,425 Q215,465 255,445 Q295,425 335,455 L395,525" fill="none" stroke="#9ed0f6" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M225,520 Q275,565 340,595 L430,635" fill="none" stroke="#9ed0f6" stroke-width="4" stroke-linecap="round"/>
+                <ellipse cx="182" cy="368" rx="9" ry="6" fill="#9ed0f6"/>
+                <ellipse cx="195" cy="380" rx="6" ry="4" fill="#9ed0f6"/>
+                <!-- Grade densa de ruas brancas nos bairros -->
+                <g stroke="#ffffff" stroke-width="1.35" opacity="0.92">
+                    <path d="M220,25 L342,45 M215,45 L342,65 M210,65 L344,85 M205,85 L345,105 M200,105 L348,125 M195,125 L350,145"/>
+                    <path d="M245,15 L228,175 M268,18 L252,185 M292,22 L276,195 M316,28 L302,205"/>
+                    <path d="M130,220 L355,245 M125,240 L360,265 M120,260 L365,285 M115,280 L370,305 M140,300 L375,325"/>
+                    <path d="M155,205 L142,350 M180,210 L168,355 M205,215 L195,360 M230,220 L220,365 M255,225 L245,370 M280,230 L272,375 M305,235 L298,380"/>
+                    <path d="M90,460 L385,485 M85,480 L390,505 M80,500 L395,525 M75,520 L398,545 M70,540 L395,565 M95,560 L380,585"/>
+                    <path d="M110,445 L95,590 M138,448 L125,595 M166,452 L155,600 M194,455 L185,605 M222,458 L215,610 M250,462 L245,612 M278,465 L275,605 M306,468 L305,595"/>
+                </g>
+                <!-- Avenidas principais e BR-101 -->
+                <path d="M0,120 Q115,195 215,248 T365,320 L430,348" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M352,20 Q295,125 228,235 T165,455 L145,625" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+                <path d="M352,20 Q295,125 228,235 T165,455 L145,625" fill="none" stroke="#f7e29c" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+                <path d="M60,310 Q145,355 245,335 T395,295" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
                 <!-- Trajeto Azul da Corrida -->
                 <g id="routeMapOverlay" style="display:none;">
                     <path id="routeBlueShadow" d="M68,265 Q125,215 168,242 T236,168" fill="none" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
@@ -514,18 +525,50 @@
             </svg>
             <span class="map-pin-tag" id="pinColetaTag" style="display:none; position:absolute; left:14%; top:31%;"><span style="color:#16a34a;">●</span> Coleta 1</span>
             <span class="map-pin-tag" id="pinEntregaTag" style="display:none; position:absolute; right:10%; top:18%;"><span style="color:#ea1d2c;">●</span> Entrega 1</span>
-            <span class="map-city-lbl" style="left:45%; top:3%;" id="mapCityTop">Balneário<br>Piçarras</span>
-            <span class="map-city-lbl" style="left:60%; top:17%;">Itajaí</span>
-            <span class="map-city-lbl" style="left:59%; top:27%;" id="mapCityLbl">Balneário<br>Camboriú</span>
-            <span class="map-city-lbl" style="left:53%; top:31%; font-size:11.5px;">Camboriú</span>
-            <span class="map-city-lbl" style="left:66%; top:39%; font-size:11px;">Itapema</span>
-            <span class="map-city-lbl" style="left:75%; top:46%; font-size:11px;">Porto Belo</span>
-            <span class="map-city-lbl" style="left:1%; top:42%;">Brusque</span>
-            <span class="map-city-lbl" style="left:57%; top:56%; font-size:11px;">Tijucas</span>
-            <span class="hw-badge" style="left:48%; top:21%;">101</span>
-            <span class="hw-badge" style="left:7%; top:27%;">108</span>
-            <span class="hw-badge" style="left:8%; top:46%;">108</span>
-            <span class="hw-badge" style="left:55%; top:60%;">101</span>
+
+            <!-- Rótulos de bairros e ruas estilo Mapbox -->
+            <span class="map-city-lbl" style="left:55%; top:2%; font-size:10.5px; color:#8b8f8a; font-weight:600; letter-spacing:0.6px;">ARIRIBÁ</span>
+            <span class="map-city-lbl" style="left:52%; top:7%; font-size:9.5px; color:#6b7280; font-weight:500;">Rua Síria</span>
+            <span class="map-city-lbl" style="left:45%; top:11%; font-size:10.5px; color:#8b8f8a; font-weight:600; letter-spacing:0.6px;">NAÇÕES</span>
+            <span class="map-city-lbl" style="left:17%; top:11%; font-size:10px; color:#ffffff; text-shadow:0 1px 2px rgba(0,0,0,0.22); font-weight:600; text-align:center;">VÁRZEA DO<br>RANCHINHO</span>
+            <span class="map-city-lbl" style="left:43%; top:22%; font-size:10px; color:#8b8f8a; font-weight:600; letter-spacing:0.5px;">ESTADOS</span>
+            <span class="map-city-lbl" style="left:69%; top:19%; font-size:13px; color:#5f6368; font-weight:700;" id="mapCityLbl">Balneário<br>Camboriú</span>
+            <span class="map-city-lbl" style="left:28%; top:27%; font-size:10px; color:#8b8f8a; font-weight:600; text-align:center;">MONTE<br>ALEGRE</span>
+            <span class="map-city-lbl" style="left:77%; top:29%; font-size:9.5px; color:#6b7280; font-weight:500; transform:rotate(-25deg);">Rua 2970</span>
+            <span class="map-city-lbl" style="left:36%; top:37%; font-size:10.5px; color:#8b8f8a; font-weight:600; letter-spacing:0.6px;">TABULEIRO</span>
+            <span class="map-city-lbl" style="left:57%; top:34%; font-size:10.5px; color:#8b8f8a; font-weight:600; letter-spacing:0.5px;">MUNICÍPIOS</span>
+            <span class="map-city-lbl" style="left:73%; top:39%; font-size:10.5px; color:#8b8f8a; font-weight:600; letter-spacing:0.5px;">VILA REAL</span>
+            <span class="map-city-lbl" style="left:74%; top:45%; font-size:10px; color:#8b8f8a; font-weight:600; text-align:center;">JARDIM<br>IATE CLUBE</span>
+            <span class="map-city-lbl" style="left:45%; top:50%; font-size:10px; color:#8b8f8a; font-weight:600;">CENTRO</span>
+            <span class="map-city-lbl" style="left:67%; top:53%; font-size:10px; color:#8b8f8a; font-weight:600; text-align:center;">SÃO<br>FRANCISCO<br>DE ASSIS</span>
+            <span class="map-city-lbl" style="left:36%; top:58%; font-size:13.5px; color:#5f6368; font-weight:700;">Camboriú</span>
+            <span class="map-city-lbl" style="left:11%; top:64%; font-size:10px; color:#8b8f8a; font-weight:600; text-align:center;">SANTA<br>REGINA</span>
+            <span class="map-city-lbl" style="left:28%; top:65%; font-size:10px; color:#8b8f8a; font-weight:600;">AREIAS</span>
+            <span class="map-city-lbl" style="left:63%; top:66%; font-size:10px; color:#8b8f8a; font-weight:600; text-align:center;">RIO<br>PEQUENO</span>
+            <span class="hw-badge" style="left:54%; top:27%;">101</span>
+
+            <!-- Boneco do Entregador no Mapa (puxado para localização ao clicar no GPS) -->
+            <div id="driverRiderPin" style="position:absolute; left:11%; top:44%; transform:translate(-50%,-50%); z-index:7; pointer-events:none; transition:left 0.7s cubic-bezier(0.22,1,0.36,1), top 0.7s cubic-bezier(0.22,1,0.36,1);">
+                <div id="driverGpsPulse" style="position:absolute; left:50%; top:50%; width:46px; height:46px; border-radius:50%; background:rgba(29,78,216,0.18); border:2px solid rgba(29,78,216,0.45); transform:translate(-50%,-50%); opacity:0; transition:opacity 0.3s;"></div>
+                <svg width="42" height="58" viewBox="0 0 46 64" fill="none" style="filter:drop-shadow(0 3px 4px rgba(0,0,0,0.3)); display:block;">
+                    <!-- Pneu dianteiro e guidão -->
+                    <rect x="21" y="4" width="4" height="14" rx="2" fill="#1f2937"/>
+                    <path d="M10 15 Q23 11 36 15" stroke="#374151" stroke-width="3.2" stroke-linecap="round"/>
+                    <!-- Braços -->
+                    <path d="M12 16 L16 24 M34 16 L30 24" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+                    <!-- Capacete -->
+                    <circle cx="23" cy="15" r="5.5" fill="#18181b"/>
+                    <path d="M19 13 Q23 10 27 13" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round"/>
+                    <!-- Bag vermelha iFood -->
+                    <rect x="14" y="21" width="18" height="19" rx="4" fill="#ea1d2c"/>
+                    <circle cx="20.5" cy="28" r="1.4" fill="#fff"/>
+                    <circle cx="25.5" cy="28" r="1.4" fill="#fff"/>
+                    <path d="M19 32 Q23 35.5 27 32" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                    <!-- Banco / roda traseira -->
+                    <ellipse cx="23" cy="43" rx="5" ry="4" fill="#111827"/>
+                    <rect x="21.2" y="45" width="3.6" height="15" rx="1.8" fill="#1f2937"/>
+                </svg>
+            </div>
         </div>
 
         <!-- MODO INÍCIO DAS ROTAS (IDLE) -->
@@ -562,6 +605,9 @@
                     <span>mapbox</span>
                     <span style="font-size:12px; color:#0284c7;">ⓘ</span>
                 </div>
+                <button type="button" class="map-fab-circle" id="btnPullGps" onclick="pullDriverLocation()" title="Minha localização" style="position:absolute; right:14px; bottom:68px; z-index:9;">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.1"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.3" fill="#111827"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+                </button>
                 <button type="button" class="sos-pill" onclick="openSubScreen('screenCentralSeguranca')">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="#ea1d2c"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
                     <span>SOS</span>
@@ -2020,6 +2066,54 @@
 
     function formatBRL(val) {
         return 'R$ ' + Number(val || 0).toFixed(2).replace('.', ',');
+    }
+
+    function pullDriverLocation() {
+        const pin = document.getElementById('driverRiderPin');
+        const pulse = document.getElementById('driverGpsPulse');
+        const btn = document.getElementById('btnPullGps');
+        if (btn) btn.style.transform = 'scale(0.92)';
+        setTimeout(() => { if (btn) btn.style.transform = ''; }, 180);
+
+        const moveRiderTo = (xPct, yPct) => {
+            if (pin) {
+                pin.style.left = xPct + '%';
+                pin.style.top = yPct + '%';
+            }
+            if (pulse) {
+                pulse.style.opacity = '1';
+                setTimeout(() => { pulse.style.opacity = '0'; }, 1800);
+            }
+        };
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    // Posiciona o boneco no centro do mapa e tenta atualizar cidade real
+                    moveRiderTo(50, 44);
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`)
+                        .then(r => r.json())
+                        .then(data => {
+                            const addr = data && data.address ? data.address : {};
+                            const city = addr.city || addr.town || addr.municipality || addr.village;
+                            if (city) {
+                                const lbl = document.getElementById('mapCityLbl');
+                                if (lbl) lbl.textContent = city;
+                            }
+                        })
+                        .catch(() => {});
+                },
+                () => {
+                    // Fallback caso navegador negue GPS: centraliza o boneco no mapa
+                    moveRiderTo(48, 43);
+                },
+                { enableHighAccuracy: true, timeout: 5000 }
+            );
+        } else {
+            moveRiderTo(48, 43);
+        }
     }
 
     function openVehiclePicker() {
