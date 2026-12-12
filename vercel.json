@@ -188,6 +188,17 @@
       "permanent": false
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "cin-digital.vercel.app"
+        }
+      ],
+      "destination": "/app-rg/",
+      "permanent": false
+    },
+    {
       "source": "/app",
       "has": [
         {
