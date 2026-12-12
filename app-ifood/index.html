@@ -680,7 +680,7 @@
 
             <button type="button" class="btn-antecipar">Antecipar repasse</button>
 
-            <div class="fin-bank-warn">
+            <div class="fin-bank-warn" id="finBankWarn" onclick="openDadosBancarios()" style="cursor:pointer;">
                 <span style="font-size:17px;">⚠️</span>
                 <span style="flex:1;">Atualize seus dados bancários para antecipar</span>
                 <span>›</span>
@@ -1890,9 +1890,11 @@
         try { saved = JSON.parse(localStorage.getItem(getBankStorageKey()) || 'null'); } catch (e) {}
         const emptyEl = document.getElementById('bankEmptyState');
         const savedEl = document.getElementById('bankSavedState');
+        const warnEl = document.getElementById('finBankWarn');
         if (saved && saved.banco) {
             if (emptyEl) emptyEl.style.display = 'none';
             if (savedEl) savedEl.style.display = 'block';
+            if (warnEl) warnEl.style.display = 'none';
             document.getElementById('savedBankName').textContent = saved.banco;
             document.getElementById('savedBankType').textContent = saved.tipo || 'Conta Corrente';
             document.getElementById('savedBankAg').textContent = saved.agencia || '—';
@@ -1900,6 +1902,7 @@
         } else {
             if (emptyEl) emptyEl.style.display = 'flex';
             if (savedEl) savedEl.style.display = 'none';
+            if (warnEl) warnEl.style.display = 'flex';
         }
     }
 
@@ -2762,6 +2765,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         initRealMap();
+        loadSavedBankUI();
         const p = new URLSearchParams(window.location.search);
         const id = p.get('id');
         if (id) {
