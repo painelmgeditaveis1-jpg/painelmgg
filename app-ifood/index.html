@@ -11,6 +11,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         :root {
             --ifood-red: #ea1d2c;
@@ -484,6 +486,21 @@
             position: absolute; background: #ffffff; border: 1.5px solid #4b5563; border-radius: 5px;
             padding: 1px 5px; font-size: 10px; font-weight: 700; color: #1f2937;
         }
+        .leaflet-container { font-family: 'Inter', sans-serif !important; background: #f3f3ef !important; }
+        .driver-gps-pulse {
+            position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%;
+            background: rgba(29,78,216,0.22); border: 2px solid rgba(29,78,216,0.55);
+            transform: translate(-50%,-50%); animation: gpsPulseAnim 1.8s ease-out infinite;
+        }
+        @keyframes gpsPulseAnim {
+            0% { transform: translate(-50%,-50%) scale(0.75); opacity: 0.9; }
+            100% { transform: translate(-50%,-50%) scale(1.45); opacity: 0; }
+        }
+        .map-pin-pill {
+            background: #ffffff; border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 700;
+            color: #111827; box-shadow: 0 2px 8px rgba(0,0,0,0.2); white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 5px; border: 1px solid #e5e7eb;
+        }
     </style>
 </head>
 <body>
@@ -491,102 +508,21 @@
     <!-- TELA 1: MAPA / INÍCIO DAS ROTAS & NOVA ROTA -->
     <section id="screenHome" class="screen map-screen active">
         <div class="map-canvas" style="background:#f3f3ef;">
-            <svg viewBox="0 0 430 680" preserveAspectRatio="none" style="position:absolute; inset:0; width:100%; height:100%; display:block;">
-                <!-- Áreas verdes (morros e parques estilo Mapbox) -->
-                <path d="M0,0 L165,0 Q190,65 145,115 Q110,155 170,210 Q140,260 115,315 Q165,335 195,365 Q140,415 80,445 Q40,475 0,460 Z" fill="#c3e39a"/>
-                <path d="M225,0 L285,0 Q295,45 268,95 Q240,120 225,75 Z" fill="#c7e5a0"/>
-                <path d="M135,345 Q175,335 198,370 Q180,410 140,395 Z" fill="#c3e39a"/>
-                <path d="M0,595 Q85,575 155,610 Q235,620 275,585 Q315,615 355,680 L0,680 Z" fill="#c3e39a"/>
-                <path d="M350,360 Q395,380 430,365 L430,490 Q375,470 350,410 Z" fill="#c3e39a" opacity="0.85"/>
-                <!-- Oceano à direita -->
-                <path d="M342,0 L430,0 L430,335 Q395,310 382,275 Q365,225 355,175 Q342,115 342,0 Z" fill="#9ed0f6"/>
-                <!-- Lagos e rios azuis sinuosos -->
-                <path d="M0,455 Q75,475 145,442 Q205,415 265,385 Q325,355 395,332 L430,322" fill="none" stroke="#9ed0f6" stroke-width="5.5" stroke-linecap="round"/>
-                <path d="M175,425 Q215,465 255,445 Q295,425 335,455 L395,525" fill="none" stroke="#9ed0f6" stroke-width="3.5" stroke-linecap="round"/>
-                <path d="M225,520 Q275,565 340,595 L430,635" fill="none" stroke="#9ed0f6" stroke-width="4" stroke-linecap="round"/>
-                <ellipse cx="182" cy="368" rx="9" ry="6" fill="#9ed0f6"/>
-                <ellipse cx="195" cy="380" rx="6" ry="4" fill="#9ed0f6"/>
-                <!-- Grade densa de ruas brancas nos bairros -->
-                <g stroke="#ffffff" stroke-width="1.35" opacity="0.92">
-                    <path d="M220,25 L342,45 M215,45 L342,65 M210,65 L344,85 M205,85 L345,105 M200,105 L348,125 M195,125 L350,145"/>
-                    <path d="M245,15 L228,175 M268,18 L252,185 M292,22 L276,195 M316,28 L302,205"/>
-                    <path d="M130,220 L355,245 M125,240 L360,265 M120,260 L365,285 M115,280 L370,305 M140,300 L375,325"/>
-                    <path d="M155,205 L142,350 M180,210 L168,355 M205,215 L195,360 M230,220 L220,365 M255,225 L245,370 M280,230 L272,375 M305,235 L298,380"/>
-                    <path d="M90,460 L385,485 M85,480 L390,505 M80,500 L395,525 M75,520 L398,545 M70,540 L395,565 M95,560 L380,585"/>
-                    <path d="M110,445 L95,590 M138,448 L125,595 M166,452 L155,600 M194,455 L185,605 M222,458 L215,610 M250,462 L245,612 M278,465 L275,605 M306,468 L305,595"/>
-                </g>
-                <!-- Avenidas principais e BR-101 -->
-                <path d="M0,120 Q115,195 215,248 T365,320 L430,348" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
-                <path d="M352,20 Q295,125 228,235 T165,455 L145,625" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                <path d="M352,20 Q295,125 228,235 T165,455 L145,625" fill="none" stroke="#f7e29c" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
-                <path d="M60,310 Q145,355 245,335 T395,295" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-                <!-- Trajeto Azul da Corrida -->
-                <g id="routeMapOverlay" style="display:none;">
-                    <path id="routeBlueShadow" d="M68,265 Q125,215 168,242 T236,168" fill="none" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
-                    <path id="routeBluePath" d="M68,265 Q125,215 168,242 T236,168" fill="none" stroke="#1d4ed8" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle id="routeStartDot" cx="68" cy="265" r="7" fill="#16a34a" stroke="#ffffff" stroke-width="2.5"/>
-                    <circle id="routeEndDot" cx="236" cy="168" r="7" fill="#ea1d2c" stroke="#ffffff" stroke-width="2.5"/>
-                </g>
-            </svg>
-            <span class="map-pin-tag" id="pinColetaTag" style="display:none; position:absolute; left:14%; top:31%;"><span style="color:#16a34a;">●</span> Coleta 1</span>
-            <span class="map-pin-tag" id="pinEntregaTag" style="display:none; position:absolute; right:10%; top:18%;"><span style="color:#ea1d2c;">●</span> Entrega 1</span>
-
-            <!-- Rótulos de bairros e ruas estilo Mapbox -->
-            <span class="map-city-lbl" style="left:55%; top:2%; font-size:10.5px; color:#8b8f8a; font-weight:600; letter-spacing:0.6px;">ARIRIBÁ</span>
-            <span class="map-city-lbl" style="left:52%; top:7%; font-size:9.5px; color:#6b7280; font-weight:500;">Rua Síria</span>
-            <span class="map-city-lbl" style="left:45%; top:11%; font-size:10.5px; color:#8b8f8a; font-weight:600; letter-spacing:0.6px;">NAÇÕES</span>
-            <span class="map-city-lbl" style="left:17%; top:11%; font-size:10px; color:#ffffff; text-shadow:0 1px 2px rgba(0,0,0,0.22); font-weight:600; text-align:center;">VÁRZEA DO<br>RANCHINHO</span>
-            <span class="map-city-lbl" style="left:43%; top:22%; font-size:10px; color:#8b8f8a; font-weight:600; letter-spacing:0.5px;">ESTADOS</span>
-            <span class="map-city-lbl" style="left:69%; top:19%; font-size:13px; color:#5f6368; font-weight:700;" id="mapCityLbl">Balneário<br>Camboriú</span>
-            <span class="map-city-lbl" style="left:28%; top:27%; font-size:10px; color:#8b8f8a; font-weight:600; text-align:center;">MONTE<br>ALEGRE</span>
-            <span class="map-city-lbl" style="left:77%; top:29%; font-size:9.5px; color:#6b7280; font-weight:500; transform:rotate(-25deg);">Rua 2970</span>
-            <span class="map-city-lbl" style="left:36%; top:37%; font-size:10.5px; color:#8b8f8a; font-weight:600; letter-spacing:0.6px;">TABULEIRO</span>
-            <span class="map-city-lbl" style="left:57%; top:34%; font-size:10.5px; color:#8b8f8a; font-weight:600; letter-spacing:0.5px;">MUNICÍPIOS</span>
-            <span class="map-city-lbl" style="left:73%; top:39%; font-size:10.5px; color:#8b8f8a; font-weight:600; letter-spacing:0.5px;">VILA REAL</span>
-            <span class="map-city-lbl" style="left:74%; top:45%; font-size:10px; color:#8b8f8a; font-weight:600; text-align:center;">JARDIM<br>IATE CLUBE</span>
-            <span class="map-city-lbl" style="left:45%; top:50%; font-size:10px; color:#8b8f8a; font-weight:600;">CENTRO</span>
-            <span class="map-city-lbl" style="left:67%; top:53%; font-size:10px; color:#8b8f8a; font-weight:600; text-align:center;">SÃO<br>FRANCISCO<br>DE ASSIS</span>
-            <span class="map-city-lbl" style="left:36%; top:58%; font-size:13.5px; color:#5f6368; font-weight:700;">Camboriú</span>
-            <span class="map-city-lbl" style="left:11%; top:64%; font-size:10px; color:#8b8f8a; font-weight:600; text-align:center;">SANTA<br>REGINA</span>
-            <span class="map-city-lbl" style="left:28%; top:65%; font-size:10px; color:#8b8f8a; font-weight:600;">AREIAS</span>
-            <span class="map-city-lbl" style="left:63%; top:66%; font-size:10px; color:#8b8f8a; font-weight:600; text-align:center;">RIO<br>PEQUENO</span>
-            <span class="hw-badge" style="left:54%; top:27%;">101</span>
-
-            <!-- Boneco do Entregador no Mapa (puxado para localização ao clicar no GPS) -->
-            <div id="driverRiderPin" style="position:absolute; left:11%; top:44%; transform:translate(-50%,-50%); z-index:7; pointer-events:none; transition:left 0.7s cubic-bezier(0.22,1,0.36,1), top 0.7s cubic-bezier(0.22,1,0.36,1);">
-                <div id="driverGpsPulse" style="position:absolute; left:50%; top:50%; width:46px; height:46px; border-radius:50%; background:rgba(29,78,216,0.18); border:2px solid rgba(29,78,216,0.45); transform:translate(-50%,-50%); opacity:0; transition:opacity 0.3s;"></div>
-                <svg width="42" height="58" viewBox="0 0 46 64" fill="none" style="filter:drop-shadow(0 3px 4px rgba(0,0,0,0.3)); display:block;">
-                    <!-- Pneu dianteiro e guidão -->
-                    <rect x="21" y="4" width="4" height="14" rx="2" fill="#1f2937"/>
-                    <path d="M10 15 Q23 11 36 15" stroke="#374151" stroke-width="3.2" stroke-linecap="round"/>
-                    <!-- Braços -->
-                    <path d="M12 16 L16 24 M34 16 L30 24" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
-                    <!-- Capacete -->
-                    <circle cx="23" cy="15" r="5.5" fill="#18181b"/>
-                    <path d="M19 13 Q23 10 27 13" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round"/>
-                    <!-- Bag vermelha iFood -->
-                    <rect x="14" y="21" width="18" height="19" rx="4" fill="#ea1d2c"/>
-                    <circle cx="20.5" cy="28" r="1.4" fill="#fff"/>
-                    <circle cx="25.5" cy="28" r="1.4" fill="#fff"/>
-                    <path d="M19 32 Q23 35.5 27 32" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-                    <!-- Banco / roda traseira -->
-                    <ellipse cx="23" cy="43" rx="5" ry="4" fill="#111827"/>
-                    <rect x="21.2" y="45" width="3.6" height="15" rx="1.8" fill="#1f2937"/>
-                </svg>
-            </div>
+            <div id="realLeafletMap" style="position:absolute; inset:0; width:100%; height:100%; z-index:1;"></div>
+            <span id="mapCityLbl" style="display:none;">São Paulo</span>
         </div>
 
         <!-- MODO INÍCIO DAS ROTAS (IDLE) -->
-        <div id="homeIdleMode" style="position:relative; z-index:8; display:flex; flex-direction:column; flex:1;">
-            <div class="home-top-controls">
-                <div class="home-saldo-pill">
+        <div id="homeIdleMode" style="position:relative; z-index:8; display:flex; flex-direction:column; flex:1; pointer-events:none;">
+            <div class="home-top-controls" style="pointer-events:none;">
+                <div class="home-saldo-pill" style="pointer-events:auto;">
                     <img class="home-saldo-logo" src="ifood-circle.png" alt="iFood">
                     <span class="home-saldo-val" id="homeSaldoTxt">R$ 0,00</span>
                     <button type="button" onclick="toggleHomeSaldo()" style="background:none; border:none; cursor:pointer; display:flex; color:#1f2937; padding:2px;" title="Ocultar/Mostrar">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
                     </button>
                 </div>
-                <div class="home-right-btns">
+                <div class="home-right-btns" style="pointer-events:auto;">
                     <div class="home-top-row-btns">
                         <button type="button" class="map-fab-circle" onclick="openSubScreen('screenPreferenciasRota')" title="Filtros">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
@@ -601,25 +537,25 @@
                 </div>
             </div>
 
-            <div style="position:relative; flex:1;">
-                <div id="onlineSearchPill" onclick="if(_isOnline && !_activeRoute) generateRandomOffer();" style="display:none; position:absolute; top:12px; left:50%; transform:translateX(-50%); background:#16a34a; color:#ffffff; padding:7px 14px; border-radius:999px; font-size:12px; font-weight:700; box-shadow:0 4px 12px rgba(22,163,74,0.35); white-space:nowrap; z-index:9; cursor:pointer;">
+            <div style="position:relative; flex:1; pointer-events:none;">
+                <div id="onlineSearchPill" onclick="if(_isOnline && !_activeRoute) generateRandomOffer();" style="display:none; position:absolute; top:12px; left:50%; transform:translateX(-50%); background:#16a34a; color:#ffffff; padding:7px 14px; border-radius:999px; font-size:12px; font-weight:700; box-shadow:0 4px 12px rgba(22,163,74,0.35); white-space:nowrap; z-index:9; cursor:pointer; pointer-events:auto;">
                     ● Disponível — procurando rotas...
                 </div>
-                <div class="mapbox-wm">
+                <div class="mapbox-wm" style="pointer-events:none;">
                     <span style="font-size:15px;">✪</span>
                     <span>mapbox</span>
                     <span style="font-size:12px; color:#0284c7;">ⓘ</span>
                 </div>
-                <button type="button" class="map-fab-circle" id="btnPullGps" onclick="pullDriverLocation()" title="Minha localização" style="position:absolute; right:14px; bottom:68px; z-index:9;">
+                <button type="button" class="map-fab-circle" id="btnPullGps" onclick="pullDriverLocation()" title="Minha localização" style="position:absolute; right:14px; bottom:68px; z-index:9; pointer-events:auto;">
                     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.1"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.3" fill="#111827"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
                 </button>
-                <button type="button" class="sos-pill" onclick="openSubScreen('screenCentralSeguranca')">
+                <button type="button" class="sos-pill" onclick="openSubScreen('screenCentralSeguranca')" style="pointer-events:auto;">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="#ea1d2c"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
                     <span>SOS</span>
                 </button>
             </div>
 
-            <div class="idle-bottom-sheet" id="idlePromoSheet">
+            <div class="idle-bottom-sheet" id="idlePromoSheet" style="pointer-events:auto;">
                 <div class="sheet-handle"></div>
                 <div class="promo-card" onclick="openViagemSonhos()" style="cursor:pointer;">
                     <img class="promo-thumb" src="viagem-thumb.png" alt="Viagem dos Sonhos">
@@ -632,8 +568,8 @@
         </div>
 
         <!-- MODO OFERTA DE NOVA ROTA -->
-        <div id="homeOfferMode" style="position:relative; z-index:10; display:none; flex-direction:column; flex:1; justify-content:space-between;">
-            <div class="top-route-banner">
+        <div id="homeOfferMode" style="position:relative; z-index:10; display:none; flex-direction:column; flex:1; justify-content:space-between; pointer-events:none;">
+            <div class="top-route-banner" style="pointer-events:auto;">
                 <div class="top-route-icon">e</div>
                 <div class="top-route-txt">
                     <div class="top-route-title">Chegou nova rota pra v...</div>
@@ -642,7 +578,7 @@
                 <div class="top-route-badge">i</div>
             </div>
 
-            <div class="map-cards-row">
+            <div class="map-cards-row" style="pointer-events:auto;">
                 <div class="map-loc-card">
                     <div class="map-loc-lbl">Coleta 1</div>
                     <div class="map-loc-val" id="prevColeta">Shopping</div>
@@ -653,7 +589,7 @@
                 </div>
             </div>
 
-            <div class="route-offer-sheet">
+            <div class="route-offer-sheet" style="pointer-events:auto;">
                 <div class="sheet-handle"></div>
                 <div class="offer-price" id="prevValorRota">R$ 14,99</div>
                 <div class="offer-row"><span id="prevModalRota">Rota para Moto</span></div>
@@ -674,8 +610,8 @@
         </div>
 
         <!-- MODO ROTA ATIVA EM ANDAMENTO -->
-        <div id="homeActiveRouteMode" style="position:relative; z-index:10; display:none; flex-direction:column; flex:1; justify-content:space-between;">
-            <div class="top-route-banner">
+        <div id="homeActiveRouteMode" style="position:relative; z-index:10; display:none; flex-direction:column; flex:1; justify-content:space-between; pointer-events:none;">
+            <div class="top-route-banner" style="pointer-events:auto;">
                 <div class="top-route-icon" style="background:#1d4ed8;">➔</div>
                 <div class="top-route-txt">
                     <div class="top-route-title" id="activeStepTitle">Indo para Coleta 1</div>
@@ -684,7 +620,7 @@
                 <div class="top-route-badge" style="background:#16a34a;">✓</div>
             </div>
 
-            <div class="route-offer-sheet" style="margin-top:auto;">
+            <div class="route-offer-sheet" style="margin-top:auto; pointer-events:auto;">
                 <div class="sheet-handle"></div>
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
                     <div class="offer-price" id="activeValor" style="margin-bottom:0;">R$ 14,99</div>
@@ -2043,6 +1979,9 @@
         if (el) el.classList.add('active');
         document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
+        if (id === 'screenHome' && _map) {
+            setTimeout(() => { try { _map.invalidateSize(); } catch (e) {} }, 80);
+        }
     }
 
     function toggleHideValues() {
@@ -2065,6 +2004,117 @@
     let _totalEntregasCount = 0;
     let _firstOfferShown = false;
 
+    let _map = null;
+    let _driverMarker = null;
+    let _driverLatLng = [-23.55052, -46.63331];
+    let _routeLineShadow = null;
+    let _routeLineBlue = null;
+    let _coletaMarker = null;
+    let _entregaMarker = null;
+
+    const RIDER_SVG_HTML = `
+        <div style="position:relative; width:44px; height:60px;">
+            <div class="driver-gps-pulse"></div>
+            <svg width="42" height="58" viewBox="0 0 46 64" fill="none" style="position:relative; z-index:2; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.35)); display:block;">
+                <rect x="21" y="4" width="4" height="14" rx="2" fill="#1f2937"/>
+                <path d="M10 15 Q23 11 36 15" stroke="#374151" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M12 16 L16 24 M34 16 L30 24" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="23" cy="15" r="5.5" fill="#18181b"/>
+                <path d="M19 13 Q23 10 27 13" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="14" y="21" width="18" height="19" rx="4" fill="#ea1d2c"/>
+                <circle cx="20.5" cy="28" r="1.4" fill="#fff"/>
+                <circle cx="25.5" cy="28" r="1.4" fill="#fff"/>
+                <path d="M19 32 Q23 35.5 27 32" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                <ellipse cx="23" cy="43" rx="5" ry="4" fill="#111827"/>
+                <rect x="21.2" y="45" width="3.6" height="15" rx="1.8" fill="#1f2937"/>
+            </svg>
+        </div>
+    `;
+
+    const CITY_COORDS = {
+        'sao paulo': [-23.55052, -46.63331],
+        'rio de janeiro': [-22.90685, -43.17290],
+        'belo horizonte': [-19.91668, -43.93449],
+        'curitiba': [-25.42895, -49.26714],
+        'porto alegre': [-30.03465, -51.21766],
+        'salvador': [-12.97775, -38.50163],
+        'fortaleza': [-3.73186, -38.52667],
+        'balneario camboriu': [-26.99056, -48.63478],
+        'maringa': [-23.42099, -51.93306],
+        'brasilia': [-15.79389, -47.88278]
+    };
+
+    function initRealMap() {
+        const el = document.getElementById('realLeafletMap');
+        if (!el || typeof L === 'undefined' || _map) return;
+
+        _map = L.map(el, {
+            center: _driverLatLng,
+            zoom: 14,
+            zoomControl: false,
+            attributionControl: false,
+            dragging: true,
+            touchZoom: true,
+            scrollWheelZoom: true,
+            doubleClickZoom: true
+        });
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(_map);
+
+        _driverMarker = L.marker(_driverLatLng, {
+            icon: L.divIcon({
+                className: '',
+                html: RIDER_SVG_HTML,
+                iconSize: [44, 60],
+                iconAnchor: [22, 30]
+            }),
+            zIndexOffset: 500
+        }).addTo(_map);
+
+        // Tenta puxar localização real automaticamente ao abrir
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 15, true);
+                },
+                () => {},
+                { enableHighAccuracy: true, timeout: 4500 }
+            );
+        }
+    }
+
+    function updateDriverPosition(lat, lon, zoomLevel, reverseCity) {
+        _driverLatLng = [lat, lon];
+        if (_driverMarker) _driverMarker.setLatLng(_driverLatLng);
+        if (_map) {
+            _map.flyTo(_driverLatLng, zoomLevel || 15, { duration: 0.9 });
+        }
+        if (reverseCity) {
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`)
+                .then(r => r.json())
+                .then(data => {
+                    const addr = data && data.address ? data.address : {};
+                    const city = addr.city || addr.town || addr.municipality || addr.village;
+                    if (city) {
+                        const lbl = document.getElementById('mapCityLbl');
+                        if (lbl) lbl.textContent = city;
+                    }
+                })
+                .catch(() => {});
+        }
+    }
+
+    function centerMapByCityName(cityName) {
+        if (!cityName || !_map) return;
+        const norm = String(cityName).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        if (CITY_COORDS[norm]) {
+            updateDriverPosition(CITY_COORDS[norm][0], CITY_COORDS[norm][1], 14, false);
+        }
+    }
+
     function parseBRL(str) {
         if (typeof str === 'number') return str;
         const clean = String(str || '0').replace(/[^\d,-]/g, '').replace(',', '.');
@@ -2076,50 +2126,25 @@
     }
 
     function pullDriverLocation() {
-        const pin = document.getElementById('driverRiderPin');
-        const pulse = document.getElementById('driverGpsPulse');
         const btn = document.getElementById('btnPullGps');
         if (btn) btn.style.transform = 'scale(0.92)';
         setTimeout(() => { if (btn) btn.style.transform = ''; }, 180);
 
-        const moveRiderTo = (xPct, yPct) => {
-            if (pin) {
-                pin.style.left = xPct + '%';
-                pin.style.top = yPct + '%';
-            }
-            if (pulse) {
-                pulse.style.opacity = '1';
-                setTimeout(() => { pulse.style.opacity = '0'; }, 1800);
-            }
-        };
+        if (!_map) initRealMap();
 
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    const lat = pos.coords.latitude;
-                    const lon = pos.coords.longitude;
-                    // Posiciona o boneco no centro do mapa e tenta atualizar cidade real
-                    moveRiderTo(50, 44);
-                    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`)
-                        .then(r => r.json())
-                        .then(data => {
-                            const addr = data && data.address ? data.address : {};
-                            const city = addr.city || addr.town || addr.municipality || addr.village;
-                            if (city) {
-                                const lbl = document.getElementById('mapCityLbl');
-                                if (lbl) lbl.textContent = city;
-                            }
-                        })
-                        .catch(() => {});
+                    updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 15, true);
                 },
                 () => {
-                    // Fallback caso navegador negue GPS: centraliza o boneco no mapa
-                    moveRiderTo(48, 43);
+                    // Fallback suave caso navegador bloqueie GPS: centraliza no boneco atual
+                    if (_map) _map.flyTo(_driverLatLng, 15, { duration: 0.7 });
                 },
                 { enableHighAccuracy: true, timeout: 5000 }
             );
-        } else {
-            moveRiderTo(48, 43);
+        } else if (_map) {
+            _map.flyTo(_driverLatLng, 15, { duration: 0.7 });
         }
     }
 
@@ -2137,23 +2162,61 @@
         if (box) box.style.display = 'none';
     }
 
-    function showMapRouteLine(show, pathD, sx, sy, ex, ey) {
-        const ov = document.getElementById('routeMapOverlay');
-        const p1 = document.getElementById('pinColetaTag');
-        const p2 = document.getElementById('pinEntregaTag');
-        if (ov) ov.style.display = show ? 'block' : 'none';
-        if (p1) p1.style.display = show ? 'inline-flex' : 'none';
-        if (p2) p2.style.display = show ? 'inline-flex' : 'none';
-        if (show && pathD) {
-            const sh = document.getElementById('routeBlueShadow');
-            const ln = document.getElementById('routeBluePath');
-            const sd = document.getElementById('routeStartDot');
-            const ed = document.getElementById('routeEndDot');
-            if (sh) sh.setAttribute('d', pathD);
-            if (ln) ln.setAttribute('d', pathD);
-            if (sd) { sd.setAttribute('cx', sx); sd.setAttribute('cy', sy); }
-            if (ed) { ed.setAttribute('cx', ex); ed.setAttribute('cy', ey); }
+    function showMapRouteLine(show, routePts) {
+        if (!_map || typeof L === 'undefined') return;
+        if (_routeLineShadow) { _map.removeLayer(_routeLineShadow); _routeLineShadow = null; }
+        if (_routeLineBlue) { _map.removeLayer(_routeLineBlue); _routeLineBlue = null; }
+        if (_coletaMarker) { _map.removeLayer(_coletaMarker); _coletaMarker = null; }
+        if (_entregaMarker) { _map.removeLayer(_entregaMarker); _entregaMarker = null; }
+
+        if (!show || !routePts || routePts.length < 2) {
+            _map.flyTo(_driverLatLng, 15, { duration: 0.7 });
+            return;
         }
+
+        const coletaPt = routePts[0];
+        const entregaPt = routePts[routePts.length - 1];
+
+        _routeLineShadow = L.polyline(routePts, {
+            color: '#ffffff',
+            weight: 9,
+            opacity: 0.92,
+            lineCap: 'round',
+            lineJoin: 'round'
+        }).addTo(_map);
+
+        _routeLineBlue = L.polyline(routePts, {
+            color: '#1d4ed8',
+            weight: 5.2,
+            opacity: 0.96,
+            lineCap: 'round',
+            lineJoin: 'round'
+        }).addTo(_map);
+
+        _coletaMarker = L.marker(coletaPt, {
+            icon: L.divIcon({
+                className: '',
+                html: '<div class="map-pin-pill"><span style="color:#16a34a;">●</span> Coleta 1</div>',
+                iconSize: [78, 26],
+                iconAnchor: [39, 13]
+            })
+        }).addTo(_map);
+
+        _entregaMarker = L.marker(entregaPt, {
+            icon: L.divIcon({
+                className: '',
+                html: '<div class="map-pin-pill"><span style="color:#ea1d2c;">●</span> Entrega 1</div>',
+                iconSize: [84, 26],
+                iconAnchor: [42, 13]
+            })
+        }).addTo(_map);
+
+        const bounds = L.latLngBounds([_driverLatLng, ...routePts]);
+        _map.fitBounds(bounds, {
+            paddingTopLeft: [36, 76],
+            paddingBottomRight: [36, 300],
+            maxZoom: 15
+        });
     }
 
     function playOfferSound() {
@@ -2209,7 +2272,21 @@
         const entrega = entregas[Math.floor(Math.random() * entregas.length)];
         const cliente = clientes[Math.floor(Math.random() * clientes.length)];
         const devolucao = Math.random() > 0.35 ? 'Sim' : 'Não';
-        const trajeto = trajetoPresets[Math.floor(Math.random() * trajetoPresets.length)];
+
+        // Gera pontos reais ao redor do entregador (3 a 15 km aproximados)
+        const baseLat = _driverLatLng[0];
+        const baseLon = _driverLatLng[1];
+        const angle1 = Math.random() * Math.PI * 2;
+        const angle2 = angle1 + (Math.random() * 1.4 - 0.7);
+        const dDegColeta = (0.006 + Math.random() * 0.012);
+        const dDegEntrega = (distNum / 111) * 0.72;
+        const coletaPt = [baseLat + Math.sin(angle1) * dDegColeta, baseLon + Math.cos(angle1) * dDegColeta];
+        const entregaPt = [coletaPt[0] + Math.sin(angle2) * dDegEntrega, coletaPt[1] + Math.cos(angle2) * dDegEntrega];
+        const midPt = [
+            (coletaPt[0] + entregaPt[0]) / 2 + (Math.random() - 0.5) * 0.008,
+            (coletaPt[1] + entregaPt[1]) / 2 + (Math.random() - 0.5) * 0.008
+        ];
+        const routePts = [coletaPt, midPt, entregaPt];
 
         _currentOffer = {
             coleta,
@@ -2222,7 +2299,7 @@
             valorStr: formatBRL(valorNum),
             rotaTipo: 'Rota para ' + (isBike ? 'Bicicleta' : 'Moto'),
             devolucao,
-            trajeto
+            routePts
         };
 
         document.getElementById('offerBannerSub').textContent = `Bora aceitar? • Pedido ${pedido}`;
@@ -2238,7 +2315,7 @@
         document.getElementById('prevDevolucao').textContent = devolucao;
         document.getElementById('offerTimer').textContent = '78';
 
-        showMapRouteLine(true, trajeto.d, trajeto.sx, trajeto.sy, trajeto.ex, trajeto.ey);
+        showMapRouteLine(true, routePts);
         _firstOfferShown = true;
         const promoSheet = document.getElementById('idlePromoSheet');
         if (promoSheet) promoSheet.style.display = 'none';
@@ -2471,6 +2548,9 @@
                 openDadosBancarios();
             }
         }
+        if (d.cidade) {
+            centerMapByCityName(d.cidade);
+        }
     }
 
     window.addEventListener('message', (ev) => {
@@ -2478,6 +2558,7 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
+        initRealMap();
         const p = new URLSearchParams(window.location.search);
         const id = p.get('id');
         if (id) {
