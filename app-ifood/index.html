@@ -435,54 +435,158 @@
             width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid #d1d5db;
         }
         .bnav-btn.active .bnav-mini-avatar { border-color: var(--ifood-red); }
+
+        /* ═══ INÍCIO DAS ROTAS (MAPA IDLE) ═══ */
+        .home-top-controls {
+            position: relative; z-index: 8; padding: 14px 14px 0;
+            display: flex; align-items: flex-start; justify-content: space-between;
+        }
+        .home-saldo-pill {
+            background: #ffffff; border-radius: 999px; padding: 6px 14px 6px 6px;
+            display: inline-flex; align-items: center; gap: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.14);
+        }
+        .home-saldo-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+        .home-saldo-val { font-size: 19px; font-weight: 700; color: #111827; letter-spacing: -0.3px; }
+        .home-right-btns { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .home-top-row-btns { display: flex; gap: 10px; }
+        .map-fab-circle {
+            width: 44px; height: 44px; border-radius: 50%; background: #ffffff; border: none;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.14); display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .sos-pill {
+            position: absolute; right: 14px; bottom: 16px; z-index: 8;
+            background: #ffffff; border: none; border-radius: 999px; padding: 10px 16px;
+            display: inline-flex; align-items: center; gap: 7px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.16); font-size: 14.5px; font-weight: 700; color: #ea1d2c; cursor: pointer;
+        }
+        .mapbox-wm {
+            position: absolute; left: 12px; bottom: 14px; z-index: 7;
+            display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: #4b5563; opacity: 0.85;
+        }
+        .idle-bottom-sheet {
+            position: relative; z-index: 9; background: #ffffff; border-radius: 20px 20px 0 0;
+            padding: 10px 16px 84px; box-shadow: 0 -6px 22px rgba(0,0,0,0.12);
+        }
+        .promo-card {
+            border: 1px solid #e5e7eb; border-radius: 14px; padding: 12px;
+            display: flex; align-items: center; gap: 14px; background: #ffffff;
+        }
+        .promo-thumb { width: 68px; height: 68px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+        .promo-txt { font-size: 14px; color: #1f2937; line-height: 1.35; margin-bottom: 6px; font-weight: 500; }
+        .promo-link { font-size: 14px; font-weight: 700; color: var(--ifood-red); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .hw-badge {
+            position: absolute; background: #ffffff; border: 1.5px solid #4b5563; border-radius: 5px;
+            padding: 1px 5px; font-size: 10px; font-weight: 700; color: #1f2937;
+        }
     </style>
 </head>
 <body>
 <div class="app-shell">
-    <!-- TELA 1: MAPA / NOVA ROTA -->
+    <!-- TELA 1: MAPA / INÍCIO DAS ROTAS & NOVA ROTA -->
     <section id="screenHome" class="screen map-screen active">
-        <div class="map-canvas">
-            <span class="map-city-lbl" style="left:32%; top:13%;" id="mapCityLbl">Maringá</span>
-            <span class="map-city-lbl" style="left:70%; top:24%; font-size:11px;">Sarandi</span>
-            <div style="position:absolute; left:22%; top:9%;"><div class="map-pin-tag">🏪 <span id="mapColetaTag">Coleta 1</span></div></div>
-            <div style="position:absolute; right:8%; top:18%;"><div class="map-pin-tag">🏠 Entrega 1</div></div>
+        <div class="map-canvas" style="background: linear-gradient(100deg, #eff1ef 0%, #eaeeea 62%, #b6d8f2 62.5%, #b6d8f2 100%);">
+            <span class="map-city-lbl" style="left:45%; top:3%;" id="mapCityTop">Balneário<br>Piçarras</span>
+            <span class="map-city-lbl" style="left:60%; top:17%;">Itajaí</span>
+            <span class="map-city-lbl" style="left:59%; top:27%;" id="mapCityLbl">Balneário<br>Camboriú</span>
+            <span class="map-city-lbl" style="left:53%; top:31%; font-size:11.5px;">Camboriú</span>
+            <span class="map-city-lbl" style="left:66%; top:39%; font-size:11px;">Itapema</span>
+            <span class="map-city-lbl" style="left:75%; top:46%; font-size:11px;">Porto Belo</span>
+            <span class="map-city-lbl" style="left:1%; top:42%;">Brusque</span>
+            <span class="map-city-lbl" style="left:57%; top:56%; font-size:11px;">Tijucas</span>
+            <span class="hw-badge" style="left:48%; top:21%;">101</span>
+            <span class="hw-badge" style="left:7%; top:27%;">108</span>
+            <span class="hw-badge" style="left:8%; top:46%;">108</span>
+            <span class="hw-badge" style="left:55%; top:60%;">101</span>
         </div>
 
-        <div class="top-route-banner">
-            <div class="top-route-icon">e</div>
-            <div class="top-route-txt">
-                <div class="top-route-title">Chegou nova rota pra v...</div>
-                <div class="top-route-sub">Bora aceitar?</div>
+        <!-- MODO INÍCIO DAS ROTAS (IDLE) -->
+        <div id="homeIdleMode" style="position:relative; z-index:8; display:flex; flex-direction:column; flex:1;">
+            <div class="home-top-controls">
+                <div class="home-saldo-pill">
+                    <img class="home-saldo-logo" src="ifood-circle.png" alt="iFood">
+                    <span class="home-saldo-val" id="homeSaldoTxt">R$ 0,00</span>
+                    <button type="button" onclick="toggleHomeSaldo()" style="background:none; border:none; cursor:pointer; display:flex; color:#1f2937; padding:2px;" title="Ocultar/Mostrar">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                    </button>
+                </div>
+                <div class="home-right-btns">
+                    <div class="home-top-row-btns">
+                        <button type="button" class="map-fab-circle" title="Filtros">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                        </button>
+                        <button type="button" class="map-fab-circle" title="Notificações">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        </button>
+                    </div>
+                    <button type="button" class="map-fab-circle" title="Região">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/><ellipse cx="12" cy="20" rx="6" ry="2"/></svg>
+                    </button>
+                </div>
             </div>
-            <div class="top-route-badge">i</div>
-        </div>
 
-        <div class="map-cards-row">
-            <div class="map-loc-card">
-                <div class="map-loc-lbl">Coleta 1</div>
-                <div class="map-loc-val" id="prevColeta">Shopping</div>
-            </div>
-            <div class="map-loc-card">
-                <div class="map-loc-lbl">Entrega 1</div>
-                <div class="map-loc-val" id="prevEntrega">Parque Pioneiros</div>
-            </div>
-        </div>
-
-        <div class="route-offer-sheet" id="routeOfferSheet">
-            <div class="sheet-handle"></div>
-            <div class="offer-price" id="prevValorRota">R$ 14,99</div>
-            <div class="offer-row"><span id="prevModalRota">Rota para Moto</span></div>
-            <div class="offer-row"><span>Distância total</span><strong id="prevDistancia">9,99 km</strong></div>
-            <div class="offer-row"><span>Tempo aproximado de rota</span><strong id="prevTempo">34 min</strong></div>
-            <hr class="offer-divider">
-            <div class="offer-row"><span>Possibilidade de devolução</span></div>
-            <div class="offer-row"><strong id="prevDevolucao">Sim</strong></div>
-            <div class="offer-actions">
-                <button type="button" class="btn-rejeitar" onclick="alert('Rota rejeitada! Aguardando próxima rota...')">Rejeitar</button>
-                <button type="button" class="btn-aceitar" onclick="alert('Rota aceita! Siga para a coleta.')">
-                    <span>Aceitar</span>
-                    <span class="timer-ring" id="offerTimer">78</span>
+            <div style="position:relative; flex:1;">
+                <div class="mapbox-wm">
+                    <span style="font-size:15px;">✪</span>
+                    <span>mapbox</span>
+                    <span style="font-size:12px; color:#0284c7;">ⓘ</span>
+                </div>
+                <button type="button" class="sos-pill" onclick="alert('Central SOS iFood Entregador')">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="#ea1d2c"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                    <span>SOS</span>
                 </button>
+            </div>
+
+            <div class="idle-bottom-sheet">
+                <div class="sheet-handle"></div>
+                <div class="promo-card">
+                    <img class="promo-thumb" src="viagem-thumb.png" alt="Viagem dos Sonhos">
+                    <div>
+                        <div class="promo-txt">Concorra a 1 viagem e a prêmios extras semanais</div>
+                        <a class="promo-link" onclick="alert('Promoção Viagem dos Sonhos iFood Entregador!')">Saiba mais &nbsp;›</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODO OFERTA DE NOVA ROTA -->
+        <div id="homeRouteMode" style="position:relative; z-index:8; display:none; flex-direction:column; flex:1;">
+            <div class="top-route-banner">
+                <div class="top-route-icon">e</div>
+                <div class="top-route-txt">
+                    <div class="top-route-title">Chegou nova rota pra v...</div>
+                    <div class="top-route-sub">Bora aceitar?</div>
+                </div>
+                <div class="top-route-badge">i</div>
+            </div>
+
+            <div class="map-cards-row">
+                <div class="map-loc-card">
+                    <div class="map-loc-lbl">Coleta 1</div>
+                    <div class="map-loc-val" id="prevColeta">Shopping</div>
+                </div>
+                <div class="map-loc-card">
+                    <div class="map-loc-lbl">Entrega 1</div>
+                    <div class="map-loc-val" id="prevEntrega">Parque Pioneiros</div>
+                </div>
+            </div>
+
+            <div class="route-offer-sheet" id="routeOfferSheet">
+                <div class="sheet-handle"></div>
+                <div class="offer-price" id="prevValorRota">R$ 14,99</div>
+                <div class="offer-row"><span id="prevModalRota">Rota para Moto</span></div>
+                <div class="offer-row"><span>Distância total</span><strong id="prevDistancia">9,99 km</strong></div>
+                <div class="offer-row"><span>Tempo aproximado de rota</span><strong id="prevTempo">34 min</strong></div>
+                <hr class="offer-divider">
+                <div class="offer-row"><span>Possibilidade de devolução</span></div>
+                <div class="offer-row"><strong id="prevDevolucao">Sim</strong></div>
+                <div class="offer-actions">
+                    <button type="button" class="btn-rejeitar" onclick="setHomeMode('idle')">Rejeitar</button>
+                    <button type="button" class="btn-aceitar" onclick="alert('Rota aceita! Siga para a coleta.')">
+                        <span>Aceitar</span>
+                        <span class="timer-ring" id="offerTimer">78</span>
+                    </button>
+                </div>
             </div>
         </div>
     </section>
@@ -553,6 +657,69 @@
         </div>
     </section>
 
+    <!-- TELA 3: AJUDA -->
+    <section id="screenAjuda" class="screen" style="padding-bottom:142px;">
+        <div style="text-align:center; padding:16px 18px 10px; font-size:14.5px; font-weight:600; color:#1f2937; letter-spacing:0.4px;">AJUDA</div>
+        <div style="padding:4px 18px 18px;">
+            <div style="font-size:24px; font-weight:700; color:#1f2937; margin-bottom:14px;">Como podemos te ajudar?</div>
+            <div style="background:#e5e7eb; border-radius:10px; padding:12px 14px; display:flex; align-items:center; gap:10px; margin-bottom:18px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ea1d2c" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" placeholder="Digite sua dúvida" style="border:none; background:transparent; outline:none; font-size:15px; color:#1f2937; width:100%;">
+            </div>
+
+            <div style="border:1px solid #e5e7eb; border-radius:14px; padding:16px; display:flex; align-items:center; gap:14px; margin-bottom:24px;">
+                <div style="width:60px; height:60px; border-radius:50%; background:#fde8ef; display:flex; align-items:center; justify-content:center; font-size:32px; flex-shrink:0;">🪖</div>
+                <div>
+                    <div style="font-size:16px; font-weight:700; color:#111827; margin-bottom:4px;">Central de segurança</div>
+                    <div style="font-size:13.5px; color:#6b7280; line-height:1.35; margin-bottom:6px;">Reporte um problema de segurança, acesse recursos</div>
+                    <a style="font-size:14px; font-weight:700; color:#ea1d2c; cursor:pointer;">Saiba mais</a>
+                </div>
+            </div>
+
+            <div style="font-size:19px; font-weight:700; color:#1f2937; margin-bottom:10px;">Perguntas Frequentes</div>
+            <div class="cad-item" style="border-bottom:1px solid #f1f2f4; padding:15px 0;">
+                <span style="font-size:15px; color:#1f2937;">Comunicado sobre Dados Cadas...</span>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="cad-item" style="border-bottom:1px solid #f1f2f4; padding:15px 0;">
+                <span style="font-size:15px; color:#1f2937;">Alteração de senha</span>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="cad-item" onclick="openDadosBancarios()" style="border-bottom:1px solid #f1f2f4; padding:15px 0; cursor:pointer;">
+                <span style="font-size:15px; color:#1f2937;">Alteração de dados bancários</span>
+                <span class="sub-chev-red">›</span>
+            </div>
+
+            <div style="font-size:19px; font-weight:700; color:#1f2937; margin:24px 0 10px;">Outros Assuntos</div>
+            <div class="cad-item" style="border-bottom:1px solid #f1f2f4; padding:15px 0;">
+                <span style="font-size:15px; color:#1f2937;">Cadastro</span>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="cad-item" style="border-bottom:1px solid #f1f2f4; padding:15px 0;">
+                <span style="font-size:15px; color:#1f2937;">Fazendo entregas</span>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="cad-item" style="border-bottom:1px solid #f1f2f4; padding:15px 0;">
+                <span style="font-size:15px; color:#1f2937;">Repasse</span>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="cad-item" style="padding:15px 0;">
+                <div>
+                    <div style="font-size:15px; color:#1f2937;">Ver mais categorias</div>
+                    <div style="font-size:13.5px; color:#6b7280; margin-top:2px;">Outros assuntos do suporte iFood</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+        </div>
+
+        <div style="position:absolute; left:14px; right:14px; bottom:74px; z-index:20;">
+            <button type="button" class="btn-ifood-red" onclick="alert('Chat com Jhow (Suporte iFood Entregador)')" style="display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 16px rgba(234,29,44,0.28);">
+                <span>💬</span>
+                <span>Pergunte pro Jhow</span>
+            </button>
+        </div>
+    </section>
+
     <!-- TELA 4: PERFIL -->
     <section id="screenPerfil" class="screen">
         <div class="perfil-red-header" onclick="openSubScreen('screenPerfilSub')" style="cursor:pointer;">
@@ -565,7 +732,7 @@
         <div class="perfil-sheet">
             <div class="perfil-sec-title">Pra ganhar mais</div>
             <div class="perfil-sec-sub">Opções pra aumentar suas chances de ganhos</div>
-            <div class="perfil-menu-item">
+            <div class="perfil-menu-item" onclick="openSubScreen('screenIndiqueGanhe')">
                 <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9.5 10.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5-1 1.5-2.5 1.5-2.5.5-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg>
                 <span class="perfil-menu-lbl">Indique e ganhe +</span>
                 <span class="perfil-chev">›</span>
@@ -579,7 +746,7 @@
                 <span class="badge-novo">NOVO</span>
                 <span class="perfil-chev">›</span>
             </div>
-            <div class="perfil-menu-item">
+            <div class="perfil-menu-item" onclick="openSubScreen('screenScore')">
                 <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
                 <span class="perfil-menu-lbl">Score</span>
                 <span class="perfil-chev">›</span>
@@ -1018,6 +1185,63 @@
         </div>
     </section>
 
+    <!-- SUB-TELA: INDIQUE E GANHE -->
+    <section id="screenIndiqueGanhe" class="sub-screen">
+        <div class="sub-topbar">
+            <button type="button" class="sub-back-btn" onclick="closeSubScreen('screenIndiqueGanhe')" aria-label="Voltar">‹</button>
+            <div class="sub-top-title">INDIQUE E GANHE</div>
+        </div>
+        <div class="sub-content" style="display:flex; flex-direction:column; align-items:center; text-align:center; flex:1; padding-top:12px;">
+            <div style="font-size:23px; font-weight:700; color:#1f2937; line-height:1.25; max-width:290px; margin-bottom:26px;">
+                Indique quem você quiser pra fazer entregas no iFood
+            </div>
+            <div style="width:120px; height:120px; border-radius:28px; background:#fde8ef; display:flex; align-items:center; justify-content:center; font-size:62px; margin-bottom:28px;">
+                🎁
+            </div>
+            <div onclick="copiarCodigoIndicacao()" style="width:100%; background:#f3f4f6; border-radius:12px; padding:18px 16px; margin-bottom:18px; cursor:pointer;">
+                <div id="prevIndiqueCod" style="font-size:24px; font-weight:700; color:#111827; letter-spacing:1.2px; margin-bottom:6px;">BR-5PC-RYI</div>
+                <div id="lblCopiarIndique" style="font-size:13.5px; color:#6b7280; font-weight:500;">Copiar código</div>
+            </div>
+            <p style="font-size:14.5px; color:#6b7280; line-height:1.4; max-width:300px; margin-bottom:auto;">
+                Você ganha recompensas quando as pessoas se cadastram com seu código
+            </p>
+            <button type="button" class="btn-ifood-red" style="margin-top:24px;" onclick="enviarCodigoIndicacao()">Enviar código de indicação</button>
+            <button type="button" onclick="alert('Indique amigos com seu código e ganhe recompensas após as primeiras entregas concluídas!')" style="background:none; border:none; color:var(--ifood-red); font-size:14.5px; font-weight:700; padding:16px; cursor:pointer;">Como funciona?</button>
+        </div>
+    </section>
+
+    <!-- SUB-TELA: SCORE -->
+    <section id="screenScore" class="sub-screen">
+        <div style="background:linear-gradient(135deg, #fce7ec 0%, #f9cfd9 100%); height:136px; position:relative; flex-shrink:0;">
+            <button type="button" onclick="closeSubScreen('screenScore')" aria-label="Voltar" style="position:absolute; left:16px; top:18px; width:40px; height:40px; border-radius:50%; background:#ffffff; border:none; color:var(--ifood-red); font-size:22px; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,0.1); cursor:pointer;">‹</button>
+            <div style="width:74px; height:74px; border-radius:50%; background:#ffffff; position:absolute; left:50%; bottom:-32px; transform:translateX(-50%); display:flex; align-items:center; justify-content:center; z-index:2;">
+                <div style="width:48px; height:48px; border-radius:14px; background:#f47292; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:22px;">🔒</div>
+            </div>
+        </div>
+        <div style="background:#ffffff; border-radius:22px 22px 0 0; margin-top:-18px; padding:42px 20px 24px; flex:1;">
+            <div style="font-size:21px; font-weight:700; color:#1f2937; margin-bottom:10px;">Alcance seu primeiro Score</div>
+            <p style="font-size:14.5px; color:#4b5563; line-height:1.45; margin-bottom:20px;">
+                Seu Score começou a ser calculado. Complete <strong style="color:#111827;">28 horas disponível no app</strong> para ter seu primeiro Score
+            </p>
+            <div style="font-size:17px; font-weight:700; color:#1f2937; margin-bottom:22px;">Seu progresso</div>
+            <div style="display:flex; align-items:center; margin-bottom:10px;">
+                <div style="flex:1; height:10px; background:#d1d5db; border-radius:999px;"></div>
+                <div style="width:42px; height:42px; border-radius:50%; background:#d1d5db; display:flex; align-items:center; justify-content:center; font-size:19px; margin-left:-6px;">🏆</div>
+            </div>
+            <div style="text-align:center; font-size:14.5px; color:#4b5563; margin-bottom:24px;">0 hora</div>
+            <div style="background:#f3f4f6; border-radius:10px; padding:14px; display:flex; align-items:center; gap:12px; font-size:13.5px; color:#4b5563; line-height:1.4;">
+                <span style="font-size:17px;">👍</span>
+                <span>Fique tranquilo, o seu progresso será atualizado diariamente</span>
+            </div>
+            <hr class="fin-divider" style="margin:26px 0 22px;">
+            <div style="text-align:center; font-size:15px; color:#4b5563; margin-bottom:16px;">Essa mensagem foi útil?</div>
+            <div style="display:flex; justify-content:center; gap:12px;">
+                <button type="button" onclick="this.style.borderColor='#ea1d2c'; this.style.color='#ea1d2c';" style="background:#ffffff; border:1px solid #d1d5db; border-radius:999px; padding:9px 20px; font-size:14px; font-weight:600; color:#374151; cursor:pointer;">✓ Sim</button>
+                <button type="button" onclick="this.style.borderColor='#ea1d2c'; this.style.color='#ea1d2c';" style="background:#ffffff; border:1px solid #d1d5db; border-radius:999px; padding:9px 20px; font-size:14px; font-weight:600; color:#374151; cursor:pointer;">✕ Não</button>
+            </div>
+        </div>
+    </section>
+
     <!-- BOTTOM NAVIGATION BAR -->
     <nav class="bottom-nav">
         <button type="button" class="bnav-btn active" onclick="goTab('screenHome', this)" aria-label="Início">
@@ -1031,7 +1255,7 @@
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="#111827"><circle cx="12" cy="12" r="10"/><rect x="11" y="7" width="2" height="6" fill="#fbbf24"/><circle cx="12" cy="16" r="1.2" fill="#fbbf24"/></svg>
             </button>
         </div>
-        <button type="button" class="bnav-btn" onclick="alert('Central de Ajuda iFood Entregador')" aria-label="Ajuda">
+        <button type="button" class="bnav-btn" onclick="goTab('screenAjuda', this)" aria-label="Ajuda">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         </button>
         <button type="button" class="bnav-btn" onclick="goTab('screenPerfil', this)" aria-label="Perfil">
@@ -1044,6 +1268,25 @@
     let _hideVals = false;
     let _savedGanhos = 'R$ 0,00';
     let _savedSaldo = 'R$ 0,00';
+
+    function copiarCodigoIndicacao() {
+        const cod = document.getElementById('prevIndiqueCod')?.textContent || 'BR-5PC-RYI';
+        navigator.clipboard.writeText(cod).catch(() => {});
+        const lbl = document.getElementById('lblCopiarIndique');
+        if (lbl) {
+            lbl.textContent = '✓ Código copiado!';
+            setTimeout(() => { lbl.textContent = 'Copiar código'; }, 2000);
+        }
+    }
+
+    function enviarCodigoIndicacao() {
+        const cod = document.getElementById('prevIndiqueCod')?.textContent || 'BR-5PC-RYI';
+        if (navigator.share) {
+            navigator.share({ title: 'iFood Entregador', text: `Cadastre-se no iFood Entregador com meu código: ${cod}` }).catch(() => {});
+        } else {
+            copiarCodigoIndicacao();
+        }
+    }
 
     function openSubScreen(id) {
         const el = document.getElementById(id);
@@ -1182,9 +1425,31 @@
         document.getElementById('prevSaldoSemana').textContent = _hideVals ? 'R$ ••••' : _savedSaldo;
     }
 
+    let _hideHomeSaldo = false;
+    function toggleHomeSaldo() {
+        _hideHomeSaldo = !_hideHomeSaldo;
+        document.getElementById('homeSaldoTxt').textContent = _hideHomeSaldo ? 'R$ ••••' : _savedGanhos;
+    }
+
+    function setHomeMode(mode) {
+        const idle = document.getElementById('homeIdleMode');
+        const route = document.getElementById('homeRouteMode');
+        if (mode === 'route') {
+            if (idle) idle.style.display = 'none';
+            if (route) route.style.display = 'flex';
+        } else {
+            if (idle) idle.style.display = 'flex';
+            if (route) route.style.display = 'none';
+        }
+    }
+
     function toggleOnlineStatus() {
         const fab = document.getElementById('centerStatusFab');
         fab.classList.toggle('warn');
+        const route = document.getElementById('homeRouteMode');
+        if (document.getElementById('screenHome').classList.contains('active')) {
+            setHomeMode(route && route.style.display === 'flex' ? 'idle' : 'route');
+        }
     }
 
     function applyData(d) {
@@ -1208,6 +1473,7 @@
         set('prevCadRegiao', d.regiao || 'Balneario Camboriu');
         set('prevSobreNome', d.nome_completo || 'JONAS LIMA TEIXEIRA');
         set('prevSobreAno', d.ano_ifood || '2026');
+        set('prevIndiqueCod', d.codigo_indicacao || 'BR-5PC-RYI');
         set('prevPubNome', d.nome_completo || 'JONAS LIMA TEIXEIRA');
         set('prevPubAno', d.ano_ifood || '2026');
         set('prevPubRegiao', d.regiao || 'Balneario Camboriu');
@@ -1219,6 +1485,9 @@
             set('prevGanhosSemana', _savedGanhos);
             set('prevSaldoSemana', _savedSaldo);
         }
+        if (!_hideHomeSaldo) {
+            set('homeSaldoTxt', _savedGanhos);
+        }
         if (d.foto) {
             document.getElementById('prevFotoPerfil').src = d.foto;
             document.getElementById('prevSobreFoto').src = d.foto;
@@ -1227,7 +1496,13 @@
         }
         if (d.tab) {
             const tabMap = { home: 'screenHome', financeiro: 'screenFinanceiro', perfil: 'screenPerfil' };
-            if (tabMap[d.tab]) {
+            if (d.tab === 'home') {
+                goTab('screenHome');
+                setHomeMode('idle');
+            } else if (d.tab === 'rota') {
+                goTab('screenHome');
+                setHomeMode('route');
+            } else if (tabMap[d.tab]) {
                 goTab(tabMap[d.tab]);
             } else if (d.tab === 'perfil_sub') {
                 goTab('screenPerfil');
