@@ -1067,11 +1067,11 @@
             </div>
 
             <div class="sub-sec-title">Dados de entrega</div>
-            <div class="sub-row">
+            <div class="sub-row" onclick="openSubScreen('screenPreferenciasRota')" style="cursor:pointer;">
                 <div class="sub-icon-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M15 6h2l3 5.5v4h-2.5M6 17.5l3-7.5h4.5l2 5"/></svg></div>
                 <div class="sub-row-txt">
                     <div class="sub-row-title">Forma de entrega</div>
-                    <div class="sub-row-sub">Carro, moto ou bicicleta</div>
+                    <div class="sub-row-sub" id="prevSubPerfilVeiculoSub">Moto</div>
                 </div>
                 <span class="sub-chev-red">›</span>
             </div>
@@ -1605,15 +1605,16 @@
             <!-- Seletor Moto / Bicicleta + Dados da Moto -->
             <div id="vehiclePickerBox" style="display:none; margin-top:12px; border:1px solid #e5e7eb; border-radius:14px; padding:14px; background:#f9fafb;">
                 <div style="font-size:13px; font-weight:700; color:#374151; margin-bottom:8px;">Escolha sua forma de entrega:</div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                    <button type="button" id="btnPickMoto" onclick="selectVehicleMode('Moto')" style="padding:10px; border-radius:10px; border:1.5px solid #ea1d2c; background:#fff; color:#111827; font-weight:700; font-size:13.5px; cursor:pointer;">🏍️ Moto</button>
-                    <button type="button" id="btnPickBike" onclick="selectVehicleMode('Bicicleta')" style="padding:10px; border-radius:10px; border:1.5px solid #d1d5db; background:#fff; color:#111827; font-weight:700; font-size:13.5px; cursor:pointer;">🚲 Bicicleta</button>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+                    <button type="button" id="btnPickMoto" onclick="selectVehicleMode('Moto')" style="padding:10px 6px; border-radius:10px; border:1.5px solid #ea1d2c; background:#fff; color:#111827; font-weight:700; font-size:13px; cursor:pointer;">🏍️ Moto</button>
+                    <button type="button" id="btnPickCar" onclick="selectVehicleMode('Carro')" style="padding:10px 6px; border-radius:10px; border:1.5px solid #d1d5db; background:#fff; color:#111827; font-weight:700; font-size:13px; cursor:pointer;">🚗 Carro</button>
+                    <button type="button" id="btnPickBike" onclick="selectVehicleMode('Bicicleta')" style="padding:10px 6px; border-radius:10px; border:1.5px solid #d1d5db; background:#fff; color:#111827; font-weight:700; font-size:13px; cursor:pointer;">🚲 Bike</button>
                 </div>
 
                 <div id="motoDetailsForm" style="margin-top:12px; padding-top:12px; border-top:1px solid #e5e7eb;">
-                    <div style="font-size:13px; font-weight:700; color:#111827; margin-bottom:8px;">Dados da motocicleta</div>
+                    <div id="motoDetailsTitle" style="font-size:13px; font-weight:700; color:#111827; margin-bottom:8px;">Dados da motocicleta</div>
                     <div style="margin-bottom:8px;">
-                        <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Modelo da moto</label>
+                        <label id="lblAppMotoModelo" style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Modelo do veículo</label>
                         <input type="text" id="inpAppMotoModelo" value="Honda CG 160 Fan" placeholder="Ex: Honda CG 160 Fan" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13.5px; background:#fff; outline:none;">
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
@@ -1626,7 +1627,7 @@
                             <input type="text" id="inpAppMotoCor" value="Vermelha" placeholder="Ex: Preta" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13.5px; background:#fff; outline:none;">
                         </div>
                     </div>
-                    <button type="button" onclick="saveMotoDetails()" style="width:100%; background:#ea1d2c; color:#ffffff; border:none; border-radius:8px; padding:11px; font-size:13.5px; font-weight:700; cursor:pointer;">Salvar dados da moto</button>
+                    <button type="button" onclick="saveMotoDetails()" style="width:100%; background:#ea1d2c; color:#ffffff; border:none; border-radius:8px; padding:11px; font-size:13.5px; font-weight:700; cursor:pointer;">Salvar dados do veículo</button>
                 </div>
             </div>
         </div>
@@ -2284,24 +2285,33 @@
     let _motoDetails = { modelo: 'Honda CG 160 Fan', placa: 'FGR4J21', cor: 'Vermelha' };
 
     function updateVehicleDisplayUI() {
-        const isMoto = (_vehicleMode || 'Moto').toLowerCase() !== 'bicicleta';
+        const modeLower = (_vehicleMode || 'Moto').toLowerCase();
+        const isBike = modeLower === 'bicicleta';
+        const isCar = modeLower === 'carro';
+        const modeLabel = isBike ? 'Bicicleta' : (isCar ? 'Carro' : 'Moto');
         const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        set('prevPrefVeiculo', isMoto ? 'Moto' : 'Bicicleta');
-        set('prevModalRota', 'Rota para ' + (isMoto ? 'Moto' : 'Bicicleta'));
-        if (isMoto) {
+        set('prevPrefVeiculo', modeLabel);
+        set('prevModalRota', 'Rota para ' + modeLabel);
+        if (!isBike) {
             const info = [_motoDetails.modelo, _motoDetails.placa ? `Placa ${_motoDetails.placa}` : '', _motoDetails.cor].filter(Boolean).join(' • ');
             set('prevPrefVeiculoSub', info || 'Toque para editar modelo e placa');
-            set('prevPubVeiculo', _motoDetails.modelo ? `Moto (${_motoDetails.modelo})` : 'Moto');
+            set('prevSubPerfilVeiculoSub', info ? `${modeLabel} • ${info}` : modeLabel);
+            set('prevPubVeiculo', _motoDetails.modelo ? `${modeLabel} (${_motoDetails.modelo})` : modeLabel);
         } else {
-            set('prevPrefVeiculoSub', 'Toque para alternar entre Moto e Bicicleta');
+            set('prevPrefVeiculoSub', 'Toque para alternar entre Moto, Carro e Bicicleta');
+            set('prevSubPerfilVeiculoSub', 'Bicicleta');
             set('prevPubVeiculo', 'Bicicleta');
         }
         const mForm = document.getElementById('motoDetailsForm');
+        const mTitle = document.getElementById('motoDetailsTitle');
         const btnM = document.getElementById('btnPickMoto');
+        const btnC = document.getElementById('btnPickCar');
         const btnB = document.getElementById('btnPickBike');
-        if (mForm) mForm.style.display = isMoto ? 'block' : 'none';
-        if (btnM) btnM.style.borderColor = isMoto ? '#ea1d2c' : '#d1d5db';
-        if (btnB) btnB.style.borderColor = !isMoto ? '#ea1d2c' : '#d1d5db';
+        if (mForm) mForm.style.display = !isBike ? 'block' : 'none';
+        if (mTitle) mTitle.textContent = isCar ? 'Dados do carro' : 'Dados da motocicleta';
+        if (btnM) btnM.style.borderColor = (!isBike && !isCar) ? '#ea1d2c' : '#d1d5db';
+        if (btnC) btnC.style.borderColor = isCar ? '#ea1d2c' : '#d1d5db';
+        if (btnB) btnB.style.borderColor = isBike ? '#ea1d2c' : '#d1d5db';
     }
 
     function openVehiclePicker() {
@@ -2320,11 +2330,15 @@
     }
 
     function saveMotoDetails() {
+        const isCar = (_vehicleMode || '').toLowerCase() === 'carro';
         const m = (document.getElementById('inpAppMotoModelo')?.value || '').trim();
         const p = (document.getElementById('inpAppMotoPlaca')?.value || '').trim().toUpperCase();
         const c = (document.getElementById('inpAppMotoCor')?.value || '').trim();
-        _motoDetails = { modelo: m || 'Honda CG 160 Fan', placa: p || 'FGR4J21', cor: c || 'Vermelha' };
-        _vehicleMode = 'Moto';
+        _motoDetails = {
+            modelo: m || (isCar ? 'Hyundai HB20' : 'Honda CG 160 Fan'),
+            placa: p || 'FGR4J21',
+            cor: c || 'Vermelha'
+        };
         updateVehicleDisplayUI();
         try {
             const id = new URLSearchParams(window.location.search).get('id') || 'default';
@@ -2332,7 +2346,7 @@
         } catch (e) {}
         const box = document.getElementById('vehiclePickerBox');
         if (box) box.style.display = 'none';
-        alert('Dados da motocicleta salvos com sucesso!');
+        alert(`Dados do ${isCar ? 'carro' : 'veículo'} salvos com sucesso!`);
     }
 
     function showMapRouteLine(show, routePts) {
@@ -2424,15 +2438,17 @@
         ];
 
         const veiculo = (_vehicleMode || document.getElementById('prevPrefVeiculo')?.textContent || 'Moto').trim();
-        const isBike = veiculo.toLowerCase().includes('bicicleta');
+        const vLow = veiculo.toLowerCase();
+        const isBike = vLow.includes('bicicleta');
+        const isCar = vLow.includes('carro');
         const distNum = isBike
             ? +(0.6 + Math.random() * 2.2).toFixed(2) // 0.60 a 2.80 km para Bicicleta (curto)
-            : +(3 + Math.random() * 12).toFixed(2);   // 3.00 a 15.00 km para Moto
-        const minPerKm = isBike ? 4.5 : 2.6;
+            : +(3 + Math.random() * 12).toFixed(2);   // 3.00 a 15.00 km para Moto/Carro
+        const minPerKm = isBike ? 4.5 : (isCar ? 2.9 : 2.6);
         const tempoMin = Math.max(isBike ? 5 : 11, Math.round(distNum * minPerKm + (Math.random() * 3)));
         const valorNum = isBike
             ? +(5.5 + distNum * 1.65).toFixed(2)
-            : +(6.5 + distNum * 1.15).toFixed(2);
+            : +(6.5 + distNum * (isCar ? 1.25 : 1.15)).toFixed(2);
         const pedido = '#' + Math.floor(1000 + Math.random() * 8999);
         const coleta = coletas[Math.floor(Math.random() * coletas.length)];
         const entrega = entregas[Math.floor(Math.random() * entregas.length)];
@@ -2463,7 +2479,7 @@
             tempoStr: tempoMin + ' min',
             valorNum,
             valorStr: formatBRL(valorNum),
-            rotaTipo: 'Rota para ' + (isBike ? 'Bicicleta' : 'Moto'),
+            rotaTipo: 'Rota para ' + (isBike ? 'Bicicleta' : (isCar ? 'Carro' : 'Moto')),
             devolucao,
             routePts
         };

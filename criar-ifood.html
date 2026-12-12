@@ -143,6 +143,7 @@
                     <label class="form-label">Veículo (Registro / Perfil)</label>
                     <select class="form-input" id="inp_veiculo_pub" onchange="toggleMotoFields(); syncPreview();">
                         <option value="Moto" selected>Moto</option>
+                        <option value="Carro">Carro</option>
                         <option value="Bicicleta">Bicicleta</option>
                     </select>
                 </div>
@@ -153,7 +154,7 @@
             </div>
             <div id="motoFieldsBox" style="background:rgba(255,255,255,0.03); border:1px solid #2a2a36; border-radius:10px; padding:10px; margin-bottom:12px;">
                 <div class="form-group" style="margin-bottom:8px;">
-                    <label class="form-label">Modelo da Moto</label>
+                    <label class="form-label" id="lblMotoModelo">Modelo da Moto</label>
                     <input type="text" class="form-input" id="inp_moto_modelo" value="Honda CG 160 Fan" placeholder="Ex: Honda CG 160 Fan">
                 </div>
                 <div class="form-row-2" style="margin-bottom:0;">
@@ -285,7 +286,17 @@
     function toggleMotoFields() {
         const v = document.getElementById('inp_veiculo_pub')?.value || 'Moto';
         const box = document.getElementById('motoFieldsBox');
-        if (box) box.style.display = v === 'Moto' ? 'block' : 'none';
+        const lbl = document.getElementById('lblMotoModelo');
+        const inpMod = document.getElementById('inp_moto_modelo');
+        if (box) box.style.display = (v === 'Moto' || v === 'Carro') ? 'block' : 'none';
+        if (lbl) lbl.textContent = v === 'Carro' ? 'Modelo do Carro' : 'Modelo da Moto';
+        if (inpMod && v === 'Carro' && inpMod.value === 'Honda CG 160 Fan') {
+            inpMod.value = 'Hyundai HB20';
+            inpMod.placeholder = 'Ex: Hyundai HB20';
+        } else if (inpMod && v === 'Moto' && inpMod.value === 'Hyundai HB20') {
+            inpMod.value = 'Honda CG 160 Fan';
+            inpMod.placeholder = 'Ex: Honda CG 160 Fan';
+        }
     }
 
     function syncPreview() {
