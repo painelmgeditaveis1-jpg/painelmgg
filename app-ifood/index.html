@@ -2004,6 +2004,7 @@
     let _activeStep = 0;
     let _totalEntregasCount = 0;
     let _firstOfferShown = false;
+    let _vehicleMode = 'Moto';
 
     let _map = null;
     let _driverMarker = null;
@@ -2183,10 +2184,11 @@
     }
 
     function selectVehicleMode(mode) {
+        _vehicleMode = mode || 'Moto';
         const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        set('prevPrefVeiculo', mode);
-        set('prevPubVeiculo', mode);
-        set('prevModalRota', 'Rota para ' + mode);
+        set('prevPrefVeiculo', _vehicleMode);
+        set('prevPubVeiculo', _vehicleMode);
+        set('prevModalRota', 'Rota para ' + _vehicleMode);
         const box = document.getElementById('vehiclePickerBox');
         if (box) box.style.display = 'none';
     }
@@ -2278,30 +2280,34 @@
             { d: 'M72,240 Q135,190 185,205 T242,148', sx: 72, sy: 240, ex: 242, ey: 148 }
         ];
 
-        const distNum = +(3 + Math.random() * 12).toFixed(2); // 3.00 a 15.00 km
-        const veiculo = (document.getElementById('prevPrefVeiculo')?.textContent || 'Moto').trim();
+        const veiculo = (_vehicleMode || document.getElementById('prevPrefVeiculo')?.textContent || 'Moto').trim();
         const isBike = veiculo.toLowerCase().includes('bicicleta');
-        const minPerKm = isBike ? 4.1 : 2.6;
-        const tempoMin = Math.max(11, Math.round(distNum * minPerKm + (Math.random() * 5)));
-        const valorNum = +(6.5 + distNum * (isBike ? 1.35 : 1.15)).toFixed(2);
+        const distNum = isBike
+            ? +(1.2 + Math.random() * 3.8).toFixed(2) // 1.20 a 5.00 km para Bicicleta
+            : +(3 + Math.random() * 12).toFixed(2);   // 3.00 a 15.00 km para Moto
+        const minPerKm = isBike ? 4.5 : 2.6;
+        const tempoMin = Math.max(isBike ? 8 : 11, Math.round(distNum * minPerKm + (Math.random() * 4)));
+        const valorNum = isBike
+            ? +(6.0 + distNum * 1.45).toFixed(2)
+            : +(6.5 + distNum * 1.15).toFixed(2);
         const pedido = '#' + Math.floor(1000 + Math.random() * 8999);
         const coleta = coletas[Math.floor(Math.random() * coletas.length)];
         const entrega = entregas[Math.floor(Math.random() * entregas.length)];
         const cliente = clientes[Math.floor(Math.random() * clientes.length)];
         const devolucao = Math.random() > 0.35 ? 'Sim' : 'Não';
 
-        // Gera pontos reais ao redor do entregador (3 a 15 km aproximados)
+        // Gera pontos reais ao redor do entregador (proporcional ao veículo)
         const baseLat = _driverLatLng[0];
         const baseLon = _driverLatLng[1];
         const angle1 = Math.random() * Math.PI * 2;
         const angle2 = angle1 + (Math.random() * 1.4 - 0.7);
-        const dDegColeta = (0.006 + Math.random() * 0.012);
-        const dDegEntrega = (distNum / 111) * 0.72;
+        const dDegColeta = isBike ? (0.0025 + Math.random() * 0.0055) : (0.006 + Math.random() * 0.012);
+        const dDegEntrega = (distNum / 111) * (isBike ? 0.62 : 0.72);
         const coletaPt = [baseLat + Math.sin(angle1) * dDegColeta, baseLon + Math.cos(angle1) * dDegColeta];
         const entregaPt = [coletaPt[0] + Math.sin(angle2) * dDegEntrega, coletaPt[1] + Math.cos(angle2) * dDegEntrega];
         const midPt = [
-            (coletaPt[0] + entregaPt[0]) / 2 + (Math.random() - 0.5) * 0.008,
-            (coletaPt[1] + entregaPt[1]) / 2 + (Math.random() - 0.5) * 0.008
+            (coletaPt[0] + entregaPt[0]) / 2 + (Math.random() - 0.5) * (isBike ? 0.003 : 0.008),
+            (coletaPt[1] + entregaPt[1]) / 2 + (Math.random() - 0.5) * (isBike ? 0.003 : 0.008)
         ];
         const routePts = [coletaPt, midPt, entregaPt];
 
@@ -2502,8 +2508,10 @@
         set('mapCityLbl', d.cidade || 'São Paulo');
         set('prevColeta', d.coleta || 'Shopping');
         set('prevEntrega', d.entrega || 'Parque Pioneiros');
+        const vMode = d.veiculo_pub || 'Moto';
+        _vehicleMode = vMode;
         set('prevValorRota', d.valor_rota || 'R$ 14,99');
-        set('prevModalRota', d.rota_tipo || 'Rota para Moto');
+        set('prevModalRota', d.rota_tipo || ('Rota para ' + vMode));
         set('prevDistancia', d.distancia || '9,99 km');
         set('prevTempo', d.tempo || '34 min');
         set('prevDevolucao', d.devolucao || 'Sim');
@@ -2519,8 +2527,8 @@
         set('prevPubNome', d.nome_completo || 'LUCAS MENDES OLIVEIRA');
         set('prevPubAno', d.ano_ifood || '2026');
         set('prevPubRegiao', d.regiao || 'São Paulo');
-        set('prevPubVeiculo', d.veiculo_pub || 'Moto');
-        set('prevPrefVeiculo', d.veiculo_pub || 'Moto');
+        set('prevPubVeiculo', vMode);
+        set('prevPrefVeiculo', vMode);
         set('prevPubEntregas', d.entregas !== undefined ? d.entregas : '0');
         _savedGanhos = d.ganhos_semana || 'R$ 0,00';
         _savedSaldo = d.saldo_semana || 'R$ 0,00';

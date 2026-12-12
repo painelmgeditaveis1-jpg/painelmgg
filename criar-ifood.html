@@ -140,8 +140,11 @@
             </div>
             <div class="form-row-2">
                 <div class="form-group">
-                    <label class="form-label">Veículo (Meu Perfil)</label>
-                    <input type="text" class="form-input" id="inp_veiculo_pub" value="Moto">
+                    <label class="form-label">Veículo (Registro / Perfil)</label>
+                    <select class="form-input" id="inp_veiculo_pub" onchange="syncPreview()">
+                        <option value="Moto" selected>Moto</option>
+                        <option value="Bicicleta">Bicicleta</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Total de Entregas</label>
@@ -387,9 +390,12 @@
             } catch (e) {}
         }
 
-        document.querySelectorAll('.sidebar-panel input[type="text"]').forEach(el => {
+        document.querySelectorAll('.sidebar-panel input[type="text"], .sidebar-panel select').forEach(el => {
             el.addEventListener('input', syncPreview);
+            el.addEventListener('change', syncPreview);
         });
+        const frameEl = document.getElementById('ifoodFrame');
+        if (frameEl) frameEl.addEventListener('load', syncPreview);
 
         document.getElementById('inp_foto').addEventListener('change', (e) => {
             const file = e.target.files && e.target.files[0];
