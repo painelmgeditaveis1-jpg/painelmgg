@@ -2065,19 +2065,36 @@
 
         _map.on('load', () => {
             try {
-                // Ajusta paleta vetorial para ficar idêntica ao mapa Mapbox do iFood
+                // Paleta limpa idêntica ao Mapbox do iFood (todas as vias brancas, zero linhas amarelas)
                 const layers = _map.getStyle().layers || [];
                 layers.forEach((layer) => {
-                    const id = layer.id || '';
-                    if (layer.type === 'background') {
-                        _map.setPaintProperty(id, 'background-color', '#f4f4f1');
-                    } else if (id.includes('water') && layer.type === 'fill') {
-                        _map.setPaintProperty(id, 'fill-color', '#9ed0f6');
-                    } else if ((id.includes('park') || id.includes('wood') || id.includes('grass') || id.includes('forest') || id.includes('landcover')) && layer.type === 'fill') {
-                        _map.setPaintProperty(id, 'fill-color', '#c3e39a');
-                    } else if (id.includes('poi') && layer.type === 'symbol') {
-                        _map.setLayoutProperty(id, 'visibility', 'none');
-                    }
+                    const id = (layer.id || '').toLowerCase();
+                    try {
+                        if (layer.type === 'background') {
+                            _map.setPaintProperty(layer.id, 'background-color', '#f4f4f1');
+                        } else if (id.includes('water') && layer.type === 'fill') {
+                            _map.setPaintProperty(layer.id, 'fill-color', '#9ed0f6');
+                        } else if (id.includes('water') && layer.type === 'line') {
+                            _map.setPaintProperty(layer.id, 'line-color', '#9ed0f6');
+                        } else if ((id.includes('park') || id.includes('wood') || id.includes('grass') || id.includes('forest') || id.includes('landcover') || id.includes('green')) && layer.type === 'fill') {
+                            _map.setPaintProperty(layer.id, 'fill-color', '#c3e39a');
+                            _map.setPaintProperty(layer.id, 'fill-opacity', 0.92);
+                        } else if (id.includes('building') && (layer.type === 'fill' || layer.type === 'fill-extrusion')) {
+                            if (layer.type === 'fill') _map.setPaintProperty(layer.id, 'fill-color', '#ecece8');
+                        } else if (layer.type === 'line' && !id.includes('water') && !id.includes('boundary') && !id.includes('admin')) {
+                            if (id.includes('casing') || id.includes('outline') || id.includes('border')) {
+                                _map.setPaintProperty(layer.id, 'line-color', '#e4e6e1');
+                            } else if (id.includes('rail')) {
+                                _map.setLayoutProperty(layer.id, 'visibility', 'none');
+                            } else {
+                                _map.setPaintProperty(layer.id, 'line-color', '#ffffff');
+                            }
+                        } else if ((id.includes('poi') || id.includes('transit')) && layer.type === 'symbol') {
+                            _map.setLayoutProperty(layer.id, 'visibility', 'none');
+                        } else if (layer.type === 'symbol' && id.includes('road')) {
+                            _map.setPaintProperty(layer.id, 'text-color', '#6b7280');
+                        }
+                    } catch (errLayer) {}
                 });
             } catch (e) {}
 
