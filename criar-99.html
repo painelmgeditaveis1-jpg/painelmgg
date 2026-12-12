@@ -142,6 +142,16 @@
             </div>
             <div class="form-row-2">
                 <div class="form-group">
+                    <label class="form-label">Corridas (Perfil)</label>
+                    <input type="text" class="form-input" id="inp99_corridas" value="2000+">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Anos na 99</label>
+                    <input type="text" class="form-input" id="inp99_anos" value="2+">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
                     <label class="form-label">Modelo do Veículo</label>
                     <input type="text" class="form-input" id="inp99_modelo" value="Chevrolet Onix">
                 </div>
@@ -197,6 +207,8 @@
             fase: document.getElementById('inp99_fase').value,
             aceitacao: document.getElementById('inp99_aceitacao').value,
             finalizacao: document.getElementById('inp99_finalizacao').value,
+            corridas: document.getElementById('inp99_corridas').value,
+            anos: document.getElementById('inp99_anos').value,
             modelo: document.getElementById('inp99_modelo').value,
             placa: (document.getElementById('inp99_placa').value || '').toUpperCase(),
             cidade: document.getElementById('inp99_cidade').value,
@@ -280,7 +292,8 @@
                 if (item) {
                     const map = {
                         inp99_nome: 'nome', inp99_nota: 'nota', inp99_fase: 'fase',
-                        inp99_aceitacao: 'aceitacao', inp99_finalizacao: 'finalizacao', inp99_modelo: 'modelo',
+                        inp99_aceitacao: 'aceitacao', inp99_finalizacao: 'finalizacao',
+                        inp99_corridas: 'corridas', inp99_anos: 'anos', inp99_modelo: 'modelo',
                         inp99_placa: 'placa', inp99_cidade: 'cidade', inp99_ganhos: 'ganhos'
                     };
                     Object.entries(map).forEach(([elId, key]) => {

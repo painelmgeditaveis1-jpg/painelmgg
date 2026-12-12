@@ -269,7 +269,7 @@
     <div class="drawer-backdrop" id="drawer99" onclick="toggleDrawer99(false)">
         <div class="drawer-panel" onclick="event.stopPropagation()">
             <div class="drawer-head-center">
-                <img id="drvFoto99" class="driver-avatar-99" src="https://ui-avatars.com/api/?name=Carlos+Silva&background=ffd500&color=111827" alt="Foto">
+                <img id="drvFoto99" onclick="openPerfil99()" style="cursor:pointer;" class="driver-avatar-99" src="https://ui-avatars.com/api/?name=Carlos+Silva&background=ffd500&color=111827" alt="Foto">
                 <div class="driver-name-row">
                     <span id="drvNomeNota99">Carlos Silva • 4,99</span>
                     <span style="font-size:13px;">★</span>
@@ -306,6 +306,104 @@
                 </div>
                 <div class="drawer-menu-item" onclick="alert('Central de Educação 99')">Central de Educação</div>
                 <div class="drawer-menu-item" onclick="alert('Loja 99')">Loja 99</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Perfil do Motorista 99 -->
+    <div id="screenPerfil99" style="position:absolute; inset:0; z-index:40; background:#ffffff; color:#111827; display:none; flex-direction:column; overflow-y:auto;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:#ffffff; position:sticky; top:0; z-index:2;">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <button type="button" onclick="closePerfil99()" aria-label="Voltar" style="background:none; border:none; font-size:22px; color:#111827; cursor:pointer; padding:2px 6px;">‹</button>
+                <span style="font-size:18px; font-weight:700; color:#111827;">Perfil</span>
+            </div>
+            <button type="button" onclick="alert('Configurações da conta 99')" style="background:none; border:none; font-size:13.5px; font-weight:600; color:#6b7280; cursor:pointer;">Configurações</button>
+        </div>
+
+        <div style="padding:10px 20px 28px; display:flex; flex-direction:column; align-items:center;">
+            <img id="perfilFoto99" src="https://ui-avatars.com/api/?name=Carlos+Silva&background=ffd500&color=111827" alt="Foto" style="width:76px; height:76px; border-radius:50%; object-fit:cover; background:#e5e7eb; margin-bottom:10px;">
+            <div id="perfilNome99" style="font-size:22px; font-weight:800; color:#111827; margin-bottom:10px;">Carlos Silva</div>
+            <div onclick="alert('Visualização pública do motorista 99')" style="background:#f3f4f6; color:#374151; font-size:13px; font-weight:600; padding:6px 16px; border-radius:999px; margin-bottom:24px; cursor:pointer;">Ver perfil público</div>
+
+            <div style="width:100%; max-width:280px; display:grid; grid-template-columns:1fr 1fr; text-align:center; margin-bottom:28px;">
+                <div>
+                    <div id="perfilCorridas99" style="font-size:19px; font-weight:800; color:#111827;">2000+</div>
+                    <div style="font-size:13px; color:#6b7280; margin-top:2px;">Corridas</div>
+                </div>
+                <div>
+                    <div id="perfilAnos99" style="font-size:19px; font-weight:800; color:#111827;">2+</div>
+                    <div style="font-size:13px; color:#6b7280; margin-top:2px;">Anos</div>
+                </div>
+            </div>
+
+            <div style="width:100%; display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:6px; font-size:18px; font-weight:800; color:#111827;">
+                    <span style="width:6px; height:10px; background:#ef4444; border-radius:0 4px 4px 0; display:inline-block;"></span>
+                    <span id="perfilAval99">Avaliação 4.99 ★</span>
+                </div>
+                <span onclick="alert('Sua avaliação é calculada pela média das últimas 100 corridas.')" style="font-size:13px; color:#6b7280; cursor:pointer;">Como funciona ›</span>
+            </div>
+
+            <div style="width:100%; font-size:13.5px; color:#6b7280; line-height:1.35; margin-bottom:16px;">Média das 100 últimas avaliações de corridas</div>
+
+            <div style="width:100%; display:flex; flex-direction:column; gap:8px; margin-bottom:26px;">
+                <div style="display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; color:#374151;">
+                    <span style="width:24px;">5 ★</span>
+                    <div style="flex:1; height:6px; background:#f3f4f6; border-radius:999px; overflow:hidden;"><div style="width:99%; height:100%; background:#facc15; border-radius:999px;"></div></div>
+                    <span style="width:22px; text-align:right;">99</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; color:#374151;">
+                    <span style="width:24px;">4 ★</span>
+                    <div style="flex:1; height:6px; background:#f3f4f6; border-radius:999px; overflow:hidden;"><div style="width:3%; height:100%; background:#facc15; border-radius:999px;"></div></div>
+                    <span style="width:22px; text-align:right;">1</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; color:#374151;">
+                    <span style="width:24px;">3 ★</span>
+                    <div style="flex:1; height:6px; background:#f3f4f6; border-radius:999px; overflow:hidden;"></div>
+                    <span style="width:22px; text-align:right;">0</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; color:#374151;">
+                    <span style="width:24px;">2 ★</span>
+                    <div style="flex:1; height:6px; background:#f3f4f6; border-radius:999px; overflow:hidden;"></div>
+                    <span style="width:22px; text-align:right;">0</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; color:#374151;">
+                    <span style="width:24px;">1 ★</span>
+                    <div style="flex:1; height:6px; background:#f3f4f6; border-radius:999px; overflow:hidden;"></div>
+                    <span style="width:22px; text-align:right;">0</span>
+                </div>
+            </div>
+
+            <div style="width:100%; font-size:18px; font-weight:800; color:#111827; margin-bottom:14px;">Minhas avaliações positivas</div>
+            <div style="width:100%; display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; text-align:center;">
+                <div>
+                    <div style="position:relative; width:64px; height:64px; margin:0 auto 6px; border-radius:50%; background:#f3f4f6; display:flex; align-items:center; justify-content:center; font-size:28px;">
+                        🧑‍✈️
+                        <span style="position:absolute; top:0; right:0; background:#f97316; color:#fff; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:999px;">77</span>
+                    </div>
+                    <div style="font-size:12.5px; color:#374151; font-weight:600;">Bom</div>
+                </div>
+                <div>
+                    <div style="position:relative; width:64px; height:64px; margin:0 auto 6px; border-radius:50%; background:#fef08a; display:flex; align-items:center; justify-content:center; font-size:28px;">
+                        📍
+                        <span style="position:absolute; top:0; right:0; background:#f97316; color:#fff; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:999px;">62</span>
+                    </div>
+                    <div style="font-size:12.5px; color:#374151; font-weight:600;">Sabe o</div>
+                </div>
+                <div>
+                    <div style="position:relative; width:64px; height:64px; margin:0 auto 6px; border-radius:50%; background:#f3f4f6; display:flex; align-items:center; justify-content:center; font-size:28px;">
+                        🚕
+                        <span style="position:absolute; top:0; right:0; background:#f97316; color:#fff; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:999px;">59</span>
+                    </div>
+                    <div style="font-size:12.5px; color:#374151; font-weight:600;">Veículo</div>
+                </div>
+                <div>
+                    <div style="position:relative; width:64px; height:64px; margin:0 auto 6px; border-radius:50%; background:#dbeafe; display:flex; align-items:center; justify-content:center; font-size:28px;">
+                        🚘
+                        <span style="position:absolute; top:0; right:0; background:#f97316; color:#fff; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:999px;">48</span>
+                    </div>
+                    <div style="font-size:12.5px; color:#374151; font-weight:600;">Educado</div>
+                </div>
             </div>
         </div>
     </div>
@@ -443,6 +541,17 @@
         if (d) d.style.display = open ? 'block' : 'none';
     }
 
+    function openPerfil99() {
+        toggleDrawer99(false);
+        const p = document.getElementById('screenPerfil99');
+        if (p) p.style.display = 'flex';
+    }
+
+    function closePerfil99() {
+        const p = document.getElementById('screenPerfil99');
+        if (p) p.style.display = 'none';
+    }
+
     function applyData99(d) {
         if (!d) return;
         _savedGanhos99 = d.ganhos || 'R$0,00';
@@ -451,6 +560,12 @@
         const nota = d.nota || '4,99';
         const nomeEl = document.getElementById('drvNomeNota99');
         if (nomeEl) nomeEl.textContent = `${nome} • ${nota}`;
+        const pNome = document.getElementById('perfilNome99');
+        if (pNome) pNome.textContent = nome;
+        const pAval = document.getElementById('perfilAval99');
+        if (pAval) pAval.textContent = `Avaliação ${String(nota).replace(',', '.')} ★`;
+        if (d.corridas) document.getElementById('perfilCorridas99').textContent = d.corridas;
+        if (d.anos) document.getElementById('perfilAnos99').textContent = d.anos;
         if (d.fase) document.getElementById('drvFase99').textContent = d.fase;
         if (d.aceitacao) document.getElementById('drvAceitacao99').textContent = d.aceitacao;
         if (d.finalizacao) document.getElementById('drvFinalizacao99').textContent = d.finalizacao;
@@ -470,7 +585,11 @@
                     .catch(() => {});
             }
         }
-        if (d.foto) document.getElementById('drvFoto99').src = d.foto;
+        if (d.foto) {
+            document.getElementById('drvFoto99').src = d.foto;
+            const pf = document.getElementById('perfilFoto99');
+            if (pf) pf.src = d.foto;
+        }
     }
 
     window.addEventListener('message', (ev) => {
