@@ -487,6 +487,7 @@
             padding: 1px 5px; font-size: 10px; font-weight: 700; color: #1f2937;
         }
         .leaflet-container { font-family: 'Inter', sans-serif !important; background: #f3f3ef !important; }
+        .leaflet-tile-pane { filter: saturate(0.82) brightness(1.04) contrast(0.95); }
         .driver-gps-pulse {
             position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%;
             background: rgba(29,78,216,0.22); border: 2px solid rgba(29,78,216,0.55);
@@ -2059,8 +2060,7 @@
             doubleClickZoom: true
         });
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-            subdomains: 'abcd',
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19
         }).addTo(_map);
 
