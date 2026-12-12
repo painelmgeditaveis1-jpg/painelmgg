@@ -2048,6 +2048,47 @@
 
     let _hasCustomRegion = false;
     let _lastGeocodedCity = '';
+    let _gpsWatchId = null;
+    let _followDriverGps = true;
+    let _riderInnerEl = null;
+
+    function calcBearingDeg(lat1, lon1, lat2, lon2) {
+        const toRad = (d) => d * Math.PI / 180;
+        const toDeg = (r) => r * 180 / Math.PI;
+        const dLon = toRad(lon2 - lon1);
+        const y = Math.sin(dLon) * Math.cos(toRad(lat2));
+        const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+                  Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
+        return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function startDriverGpsWatch() {
+        if (!navigator.geolocation || _gpsWatchId !== null) return;
+        try {
+            _gpsWatchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    const prevLat = _driverLatLng[0];
+                    const prevLon = _driverLatLng[1];
+                    const moved = Math.hypot(lat - prevLat, lon - prevLon);
+
+                    if (moved > 0.00003 && _riderInnerEl) {
+                        const deg = calcBearingDeg(prevLat, prevLon, lat, lon);
+                        _riderInnerEl.style.transform = `rotate(${Math.round(deg)}deg)`;
+                    }
+
+                    _driverLatLng = [lat, lon];
+                    if (_driverMarker) _driverMarker.setLngLat([lon, lat]);
+                    if (_map && _followDriverGps && !_currentOffer) {
+                        _map.easeTo({ center: [lon, lat], duration: 750 });
+                    }
+                },
+                () => {},
+                { enableHighAccuracy: true, maximumAge: 1500, timeout: 10000 }
+            );
+        } catch (e) {}
+    }
 
     function initRealMap() {
         const el = document.getElementById('realLeafletMap');
@@ -2057,7 +2098,7 @@
             container: el,
             style: 'https://tiles.openfreemap.org/styles/bright',
             center: [_driverLatLng[1], _driverLatLng[0]], // [lng, lat]
-            zoom: 13.8,
+            zoom: 15.6,
             attributionControl: false,
             dragRotate: false,
             pitchWithRotate: false
@@ -2120,17 +2161,21 @@
         });
 
         const riderWrap = document.createElement('div');
-        riderWrap.innerHTML = RIDER_SVG_HTML;
+        riderWrap.innerHTML = `<div class="rider-rot-wrap" style="transition:transform 0.45s ease;">${RIDER_SVG_HTML}</div>`;
+        _riderInnerEl = riderWrap.querySelector('.rider-rot-wrap');
         _driverMarker = new maplibregl.Marker({ element: riderWrap, anchor: 'center' })
             .setLngLat([_driverLatLng[1], _driverLatLng[0]])
             .addTo(_map);
 
-        // Só puxa GPS automático se não houver região/cidade específica configurada
+        _map.on('dragstart', () => { _followDriverGps = false; });
+
+        // Só puxa GPS automático e acompanha movimento se não houver região/cidade específica configurada
         if (!_hasCustomRegion && navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
                     if (!_hasCustomRegion) {
-                        updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 14.5, true);
+                        updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 16.0, true);
+                        startDriverGpsWatch();
                     }
                 },
                 () => {},
@@ -2143,7 +2188,7 @@
         _driverLatLng = [lat, lon];
         if (_driverMarker) _driverMarker.setLngLat([lon, lat]);
         if (_map) {
-            _map.flyTo({ center: [lon, lat], zoom: zoomLevel || 14.5, duration: 900 });
+            _map.flyTo({ center: [lon, lat], zoom: zoomLevel || 16.0, duration: 900 });
         }
         if (reverseCity) {
             fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`)
@@ -2167,14 +2212,14 @@
         _lastGeocodedCity = clean;
         const norm = clean.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
         if (CITY_COORDS[norm]) {
-            updateDriverPosition(CITY_COORDS[norm][0], CITY_COORDS[norm][1], 13.8, false);
+            updateDriverPosition(CITY_COORDS[norm][0], CITY_COORDS[norm][1], 15.5, false);
             return;
         }
         fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q=${encodeURIComponent(clean)}`)
             .then(r => r.json())
             .then(res => {
                 if (Array.isArray(res) && res[0] && res[0].lat && res[0].lon) {
-                    updateDriverPosition(parseFloat(res[0].lat), parseFloat(res[0].lon), 13.8, false);
+                    updateDriverPosition(parseFloat(res[0].lat), parseFloat(res[0].lon), 15.5, false);
                 }
             })
             .catch(() => {});
@@ -2196,19 +2241,21 @@
         setTimeout(() => { if (btn) btn.style.transform = ''; }, 180);
 
         if (!_map) initRealMap();
+        _followDriverGps = true;
 
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 14.8, true);
+                    updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 16.0, true);
+                    startDriverGpsWatch();
                 },
                 () => {
-                    if (_map) _map.flyTo({ center: [_driverLatLng[1], _driverLatLng[0]], zoom: 14.5, duration: 700 });
+                    if (_map) _map.flyTo({ center: [_driverLatLng[1], _driverLatLng[0]], zoom: 16.0, duration: 700 });
                 },
                 { enableHighAccuracy: true, timeout: 5000 }
             );
         } else if (_map) {
-            _map.flyTo({ center: [_driverLatLng[1], _driverLatLng[0]], zoom: 14.5, duration: 700 });
+            _map.flyTo({ center: [_driverLatLng[1], _driverLatLng[0]], zoom: 16.0, duration: 700 });
         }
     }
 
@@ -2235,7 +2282,7 @@
         const src = _map.getSource('ifood-route-src');
         if (!show || !routePts || routePts.length < 2) {
             if (src) src.setData({ type: 'FeatureCollection', features: [] });
-            _map.flyTo({ center: [_driverLatLng[1], _driverLatLng[0]], zoom: 14.5, duration: 700 });
+            _map.flyTo({ center: [_driverLatLng[1], _driverLatLng[0]], zoom: 15.8, duration: 700 });
             return;
         }
 
