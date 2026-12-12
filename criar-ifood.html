@@ -141,7 +141,7 @@
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">Veículo (Registro / Perfil)</label>
-                    <select class="form-input" id="inp_veiculo_pub" onchange="syncPreview()">
+                    <select class="form-input" id="inp_veiculo_pub" onchange="toggleMotoFields(); syncPreview();">
                         <option value="Moto" selected>Moto</option>
                         <option value="Bicicleta">Bicicleta</option>
                     </select>
@@ -149,6 +149,22 @@
                 <div class="form-group">
                     <label class="form-label">Total de Entregas</label>
                     <input type="text" class="form-input" id="inp_entregas" value="0">
+                </div>
+            </div>
+            <div id="motoFieldsBox" style="background:rgba(255,255,255,0.03); border:1px solid #2a2a36; border-radius:10px; padding:10px; margin-bottom:12px;">
+                <div class="form-group" style="margin-bottom:8px;">
+                    <label class="form-label">Modelo da Moto</label>
+                    <input type="text" class="form-input" id="inp_moto_modelo" value="Honda CG 160 Fan" placeholder="Ex: Honda CG 160 Fan">
+                </div>
+                <div class="form-row-2" style="margin-bottom:0;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label">Placa</label>
+                        <input type="text" class="form-input" id="inp_moto_placa" value="FGR4J21" placeholder="ABC1D23" style="text-transform:uppercase;">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label">Cor</label>
+                        <input type="text" class="form-input" id="inp_moto_cor" value="Vermelha" placeholder="Ex: Preta">
+                    </div>
                 </div>
             </div>
             <div class="form-group">
@@ -248,6 +264,9 @@
             nome_completo: document.getElementById('inp_nome_completo').value,
             ano_ifood: document.getElementById('inp_ano_ifood').value,
             veiculo_pub: document.getElementById('inp_veiculo_pub').value,
+            moto_modelo: (document.getElementById('inp_moto_modelo')?.value || '').trim(),
+            moto_placa: (document.getElementById('inp_moto_placa')?.value || '').trim().toUpperCase(),
+            moto_cor: (document.getElementById('inp_moto_cor')?.value || '').trim(),
             entregas: document.getElementById('inp_entregas').value,
             codigo_indicacao: document.getElementById('inp_codigo_indicacao').value,
             celular: document.getElementById('inp_celular').value,
@@ -261,6 +280,12 @@
             foto: currentFoto || undefined,
             tab: currentTab
         };
+    }
+
+    function toggleMotoFields() {
+        const v = document.getElementById('inp_veiculo_pub')?.value || 'Moto';
+        const box = document.getElementById('motoFieldsBox');
+        if (box) box.style.display = v === 'Moto' ? 'block' : 'none';
     }
 
     function syncPreview() {
@@ -372,7 +397,8 @@
                 if (item) {
                     const map = {
                         inp_nome: 'nome', inp_modalidade: 'modalidade', inp_nome_completo: 'nome_completo',
-                        inp_ano_ifood: 'ano_ifood', inp_veiculo_pub: 'veiculo_pub', inp_entregas: 'entregas',
+                        inp_ano_ifood: 'ano_ifood', inp_veiculo_pub: 'veiculo_pub', inp_moto_modelo: 'moto_modelo',
+                        inp_moto_placa: 'moto_placa', inp_moto_cor: 'moto_cor', inp_entregas: 'entregas',
                         inp_codigo_indicacao: 'codigo_indicacao', inp_celular: 'celular',
                         inp_cpf: 'cpf', inp_email: 'email', inp_regiao: 'regiao', inp_cidade: 'cidade',
                         inp_periodo: 'periodo', inp_ganhos: 'ganhos_semana',
@@ -394,6 +420,7 @@
             el.addEventListener('input', syncPreview);
             el.addEventListener('change', syncPreview);
         });
+        toggleMotoFields();
         const frameEl = document.getElementById('ifoodFrame');
         if (frameEl) frameEl.addEventListener('load', syncPreview);
 

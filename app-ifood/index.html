@@ -1597,17 +1597,36 @@
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" style="flex-shrink:0;"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h-3l-2 6h6l2.5 5.5"/></svg>
                 <div style="flex:1;">
                     <div style="font-size:15.5px; font-weight:700; color:#111827; margin-bottom:3px;" id="prevPrefVeiculo">Moto</div>
-                    <div style="font-size:13.5px; color:#6b7280; line-height:1.35;">Toque para alternar entre Moto e Bicicleta</div>
+                    <div style="font-size:13.5px; color:#6b7280; line-height:1.35;" id="prevPrefVeiculoSub">Honda CG 160 Fan • Placa FGR4J21</div>
                 </div>
                 <span class="perfil-chev">›</span>
             </div>
 
-            <!-- Seletor Moto / Bicicleta -->
-            <div id="vehiclePickerBox" style="display:none; margin-top:12px; border:1px solid #e5e7eb; border-radius:14px; padding:12px; background:#f9fafb;">
+            <!-- Seletor Moto / Bicicleta + Dados da Moto -->
+            <div id="vehiclePickerBox" style="display:none; margin-top:12px; border:1px solid #e5e7eb; border-radius:14px; padding:14px; background:#f9fafb;">
                 <div style="font-size:13px; font-weight:700; color:#374151; margin-bottom:8px;">Escolha sua forma de entrega:</div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                    <button type="button" onclick="selectVehicleMode('Moto')" style="padding:10px; border-radius:10px; border:1.5px solid #ea1d2c; background:#fff; color:#111827; font-weight:700; font-size:13.5px; cursor:pointer;">🏍️ Moto</button>
-                    <button type="button" onclick="selectVehicleMode('Bicicleta')" style="padding:10px; border-radius:10px; border:1.5px solid #d1d5db; background:#fff; color:#111827; font-weight:700; font-size:13.5px; cursor:pointer;">🚲 Bicicleta</button>
+                    <button type="button" id="btnPickMoto" onclick="selectVehicleMode('Moto')" style="padding:10px; border-radius:10px; border:1.5px solid #ea1d2c; background:#fff; color:#111827; font-weight:700; font-size:13.5px; cursor:pointer;">🏍️ Moto</button>
+                    <button type="button" id="btnPickBike" onclick="selectVehicleMode('Bicicleta')" style="padding:10px; border-radius:10px; border:1.5px solid #d1d5db; background:#fff; color:#111827; font-weight:700; font-size:13.5px; cursor:pointer;">🚲 Bicicleta</button>
+                </div>
+
+                <div id="motoDetailsForm" style="margin-top:12px; padding-top:12px; border-top:1px solid #e5e7eb;">
+                    <div style="font-size:13px; font-weight:700; color:#111827; margin-bottom:8px;">Dados da motocicleta</div>
+                    <div style="margin-bottom:8px;">
+                        <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Modelo da moto</label>
+                        <input type="text" id="inpAppMotoModelo" value="Honda CG 160 Fan" placeholder="Ex: Honda CG 160 Fan" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13.5px; background:#fff; outline:none;">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Placa</label>
+                            <input type="text" id="inpAppMotoPlaca" value="FGR4J21" maxlength="8" placeholder="ABC1D23" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13.5px; text-transform:uppercase; background:#fff; outline:none;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Cor</label>
+                            <input type="text" id="inpAppMotoCor" value="Vermelha" placeholder="Ex: Preta" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13.5px; background:#fff; outline:none;">
+                        </div>
+                    </div>
+                    <button type="button" onclick="saveMotoDetails()" style="width:100%; background:#ea1d2c; color:#ffffff; border:none; border-radius:8px; padding:11px; font-size:13.5px; font-weight:700; cursor:pointer;">Salvar dados da moto</button>
                 </div>
             </div>
         </div>
@@ -2259,19 +2278,58 @@
         }
     }
 
+    let _motoDetails = { modelo: 'Honda CG 160 Fan', placa: 'FGR4J21', cor: 'Vermelha' };
+
+    function updateVehicleDisplayUI() {
+        const isMoto = (_vehicleMode || 'Moto').toLowerCase() !== 'bicicleta';
+        const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        set('prevPrefVeiculo', isMoto ? 'Moto' : 'Bicicleta');
+        set('prevModalRota', 'Rota para ' + (isMoto ? 'Moto' : 'Bicicleta'));
+        if (isMoto) {
+            const info = [_motoDetails.modelo, _motoDetails.placa ? `Placa ${_motoDetails.placa}` : '', _motoDetails.cor].filter(Boolean).join(' • ');
+            set('prevPrefVeiculoSub', info || 'Toque para editar modelo e placa');
+            set('prevPubVeiculo', _motoDetails.modelo ? `Moto (${_motoDetails.modelo})` : 'Moto');
+        } else {
+            set('prevPrefVeiculoSub', 'Toque para alternar entre Moto e Bicicleta');
+            set('prevPubVeiculo', 'Bicicleta');
+        }
+        const mForm = document.getElementById('motoDetailsForm');
+        const btnM = document.getElementById('btnPickMoto');
+        const btnB = document.getElementById('btnPickBike');
+        if (mForm) mForm.style.display = isMoto ? 'block' : 'none';
+        if (btnM) btnM.style.borderColor = isMoto ? '#ea1d2c' : '#d1d5db';
+        if (btnB) btnB.style.borderColor = !isMoto ? '#ea1d2c' : '#d1d5db';
+    }
+
     function openVehiclePicker() {
         const box = document.getElementById('vehiclePickerBox');
         if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        updateVehicleDisplayUI();
     }
 
     function selectVehicleMode(mode) {
         _vehicleMode = mode || 'Moto';
-        const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        set('prevPrefVeiculo', _vehicleMode);
-        set('prevPubVeiculo', _vehicleMode);
-        set('prevModalRota', 'Rota para ' + _vehicleMode);
+        updateVehicleDisplayUI();
+        if (_vehicleMode === 'Bicicleta') {
+            const box = document.getElementById('vehiclePickerBox');
+            if (box) box.style.display = 'none';
+        }
+    }
+
+    function saveMotoDetails() {
+        const m = (document.getElementById('inpAppMotoModelo')?.value || '').trim();
+        const p = (document.getElementById('inpAppMotoPlaca')?.value || '').trim().toUpperCase();
+        const c = (document.getElementById('inpAppMotoCor')?.value || '').trim();
+        _motoDetails = { modelo: m || 'Honda CG 160 Fan', placa: p || 'FGR4J21', cor: c || 'Vermelha' };
+        _vehicleMode = 'Moto';
+        updateVehicleDisplayUI();
+        try {
+            const id = new URLSearchParams(window.location.search).get('id') || 'default';
+            localStorage.setItem('mg_ifood_moto_' + id, JSON.stringify(_motoDetails));
+        } catch (e) {}
         const box = document.getElementById('vehiclePickerBox');
         if (box) box.style.display = 'none';
+        alert('Dados da motocicleta salvos com sucesso!');
     }
 
     function showMapRouteLine(show, routePts) {
@@ -2616,6 +2674,19 @@
         set('prevEntrega', d.entrega || 'Parque Pioneiros');
         const vMode = d.veiculo_pub || 'Moto';
         _vehicleMode = vMode;
+        if (d.moto_modelo || d.moto_placa || d.moto_cor) {
+            _motoDetails = {
+                modelo: d.moto_modelo || _motoDetails.modelo,
+                placa: (d.moto_placa || _motoDetails.placa).toUpperCase(),
+                cor: d.moto_cor || _motoDetails.cor
+            };
+            const im = document.getElementById('inpAppMotoModelo');
+            const ip = document.getElementById('inpAppMotoPlaca');
+            const ic = document.getElementById('inpAppMotoCor');
+            if (im) im.value = _motoDetails.modelo;
+            if (ip) ip.value = _motoDetails.placa;
+            if (ic) ic.value = _motoDetails.cor;
+        }
         set('prevValorRota', d.valor_rota || 'R$ 14,99');
         set('prevModalRota', d.rota_tipo || ('Rota para ' + vMode));
         set('prevDistancia', d.distancia || '9,99 km');
@@ -2633,8 +2704,7 @@
         set('prevPubNome', d.nome_completo || 'LUCAS MENDES OLIVEIRA');
         set('prevPubAno', d.ano_ifood || '2026');
         set('prevPubRegiao', d.regiao || 'São Paulo');
-        set('prevPubVeiculo', vMode);
-        set('prevPrefVeiculo', vMode);
+        updateVehicleDisplayUI();
         set('prevPubEntregas', d.entregas !== undefined ? d.entregas : '0');
         _savedGanhos = d.ganhos_semana || 'R$ 0,00';
         _savedSaldo = d.saldo_semana || 'R$ 0,00';
