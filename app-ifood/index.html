@@ -570,10 +570,6 @@
 
             <div class="idle-bottom-sheet">
                 <div class="sheet-handle"></div>
-                <button type="button" id="btnFicarDisponivel" onclick="toggleOnlineStatus()" style="width:100%; background:#ea1d2c; color:#ffffff; border:none; border-radius:10px; padding:12px 14px; font-size:14px; font-weight:700; cursor:pointer; margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 3px 10px rgba(234,29,44,0.28);">
-                    <span>▶</span>
-                    <span id="btnFicarDisponivelTxt">Ficar disponível para entregas</span>
-                </button>
                 <div class="promo-card" onclick="openViagemSonhos()" style="cursor:pointer;">
                     <img class="promo-thumb" src="viagem-thumb.png" alt="Viagem dos Sonhos">
                     <div>
@@ -2210,8 +2206,6 @@
     function toggleOnlineStatus() {
         const fab = document.getElementById('centerStatusFab');
         const pill = document.getElementById('onlineSearchPill');
-        const btnDisp = document.getElementById('btnFicarDisponivel');
-        const btnDispTxt = document.getElementById('btnFicarDisponivelTxt');
         _isOnline = !_isOnline;
         if (fab) {
             fab.classList.toggle('warn', !_isOnline);
@@ -2221,11 +2215,6 @@
                 : '<svg width="24" height="24" viewBox="0 0 24 24" fill="#111827"><circle cx="12" cy="12" r="10"/><rect x="11" y="7" width="2" height="6" fill="#fbbf24"/><circle cx="12" cy="16" r="1.2" fill="#fbbf24"/></svg>';
         }
         if (pill) pill.style.display = _isOnline ? 'block' : 'none';
-        if (btnDisp && btnDispTxt) {
-            btnDisp.style.background = _isOnline ? '#16a34a' : '#ea1d2c';
-            btnDisp.style.boxShadow = _isOnline ? '0 3px 10px rgba(22,163,74,0.28)' : '0 3px 10px rgba(234,29,44,0.28)';
-            btnDispTxt.textContent = _isOnline ? 'Disponível — buscando entrega...' : 'Ficar disponível para entregas';
-        }
         if (_isOnline) {
             goTab('screenHome');
             scheduleNextOffer(1400);
