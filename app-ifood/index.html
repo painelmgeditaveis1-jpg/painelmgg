@@ -333,6 +333,15 @@
         .cad-item.muted .cad-lbl,
         .cad-item.muted .cad-val { color: #9ca3af; font-weight: 500; }
 
+        .sobre-hero { display: flex; flex-direction: column; align-items: center; padding: 12px 18px 18px; text-align: center; }
+        .sobre-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin-bottom: 12px; background: #f3f4f6; }
+        .sobre-fullname { font-size: 20px; font-weight: 500; color: #111827; letter-spacing: 0.3px; margin-bottom: 6px; text-transform: uppercase; }
+        .sobre-since { font-size: 14px; color: #6b7280; display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+        .sobre-link { font-size: 14px; font-weight: 600; color: var(--ifood-red); text-decoration: none; cursor: pointer; }
+        .sobre-num-row { display: flex; align-items: center; gap: 14px; padding: 8px 0; }
+        .sobre-num-badge { width: 22px; height: 22px; border-radius: 50%; background: #f3f4f6; color: #4b5563; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .sobre-num-txt { font-size: 14px; color: #4b5563; line-height: 1.38; }
+
         /* ═══ BOTTOM NAV COM BOTÃO CENTRAL FLUTUANTE ═══ */
         .bottom-nav {
             position: absolute;
@@ -588,7 +597,7 @@
                 </div>
                 <span class="sub-chev-red">›</span>
             </div>
-            <div class="sub-row">
+            <div class="sub-row" onclick="openSubScreen('screenSobreMim')">
                 <div class="sub-icon-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg></div>
                 <div class="sub-row-txt">
                     <div class="sub-row-title">Sobre mim</div>
@@ -704,6 +713,55 @@
         </div>
     </section>
 
+    <!-- SUB-TELA: SOBRE MIM -->
+    <section id="screenSobreMim" class="sub-screen">
+        <div class="sub-topbar">
+            <button type="button" class="sub-back-btn" onclick="closeSubScreen('screenSobreMim')" aria-label="Voltar">‹</button>
+            <div class="sub-top-title">SOBRE MIM</div>
+        </div>
+        <div class="sobre-hero">
+            <img class="sobre-avatar" id="prevSobreFoto" src="https://ui-avatars.com/api/?name=Jonas+Lima&background=fff&color=ea1d2c" alt="Foto">
+            <div class="sobre-fullname" id="prevSobreNome">JONAS LIMA TEIXEIRA</div>
+            <div class="sobre-since">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#6b7280"><path d="M12 3C7.03 3 3 7.03 3 12v4c0 1.66 1.34 3 3 3h2v-6H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-3v6h2c1.66 0 3-1.34 3-3v-4c0-4.97-4.03-9-9-9z"/></svg>
+                <span>No iFood desde <span id="prevSobreAno">2026</span></span>
+            </div>
+            <a class="sobre-link">Visualizar meu perfil</a>
+        </div>
+        <div class="sub-content">
+            <div class="sub-sec-title" style="font-size:17px; margin-top:8px;">Informações públicas</div>
+            <div class="sobre-num-row">
+                <span class="sobre-num-badge">1</span>
+                <span class="sobre-num-txt">Clientes e lojas parceiras podem ver suas informações</span>
+            </div>
+            <div class="sobre-num-row">
+                <span class="sobre-num-badge">2</span>
+                <span class="sobre-num-txt">É possível visualizar uma prévia</span>
+            </div>
+            <div class="sobre-num-row">
+                <span class="sobre-num-badge">3</span>
+                <span class="sobre-num-txt">Queremos possibilitar relações cada vez melhores</span>
+            </div>
+
+            <div style="margin-top:26px;">
+                <div class="cad-item">
+                    <div>
+                        <div class="cad-lbl" style="font-size:17px;">Meus interesses</div>
+                        <div class="cad-val">Selecione até 5 interesses</div>
+                    </div>
+                    <span class="sub-chev-red">›</span>
+                </div>
+                <div class="cad-item" style="margin-top:8px;">
+                    <div>
+                        <div class="cad-lbl" style="font-size:17px;">Meu objetivo principal</div>
+                        <div class="cad-val">Conte o que te motiva</div>
+                    </div>
+                    <span class="sub-chev-red">›</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- BOTTOM NAVIGATION BAR -->
     <nav class="bottom-nav">
         <button type="button" class="bnav-btn active" onclick="goTab('screenHome', this)" aria-label="Início">
@@ -780,6 +838,8 @@
         set('prevCadEmail', d.email || 'mgsupabase@gmail.com');
         set('prevCadCpf', d.cpf || '118.000.839-12');
         set('prevCadRegiao', d.regiao || 'Balneario Camboriu');
+        set('prevSobreNome', d.nome_completo || 'JONAS LIMA TEIXEIRA');
+        set('prevSobreAno', d.ano_ifood || '2026');
         _savedGanhos = d.ganhos_semana || 'R$ 0,00';
         _savedSaldo = d.saldo_semana || 'R$ 0,00';
         if (!_hideVals) {
@@ -788,6 +848,7 @@
         }
         if (d.foto) {
             document.getElementById('prevFotoPerfil').src = d.foto;
+            document.getElementById('prevSobreFoto').src = d.foto;
             document.getElementById('navMiniAvatar').src = d.foto;
         }
         if (d.tab) {
@@ -801,6 +862,10 @@
                 goTab('screenPerfil');
                 openSubScreen('screenPerfilSub');
                 openSubScreen('screenDadosCadastro');
+            } else if (d.tab === 'sobre_mim') {
+                goTab('screenPerfil');
+                openSubScreen('screenPerfilSub');
+                openSubScreen('screenSobreMim');
             }
         }
     }

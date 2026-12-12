@@ -129,6 +129,16 @@
             </div>
             <div class="form-row-2">
                 <div class="form-group">
+                    <label class="form-label">Nome Completo (Sobre Mim)</label>
+                    <input type="text" class="form-input" id="inp_nome_completo" value="JONAS LIMA TEIXEIRA">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">No iFood desde</label>
+                    <input type="text" class="form-input" id="inp_ano_ifood" value="2026">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
                     <label class="form-label">Celular (Cadastro)</label>
                     <input type="text" class="form-input" id="inp_celular" value="(47) 99749-1925">
                 </div>
@@ -236,6 +246,7 @@
                 <button type="button" class="tab-pill" onclick="switchPreviewTab('perfil', this)">Perfil</button>
                 <button type="button" class="tab-pill" onclick="switchPreviewTab('perfil_sub', this)">Sub-Perfil</button>
                 <button type="button" class="tab-pill" onclick="switchPreviewTab('cadastro', this)">Cadastro</button>
+                <button type="button" class="tab-pill" onclick="switchPreviewTab('sobre_mim', this)">Sobre Mim</button>
             </div>
         </div>
         <div class="phone-frame">
@@ -253,6 +264,8 @@
         return {
             nome: document.getElementById('inp_nome').value,
             modalidade: document.getElementById('inp_modalidade').value,
+            nome_completo: document.getElementById('inp_nome_completo').value,
+            ano_ifood: document.getElementById('inp_ano_ifood').value,
             celular: document.getElementById('inp_celular').value,
             cpf: document.getElementById('inp_cpf').value,
             email: document.getElementById('inp_email').value,
@@ -338,7 +351,8 @@
                 const item = list.find(x => x.id === id);
                 if (item) {
                     const map = {
-                        inp_nome: 'nome', inp_modalidade: 'modalidade', inp_celular: 'celular',
+                        inp_nome: 'nome', inp_modalidade: 'modalidade', inp_nome_completo: 'nome_completo',
+                        inp_ano_ifood: 'ano_ifood', inp_celular: 'celular',
                         inp_cpf: 'cpf', inp_email: 'email', inp_regiao: 'regiao', inp_cidade: 'cidade',
                         inp_valor_rota: 'valor_rota', inp_coleta: 'coleta', inp_entrega: 'entrega',
                         inp_rota_tipo: 'rota_tipo', inp_devolucao: 'devolucao', inp_distancia: 'distancia',
