@@ -2248,9 +2248,10 @@
         const bounds = new maplibregl.LngLatBounds();
         bounds.extend([_driverLatLng[1], _driverLatLng[0]]);
         coordsLngLat.forEach(c => bounds.extend(c));
+        const maxZ = (_vehicleMode || '').toLowerCase().includes('bicicleta') ? 15.8 : 14.5;
         _map.fitBounds(bounds, {
             padding: { top: 82, bottom: 305, left: 42, right: 42 },
-            maxZoom: 14.5,
+            maxZoom: maxZ,
             duration: 850
         });
     }
@@ -2300,12 +2301,12 @@
         const veiculo = (_vehicleMode || document.getElementById('prevPrefVeiculo')?.textContent || 'Moto').trim();
         const isBike = veiculo.toLowerCase().includes('bicicleta');
         const distNum = isBike
-            ? +(1.2 + Math.random() * 3.8).toFixed(2) // 1.20 a 5.00 km para Bicicleta
+            ? +(0.6 + Math.random() * 2.2).toFixed(2) // 0.60 a 2.80 km para Bicicleta (curto)
             : +(3 + Math.random() * 12).toFixed(2);   // 3.00 a 15.00 km para Moto
         const minPerKm = isBike ? 4.5 : 2.6;
-        const tempoMin = Math.max(isBike ? 8 : 11, Math.round(distNum * minPerKm + (Math.random() * 4)));
+        const tempoMin = Math.max(isBike ? 5 : 11, Math.round(distNum * minPerKm + (Math.random() * 3)));
         const valorNum = isBike
-            ? +(6.0 + distNum * 1.45).toFixed(2)
+            ? +(5.5 + distNum * 1.65).toFixed(2)
             : +(6.5 + distNum * 1.15).toFixed(2);
         const pedido = '#' + Math.floor(1000 + Math.random() * 8999);
         const coleta = coletas[Math.floor(Math.random() * coletas.length)];
@@ -2318,13 +2319,13 @@
         const baseLon = _driverLatLng[1];
         const angle1 = Math.random() * Math.PI * 2;
         const angle2 = angle1 + (Math.random() * 1.4 - 0.7);
-        const dDegColeta = isBike ? (0.0025 + Math.random() * 0.0055) : (0.006 + Math.random() * 0.012);
-        const dDegEntrega = (distNum / 111) * (isBike ? 0.62 : 0.72);
+        const dDegColeta = isBike ? (0.0010 + Math.random() * 0.0022) : (0.006 + Math.random() * 0.012);
+        const dDegEntrega = (distNum / 111) * (isBike ? 0.55 : 0.72);
         const coletaPt = [baseLat + Math.sin(angle1) * dDegColeta, baseLon + Math.cos(angle1) * dDegColeta];
         const entregaPt = [coletaPt[0] + Math.sin(angle2) * dDegEntrega, coletaPt[1] + Math.cos(angle2) * dDegEntrega];
         const midPt = [
-            (coletaPt[0] + entregaPt[0]) / 2 + (Math.random() - 0.5) * (isBike ? 0.003 : 0.008),
-            (coletaPt[1] + entregaPt[1]) / 2 + (Math.random() - 0.5) * (isBike ? 0.003 : 0.008)
+            (coletaPt[0] + entregaPt[0]) / 2 + (Math.random() - 0.5) * (isBike ? 0.0015 : 0.008),
+            (coletaPt[1] + entregaPt[1]) / 2 + (Math.random() - 0.5) * (isBike ? 0.0015 : 0.008)
         ];
         const routePts = [coletaPt, midPt, entregaPt];
 
