@@ -1581,13 +1581,29 @@
             <div class="sub-sec-title" style="margin-bottom:4px;">Destino</div>
             <div style="font-size:14px; color:#6b7280; line-height:1.4; margin-bottom:14px;">Escolha um destino e receba rotas até lá</div>
 
-            <div style="border:1px solid #e5e7eb; border-radius:14px; padding:16px; display:flex; align-items:center; gap:14px; margin-bottom:24px;">
+            <div onclick="toggleRotaDestinoBox()" style="border:1px solid #e5e7eb; border-radius:14px; padding:16px; display:flex; align-items:center; gap:14px; margin-bottom:12px; cursor:pointer;">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" style="flex-shrink:0;"><path d="M3 10l9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="2.5" fill="#111827"/></svg>
                 <div style="flex:1;">
                     <div style="font-size:15.5px; font-weight:700; color:#111827; margin-bottom:3px;">Rota Destino</div>
-                    <div style="font-size:13.5px; color:#6b7280; line-height:1.35;">Escolha destinos para suas rotas</div>
+                    <div style="font-size:13.5px; color:#6b7280; line-height:1.35;" id="prevRotaDestinoSub">Escolha destinos para suas rotas</div>
                 </div>
                 <span class="perfil-chev">›</span>
+            </div>
+
+            <div id="rotaDestinoBox" style="display:none; border:1px solid #e5e7eb; border-radius:14px; padding:14px; background:#f9fafb; margin-bottom:24px;">
+                <div style="font-size:13px; font-weight:700; color:#111827; margin-bottom:8px;">Defina cidade e bairro de destino</div>
+                <div style="margin-bottom:8px;">
+                    <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Cidade</label>
+                    <input type="text" id="inpDestCidade" placeholder="Ex: São Paulo" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13.5px; background:#fff; outline:none;">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Bairro / Região</label>
+                    <input type="text" id="inpDestBairro" placeholder="Ex: Centro, Pinheiros..." style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13.5px; background:#fff; outline:none;">
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <button type="button" onclick="pullDestinoFromGps()" style="background:#ffffff; color:#111827; border:1px solid #d1d5db; border-radius:8px; padding:10px; font-size:12.5px; font-weight:700; cursor:pointer;">📍 Puxar GPS</button>
+                    <button type="button" onclick="saveRotaDestino()" style="background:#ea1d2c; color:#ffffff; border:none; border-radius:8px; padding:10px; font-size:12.5px; font-weight:700; cursor:pointer;">Aplicar destino</button>
+                </div>
             </div>
 
             <div class="sub-sec-title" style="margin-bottom:4px;">Forma de entrega</div>
@@ -1880,6 +1896,7 @@
 
     function openDadosBancarios() {
         loadSavedBankUI();
+        loadSavedDestinoUI();
         openSubScreen('screenDadosBancarios');
     }
 
@@ -1922,6 +1939,7 @@
         };
         try { localStorage.setItem(getBankStorageKey(), JSON.stringify(data)); } catch (e) {}
         loadSavedBankUI();
+        loadSavedDestinoUI();
         closeSubScreen('screenFormBanco');
         openSubScreen('screenDadosBancarios');
     }
@@ -2254,6 +2272,86 @@
     }
 
     let _motoDetails = { modelo: 'Honda CG 160 Fan', placa: 'FGR4J21', cor: 'Vermelha' };
+
+    let _rotaDestino = { cidade: '', bairro: '' };
+
+    function getDestStorageKey() {
+        const id = new URLSearchParams(window.location.search).get('id') || 'default';
+        return 'mg_ifood_dest_' + id;
+    }
+
+    function loadSavedDestinoUI() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(getDestStorageKey()) || 'null');
+            if (saved && (saved.cidade || saved.bairro)) {
+                _rotaDestino = saved;
+                const ic = document.getElementById('inpDestCidade');
+                const ib = document.getElementById('inpDestBairro');
+                if (ic) ic.value = saved.cidade || '';
+                if (ib) ib.value = saved.bairro || '';
+                const sub = document.getElementById('prevRotaDestinoSub');
+                if (sub) sub.textContent = [saved.bairro, saved.cidade].filter(Boolean).join(', ');
+                const q = [saved.bairro, saved.cidade].filter(Boolean).join(', ');
+                if (q) {
+                    _hasCustomRegion = true;
+                    centerMapByCityName(q);
+                }
+            }
+        } catch (e) {}
+    }
+
+    function toggleRotaDestinoBox() {
+        const box = document.getElementById('rotaDestinoBox');
+        if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function pullDestinoFromGps() {
+        if (!navigator.geolocation) {
+            alert('GPS indisponível neste aparelho.');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+                updateDriverPosition(lat, lon, 16.0, true);
+                fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        const a = data && data.address ? data.address : {};
+                        const city = a.city || a.town || a.municipality || a.village || '';
+                        const hood = a.suburb || a.neighbourhood || a.city_district || '';
+                        const ic = document.getElementById('inpDestCidade');
+                        const ib = document.getElementById('inpDestBairro');
+                        if (ic && city) ic.value = city;
+                        if (ib && hood) ib.value = hood;
+                    })
+                    .catch(() => {});
+            },
+            () => { alert('Não foi possível obter sua localização GPS.'); },
+            { enableHighAccuracy: true, timeout: 6000 }
+        );
+    }
+
+    function saveRotaDestino() {
+        const cidade = (document.getElementById('inpDestCidade')?.value || '').trim();
+        const bairro = (document.getElementById('inpDestBairro')?.value || '').trim();
+        if (!cidade && !bairro) {
+            alert('Informe ao menos a cidade ou o bairro.');
+            return;
+        }
+        _rotaDestino = { cidade, bairro };
+        try { localStorage.setItem(getDestStorageKey(), JSON.stringify(_rotaDestino)); } catch (e) {}
+        const label = [bairro, cidade].filter(Boolean).join(', ');
+        const sub = document.getElementById('prevRotaDestinoSub');
+        if (sub) sub.textContent = label;
+        _hasCustomRegion = true;
+        _lastGeocodedCity = '';
+        centerMapByCityName(label);
+        const box = document.getElementById('rotaDestinoBox');
+        if (box) box.style.display = 'none';
+        alert(`Destino atualizado para ${label}! O mapa foi centralizado na região.`);
+    }
 
     function updateVehicleDisplayUI() {
         const modeLower = (_vehicleMode || 'Moto').toLowerCase();
@@ -2708,6 +2806,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         initRealMap();
         loadSavedBankUI();
+        loadSavedDestinoUI();
         const p = new URLSearchParams(window.location.search);
         const id = p.get('id');
         if (id) {
