@@ -101,17 +101,18 @@
 
 <main class="main-grid">
     <aside class="sidebar-panel">
-        <div class="panel-head">
+        <div class="panel-head" style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
             <div>
                 <h1 class="panel-title">iFood Entregador (App PWA)</h1>
                 <p class="panel-sub">Editor completo das telas internas do entregador</p>
             </div>
+            <button type="button" onclick="randomizeIfoodData()" style="flex-shrink:0; background:#1e1e26; border:1px solid #3f3f4e; color:#e4e4e7; padding:7px 11px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">🎲 Aleatório</button>
         </div>
 
         <div class="form-section">
             <span class="sec-title">Perfil do Entregador</span>
             <div class="upload-row">
-                <img id="thumbFoto" class="photo-thumb" src="https://ui-avatars.com/api/?name=Jonas+Lima&background=fff&color=ea1d2c" alt="Foto">
+                <img id="thumbFoto" class="photo-thumb" src="https://ui-avatars.com/api/?name=Lucas+Mendes&background=fff&color=ea1d2c" alt="Foto">
                 <label class="btn-upload">
                     Enviar Foto do Entregador
                     <input type="file" id="inp_foto" accept="image/*" style="display:none;">
@@ -120,7 +121,7 @@
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">Nome no App</label>
-                    <input type="text" class="form-input" id="inp_nome" value="Jonas Li...">
+                    <input type="text" class="form-input" id="inp_nome" value="Lucas Me...">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Modalidade (Badge)</label>
@@ -130,7 +131,7 @@
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">Nome Completo (Sobre Mim)</label>
-                    <input type="text" class="form-input" id="inp_nome_completo" value="JONAS LIMA TEIXEIRA">
+                    <input type="text" class="form-input" id="inp_nome_completo" value="LUCAS MENDES OLIVEIRA">
                 </div>
                 <div class="form-group">
                     <label class="form-label">No iFood desde</label>
@@ -140,7 +141,7 @@
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">Veículo (Meu Perfil)</label>
-                    <input type="text" class="form-input" id="inp_veiculo_pub" value="Bicicleta">
+                    <input type="text" class="form-input" id="inp_veiculo_pub" value="Moto">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Total de Entregas</label>
@@ -149,33 +150,33 @@
             </div>
             <div class="form-group">
                 <label class="form-label">Código Indique e Ganhe</label>
-                <input type="text" class="form-input" id="inp_codigo_indicacao" value="BR-5PC-RYI">
+                <input type="text" class="form-input" id="inp_codigo_indicacao" value="BR-8KM-TQ4">
             </div>
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">Celular (Cadastro)</label>
-                    <input type="text" class="form-input" id="inp_celular" value="(47) 99749-1925">
+                    <input type="text" class="form-input" id="inp_celular" value="(11) 98412-3094">
                 </div>
                 <div class="form-group">
                     <label class="form-label">CPF (Cadastro)</label>
-                    <input type="text" class="form-input" id="inp_cpf" value="118.000.839-12">
+                    <input type="text" class="form-input" id="inp_cpf" value="249.518.730-45">
                 </div>
             </div>
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">E-mail (Cadastro)</label>
-                    <input type="text" class="form-input" id="inp_email" value="mgsupabase@gmail.com">
+                    <input type="text" class="form-input" id="inp_email" value="lucas.mendes.entregas@gmail.com">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Região de entrega</label>
-                    <input type="text" class="form-input" id="inp_regiao" value="Balneario Camboriu">
+                    <input type="text" class="form-input" id="inp_regiao" value="São Paulo">
                 </div>
             </div>
         </div>
 
             <div class="form-group">
                 <label class="form-label">Cidade no Mapa</label>
-                <input type="text" class="form-input" id="inp_cidade" value="Balneário Camboriú">
+                <input type="text" class="form-input" id="inp_cidade" value="São Paulo">
             </div>
 
         <div class="form-section">
@@ -264,6 +265,49 @@
         if (frame && frame.contentWindow) {
             frame.contentWindow.postMessage({ type: 'ifood_sync', payload: collectPayload() }, '*');
         }
+    }
+
+    function randomizeIfoodData() {
+        const perfis = [
+            { nome: 'Lucas Mendes Oliveira', short: 'Lucas Me...', ddd: '11', regiao: 'São Paulo', veiculo: 'Moto' },
+            { nome: 'Rafael Souza Ferreira', short: 'Rafael So...', ddd: '21', regiao: 'Rio de Janeiro', veiculo: 'Moto' },
+            { nome: 'Gabriel Costa Almeida', short: 'Gabriel Co...', ddd: '31', regiao: 'Belo Horizonte', veiculo: 'Bicicleta' },
+            { nome: 'Mateus Rocha Ribeiro', short: 'Mateus Ro...', ddd: '41', regiao: 'Curitiba', veiculo: 'Moto' },
+            { nome: 'Bruno Pereira Santos', short: 'Bruno Pe...', ddd: '51', regiao: 'Porto Alegre', veiculo: 'Bicicleta' },
+            { nome: 'Thiago Cardoso Lima', short: 'Thiago Ca...', ddd: '71', regiao: 'Salvador', veiculo: 'Moto' },
+            { nome: 'Felipe Araújo Gomes', short: 'Felipe Ar...', ddd: '85', regiao: 'Fortaleza', veiculo: 'Moto' }
+        ];
+        const p = perfis[Math.floor(Math.random() * perfis.length)];
+        const randDigits = (n) => Array.from({ length: n }, () => Math.floor(Math.random() * 10)).join('');
+        const randChars = (n) => {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            return Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        };
+        const cpf = `${randDigits(3)}.${randDigits(3)}.${randDigits(3)}-${randDigits(2)}`;
+        const cel = `(${p.ddd}) 9${randDigits(4)}-${randDigits(4)}`;
+        const emailUser = p.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' ').slice(0, 2).join('.');
+        const email = `${emailUser}.${randDigits(2)}@gmail.com`;
+        const cod = `BR-${randChars(3)}-${randChars(3)}`;
+
+        document.getElementById('inp_nome').value = p.short;
+        document.getElementById('inp_nome_completo').value = p.nome.toUpperCase();
+        document.getElementById('inp_veiculo_pub').value = p.veiculo;
+        document.getElementById('inp_codigo_indicacao').value = cod;
+        document.getElementById('inp_celular').value = cel;
+        document.getElementById('inp_cpf').value = cpf;
+        document.getElementById('inp_email').value = email;
+        document.getElementById('inp_regiao').value = p.regiao;
+        document.getElementById('inp_cidade').value = p.regiao;
+        if (!fotoBase64) {
+            const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(p.nome.split(' ').slice(0, 2).join(' '))}&background=fff&color=ea1d2c`;
+            document.getElementById('thumbFoto').src = avatarUrl;
+            const frame = document.getElementById('previewFrame');
+            if (frame && frame.contentWindow) {
+                frame.contentWindow.postMessage({ type: 'ifood_sync', payload: Object.assign(collectPayload(), { foto: avatarUrl }) }, '*');
+                return;
+            }
+        }
+        syncPreview();
     }
 
     function switchPreviewTab(tab, btn) {

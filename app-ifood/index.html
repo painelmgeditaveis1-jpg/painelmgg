@@ -558,11 +558,11 @@
 
             <div class="idle-bottom-sheet">
                 <div class="sheet-handle"></div>
-                <div class="promo-card">
+                <div class="promo-card" onclick="openViagemSonhos()" style="cursor:pointer;">
                     <img class="promo-thumb" src="viagem-thumb.png" alt="Viagem dos Sonhos">
                     <div>
                         <div class="promo-txt">Concorra a 1 viagem e a prêmios extras semanais</div>
-                        <a class="promo-link" onclick="alert('Promoção Viagem dos Sonhos iFood Entregador!')">Saiba mais &nbsp;›</a>
+                        <a class="promo-link" onclick="event.stopPropagation(); openViagemSonhos();">Saiba mais &nbsp;›</a>
                     </div>
                 </div>
             </div>
@@ -703,8 +703,8 @@
     <!-- TELA 4: PERFIL -->
     <section id="screenPerfil" class="screen">
         <div class="perfil-red-header" onclick="openSubScreen('screenPerfilSub')" style="cursor:pointer;">
-            <img class="perfil-avatar" id="prevFotoPerfil" src="https://ui-avatars.com/api/?name=Jonas+Lima&background=fff&color=ea1d2c" alt="Foto">
-            <div class="perfil-name" id="prevNomePerfil">Jonas Li...</div>
+            <img class="perfil-avatar" id="prevFotoPerfil" src="https://ui-avatars.com/api/?name=Lucas+Mendes&background=fff&color=ea1d2c" alt="Foto">
+            <div class="perfil-name" id="prevNomePerfil">Lucas Me...</div>
             <span class="perfil-modal-badge" id="prevModalBadge">Nuvem</span>
             <span style="margin-left:auto; font-size:18px; font-weight:700;">›</span>
         </div>
@@ -782,6 +782,159 @@
                 <svg class="perfil-menu-icon" style="color:#6b7280;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                 <span class="perfil-menu-lbl" style="color:#6b7280;">Sair</span>
                 <span class="perfil-chev">›</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- SUB-TELA: VIAGEM DOS SONHOS -->
+    <section id="screenViagemSonhos" class="sub-screen" style="background:#ffffff; z-index:45;">
+        <!-- Tela de Carregamento -->
+        <div id="viagemLoadingView" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; background:#ffffff; padding:24px;">
+            <svg width="160" height="160" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:16px;">
+                <circle cx="92" cy="86" r="56" fill="#fce4ec"/>
+                <ellipse cx="92" cy="148" rx="44" ry="8" fill="#fce4ec"/>
+                <!-- Bag vermelha iFood -->
+                <g transform="rotate(-14 55 72)">
+                    <rect x="26" y="42" width="48" height="44" rx="8" fill="#ea1d2c"/>
+                    <rect x="30" y="38" width="40" height="8" rx="4" fill="#c8102e"/>
+                    <circle cx="44" cy="60" r="3" fill="#ffffff"/>
+                    <circle cx="56" cy="59" r="3" fill="#ffffff"/>
+                    <path d="M40 68 Q50 75 60 66" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                    <path d="M57 65 L61 66 L59 70" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </g>
+                <!-- Pernas e tênis -->
+                <path d="M78 106 L64 128 L76 132 L89 112" fill="#93c5fd"/>
+                <path d="M92 106 L108 134 L120 128 L104 102" fill="#60a5fa"/>
+                <!-- Tênis esquerdo -->
+                <path d="M62 126 L52 138 Q50 142 56 144 L73 136 L76 130 Z" fill="#ea1d2c"/>
+                <path d="M52 138 L73 136" stroke="#ffffff" stroke-width="2.5"/>
+                <!-- Tênis direito -->
+                <path d="M107 132 L126 128 Q131 128 130 134 L112 142 L106 136 Z" fill="#ea1d2c"/>
+                <path d="M108 137 L129 132" stroke="#ffffff" stroke-width="2.5"/>
+                <!-- Jaqueta vermelha -->
+                <path d="M72 64 Q88 54 104 66 L108 106 L74 106 Z" fill="#ea1d2c"/>
+                <path d="M73 76 L84 73 M74 84 L85 81" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+                <!-- Braço -->
+                <path d="M92 70 L114 82 L108 90 L88 80" fill="#dc2626"/>
+                <circle cx="113" cy="85" r="5.5" fill="#b45309"/>
+                <!-- Capacete -->
+                <circle cx="94" cy="48" r="15" fill="#18181b"/>
+                <path d="M97 41 Q109 42 108 51 Q107 57 96 56 Z" fill="#3f3f46"/>
+            </svg>
+            <div style="font-size:21px; font-weight:700; color:#111827; letter-spacing:-0.3px;">Carregando</div>
+        </div>
+
+        <!-- Tela Principal da Campanha -->
+        <div id="viagemMainView" style="display:none; height:100%; overflow-y:auto; background:#ffffff;">
+            <!-- Banner Topo -->
+            <div style="background:linear-gradient(150deg, #c8102e 0%, #8a041a 52%, #080406 100%); padding:16px 16px 46px; position:relative; overflow:hidden; color:#ffffff;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; position:relative; z-index:2;">
+                    <button type="button" onclick="closeSubScreen('screenViagemSonhos')" aria-label="Voltar" style="width:40px; height:40px; border-radius:50%; background:#ffffff; border:none; color:#c8102e; font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.2);">‹</button>
+                    <button type="button" onclick="alert('Sorteio Viagem dos Sonhos iFood para Entregadores: campanha encerrada em 27/11.')" aria-label="Ajuda" style="width:40px; height:40px; border-radius:50%; background:#ffffff; border:none; color:#c8102e; font-size:18px; font-weight:800; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.2);">?</button>
+                </div>
+
+                <!-- Badge Sorteio iFood -->
+                <div style="display:flex; justify-content:center; margin-bottom:8px; position:relative; z-index:2;">
+                    <div style="display:inline-flex; align-items:center; gap:6px; background:#c8102e; border-radius:999px; padding:4px 10px 4px 12px; box-shadow:0 3px 10px rgba(0,0,0,0.25);">
+                        <span style="font-size:10px; font-weight:800; letter-spacing:0.6px;">SORTEIO</span>
+                        <span style="background:#ffffff; color:#ea1d2c; font-weight:900; font-size:12px; padding:2px 8px; border-radius:999px; display:inline-flex; align-items:center; gap:4px;">
+                            <span style="font-style:italic; font-size:13px;">ifood</span>
+                            <span style="font-size:7.5px; color:#111827; font-weight:800; line-height:1; text-align:left;">PARA<br>ENTREGADORES</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Título Viagem dos Sonhos -->
+                <div style="text-align:center; position:relative; z-index:2;">
+                    <div style="font-size:42px; font-weight:900; line-height:0.95; letter-spacing:-1px; text-transform:uppercase;">VIAGEM</div>
+                    <div style="font-size:26px; font-weight:900; line-height:1.1; letter-spacing:-0.5px; text-transform:uppercase;">DOS SONHOS</div>
+                </div>
+
+                <!-- Avião estilizado à direita -->
+                <svg width="115" height="65" viewBox="0 0 120 70" fill="none" style="position:absolute; right:-4px; bottom:16px; opacity:0.95; pointer-events:none;">
+                    <path d="M12 48 L110 14 L102 28 L66 44 L54 64 L44 60 L48 44 L22 50 Z" fill="#ea1d2c"/>
+                    <path d="M52 34 L76 16 L84 18 L66 36 Z" fill="#7f1d1d"/>
+                    <path d="M12 48 L110 14 L92 24 L26 46 Z" fill="#18181b" opacity="0.55"/>
+                </svg>
+            </div>
+
+            <!-- Card Branco Principal -->
+            <div style="background:#ffffff; border-radius:26px 26px 0 0; margin-top:-22px; position:relative; z-index:3; padding:28px 20px 30px; text-align:center;">
+                <!-- Ilustração Entregador + Calendário -->
+                <svg width="146" height="146" viewBox="0 0 160 160" fill="none" style="margin:0 auto 14px; display:block;">
+                    <circle cx="80" cy="80" r="62" fill="#fce4ec"/>
+                    <!-- Calendário -->
+                    <rect x="82" y="42" width="44" height="42" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+                    <path d="M82 52 Q82 42 90 42 L118 42 Q126 42 126 52 L126 56 L82 56 Z" fill="#ea1d2c"/>
+                    <rect x="91" y="37" width="4" height="9" rx="2" fill="#b91c1c"/>
+                    <rect x="102" y="37" width="4" height="9" rx="2" fill="#b91c1c"/>
+                    <rect x="113" y="37" width="4" height="9" rx="2" fill="#b91c1c"/>
+                    <circle cx="93" cy="65" r="3.5" fill="#ea1d2c" opacity="0.7"/>
+                    <circle cx="104" cy="65" r="3.5" fill="#d1d5db"/>
+                    <circle cx="115" cy="65" r="3.5" fill="#d1d5db"/>
+                    <circle cx="93" cy="75" r="3.5" fill="#ea1d2c" opacity="0.7"/>
+                    <circle cx="104" cy="75" r="3.5" fill="#d1d5db"/>
+                    <!-- Entregador -->
+                    <path d="M36 140 Q36 96 52 84 L82 94 Q98 102 92 122 L80 132 L80 140 Z" fill="#ea1d2c"/>
+                    <path d="M39 104 L68 104 M38 112 L68 112" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+                    <!-- Mão apontando para calendário -->
+                    <path d="M82 94 L100 84 L106 90 L88 104 Z" fill="#18181b"/>
+                    <!-- Rosto e capacete -->
+                    <circle cx="58" cy="62" r="18" fill="#18181b"/>
+                    <circle cx="65" cy="64" r="10" fill="#fed7aa"/>
+                    <path d="M56 45 Q74 44 76 58 L64 60 Z" fill="#9ca3af"/>
+                </svg>
+
+                <div style="font-size:19.5px; font-weight:700; color:#111827; margin-bottom:8px;">Essa campanha foi encerrada</div>
+                <div style="font-size:14.5px; color:#6b7280; line-height:1.45; margin-bottom:24px;">Estamos preparando novidades.<br>Fique atento ao app</div>
+
+                <button type="button" onclick="alert('Lista de ganhadores: 48.551 entregadores premiados em 472 cidades pelo Brasil!')" style="width:100%; height:48px; border-radius:10px; border:1.5px solid #e5e7eb; background:#ffffff; color:#c8102e; font-size:15px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.04);">Conferir ganhadores do sorteio</button>
+            </div>
+
+            <!-- Bloco: O que rolou até agora -->
+            <div style="background:linear-gradient(150deg, #c8102e 0%, #8a041a 58%, #090406 100%); color:#ffffff; padding:30px 22px 32px;">
+                <div style="text-align:center; font-size:23px; font-weight:700; margin-bottom:26px;">O que rolou até agora</div>
+
+                <div style="display:flex; align-items:center; gap:16px; margin-bottom:22px;">
+                    <div style="width:44px; height:44px; border-radius:50%; background:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#c8102e"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+                    </div>
+                    <div>
+                        <div style="font-size:17px; font-weight:800; line-height:1.25;">48.551 ganhadores</div>
+                        <div style="font-size:14.5px; color:rgba(255,255,255,0.92);">em diversos prêmios</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:16px; margin-bottom:26px;">
+                    <div style="width:44px; height:44px; border-radius:50%; background:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#c8102e"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                    </div>
+                    <div>
+                        <div style="font-size:17px; font-weight:800; line-height:1.25;">472 cidades premiadas</div>
+                        <div style="font-size:14.5px; color:rgba(255,255,255,0.92);">premiadas pelo Brasil</div>
+                    </div>
+                </div>
+
+                <div style="text-align:center; font-size:13.5px; color:rgba(255,255,255,0.9);">Atualizado em 27/11 às 18h</div>
+            </div>
+
+            <!-- Rodapé Links & Logo iFood -->
+            <div style="background:#ffffff; padding:24px 16px 28px; text-align:center;">
+                <div style="display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; font-size:13.5px; font-weight:600; color:#c8102e;">
+                    <span onclick="alert('Dúvidas Frequentes: O sorteio foi encerrado em 27/11.')" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                        <span style="width:16px; height:16px; border-radius:50%; border:1.5px solid #c8102e; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:800;">?</span>
+                        Dúvidas Frequentes
+                    </span>
+                    <span style="color:#e5e7eb;">|</span>
+                    <span onclick="alert('Regulamento do Sorteio Viagem dos Sonhos iFood para Entregadores.')" style="cursor:pointer;">Regulamento do Sorteio</span>
+                </div>
+                <div style="font-size:13.5px; font-weight:600; color:#c8102e; margin-bottom:18px; cursor:pointer;" onclick="alert('Regulamento de Prêmios da campanha Viagem dos Sonhos.')">Regulamento Prêmios</div>
+                <!-- Logo iFood -->
+                <svg width="64" height="32" viewBox="0 0 80 40" fill="none" style="display:block; margin:0 auto;">
+                    <text x="40" y="22" text-anchor="middle" fill="#ea1d2c" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="22">ifood</text>
+                    <path d="M24 27 Q40 36 55 25" stroke="#ea1d2c" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <path d="M51 24 L56 25 L54 30" stroke="#ea1d2c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
             </div>
         </div>
     </section>
@@ -876,27 +1029,27 @@
             <div class="cad-item">
                 <div>
                     <div class="cad-lbl">Celular</div>
-                    <div class="cad-val" id="prevCadCelular">(47) 99749-1925</div>
+                    <div class="cad-val" id="prevCadCelular">(11) 98412-3094</div>
                 </div>
                 <span class="sub-chev-red">›</span>
             </div>
             <div class="cad-item">
                 <div>
                     <div class="cad-lbl">E-mail</div>
-                    <div class="cad-val" id="prevCadEmail">mgsupabase@gmail.com</div>
+                    <div class="cad-val" id="prevCadEmail">lucas.mendes.entregas@gmail.com</div>
                 </div>
                 <span class="sub-chev-red">›</span>
             </div>
             <div class="cad-item muted">
                 <div>
                     <div class="cad-lbl">CPF</div>
-                    <div class="cad-val" id="prevCadCpf">118.000.839-12</div>
+                    <div class="cad-val" id="prevCadCpf">249.518.730-45</div>
                 </div>
             </div>
             <div class="cad-item muted">
                 <div>
                     <div class="cad-lbl">Região de entrega</div>
-                    <div class="cad-val" id="prevCadRegiao">Balneario Camboriu</div>
+                    <div class="cad-val" id="prevCadRegiao">São Paulo</div>
                 </div>
             </div>
 
@@ -925,8 +1078,8 @@
             <div class="sub-top-title">SOBRE MIM</div>
         </div>
         <div class="sobre-hero">
-            <img class="sobre-avatar" id="prevSobreFoto" src="https://ui-avatars.com/api/?name=Jonas+Lima&background=fff&color=ea1d2c" alt="Foto">
-            <div class="sobre-fullname" id="prevSobreNome">JONAS LIMA TEIXEIRA</div>
+            <img class="sobre-avatar" id="prevSobreFoto" src="https://ui-avatars.com/api/?name=Lucas+Mendes&background=fff&color=ea1d2c" alt="Foto">
+            <div class="sobre-fullname" id="prevSobreNome">LUCAS MENDES OLIVEIRA</div>
             <div class="sobre-since">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="#6b7280"><path d="M12 3C7.03 3 3 7.03 3 12v4c0 1.66 1.34 3 3 3h2v-6H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-3v6h2c1.66 0 3-1.34 3-3v-4c0-4.97-4.03-9-9-9z"/></svg>
                 <span>No iFood desde <span id="prevSobreAno">2026</span></span>
@@ -976,14 +1129,14 @@
         <div class="pub-pill">Visualização de clientes e lojas</div>
         <div class="pub-red-band">
             <span>Meu objetivo principal é:</span>
-            <img class="pub-avatar" id="prevPubFoto" src="https://ui-avatars.com/api/?name=Jonas+Lima&background=fff&color=ea1d2c" alt="Foto">
+            <img class="pub-avatar" id="prevPubFoto" src="https://ui-avatars.com/api/?name=Lucas+Mendes&background=fff&color=ea1d2c" alt="Foto">
         </div>
         <div class="pub-body">
-            <div class="pub-name" id="prevPubNome">JONAS LIMA TEIXEIRA</div>
+            <div class="pub-name" id="prevPubNome">LUCAS MENDES OLIVEIRA</div>
             <div class="pub-meta-row">
                 <span class="pub-meta-item">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h-3l-2 6h6l2.5 5.5"/></svg>
-                    <span id="prevPubVeiculo">Bicicleta</span>
+                    <span id="prevPubVeiculo">Moto</span>
                 </span>
                 <span class="pub-meta-item">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -993,7 +1146,7 @@
             <div class="pub-meta-row">
                 <span class="pub-meta-item">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                    <span id="prevPubRegiao">Balneario Camboriu</span>
+                    <span id="prevPubRegiao">São Paulo</span>
                 </span>
             </div>
 
@@ -1179,7 +1332,7 @@
                 🎁
             </div>
             <div onclick="copiarCodigoIndicacao()" style="width:100%; background:#f3f4f6; border-radius:12px; padding:18px 16px; margin-bottom:18px; cursor:pointer;">
-                <div id="prevIndiqueCod" style="font-size:24px; font-weight:700; color:#111827; letter-spacing:1.2px; margin-bottom:6px;">BR-5PC-RYI</div>
+                <div id="prevIndiqueCod" style="font-size:24px; font-weight:700; color:#111827; letter-spacing:1.2px; margin-bottom:6px;">BR-8KM-TQ4</div>
                 <div id="lblCopiarIndique" style="font-size:13.5px; color:#6b7280; font-weight:500;">Copiar código</div>
             </div>
             <p style="font-size:14.5px; color:#6b7280; line-height:1.4; max-width:300px; margin-bottom:auto;">
@@ -1373,10 +1526,163 @@
             <div style="border:1px solid #e5e7eb; border-radius:14px; padding:16px; display:flex; align-items:center; gap:14px;">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" style="flex-shrink:0;"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h-3l-2 6h6l2.5 5.5"/></svg>
                 <div style="flex:1;">
-                    <div style="font-size:15.5px; font-weight:700; color:#111827; margin-bottom:3px;" id="prevPrefVeiculo">Bicicleta</div>
+                    <div style="font-size:15.5px; font-weight:700; color:#111827; margin-bottom:3px;" id="prevPrefVeiculo">Moto</div>
                     <div style="font-size:13.5px; color:#6b7280; line-height:1.35;">Forma de entrega atual</div>
                 </div>
                 <span class="perfil-chev">›</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- SUB-TELA: VIAGEM DOS SONHOS -->
+    <section id="screenViagemSonhos" class="sub-screen" style="background:#ffffff; z-index:45;">
+        <!-- Tela de Carregamento -->
+        <div id="viagemLoadingView" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; background:#ffffff; padding:24px;">
+            <svg width="160" height="160" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:16px;">
+                <circle cx="92" cy="86" r="56" fill="#fce4ec"/>
+                <ellipse cx="92" cy="148" rx="44" ry="8" fill="#fce4ec"/>
+                <!-- Bag vermelha iFood -->
+                <g transform="rotate(-14 55 72)">
+                    <rect x="26" y="42" width="48" height="44" rx="8" fill="#ea1d2c"/>
+                    <rect x="30" y="38" width="40" height="8" rx="4" fill="#c8102e"/>
+                    <circle cx="44" cy="60" r="3" fill="#ffffff"/>
+                    <circle cx="56" cy="59" r="3" fill="#ffffff"/>
+                    <path d="M40 68 Q50 75 60 66" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                    <path d="M57 65 L61 66 L59 70" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </g>
+                <!-- Pernas e tênis -->
+                <path d="M78 106 L64 128 L76 132 L89 112" fill="#93c5fd"/>
+                <path d="M92 106 L108 134 L120 128 L104 102" fill="#60a5fa"/>
+                <!-- Tênis esquerdo -->
+                <path d="M62 126 L52 138 Q50 142 56 144 L73 136 L76 130 Z" fill="#ea1d2c"/>
+                <path d="M52 138 L73 136" stroke="#ffffff" stroke-width="2.5"/>
+                <!-- Tênis direito -->
+                <path d="M107 132 L126 128 Q131 128 130 134 L112 142 L106 136 Z" fill="#ea1d2c"/>
+                <path d="M108 137 L129 132" stroke="#ffffff" stroke-width="2.5"/>
+                <!-- Jaqueta vermelha -->
+                <path d="M72 64 Q88 54 104 66 L108 106 L74 106 Z" fill="#ea1d2c"/>
+                <path d="M73 76 L84 73 M74 84 L85 81" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+                <!-- Braço -->
+                <path d="M92 70 L114 82 L108 90 L88 80" fill="#dc2626"/>
+                <circle cx="113" cy="85" r="5.5" fill="#b45309"/>
+                <!-- Capacete -->
+                <circle cx="94" cy="48" r="15" fill="#18181b"/>
+                <path d="M97 41 Q109 42 108 51 Q107 57 96 56 Z" fill="#3f3f46"/>
+            </svg>
+            <div style="font-size:21px; font-weight:700; color:#111827; letter-spacing:-0.3px;">Carregando</div>
+        </div>
+
+        <!-- Tela Principal da Campanha -->
+        <div id="viagemMainView" style="display:none; height:100%; overflow-y:auto; background:#ffffff;">
+            <!-- Banner Topo -->
+            <div style="background:linear-gradient(150deg, #c8102e 0%, #8a041a 52%, #080406 100%); padding:16px 16px 46px; position:relative; overflow:hidden; color:#ffffff;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; position:relative; z-index:2;">
+                    <button type="button" onclick="closeSubScreen('screenViagemSonhos')" aria-label="Voltar" style="width:40px; height:40px; border-radius:50%; background:#ffffff; border:none; color:#c8102e; font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.2);">‹</button>
+                    <button type="button" onclick="alert('Sorteio Viagem dos Sonhos iFood para Entregadores: campanha encerrada em 27/11.')" aria-label="Ajuda" style="width:40px; height:40px; border-radius:50%; background:#ffffff; border:none; color:#c8102e; font-size:18px; font-weight:800; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.2);">?</button>
+                </div>
+
+                <!-- Badge Sorteio iFood -->
+                <div style="display:flex; justify-content:center; margin-bottom:8px; position:relative; z-index:2;">
+                    <div style="display:inline-flex; align-items:center; gap:6px; background:#c8102e; border-radius:999px; padding:4px 10px 4px 12px; box-shadow:0 3px 10px rgba(0,0,0,0.25);">
+                        <span style="font-size:10px; font-weight:800; letter-spacing:0.6px;">SORTEIO</span>
+                        <span style="background:#ffffff; color:#ea1d2c; font-weight:900; font-size:12px; padding:2px 8px; border-radius:999px; display:inline-flex; align-items:center; gap:4px;">
+                            <span style="font-style:italic; font-size:13px;">ifood</span>
+                            <span style="font-size:7.5px; color:#111827; font-weight:800; line-height:1; text-align:left;">PARA<br>ENTREGADORES</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Título Viagem dos Sonhos -->
+                <div style="text-align:center; position:relative; z-index:2;">
+                    <div style="font-size:42px; font-weight:900; line-height:0.95; letter-spacing:-1px; text-transform:uppercase;">VIAGEM</div>
+                    <div style="font-size:26px; font-weight:900; line-height:1.1; letter-spacing:-0.5px; text-transform:uppercase;">DOS SONHOS</div>
+                </div>
+
+                <!-- Avião estilizado à direita -->
+                <svg width="115" height="65" viewBox="0 0 120 70" fill="none" style="position:absolute; right:-4px; bottom:16px; opacity:0.95; pointer-events:none;">
+                    <path d="M12 48 L110 14 L102 28 L66 44 L54 64 L44 60 L48 44 L22 50 Z" fill="#ea1d2c"/>
+                    <path d="M52 34 L76 16 L84 18 L66 36 Z" fill="#7f1d1d"/>
+                    <path d="M12 48 L110 14 L92 24 L26 46 Z" fill="#18181b" opacity="0.55"/>
+                </svg>
+            </div>
+
+            <!-- Card Branco Principal -->
+            <div style="background:#ffffff; border-radius:26px 26px 0 0; margin-top:-22px; position:relative; z-index:3; padding:28px 20px 30px; text-align:center;">
+                <!-- Ilustração Entregador + Calendário -->
+                <svg width="146" height="146" viewBox="0 0 160 160" fill="none" style="margin:0 auto 14px; display:block;">
+                    <circle cx="80" cy="80" r="62" fill="#fce4ec"/>
+                    <!-- Calendário -->
+                    <rect x="82" y="42" width="44" height="42" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+                    <path d="M82 52 Q82 42 90 42 L118 42 Q126 42 126 52 L126 56 L82 56 Z" fill="#ea1d2c"/>
+                    <rect x="91" y="37" width="4" height="9" rx="2" fill="#b91c1c"/>
+                    <rect x="102" y="37" width="4" height="9" rx="2" fill="#b91c1c"/>
+                    <rect x="113" y="37" width="4" height="9" rx="2" fill="#b91c1c"/>
+                    <circle cx="93" cy="65" r="3.5" fill="#ea1d2c" opacity="0.7"/>
+                    <circle cx="104" cy="65" r="3.5" fill="#d1d5db"/>
+                    <circle cx="115" cy="65" r="3.5" fill="#d1d5db"/>
+                    <circle cx="93" cy="75" r="3.5" fill="#ea1d2c" opacity="0.7"/>
+                    <circle cx="104" cy="75" r="3.5" fill="#d1d5db"/>
+                    <!-- Entregador -->
+                    <path d="M36 140 Q36 96 52 84 L82 94 Q98 102 92 122 L80 132 L80 140 Z" fill="#ea1d2c"/>
+                    <path d="M39 104 L68 104 M38 112 L68 112" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+                    <!-- Mão apontando para calendário -->
+                    <path d="M82 94 L100 84 L106 90 L88 104 Z" fill="#18181b"/>
+                    <!-- Rosto e capacete -->
+                    <circle cx="58" cy="62" r="18" fill="#18181b"/>
+                    <circle cx="65" cy="64" r="10" fill="#fed7aa"/>
+                    <path d="M56 45 Q74 44 76 58 L64 60 Z" fill="#9ca3af"/>
+                </svg>
+
+                <div style="font-size:19.5px; font-weight:700; color:#111827; margin-bottom:8px;">Essa campanha foi encerrada</div>
+                <div style="font-size:14.5px; color:#6b7280; line-height:1.45; margin-bottom:24px;">Estamos preparando novidades.<br>Fique atento ao app</div>
+
+                <button type="button" onclick="alert('Lista de ganhadores: 48.551 entregadores premiados em 472 cidades pelo Brasil!')" style="width:100%; height:48px; border-radius:10px; border:1.5px solid #e5e7eb; background:#ffffff; color:#c8102e; font-size:15px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.04);">Conferir ganhadores do sorteio</button>
+            </div>
+
+            <!-- Bloco: O que rolou até agora -->
+            <div style="background:linear-gradient(150deg, #c8102e 0%, #8a041a 58%, #090406 100%); color:#ffffff; padding:30px 22px 32px;">
+                <div style="text-align:center; font-size:23px; font-weight:700; margin-bottom:26px;">O que rolou até agora</div>
+
+                <div style="display:flex; align-items:center; gap:16px; margin-bottom:22px;">
+                    <div style="width:44px; height:44px; border-radius:50%; background:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#c8102e"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+                    </div>
+                    <div>
+                        <div style="font-size:17px; font-weight:800; line-height:1.25;">48.551 ganhadores</div>
+                        <div style="font-size:14.5px; color:rgba(255,255,255,0.92);">em diversos prêmios</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:16px; margin-bottom:26px;">
+                    <div style="width:44px; height:44px; border-radius:50%; background:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#c8102e"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                    </div>
+                    <div>
+                        <div style="font-size:17px; font-weight:800; line-height:1.25;">472 cidades premiadas</div>
+                        <div style="font-size:14.5px; color:rgba(255,255,255,0.92);">premiadas pelo Brasil</div>
+                    </div>
+                </div>
+
+                <div style="text-align:center; font-size:13.5px; color:rgba(255,255,255,0.9);">Atualizado em 27/11 às 18h</div>
+            </div>
+
+            <!-- Rodapé Links & Logo iFood -->
+            <div style="background:#ffffff; padding:24px 16px 28px; text-align:center;">
+                <div style="display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; font-size:13.5px; font-weight:600; color:#c8102e;">
+                    <span onclick="alert('Dúvidas Frequentes: O sorteio foi encerrado em 27/11.')" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                        <span style="width:16px; height:16px; border-radius:50%; border:1.5px solid #c8102e; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:800;">?</span>
+                        Dúvidas Frequentes
+                    </span>
+                    <span style="color:#e5e7eb;">|</span>
+                    <span onclick="alert('Regulamento do Sorteio Viagem dos Sonhos iFood para Entregadores.')" style="cursor:pointer;">Regulamento do Sorteio</span>
+                </div>
+                <div style="font-size:13.5px; font-weight:600; color:#c8102e; margin-bottom:18px; cursor:pointer;" onclick="alert('Regulamento de Prêmios da campanha Viagem dos Sonhos.')">Regulamento Prêmios</div>
+                <!-- Logo iFood -->
+                <svg width="64" height="32" viewBox="0 0 80 40" fill="none" style="display:block; margin:0 auto;">
+                    <text x="40" y="22" text-anchor="middle" fill="#ea1d2c" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="22">ifood</text>
+                    <path d="M24 27 Q40 36 55 25" stroke="#ea1d2c" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <path d="M51 24 L56 25 L54 30" stroke="#ea1d2c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
             </div>
         </div>
     </section>
@@ -1398,7 +1704,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         </button>
         <button type="button" class="bnav-btn" onclick="goTab('screenPerfil', this)" aria-label="Perfil">
-            <img class="bnav-mini-avatar" id="navMiniAvatar" src="https://ui-avatars.com/api/?name=Jonas+Lima&background=fff&color=ea1d2c" alt="Perfil">
+            <img class="bnav-mini-avatar" id="navMiniAvatar" src="https://ui-avatars.com/api/?name=Lucas+Mendes&background=fff&color=ea1d2c" alt="Perfil">
         </button>
     </nav>
 </div>
@@ -1409,7 +1715,7 @@
     let _savedSaldo = 'R$ 0,00';
 
     function copiarCodigoIndicacao() {
-        const cod = document.getElementById('prevIndiqueCod')?.textContent || 'BR-5PC-RYI';
+        const cod = document.getElementById('prevIndiqueCod')?.textContent || 'BR-8KM-TQ4';
         navigator.clipboard.writeText(cod).catch(() => {});
         const lbl = document.getElementById('lblCopiarIndique');
         if (lbl) {
@@ -1419,12 +1725,29 @@
     }
 
     function enviarCodigoIndicacao() {
-        const cod = document.getElementById('prevIndiqueCod')?.textContent || 'BR-5PC-RYI';
+        const cod = document.getElementById('prevIndiqueCod')?.textContent || 'BR-8KM-TQ4';
         if (navigator.share) {
             navigator.share({ title: 'iFood Entregador', text: `Cadastre-se no iFood Entregador com meu código: ${cod}` }).catch(() => {});
         } else {
             copiarCodigoIndicacao();
         }
+    }
+
+    let _viagemTimer = null;
+    function openViagemSonhos() {
+        const loadEl = document.getElementById('viagemLoadingView');
+        const mainEl = document.getElementById('viagemMainView');
+        if (loadEl) loadEl.style.display = 'flex';
+        if (mainEl) mainEl.style.display = 'none';
+        openSubScreen('screenViagemSonhos');
+        if (_viagemTimer) clearTimeout(_viagemTimer);
+        _viagemTimer = setTimeout(() => {
+            if (loadEl) loadEl.style.display = 'none';
+            if (mainEl) {
+                mainEl.style.display = 'block';
+                mainEl.scrollTop = 0;
+            }
+        }, 850);
     }
 
     function openNotificacoes() {
@@ -1598,9 +1921,9 @@
     function applyData(d) {
         if (!d) return;
         const set = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
-        set('prevNomePerfil', d.nome || 'Jonas Li...');
+        set('prevNomePerfil', d.nome || 'Lucas Me...');
         set('prevModalBadge', d.modalidade || 'Nuvem');
-        set('mapCityLbl', d.cidade || 'Maringá');
+        set('mapCityLbl', d.cidade || 'São Paulo');
         set('prevColeta', d.coleta || 'Shopping');
         set('prevEntrega', d.entrega || 'Parque Pioneiros');
         set('prevValorRota', d.valor_rota || 'R$ 14,99');
@@ -1610,18 +1933,18 @@
         set('prevDevolucao', d.devolucao || 'Sim');
         set('prevPeriodo1', d.periodo || '07 - 13 Dez');
         set('prevPeriodo2', d.periodo || '07 - 13 Dez');
-        set('prevCadCelular', d.celular || '(47) 99749-1925');
-        set('prevCadEmail', d.email || 'mgsupabase@gmail.com');
-        set('prevCadCpf', d.cpf || '118.000.839-12');
-        set('prevCadRegiao', d.regiao || 'Balneario Camboriu');
-        set('prevSobreNome', d.nome_completo || 'JONAS LIMA TEIXEIRA');
+        set('prevCadCelular', d.celular || '(11) 98412-3094');
+        set('prevCadEmail', d.email || 'lucas.mendes.entregas@gmail.com');
+        set('prevCadCpf', d.cpf || '249.518.730-45');
+        set('prevCadRegiao', d.regiao || 'São Paulo');
+        set('prevSobreNome', d.nome_completo || 'LUCAS MENDES OLIVEIRA');
         set('prevSobreAno', d.ano_ifood || '2026');
-        set('prevIndiqueCod', d.codigo_indicacao || 'BR-5PC-RYI');
-        set('prevPubNome', d.nome_completo || 'JONAS LIMA TEIXEIRA');
+        set('prevIndiqueCod', d.codigo_indicacao || 'BR-8KM-TQ4');
+        set('prevPubNome', d.nome_completo || 'LUCAS MENDES OLIVEIRA');
         set('prevPubAno', d.ano_ifood || '2026');
-        set('prevPubRegiao', d.regiao || 'Balneario Camboriu');
-        set('prevPubVeiculo', d.veiculo_pub || 'Bicicleta');
-        set('prevPrefVeiculo', d.veiculo_pub || 'Bicicleta');
+        set('prevPubRegiao', d.regiao || 'São Paulo');
+        set('prevPubVeiculo', d.veiculo_pub || 'Moto');
+        set('prevPrefVeiculo', d.veiculo_pub || 'Moto');
         set('prevPubEntregas', d.entregas !== undefined ? d.entregas : '0');
         _savedGanhos = d.ganhos_semana || 'R$ 0,00';
         _savedSaldo = d.saldo_semana || 'R$ 0,00';
