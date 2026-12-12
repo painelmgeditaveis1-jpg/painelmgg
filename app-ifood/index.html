@@ -1799,6 +1799,7 @@
         </button>
     </nav>
 </div>
+<audio id="offerAlertAudio" src="nova-rota.mp4" loop preload="auto"></audio>
 
 <script>
     let _hideVals = false;
@@ -2054,6 +2055,26 @@
         }
     }
 
+    function playOfferSound() {
+        const a = document.getElementById('offerAlertAudio');
+        if (!a) return;
+        try {
+            a.loop = true;
+            a.currentTime = 0;
+            const p = a.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+    }
+
+    function stopOfferSound() {
+        const a = document.getElementById('offerAlertAudio');
+        if (!a) return;
+        try {
+            a.pause();
+            a.currentTime = 0;
+        } catch (e) {}
+    }
+
     function generateRandomOffer() {
         const coletas = [
             "McDonald's - Centro", "Burger King - Shopping", "Outback Steakhouse",
@@ -2120,6 +2141,7 @@
         document.getElementById('homeIdleMode').style.display = 'none';
         document.getElementById('homeActiveRouteMode').style.display = 'none';
         document.getElementById('homeOfferMode').style.display = 'flex';
+        playOfferSound();
     }
 
     function scheduleNextOffer(delayMs) {
@@ -2133,6 +2155,7 @@
     }
 
     function rejectOffer() {
+        stopOfferSound();
         _currentOffer = null;
         document.getElementById('homeOfferMode').style.display = 'none';
         document.getElementById('homeIdleMode').style.display = 'flex';
@@ -2141,6 +2164,7 @@
     }
 
     function acceptOffer() {
+        stopOfferSound();
         if (!_currentOffer) return;
         _activeRoute = _currentOffer;
         _currentOffer = null;
@@ -2239,9 +2263,20 @@
         }
         if (pill) pill.style.display = _isOnline ? 'block' : 'none';
         if (_isOnline) {
+            const a = document.getElementById('offerAlertAudio');
+            if (a) {
+                try {
+                    a.muted = true;
+                    const p = a.play();
+                    if (p && typeof p.then === 'function') {
+                        p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
+                    }
+                } catch (e) {}
+            }
             goTab('screenHome');
             scheduleNextOffer(1400);
         } else {
+            stopOfferSound();
             if (_routeSearchTimer) clearTimeout(_routeSearchTimer);
             _currentOffer = null;
             _activeRoute = null;
