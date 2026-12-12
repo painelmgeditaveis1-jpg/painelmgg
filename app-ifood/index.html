@@ -485,7 +485,26 @@
 <div class="app-shell">
     <!-- TELA 1: MAPA / INÍCIO DAS ROTAS & NOVA ROTA -->
     <section id="screenHome" class="screen map-screen active">
-        <div class="map-canvas" style="background: linear-gradient(100deg, #eff1ef 0%, #eaeeea 62%, #b6d8f2 62.5%, #b6d8f2 100%);">
+        <div class="map-canvas" style="background:#edf0ec;">
+            <svg viewBox="0 0 430 680" preserveAspectRatio="none" style="position:absolute; inset:0; width:100%; height:100%; display:block;">
+                <!-- Terreno verde sutil -->
+                <path d="M0,120 Q80,140 130,220 T220,360 T110,560 L0,680 Z" fill="#e2ebd9" opacity="0.7"/>
+                <path d="M180,80 Q240,120 260,210 T310,330 L210,350 Z" fill="#e5eedc" opacity="0.65"/>
+                <!-- Oceano Atlântico (Costa SC) -->
+                <path d="M315,0 L430,0 L430,680 L280,680 Q295,620 278,565 Q255,515 292,475 Q325,445 365,435 Q395,425 405,395 Q365,390 345,355 Q330,320 335,280 Q332,240 315,205 Q295,175 298,135 Q305,70 315,0 Z" fill="#b8d9f3"/>
+                <!-- Rio Itajaí-Açu e rios secundários -->
+                <path d="M0,215 Q75,205 140,175 T265,162 T304,142" fill="none" stroke="#b8d9f3" stroke-width="5" stroke-linecap="round"/>
+                <path d="M60,550 Q145,510 215,530 T295,555" fill="none" stroke="#b8d9f3" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Malha viária secundária -->
+                <path d="M0,85 L310,120 M0,320 L335,260 M0,485 L295,435 M120,0 L165,680 M240,0 L215,680 M40,260 L280,410 M85,620 L300,520" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.85"/>
+                <path d="M15,160 L290,220 M30,410 L270,340 M180,150 L295,310 M110,380 L240,590" fill="none" stroke="#e2e5e0" stroke-width="1.5"/>
+                <!-- Rodovia BR-101 -->
+                <path d="M235,0 Q222,95 238,165 T275,285 T258,415 T232,575 L220,680" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+                <path d="M235,0 Q222,95 238,165 T275,285 T258,415 T232,575 L220,680" fill="none" stroke="#f7e29c" stroke-width="2.4" stroke-linecap="round"/>
+                <!-- Rodovia SC-108 -->
+                <path d="M45,0 Q38,150 52,275 T68,480 L35,680" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M45,0 Q38,150 52,275 T68,480 L35,680" fill="none" stroke="#f5dfa0" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
             <span class="map-city-lbl" style="left:45%; top:3%;" id="mapCityTop">Balneário<br>Piçarras</span>
             <span class="map-city-lbl" style="left:60%; top:17%;">Itajaí</span>
             <span class="map-city-lbl" style="left:59%; top:27%;" id="mapCityLbl">Balneário<br>Camboriú</span>
@@ -549,46 +568,7 @@
             </div>
         </div>
 
-        <!-- MODO OFERTA DE NOVA ROTA -->
-        <div id="homeRouteMode" style="position:relative; z-index:8; display:none; flex-direction:column; flex:1;">
-            <div class="top-route-banner">
-                <div class="top-route-icon">e</div>
-                <div class="top-route-txt">
-                    <div class="top-route-title">Chegou nova rota pra v...</div>
-                    <div class="top-route-sub">Bora aceitar?</div>
-                </div>
-                <div class="top-route-badge">i</div>
-            </div>
-
-            <div class="map-cards-row">
-                <div class="map-loc-card">
-                    <div class="map-loc-lbl">Coleta 1</div>
-                    <div class="map-loc-val" id="prevColeta">Shopping</div>
-                </div>
-                <div class="map-loc-card">
-                    <div class="map-loc-lbl">Entrega 1</div>
-                    <div class="map-loc-val" id="prevEntrega">Parque Pioneiros</div>
-                </div>
-            </div>
-
-            <div class="route-offer-sheet" id="routeOfferSheet">
-                <div class="sheet-handle"></div>
-                <div class="offer-price" id="prevValorRota">R$ 14,99</div>
-                <div class="offer-row"><span id="prevModalRota">Rota para Moto</span></div>
-                <div class="offer-row"><span>Distância total</span><strong id="prevDistancia">9,99 km</strong></div>
-                <div class="offer-row"><span>Tempo aproximado de rota</span><strong id="prevTempo">34 min</strong></div>
-                <hr class="offer-divider">
-                <div class="offer-row"><span>Possibilidade de devolução</span></div>
-                <div class="offer-row"><strong id="prevDevolucao">Sim</strong></div>
-                <div class="offer-actions">
-                    <button type="button" class="btn-rejeitar" onclick="setHomeMode('idle')">Rejeitar</button>
-                    <button type="button" class="btn-aceitar" onclick="alert('Rota aceita! Siga para a coleta.')">
-                        <span>Aceitar</span>
-                        <span class="timer-ring" id="offerTimer">78</span>
-                    </button>
-                </div>
-            </div>
-        </div>
+        <!-- MODO OFERTA DE NOVA ROTA REMOVIDO -->
     </section>
 
     <!-- TELA 2: FINANCEIRO -->
@@ -1431,25 +1411,9 @@
         document.getElementById('homeSaldoTxt').textContent = _hideHomeSaldo ? 'R$ ••••' : _savedGanhos;
     }
 
-    function setHomeMode(mode) {
-        const idle = document.getElementById('homeIdleMode');
-        const route = document.getElementById('homeRouteMode');
-        if (mode === 'route') {
-            if (idle) idle.style.display = 'none';
-            if (route) route.style.display = 'flex';
-        } else {
-            if (idle) idle.style.display = 'flex';
-            if (route) route.style.display = 'none';
-        }
-    }
-
     function toggleOnlineStatus() {
         const fab = document.getElementById('centerStatusFab');
-        fab.classList.toggle('warn');
-        const route = document.getElementById('homeRouteMode');
-        if (document.getElementById('screenHome').classList.contains('active')) {
-            setHomeMode(route && route.style.display === 'flex' ? 'idle' : 'route');
-        }
+        if (fab) fab.classList.toggle('warn');
     }
 
     function applyData(d) {
@@ -1498,10 +1462,6 @@
             const tabMap = { home: 'screenHome', financeiro: 'screenFinanceiro', perfil: 'screenPerfil' };
             if (d.tab === 'home') {
                 goTab('screenHome');
-                setHomeMode('idle');
-            } else if (d.tab === 'rota') {
-                goTab('screenHome');
-                setHomeMode('route');
             } else if (tabMap[d.tab]) {
                 goTab(tabMap[d.tab]);
             } else if (d.tab === 'perfil_sub') {
