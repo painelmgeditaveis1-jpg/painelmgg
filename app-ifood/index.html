@@ -643,6 +643,11 @@
                 <div class="offer-row"><span>Entrega (Entrega 1)</span><strong id="activeEntrega">Parque Pioneiros</strong></div>
                 <div class="offer-row"><span>Cliente</span><strong id="activeCliente">Mariana Silva</strong></div>
                 <div class="offer-row"><span>Pedido</span><strong id="activePedido">#4821</strong></div>
+                <div id="clienteCodigoBox" style="display:none; margin-top:12px; padding:12px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px;">
+                    <div style="font-size:12.5px; font-weight:700; color:#111827; margin-bottom:6px;">Código de confirmação do cliente</div>
+                    <input type="tel" id="clienteCodigoInput" maxlength="6" placeholder="Digite o código (teste: 840169)" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:15px; font-weight:700; letter-spacing:2px; text-align:center; outline:none;">
+                    <div id="clienteCodigoErro" style="display:none; font-size:12px; color:#dc2626; font-weight:600; margin-top:6px;">Código inválido. Informe 840169 para confirmar.</div>
+                </div>
                 <button type="button" id="btnAdvanceRoute" onclick="advanceActiveRoute()" style="width:100%; margin-top:14px; background:#2e7d32; color:#fff; border:none; border-radius:10px; padding:14px; font-size:14.5px; font-weight:700; cursor:pointer;">Cheguei na coleta</button>
             </div>
         </div>
@@ -2151,6 +2156,10 @@
         document.getElementById('activeEntrega').textContent = _activeRoute.entrega;
         document.getElementById('activeCliente').textContent = _activeRoute.cliente;
         document.getElementById('activePedido').textContent = _activeRoute.pedido;
+        const codInp = document.getElementById('clienteCodigoInput');
+        const codErr = document.getElementById('clienteCodigoErro');
+        if (codInp) codInp.value = '';
+        if (codErr) codErr.style.display = 'none';
         updateActiveStepUI();
     }
 
@@ -2166,6 +2175,8 @@
         document.getElementById('activeStepTitle').textContent = s.title;
         document.getElementById('activeStepSub').textContent = s.sub;
         document.getElementById('btnAdvanceRoute').textContent = s.btn;
+        const codBox = document.getElementById('clienteCodigoBox');
+        if (codBox) codBox.style.display = _activeStep === 3 ? 'block' : 'none';
     }
 
     function advanceActiveRoute() {
@@ -2173,8 +2184,20 @@
         if (_activeStep < 3) {
             _activeStep++;
             updateActiveStepUI();
+            if (_activeStep === 3) {
+                const codInp = document.getElementById('clienteCodigoInput');
+                if (codInp) codInp.focus();
+            }
             return;
         }
+        const codInp = document.getElementById('clienteCodigoInput');
+        const codErr = document.getElementById('clienteCodigoErro');
+        if ((codInp ? codInp.value.trim() : '') !== '840169') {
+            if (codErr) codErr.style.display = 'block';
+            if (codInp) codInp.focus();
+            return;
+        }
+        if (codErr) codErr.style.display = 'none';
         // Finalizar entrega e somar ganhos
         const ganho = _activeRoute.valorNum;
         const novoGanhos = formatBRL(parseBRL(_savedGanhos) + ganho);
