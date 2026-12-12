@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/dev-guard.js"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | 99 Motorista App (Modo Dev)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="saldo-sync.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0b0d0e;
+            --surface: #141718;
+            --surface-2: #181c1d;
+            --border: #232729;
+            --border-light: rgba(255, 255, 255, 0.08);
+            --accent: #00dc82;
+            --n99-yellow: #ffd500;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-dark); color: var(--text); font-family: var(--font-ui); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+        .header { height: 62px; background: #141716; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; }
+        .header-inner { max-width: 1480px; margin: 0 auto; height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .header-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 16px; }
+        .brand-logo { width: 34px; height: 34px; border-radius: 9px; overflow: hidden; background: #191c1d; border: 1px solid var(--border); }
+        .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .dev-pill { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fbbf24; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+        .saldo-pill { background: rgba(0,220,130,0.1); border: 1px solid rgba(0,220,130,0.25); color: #00dc82; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+        .btn-voltar { display: inline-flex; align-items: center; gap: 6px; background: #1b2022; border: 1px solid var(--border); color: #e5e7eb; padding: 7px 12px; border-radius: 9px; text-decoration: none; font-size: 12.5px; font-weight: 600; }
+
+        .main-grid { max-width: 1480px; width: 100%; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 20px; align-items: start; }
+        .sidebar-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .panel-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border-light); gap: 10px; }
+        .panel-title { font-size: 15.5px; font-weight: 800; color: #fff; }
+        .panel-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+        .form-section { background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 11px; padding: 13px; display: flex; flex-direction: column; gap: 10px; }
+        .sec-title { font-size: 11px; font-weight: 800; color: var(--n99-yellow); text-transform: uppercase; letter-spacing: 0.7px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+        .form-input { width: 100%; background: #0f1213; border: 1px solid #262b2e; color: #f3f4f6; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-family: var(--font-ui); outline: none; }
+        .form-input:focus { border-color: var(--n99-yellow); }
+        .upload-row { display: flex; align-items: center; gap: 10px; }
+        .photo-thumb { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--n99-yellow); background: #1c2026; }
+        .btn-upload { flex: 1; background: rgba(255,213,0,0.08); border: 1px dashed rgba(255,213,0,0.45); color: #fde047; padding: 9px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
+
+        .checkout-card { background: rgba(0,220,130,0.06); border: 1px solid rgba(0,220,130,0.22); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .price-row { display: flex; align-items: center; justify-content: space-between; }
+        .price-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .price-value { font-size: 19px; font-weight: 800; color: #00dc82; }
+        .btn-emitir { width: 100%; background: #00dc82; color: #052315; border: none; border-radius: 10px; padding: 12px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+
+        .preview-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+        .preview-toolbar { width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .phone-frame {
+            width: 380px;
+            height: 760px;
+            border-radius: 34px;
+            border: 8px solid #262b2e;
+            overflow: hidden;
+            background: #121418;
+            box-shadow: 0 22px 50px rgba(0,0,0,0.6);
+        }
+        .phone-frame iframe { width: 100%; height: 100%; border: none; display: block; }
+        .access-box { width: 100%; background: #0f1213; border: 1px solid rgba(0,220,130,0.35); border-radius: 10px; padding: 12px; display: none; flex-direction: column; gap: 8px; }
+        .access-box a { color: #00dc82; font-weight: 700; word-break: break-all; font-size: 12.5px; }
+
+        @media (max-width: 1020px) { .main-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="header-brand">
+            <div class="brand-logo"><img src="logo-icone.png" alt="MG Logo"></div>
+            <span>MG Editáveis</span>
+        </a>
+        <div class="header-right">
+            <span class="dev-pill">MODO DEV • ADM</span>
+            <a href="recarregar.html" class="saldo-pill" id="userHeaderSaldo">Saldo R$ 0,00</a>
+            <a href="index.html" class="btn-voltar">‹ Voltar</a>
+        </div>
+    </div>
+</header>
+
+<main class="main-grid">
+    <aside class="sidebar-panel">
+        <div class="panel-head">
+            <div>
+                <h1 class="panel-title">99 Motorista (App PWA)</h1>
+                <p class="panel-sub">Editor da tela inicial escura e dados do motorista</p>
+            </div>
+            <button type="button" onclick="randomize99Data()" style="flex-shrink:0; background:#1e1e26; border:1px solid #3f3f4e; color:#e4e4e7; padding:7px 11px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">🎲 Aleatório</button>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">Motorista 99</span>
+            <div class="upload-row">
+                <img id="thumbFoto99" class="photo-thumb" src="https://ui-avatars.com/api/?name=Carlos+Silva&background=ffd500&color=111827" alt="Foto">
+                <label class="btn-upload">
+                    Enviar Foto do Motorista
+                    <input type="file" id="inp99_foto" accept="image/*" style="display:none;">
+                </label>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Nome do Motorista</label>
+                    <input type="text" class="form-input" id="inp99_nome" value="Carlos Silva">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Avaliação (Nota)</label>
+                    <input type="text" class="form-input" id="inp99_nota" value="4,99">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Categoria / Fase (Menu)</label>
+                <input type="text" class="form-input" id="inp99_fase" value="Carro • Fase 2">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Taxa de Aceitação</label>
+                    <input type="text" class="form-input" id="inp99_aceitacao" value="43%">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Taxa de Finalização</label>
+                    <input type="text" class="form-input" id="inp99_finalizacao" value="87%">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Modelo do Veículo</label>
+                    <input type="text" class="form-input" id="inp99_modelo" value="Chevrolet Onix">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Placa</label>
+                    <input type="text" class="form-input" id="inp99_placa" value="ABC1D23" style="text-transform:uppercase;">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Cidade no Mapa</label>
+                    <input type="text" class="form-input" id="inp99_cidade" value="São Paulo">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ganhos (Pílula Topo)</label>
+                    <input type="text" class="form-input" id="inp99_ganhos" value="R$0,00">
+                </div>
+            </div>
+        </div>
+
+        <div class="checkout-card">
+            <div class="price-row">
+                <span class="price-label">Taxa de emissão (App 99)</span>
+                <span class="price-value" id="custoDisplay99">R$ 20,00</span>
+            </div>
+            <button type="button" class="btn-emitir" onclick="emitir99App()">Emitir &amp; Gerar Link do App</button>
+            <div class="access-box" id="accessBox99">
+                <span style="font-size:11.5px; color:#9ca3af;">Link de acesso gerado (abra ou compartilhe):</span>
+                <a id="accessLink99" href="#" target="_blank"></a>
+            </div>
+        </div>
+    </aside>
+
+    <section class="preview-panel">
+        <div class="preview-toolbar">
+            <span style="font-size:13px; font-weight:700; color:#e5e7eb;">Pré-visualização Interativa (Início 99)</span>
+            <span style="font-size:11.5px; color:#9ca3af;">Mapa escuro interativo + Conectar</span>
+        </div>
+        <div class="phone-frame">
+            <iframe id="n99Frame" src="app-99/index.html"></iframe>
+        </div>
+    </section>
+</main>
+
+<script>
+    const HIST_KEY_99 = 'mg_99_hist';
+    let currentFoto99 = '';
+
+    function collectPayload99() {
+        return {
+            nome: document.getElementById('inp99_nome').value,
+            nota: document.getElementById('inp99_nota').value,
+            fase: document.getElementById('inp99_fase').value,
+            aceitacao: document.getElementById('inp99_aceitacao').value,
+            finalizacao: document.getElementById('inp99_finalizacao').value,
+            modelo: document.getElementById('inp99_modelo').value,
+            placa: (document.getElementById('inp99_placa').value || '').toUpperCase(),
+            cidade: document.getElementById('inp99_cidade').value,
+            ganhos: document.getElementById('inp99_ganhos').value,
+            foto: currentFoto99 || undefined
+        };
+    }
+
+    function syncPreview99() {
+        const frame = document.getElementById('n99Frame');
+        if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'n99_sync', payload: collectPayload99() }, '*');
+        }
+    }
+
+    function randomize99Data() {
+        const perfis = [
+            { nome: 'Carlos Silva', modelo: 'Chevrolet Onix', cidade: 'São Paulo' },
+            { nome: 'Marcelo Souza', modelo: 'Hyundai HB20', cidade: 'Rio de Janeiro' },
+            { nome: 'Rodrigo Almeida', modelo: 'Fiat Argo', cidade: 'Belo Horizonte' },
+            { nome: 'Fernando Costa', modelo: 'VW Polo', cidade: 'Curitiba' },
+            { nome: 'Leandro Santos', modelo: 'Renault Kwid', cidade: 'Salvador' }
+        ];
+        const p = perfis[Math.floor(Math.random() * perfis.length)];
+        const letters = () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)];
+        const digit = () => Math.floor(Math.random() * 10);
+        const placa = `${letters()}${letters()}${letters()}${digit()}${letters()}${digit()}${digit()}`;
+        const nota = (4.85 + Math.random() * 0.14).toFixed(2).replace('.', ',');
+
+        document.getElementById('inp99_nome').value = p.nome;
+        document.getElementById('inp99_nota').value = nota;
+        document.getElementById('inp99_modelo').value = p.modelo;
+        document.getElementById('inp99_placa').value = placa;
+        document.getElementById('inp99_cidade').value = p.cidade;
+        if (!currentFoto99) {
+            const url = `https://ui-avatars.com/api/?name=${encodeURIComponent(p.nome)}&background=ffd500&color=111827`;
+            document.getElementById('thumbFoto99').src = url;
+        }
+        syncPreview99();
+    }
+
+    function refreshSaldoUI() {
+        try {
+            const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+            const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);
+            document.getElementById('userHeaderSaldo').textContent = `Saldo R$ ${saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        } catch (e) {}
+    }
+
+    async function emitir99App() {
+        const custo = 20.00;
+        if (!window._n99Deducted && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+            const ok = await window.MGSaldo.deduct(custo, 'Emissão App 99 Motorista');
+            if (!ok) return;
+            window._n99Deducted = true;
+        }
+        const payload = collectPayload99();
+        payload.id = 'n99_' + Date.now();
+        payload.ts = Date.now();
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(HIST_KEY_99) || '[]') || []; } catch (e) {}
+        list.unshift(payload);
+        localStorage.setItem(HIST_KEY_99, JSON.stringify(list.slice(0, 30)));
+        refreshSaldoUI();
+
+        const url = `app-99/index.html?id=${encodeURIComponent(payload.id)}`;
+        document.getElementById('accessBox99').style.display = 'flex';
+        const link = document.getElementById('accessLink99');
+        link.href = url;
+        link.textContent = window.location.origin + '/' + url;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        refreshSaldoUI();
+
+        const id = new URLSearchParams(window.location.search).get('id');
+        if (id) {
+            try {
+                const list = JSON.parse(localStorage.getItem(HIST_KEY_99) || '[]') || [];
+                const item = list.find(x => x.id === id);
+                if (item) {
+                    const map = {
+                        inp99_nome: 'nome', inp99_nota: 'nota', inp99_fase: 'fase',
+                        inp99_aceitacao: 'aceitacao', inp99_finalizacao: 'finalizacao', inp99_modelo: 'modelo',
+                        inp99_placa: 'placa', inp99_cidade: 'cidade', inp99_ganhos: 'ganhos'
+                    };
+                    Object.entries(map).forEach(([elId, key]) => {
+                        if (item[key] !== undefined) document.getElementById(elId).value = item[key];
+                    });
+                    if (item.foto) {
+                        currentFoto99 = item.foto;
+                        document.getElementById('thumbFoto99').src = item.foto;
+                    }
+                    window._n99Deducted = true;
+                }
+            } catch (e) {}
+        }
+
+        document.querySelectorAll('.sidebar-panel input[type="text"]').forEach(el => {
+            el.addEventListener('input', syncPreview99);
+        });
+        const frameEl = document.getElementById('n99Frame');
+        if (frameEl) frameEl.addEventListener('load', syncPreview99);
+
+        document.getElementById('inp99_foto').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                currentFoto99 = reader.result;
+                document.getElementById('thumbFoto99').src = reader.result;
+                syncPreview99();
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
+</body>
+</html>
