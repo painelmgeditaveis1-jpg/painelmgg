@@ -2063,6 +2063,7 @@
     let _activeRoute = null;
     let _activeStep = 0;
     let _totalEntregasCount = 0;
+    let _firstOfferShown = false;
 
     function parseBRL(str) {
         if (typeof str === 'number') return str;
@@ -2238,6 +2239,7 @@
         document.getElementById('offerTimer').textContent = '78';
 
         showMapRouteLine(true, trajeto.d, trajeto.sx, trajeto.sy, trajeto.ex, trajeto.ey);
+        _firstOfferShown = true;
         const promoSheet = document.getElementById('idlePromoSheet');
         if (promoSheet) promoSheet.style.display = 'none';
         document.getElementById('homeIdleMode').style.display = 'none';
@@ -2262,7 +2264,7 @@
         document.getElementById('homeOfferMode').style.display = 'none';
         document.getElementById('homeIdleMode').style.display = 'flex';
         const promoSheet = document.getElementById('idlePromoSheet');
-        if (promoSheet) promoSheet.style.display = 'block';
+        if (promoSheet) promoSheet.style.display = (_isOnline || _firstOfferShown) ? 'none' : 'block';
         showMapRouteLine(false);
         if (_isOnline) scheduleNextOffer(4000);
     }
@@ -2352,7 +2354,7 @@
         document.getElementById('homeActiveRouteMode').style.display = 'none';
         document.getElementById('homeIdleMode').style.display = 'flex';
         const promoSheet = document.getElementById('idlePromoSheet');
-        if (promoSheet) promoSheet.style.display = 'block';
+        if (promoSheet) promoSheet.style.display = (_isOnline || _firstOfferShown) ? 'none' : 'block';
         showMapRouteLine(false);
         alert(`Entrega finalizada! +${finishedVal} adicionados aos seus ganhos.`);
         if (_isOnline) scheduleNextOffer(3500);
