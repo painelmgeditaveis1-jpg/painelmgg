@@ -504,7 +504,16 @@
                 <!-- Rodovia SC-108 -->
                 <path d="M45,0 Q38,150 52,275 T68,480 L35,680" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
                 <path d="M45,0 Q38,150 52,275 T68,480 L35,680" fill="none" stroke="#f5dfa0" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- Trajeto Azul da Corrida -->
+                <g id="routeMapOverlay" style="display:none;">
+                    <path id="routeBlueShadow" d="M68,265 Q125,215 168,242 T236,168" fill="none" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+                    <path id="routeBluePath" d="M68,265 Q125,215 168,242 T236,168" fill="none" stroke="#1d4ed8" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle id="routeStartDot" cx="68" cy="265" r="7" fill="#16a34a" stroke="#ffffff" stroke-width="2.5"/>
+                    <circle id="routeEndDot" cx="236" cy="168" r="7" fill="#ea1d2c" stroke="#ffffff" stroke-width="2.5"/>
+                </g>
             </svg>
+            <span class="map-pin-tag" id="pinColetaTag" style="display:none; position:absolute; left:14%; top:31%;"><span style="color:#16a34a;">●</span> Coleta 1</span>
+            <span class="map-pin-tag" id="pinEntregaTag" style="display:none; position:absolute; right:10%; top:18%;"><span style="color:#ea1d2c;">●</span> Entrega 1</span>
             <span class="map-city-lbl" style="left:45%; top:3%;" id="mapCityTop">Balneário<br>Piçarras</span>
             <span class="map-city-lbl" style="left:60%; top:17%;">Itajaí</span>
             <span class="map-city-lbl" style="left:59%; top:27%;" id="mapCityLbl">Balneário<br>Camboriú</span>
@@ -545,6 +554,9 @@
             </div>
 
             <div style="position:relative; flex:1;">
+                <div id="onlineSearchPill" onclick="if(_isOnline && !_activeRoute) generateRandomOffer();" style="display:none; position:absolute; top:12px; left:50%; transform:translateX(-50%); background:#16a34a; color:#ffffff; padding:7px 14px; border-radius:999px; font-size:12px; font-weight:700; box-shadow:0 4px 12px rgba(22,163,74,0.35); white-space:nowrap; z-index:9; cursor:pointer;">
+                    ● Disponível — procurando rotas...
+                </div>
                 <div class="mapbox-wm">
                     <span style="font-size:15px;">✪</span>
                     <span>mapbox</span>
@@ -558,6 +570,10 @@
 
             <div class="idle-bottom-sheet">
                 <div class="sheet-handle"></div>
+                <button type="button" id="btnFicarDisponivel" onclick="toggleOnlineStatus()" style="width:100%; background:#ea1d2c; color:#ffffff; border:none; border-radius:10px; padding:12px 14px; font-size:14px; font-weight:700; cursor:pointer; margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 3px 10px rgba(234,29,44,0.28);">
+                    <span>▶</span>
+                    <span id="btnFicarDisponivelTxt">Ficar disponível para entregas</span>
+                </button>
                 <div class="promo-card" onclick="openViagemSonhos()" style="cursor:pointer;">
                     <img class="promo-thumb" src="viagem-thumb.png" alt="Viagem dos Sonhos">
                     <div>
@@ -568,7 +584,72 @@
             </div>
         </div>
 
-        <!-- MODO OFERTA DE NOVA ROTA REMOVIDO -->
+        <!-- MODO OFERTA DE NOVA ROTA -->
+        <div id="homeOfferMode" style="position:relative; z-index:10; display:none; flex-direction:column; flex:1; justify-content:space-between;">
+            <div class="top-route-banner">
+                <div class="top-route-icon">e</div>
+                <div class="top-route-txt">
+                    <div class="top-route-title">Chegou nova rota pra v...</div>
+                    <div class="top-route-sub" id="offerBannerSub">Bora aceitar? • Pedido #4821</div>
+                </div>
+                <div class="top-route-badge">i</div>
+            </div>
+
+            <div class="map-cards-row">
+                <div class="map-loc-card">
+                    <div class="map-loc-lbl">Coleta 1</div>
+                    <div class="map-loc-val" id="prevColeta">Shopping</div>
+                </div>
+                <div class="map-loc-card">
+                    <div class="map-loc-lbl" id="prevEntregaLbl">Entrega 1 • Cliente</div>
+                    <div class="map-loc-val" id="prevEntrega">Parque Pioneiros</div>
+                </div>
+            </div>
+
+            <div class="route-offer-sheet">
+                <div class="sheet-handle"></div>
+                <div class="offer-price" id="prevValorRota">R$ 14,99</div>
+                <div class="offer-row"><span id="prevModalRota">Rota para Moto</span></div>
+                <div class="offer-row"><span>Distância total</span><strong id="prevDistancia">9,99 km</strong></div>
+                <div class="offer-row"><span>Tempo aproximado de rota</span><strong id="prevTempo">34 min</strong></div>
+                <hr class="offer-divider">
+                <div class="offer-row"><span>Cliente</span><strong id="prevOfferCliente">Mariana Silva</strong></div>
+                <div class="offer-row"><span>Pedido</span><strong id="prevOfferPedido">#4821</strong></div>
+                <div class="offer-row"><span>Possibilidade de devolução</span><strong id="prevDevolucao">Sim</strong></div>
+                <div class="offer-actions">
+                    <button type="button" class="btn-rejeitar" onclick="rejectOffer()">Rejeitar</button>
+                    <button type="button" class="btn-aceitar" onclick="acceptOffer()">
+                        <span>Aceitar</span>
+                        <span class="timer-ring" id="offerTimer">78</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODO ROTA ATIVA EM ANDAMENTO -->
+        <div id="homeActiveRouteMode" style="position:relative; z-index:10; display:none; flex-direction:column; flex:1; justify-content:space-between;">
+            <div class="top-route-banner">
+                <div class="top-route-icon" style="background:#1d4ed8;">➔</div>
+                <div class="top-route-txt">
+                    <div class="top-route-title" id="activeStepTitle">Indo para Coleta 1</div>
+                    <div class="top-route-sub" id="activeStepSub">Saída: Shopping • Pedido #4821</div>
+                </div>
+                <div class="top-route-badge" style="background:#16a34a;">✓</div>
+            </div>
+
+            <div class="route-offer-sheet" style="margin-top:auto;">
+                <div class="sheet-handle"></div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                    <div class="offer-price" id="activeValor" style="margin-bottom:0;">R$ 14,99</div>
+                    <span id="activeDistBadge" style="background:#eff6ff; color:#1d4ed8; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px;">9,99 km</span>
+                </div>
+                <div class="offer-row"><span>Saída (Coleta 1)</span><strong id="activeColeta">Shopping</strong></div>
+                <div class="offer-row"><span>Entrega (Entrega 1)</span><strong id="activeEntrega">Parque Pioneiros</strong></div>
+                <div class="offer-row"><span>Cliente</span><strong id="activeCliente">Mariana Silva</strong></div>
+                <div class="offer-row"><span>Pedido</span><strong id="activePedido">#4821</strong></div>
+                <button type="button" id="btnAdvanceRoute" onclick="advanceActiveRoute()" style="width:100%; margin-top:14px; background:#2e7d32; color:#fff; border:none; border-radius:10px; padding:14px; font-size:14.5px; font-weight:700; cursor:pointer;">Cheguei na coleta</button>
+            </div>
+        </div>
     </section>
 
     <!-- TELA 2: FINANCEIRO -->
@@ -1523,13 +1604,22 @@
             <div class="sub-sec-title" style="margin-bottom:4px;">Forma de entrega</div>
             <div style="font-size:14px; color:#6b7280; line-height:1.4; margin-bottom:14px;">Consulte e altere a sua forma de entrega</div>
 
-            <div style="border:1px solid #e5e7eb; border-radius:14px; padding:16px; display:flex; align-items:center; gap:14px;">
+            <div onclick="openVehiclePicker()" style="border:1px solid #e5e7eb; border-radius:14px; padding:16px; display:flex; align-items:center; gap:14px; cursor:pointer;">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" style="flex-shrink:0;"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h-3l-2 6h6l2.5 5.5"/></svg>
                 <div style="flex:1;">
                     <div style="font-size:15.5px; font-weight:700; color:#111827; margin-bottom:3px;" id="prevPrefVeiculo">Moto</div>
-                    <div style="font-size:13.5px; color:#6b7280; line-height:1.35;">Forma de entrega atual</div>
+                    <div style="font-size:13.5px; color:#6b7280; line-height:1.35;">Toque para alternar entre Moto e Bicicleta</div>
                 </div>
                 <span class="perfil-chev">›</span>
+            </div>
+
+            <!-- Seletor Moto / Bicicleta -->
+            <div id="vehiclePickerBox" style="display:none; margin-top:12px; border:1px solid #e5e7eb; border-radius:14px; padding:12px; background:#f9fafb;">
+                <div style="font-size:13px; font-weight:700; color:#374151; margin-bottom:8px;">Escolha sua forma de entrega:</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <button type="button" onclick="selectVehicleMode('Moto')" style="padding:10px; border-radius:10px; border:1.5px solid #ea1d2c; background:#fff; color:#111827; font-weight:700; font-size:13.5px; cursor:pointer;">🏍️ Moto</button>
+                    <button type="button" onclick="selectVehicleMode('Bicicleta')" style="padding:10px; border-radius:10px; border:1.5px solid #d1d5db; background:#fff; color:#111827; font-weight:700; font-size:13.5px; cursor:pointer;">🚲 Bicicleta</button>
+                </div>
             </div>
         </div>
     </section>
@@ -1913,9 +2003,241 @@
         document.getElementById('homeSaldoTxt').textContent = _hideHomeSaldo ? 'R$ ••••' : _savedGanhos;
     }
 
+    let _isOnline = false;
+    let _routeSearchTimer = null;
+    let _currentOffer = null;
+    let _activeRoute = null;
+    let _activeStep = 0;
+    let _totalEntregasCount = 0;
+
+    function parseBRL(str) {
+        if (typeof str === 'number') return str;
+        const clean = String(str || '0').replace(/[^\d,-]/g, '').replace(',', '.');
+        return parseFloat(clean) || 0;
+    }
+
+    function formatBRL(val) {
+        return 'R$ ' + Number(val || 0).toFixed(2).replace('.', ',');
+    }
+
+    function openVehiclePicker() {
+        const box = document.getElementById('vehiclePickerBox');
+        if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function selectVehicleMode(mode) {
+        const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        set('prevPrefVeiculo', mode);
+        set('prevPubVeiculo', mode);
+        set('prevModalRota', 'Rota para ' + mode);
+        const box = document.getElementById('vehiclePickerBox');
+        if (box) box.style.display = 'none';
+    }
+
+    function showMapRouteLine(show, pathD, sx, sy, ex, ey) {
+        const ov = document.getElementById('routeMapOverlay');
+        const p1 = document.getElementById('pinColetaTag');
+        const p2 = document.getElementById('pinEntregaTag');
+        if (ov) ov.style.display = show ? 'block' : 'none';
+        if (p1) p1.style.display = show ? 'inline-flex' : 'none';
+        if (p2) p2.style.display = show ? 'inline-flex' : 'none';
+        if (show && pathD) {
+            const sh = document.getElementById('routeBlueShadow');
+            const ln = document.getElementById('routeBluePath');
+            const sd = document.getElementById('routeStartDot');
+            const ed = document.getElementById('routeEndDot');
+            if (sh) sh.setAttribute('d', pathD);
+            if (ln) ln.setAttribute('d', pathD);
+            if (sd) { sd.setAttribute('cx', sx); sd.setAttribute('cy', sy); }
+            if (ed) { ed.setAttribute('cx', ex); ed.setAttribute('cy', ey); }
+        }
+    }
+
+    function generateRandomOffer() {
+        const coletas = [
+            "McDonald's - Centro", "Burger King - Shopping", "Outback Steakhouse",
+            "Madero Container", "Habib's - Av. Principal", "KFC - Praça Central",
+            "Sushi Bar Express", "Pizzaria Bella Massa", "Açaí Concept - Loja 2"
+        ];
+        const entregas = [
+            "Rua das Palmeiras, 412", "Av. Brasil, 1280 - Apto 302", "Parque Pioneiros, 89",
+            "Jardim América, Rua 7, 215", "Vila Nova - Rua Paraná, 540", "Centro - Rua Goiás, 918",
+            "Residencial Bela Vista, Bl. B", "Av. Atlântica, 1540"
+        ];
+        const clientes = [
+            "Mariana Silva", "Pedro Henrique", "Camila Oliveira", "Rafael Costa",
+            "Juliana Ferreira", "Lucas Almeida", "Beatriz Santos", "Gustavo Rocha"
+        ];
+        const trajetoPresets = [
+            { d: 'M62,278 Q125,220 165,245 T238,162', sx: 62, sy: 278, ex: 238, ey: 162 },
+            { d: 'M85,330 Q140,295 155,235 T225,185', sx: 85, sy: 330, ex: 225, ey: 185 },
+            { d: 'M55,195 Q115,175 162,225 T245,275', sx: 55, sy: 195, ex: 245, ey: 275 },
+            { d: 'M72,240 Q135,190 185,205 T242,148', sx: 72, sy: 240, ex: 242, ey: 148 }
+        ];
+
+        const distNum = +(3 + Math.random() * 12).toFixed(2); // 3.00 a 15.00 km
+        const veiculo = (document.getElementById('prevPrefVeiculo')?.textContent || 'Moto').trim();
+        const isBike = veiculo.toLowerCase().includes('bicicleta');
+        const minPerKm = isBike ? 4.1 : 2.6;
+        const tempoMin = Math.max(11, Math.round(distNum * minPerKm + (Math.random() * 5)));
+        const valorNum = +(6.5 + distNum * (isBike ? 1.35 : 1.15)).toFixed(2);
+        const pedido = '#' + Math.floor(1000 + Math.random() * 8999);
+        const coleta = coletas[Math.floor(Math.random() * coletas.length)];
+        const entrega = entregas[Math.floor(Math.random() * entregas.length)];
+        const cliente = clientes[Math.floor(Math.random() * clientes.length)];
+        const devolucao = Math.random() > 0.35 ? 'Sim' : 'Não';
+        const trajeto = trajetoPresets[Math.floor(Math.random() * trajetoPresets.length)];
+
+        _currentOffer = {
+            coleta,
+            entrega,
+            cliente,
+            pedido,
+            distStr: distNum.toFixed(2).replace('.', ',') + ' km',
+            tempoStr: tempoMin + ' min',
+            valorNum,
+            valorStr: formatBRL(valorNum),
+            rotaTipo: 'Rota para ' + (isBike ? 'Bicicleta' : 'Moto'),
+            devolucao,
+            trajeto
+        };
+
+        document.getElementById('offerBannerSub').textContent = `Bora aceitar? • Pedido ${pedido}`;
+        document.getElementById('prevColeta').textContent = coleta;
+        document.getElementById('prevEntregaLbl').textContent = `Entrega 1 • ${cliente}`;
+        document.getElementById('prevEntrega').textContent = entrega;
+        document.getElementById('prevValorRota').textContent = _currentOffer.valorStr;
+        document.getElementById('prevModalRota').textContent = _currentOffer.rotaTipo;
+        document.getElementById('prevDistancia').textContent = _currentOffer.distStr;
+        document.getElementById('prevTempo').textContent = _currentOffer.tempoStr;
+        document.getElementById('prevOfferCliente').textContent = cliente;
+        document.getElementById('prevOfferPedido').textContent = pedido;
+        document.getElementById('prevDevolucao').textContent = devolucao;
+        document.getElementById('offerTimer').textContent = '78';
+
+        showMapRouteLine(true, trajeto.d, trajeto.sx, trajeto.sy, trajeto.ex, trajeto.ey);
+        document.getElementById('homeIdleMode').style.display = 'none';
+        document.getElementById('homeActiveRouteMode').style.display = 'none';
+        document.getElementById('homeOfferMode').style.display = 'flex';
+    }
+
+    function scheduleNextOffer(delayMs) {
+        if (_routeSearchTimer) clearTimeout(_routeSearchTimer);
+        if (!_isOnline) return;
+        _routeSearchTimer = setTimeout(() => {
+            if (_isOnline && !_activeRoute) {
+                generateRandomOffer();
+            }
+        }, delayMs || 2500);
+    }
+
+    function rejectOffer() {
+        _currentOffer = null;
+        document.getElementById('homeOfferMode').style.display = 'none';
+        document.getElementById('homeIdleMode').style.display = 'flex';
+        showMapRouteLine(false);
+        if (_isOnline) scheduleNextOffer(4000);
+    }
+
+    function acceptOffer() {
+        if (!_currentOffer) return;
+        _activeRoute = _currentOffer;
+        _currentOffer = null;
+        _activeStep = 0;
+
+        document.getElementById('homeOfferMode').style.display = 'none';
+        document.getElementById('homeIdleMode').style.display = 'none';
+        document.getElementById('homeActiveRouteMode').style.display = 'flex';
+
+        document.getElementById('activeValor').textContent = _activeRoute.valorStr;
+        document.getElementById('activeDistBadge').textContent = _activeRoute.distStr;
+        document.getElementById('activeColeta').textContent = _activeRoute.coleta;
+        document.getElementById('activeEntrega').textContent = _activeRoute.entrega;
+        document.getElementById('activeCliente').textContent = _activeRoute.cliente;
+        document.getElementById('activePedido').textContent = _activeRoute.pedido;
+        updateActiveStepUI();
+    }
+
+    function updateActiveStepUI() {
+        if (!_activeRoute) return;
+        const steps = [
+            { title: 'Indo para Coleta 1', sub: `Saída: ${_activeRoute.coleta} • ${_activeRoute.pedido}`, btn: 'Cheguei na coleta' },
+            { title: 'Na Coleta 1', sub: `Retire o pedido ${_activeRoute.pedido} para ${_activeRoute.cliente}`, btn: 'Confirmar retirada do pedido' },
+            { title: 'Indo para Entrega 1', sub: `Destino: ${_activeRoute.entrega}`, btn: 'Cheguei no cliente' },
+            { title: `Entregando para ${_activeRoute.cliente}`, sub: `Pedido ${_activeRoute.pedido} • ${_activeRoute.valorStr}`, btn: `Finalizar entrega (+${_activeRoute.valorStr})` }
+        ];
+        const s = steps[_activeStep] || steps[0];
+        document.getElementById('activeStepTitle').textContent = s.title;
+        document.getElementById('activeStepSub').textContent = s.sub;
+        document.getElementById('btnAdvanceRoute').textContent = s.btn;
+    }
+
+    function advanceActiveRoute() {
+        if (!_activeRoute) return;
+        if (_activeStep < 3) {
+            _activeStep++;
+            updateActiveStepUI();
+            return;
+        }
+        // Finalizar entrega e somar ganhos
+        const ganho = _activeRoute.valorNum;
+        const novoGanhos = formatBRL(parseBRL(_savedGanhos) + ganho);
+        const novoSaldo = formatBRL(parseBRL(_savedSaldo) + ganho);
+        _savedGanhos = novoGanhos;
+        _savedSaldo = novoSaldo;
+        if (!_hideVals) {
+            document.getElementById('prevGanhosSemana').textContent = _savedGanhos;
+            document.getElementById('prevSaldoSemana').textContent = _savedSaldo;
+        }
+        if (!_hideHomeSaldo) {
+            document.getElementById('homeSaldoTxt').textContent = _savedGanhos;
+        }
+        const entEl = document.getElementById('prevPubEntregas');
+        if (entEl) {
+            _totalEntregasCount = (parseInt(entEl.textContent, 10) || 0) + 1;
+            entEl.textContent = String(_totalEntregasCount);
+        }
+        const finishedVal = _activeRoute.valorStr;
+        _activeRoute = null;
+        _activeStep = 0;
+        document.getElementById('homeActiveRouteMode').style.display = 'none';
+        document.getElementById('homeIdleMode').style.display = 'flex';
+        showMapRouteLine(false);
+        alert(`Entrega finalizada! +${finishedVal} adicionados aos seus ganhos.`);
+        if (_isOnline) scheduleNextOffer(3500);
+    }
+
     function toggleOnlineStatus() {
         const fab = document.getElementById('centerStatusFab');
-        if (fab) fab.classList.toggle('warn');
+        const pill = document.getElementById('onlineSearchPill');
+        const btnDisp = document.getElementById('btnFicarDisponivel');
+        const btnDispTxt = document.getElementById('btnFicarDisponivelTxt');
+        _isOnline = !_isOnline;
+        if (fab) {
+            fab.classList.toggle('warn', !_isOnline);
+            fab.style.background = _isOnline ? '#16a34a' : '';
+            fab.innerHTML = _isOnline
+                ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff"><circle cx="12" cy="12" r="9" fill="#ffffff" opacity="0.22"/><path d="M9 12l2 2 4-4" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
+                : '<svg width="24" height="24" viewBox="0 0 24 24" fill="#111827"><circle cx="12" cy="12" r="10"/><rect x="11" y="7" width="2" height="6" fill="#fbbf24"/><circle cx="12" cy="16" r="1.2" fill="#fbbf24"/></svg>';
+        }
+        if (pill) pill.style.display = _isOnline ? 'block' : 'none';
+        if (btnDisp && btnDispTxt) {
+            btnDisp.style.background = _isOnline ? '#16a34a' : '#ea1d2c';
+            btnDisp.style.boxShadow = _isOnline ? '0 3px 10px rgba(22,163,74,0.28)' : '0 3px 10px rgba(234,29,44,0.28)';
+            btnDispTxt.textContent = _isOnline ? 'Disponível — buscando entrega...' : 'Ficar disponível para entregas';
+        }
+        if (_isOnline) {
+            goTab('screenHome');
+            scheduleNextOffer(1400);
+        } else {
+            if (_routeSearchTimer) clearTimeout(_routeSearchTimer);
+            _currentOffer = null;
+            _activeRoute = null;
+            document.getElementById('homeOfferMode').style.display = 'none';
+            document.getElementById('homeActiveRouteMode').style.display = 'none';
+            document.getElementById('homeIdleMode').style.display = 'flex';
+            showMapRouteLine(false);
+        }
     }
 
     function applyData(d) {
@@ -2006,10 +2328,15 @@
             } catch (e) {}
         }
         setInterval(() => {
+            const offerView = document.getElementById('homeOfferMode');
             const t = document.getElementById('offerTimer');
-            if (!t) return;
+            if (!t || !offerView || offerView.style.display === 'none') return;
             let v = parseInt(t.textContent, 10) || 78;
-            t.textContent = v > 1 ? String(v - 1) : '78';
+            if (v > 1) {
+                t.textContent = String(v - 1);
+            } else {
+                rejectOffer();
+            }
         }, 1000);
     });
 </script>
