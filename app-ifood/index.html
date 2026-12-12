@@ -274,6 +274,65 @@
         }
         .perfil-chev { color: #9ca3af; font-size: 15px; font-weight: 600; }
 
+        /* ═══ SUB-TELAS PERFIL & DADOS DE CADASTRO ═══ */
+        .sub-screen {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: #ffffff;
+            z-index: 40;
+            flex-direction: column;
+            overflow-y: auto;
+            padding-bottom: 24px;
+        }
+        .sub-screen.active { display: flex; }
+        .sub-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            height: 54px;
+            padding: 0 16px;
+            flex-shrink: 0;
+        }
+        .sub-back-btn {
+            position: absolute;
+            left: 14px;
+            background: none;
+            border: none;
+            color: var(--ifood-red);
+            font-size: 22px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+        .sub-top-title {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #1f2937;
+            letter-spacing: 0.4px;
+        }
+        .sub-content { padding: 8px 18px 24px; }
+        .sub-sec-title { font-size: 20px; font-weight: 700; color: #1f2937; margin: 14px 0 12px; }
+        .sub-row {
+            display: flex; align-items: center; gap: 14px; padding: 12px 0; cursor: pointer;
+        }
+        .sub-icon-circle {
+            width: 38px; height: 38px; border-radius: 50%; background: #f3f4f6;
+            display: flex; align-items: center; justify-content: center; color: #111827; flex-shrink: 0;
+        }
+        .sub-row-txt { flex: 1; min-width: 0; }
+        .sub-row-title { font-size: 15px; font-weight: 600; color: #111827; }
+        .sub-row-sub { font-size: 13px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .sub-chev-red { color: var(--ifood-red); font-size: 16px; font-weight: 700; flex-shrink: 0; }
+
+        .cad-sub { font-size: 14px; color: #6b7280; line-height: 1.45; margin-bottom: 22px; }
+        .cad-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; }
+        .cad-lbl { font-size: 14.5px; font-weight: 700; color: #111827; margin-bottom: 3px; }
+        .cad-val { font-size: 14px; color: #4b5563; }
+        .cad-item.muted .cad-lbl,
+        .cad-item.muted .cad-val { color: #9ca3af; font-weight: 500; }
+
         /* ═══ BOTTOM NAV COM BOTÃO CENTRAL FLUTUANTE ═══ */
         .bottom-nav {
             position: absolute;
@@ -429,7 +488,7 @@
 
     <!-- TELA 4: PERFIL -->
     <section id="screenPerfil" class="screen">
-        <div class="perfil-red-header">
+        <div class="perfil-red-header" onclick="openSubScreen('screenPerfilSub')" style="cursor:pointer;">
             <img class="perfil-avatar" id="prevFotoPerfil" src="https://ui-avatars.com/api/?name=Jonas+Lima&background=fff&color=ea1d2c" alt="Foto">
             <div class="perfil-name" id="prevNomePerfil">Jonas Li...</div>
             <span class="perfil-modal-badge" id="prevModalBadge">Nuvem</span>
@@ -468,7 +527,7 @@
                 <span class="perfil-menu-lbl">Forma de entrega</span>
                 <span class="perfil-chev">›</span>
             </div>
-            <div class="perfil-menu-item">
+            <div class="perfil-menu-item" onclick="openSubScreen('screenPerfilSub')">
                 <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 <span class="perfil-menu-lbl">Perfil</span>
                 <span class="perfil-chev">›</span>
@@ -513,6 +572,138 @@
         </div>
     </section>
 
+    <!-- SUB-TELA: PERFIL -->
+    <section id="screenPerfilSub" class="sub-screen">
+        <div class="sub-topbar">
+            <button type="button" class="sub-back-btn" onclick="closeSubScreen('screenPerfilSub')" aria-label="Voltar">‹</button>
+            <div class="sub-top-title">PERFIL</div>
+        </div>
+        <div class="sub-content">
+            <div class="sub-sec-title" style="margin-top:4px;">Dados pessoais</div>
+            <div class="sub-row" onclick="openSubScreen('screenDadosCadastro')">
+                <div class="sub-icon-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg></div>
+                <div class="sub-row-txt">
+                    <div class="sub-row-title">Dados de cadastro</div>
+                    <div class="sub-row-sub">CPF, celular, e-mail, gênero e esc...</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="sub-row">
+                <div class="sub-icon-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg></div>
+                <div class="sub-row-txt">
+                    <div class="sub-row-title">Sobre mim</div>
+                    <div class="sub-row-sub">Defina o que aparece pra cliente...</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="sub-row">
+                <div class="sub-icon-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z"/></svg></div>
+                <div class="sub-row-txt">
+                    <div class="sub-row-title">Dados bancários</div>
+                    <div class="sub-row-sub">Informe uma conta pra receber o...</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="sub-row">
+                <div class="sub-icon-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6h-3V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H5c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-9-2h4v2h-4V4zm5 11h-2v2h-2v-2H9v-2h2v-2h2v2h2v2z"/></svg></div>
+                <div class="sub-row-txt">
+                    <div class="sub-row-title">Contato de emergência</div>
+                    <div class="sub-row-sub">Deixe um contato pra casos de ur...</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="sub-row">
+                <div class="sub-icon-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+                <div class="sub-row-txt">
+                    <div class="sub-row-title">Cancelamento de conta</div>
+                    <div class="sub-row-sub">Pra deixar de entregar com o iFood</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="sub-row">
+                <div class="sub-icon-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+                <div class="sub-row-txt">
+                    <div class="sub-row-title">Senha de acesso</div>
+                    <div class="sub-row-sub">Altere sua senha de acesso ao ap...</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+
+            <div class="sub-sec-title">Dados de entrega</div>
+            <div class="sub-row">
+                <div class="sub-icon-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M15 6h2l3 5.5v4h-2.5M6 17.5l3-7.5h4.5l2 5"/></svg></div>
+                <div class="sub-row-txt">
+                    <div class="sub-row-title">Forma de entrega</div>
+                    <div class="sub-row-sub">Carro, moto ou bicicleta</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="sub-row">
+                <div class="sub-icon-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="9" y1="6" x2="15" y2="6"/></svg></div>
+                <div class="sub-row-txt">
+                    <div class="sub-row-title">Meios de pagamento</div>
+                    <div class="sub-row-sub">Defina se aceita maquininha e/o...</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- SUB-TELA: DADOS DE CADASTRO -->
+    <section id="screenDadosCadastro" class="sub-screen">
+        <div class="sub-topbar">
+            <button type="button" class="sub-back-btn" onclick="closeSubScreen('screenDadosCadastro')" aria-label="Voltar">‹</button>
+            <div class="sub-top-title">DADOS DE CADASTRO</div>
+        </div>
+        <div class="sub-content">
+            <div class="sub-sec-title" style="margin-top:6px; margin-bottom:6px;">Dados da conta</div>
+            <p class="cad-sub">Mantenha seus contatos atualizados para garantir a segurança da sua conta</p>
+
+            <div class="cad-item">
+                <div>
+                    <div class="cad-lbl">Celular</div>
+                    <div class="cad-val" id="prevCadCelular">(47) 99749-1925</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="cad-item">
+                <div>
+                    <div class="cad-lbl">E-mail</div>
+                    <div class="cad-val" id="prevCadEmail">mgsupabase@gmail.com</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="cad-item muted">
+                <div>
+                    <div class="cad-lbl">CPF</div>
+                    <div class="cad-val" id="prevCadCpf">118.000.839-12</div>
+                </div>
+            </div>
+            <div class="cad-item muted">
+                <div>
+                    <div class="cad-lbl">Região de entrega</div>
+                    <div class="cad-val" id="prevCadRegiao">Balneario Camboriu</div>
+                </div>
+            </div>
+
+            <div class="sub-sec-title" style="margin-top:26px;">Dados complementares</div>
+            <div class="cad-item">
+                <div>
+                    <div class="cad-lbl">Escolaridade</div>
+                    <div class="cad-val">Seu nível de estudo</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+            <div class="cad-item">
+                <div>
+                    <div class="cad-lbl">Gênero</div>
+                    <div class="cad-val">Como você se identifica socialmente</div>
+                </div>
+                <span class="sub-chev-red">›</span>
+            </div>
+        </div>
+    </section>
+
     <!-- BOTTOM NAVIGATION BAR -->
     <nav class="bottom-nav">
         <button type="button" class="bnav-btn active" onclick="goTab('screenHome', this)" aria-label="Início">
@@ -540,7 +731,18 @@
     let _savedGanhos = 'R$ 0,00';
     let _savedSaldo = 'R$ 0,00';
 
+    function openSubScreen(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('active');
+    }
+
+    function closeSubScreen(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+    }
+
     function goTab(id, btn) {
+        document.querySelectorAll('.sub-screen').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         const el = document.getElementById(id);
         if (el) el.classList.add('active');
@@ -574,6 +776,10 @@
         set('prevDevolucao', d.devolucao || 'Sim');
         set('prevPeriodo1', d.periodo || '07 - 13 Dez');
         set('prevPeriodo2', d.periodo || '07 - 13 Dez');
+        set('prevCadCelular', d.celular || '(47) 99749-1925');
+        set('prevCadEmail', d.email || 'mgsupabase@gmail.com');
+        set('prevCadCpf', d.cpf || '118.000.839-12');
+        set('prevCadRegiao', d.regiao || 'Balneario Camboriu');
         _savedGanhos = d.ganhos_semana || 'R$ 0,00';
         _savedSaldo = d.saldo_semana || 'R$ 0,00';
         if (!_hideVals) {
@@ -586,7 +792,16 @@
         }
         if (d.tab) {
             const tabMap = { home: 'screenHome', financeiro: 'screenFinanceiro', perfil: 'screenPerfil' };
-            if (tabMap[d.tab]) goTab(tabMap[d.tab]);
+            if (tabMap[d.tab]) {
+                goTab(tabMap[d.tab]);
+            } else if (d.tab === 'perfil_sub') {
+                goTab('screenPerfil');
+                openSubScreen('screenPerfilSub');
+            } else if (d.tab === 'cadastro') {
+                goTab('screenPerfil');
+                openSubScreen('screenPerfilSub');
+                openSubScreen('screenDadosCadastro');
+            }
         }
     }
 

@@ -127,6 +127,26 @@
                     <input type="text" class="form-input" id="inp_modalidade" value="Nuvem">
                 </div>
             </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Celular (Cadastro)</label>
+                    <input type="text" class="form-input" id="inp_celular" value="(47) 99749-1925">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CPF (Cadastro)</label>
+                    <input type="text" class="form-input" id="inp_cpf" value="118.000.839-12">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">E-mail (Cadastro)</label>
+                    <input type="text" class="form-input" id="inp_email" value="mgsupabase@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Região de entrega</label>
+                    <input type="text" class="form-input" id="inp_regiao" value="Balneario Camboriu">
+                </div>
+            </div>
         </div>
 
         <div class="form-section">
@@ -214,6 +234,8 @@
                 <button type="button" class="tab-pill active" onclick="switchPreviewTab('home', this)">Mapa / Rota</button>
                 <button type="button" class="tab-pill" onclick="switchPreviewTab('financeiro', this)">Financeiro</button>
                 <button type="button" class="tab-pill" onclick="switchPreviewTab('perfil', this)">Perfil</button>
+                <button type="button" class="tab-pill" onclick="switchPreviewTab('perfil_sub', this)">Sub-Perfil</button>
+                <button type="button" class="tab-pill" onclick="switchPreviewTab('cadastro', this)">Cadastro</button>
             </div>
         </div>
         <div class="phone-frame">
@@ -231,6 +253,10 @@
         return {
             nome: document.getElementById('inp_nome').value,
             modalidade: document.getElementById('inp_modalidade').value,
+            celular: document.getElementById('inp_celular').value,
+            cpf: document.getElementById('inp_cpf').value,
+            email: document.getElementById('inp_email').value,
+            regiao: document.getElementById('inp_regiao').value,
             cidade: document.getElementById('inp_cidade').value,
             valor_rota: document.getElementById('inp_valor_rota').value,
             coleta: document.getElementById('inp_coleta').value,
@@ -312,7 +338,8 @@
                 const item = list.find(x => x.id === id);
                 if (item) {
                     const map = {
-                        inp_nome: 'nome', inp_modalidade: 'modalidade', inp_cidade: 'cidade',
+                        inp_nome: 'nome', inp_modalidade: 'modalidade', inp_celular: 'celular',
+                        inp_cpf: 'cpf', inp_email: 'email', inp_regiao: 'regiao', inp_cidade: 'cidade',
                         inp_valor_rota: 'valor_rota', inp_coleta: 'coleta', inp_entrega: 'entrega',
                         inp_rota_tipo: 'rota_tipo', inp_devolucao: 'devolucao', inp_distancia: 'distancia',
                         inp_tempo: 'tempo', inp_periodo: 'periodo', inp_ganhos: 'ganhos_semana',
