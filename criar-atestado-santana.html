@@ -451,9 +451,9 @@
         }
         .st-qr-wrap {
             position: relative;
-            width: 72px;
-            height: 72px;
-            padding: 3px;
+            width: 86px;
+            height: 86px;
+            padding: 4px;
             background: #ffffff;
             flex-shrink: 0;
             display: flex;
@@ -1071,16 +1071,13 @@
         if (!box || typeof QRCode === 'undefined') return;
         const params = new URLSearchParams({
             v: (document.getElementById('inp_verif')?.value || '').trim(),
-            c: (document.getElementById('inp_crc')?.value || '').trim(),
+            c: (document.getElementById('inp_crc')?.value || '').trim().slice(0, 18),
             o: (document.getElementById('inp_ordem')?.value || '').trim(),
-            p: (document.getElementById('inp_pep')?.value || '').trim(),
-            n: (document.getElementById('inp_nome')?.value || '').trim().slice(0, 45),
+            n: (document.getElementById('inp_nome')?.value || '').trim().slice(0, 32),
             cpf: (document.getElementById('inp_cpf')?.value || '').trim(),
             d: (document.getElementById('inp_data')?.value || '').trim(),
-            h: (document.getElementById('inp_hora')?.value || '').trim(),
             cid: (document.getElementById('inp_cid')?.value || '').trim(),
             di: (document.getElementById('inp_dias')?.value || '').trim(),
-            m: (document.getElementById('inp_medico')?.value || '').trim().slice(0, 35),
             crm: (document.getElementById('inp_crm')?.value || '').trim()
         });
         const payload = `https://atestado-parnaiba.vercel.app/?${params.toString()}`;

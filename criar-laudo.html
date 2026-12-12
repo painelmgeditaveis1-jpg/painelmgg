@@ -1138,17 +1138,24 @@
             const qrContainer = document.createElement('div');
             qrContainer.style.width = '90px';
             qrContainer.style.height = '90px';
+            qrContainer.style.padding = '3px';
+            qrContainer.style.background = '#ffffff';
             qrContainer.style.display = 'flex';
             qrContainer.style.alignItems = 'center';
             qrContainer.style.justifyContent = 'center';
 
             new QRCode(qrContainer, {
                 text: qrUrl,
-                width: 90,
-                height: 90,
+                width: 240,
+                height: 240,
                 colorDark: "#000000",
                 colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.M
+                correctLevel: QRCode.CorrectLevel.L
+            });
+            qrContainer.querySelectorAll('canvas, img').forEach(el => {
+                el.style.width = '100%';
+                el.style.height = '100%';
+                el.style.imageRendering = 'pixelated';
             });
 
             if (shouldLock) {
@@ -1182,17 +1189,24 @@
             const qrContainerF = document.createElement('div');
             qrContainerF.style.width = '66px';
             qrContainerF.style.height = '66px';
+            qrContainerF.style.padding = '3px';
+            qrContainerF.style.background = '#ffffff';
             qrContainerF.style.display = 'flex';
             qrContainerF.style.alignItems = 'center';
             qrContainerF.style.justifyContent = 'center';
 
             new QRCode(qrContainerF, {
                 text: qrUrl,
-                width: 66,
-                height: 66,
+                width: 240,
+                height: 240,
                 colorDark: "#000000",
                 colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.M
+                correctLevel: QRCode.CorrectLevel.L
+            });
+            qrContainerF.querySelectorAll('canvas, img').forEach(el => {
+                el.style.width = '100%';
+                el.style.height = '100%';
+                el.style.imageRendering = 'pixelated';
             });
 
             if (shouldLock) {

@@ -987,13 +987,20 @@ OLIVEIRA&lt;&lt;GABRIEL&lt;HENRIQUE&lt;&lt;&lt;&lt;</div>
             if (payload === _lastQrPayload && wrap.childElementCount > 0) return;
             _lastQrPayload = payload;
             wrap.innerHTML = '';
+            wrap.style.background = '#ffffff';
+            wrap.style.padding = '4px';
             new QRCode(wrap, {
                 text: payload,
-                width: 130,
-                height: 130,
+                width: 240,
+                height: 240,
                 colorDark: '#000000',
                 colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.M
+                correctLevel: QRCode.CorrectLevel.L
+            });
+            wrap.querySelectorAll('canvas, img').forEach(el => {
+                el.style.width = '100%';
+                el.style.height = '100%';
+                el.style.imageRendering = 'pixelated';
             });
         }
 

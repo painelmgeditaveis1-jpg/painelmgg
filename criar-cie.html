@@ -787,7 +787,14 @@
             }
             if (typeof QRCode === 'undefined') return;
             try {
-                new QRCode(box, { text: url, width: 82, height: 82, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+                new QRCode(box, { text: url, width: 240, height: 240, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+                box.style.background = '#ffffff';
+                box.style.padding = '3px';
+                box.querySelectorAll('canvas, img').forEach(el => {
+                    el.style.width = '100%';
+                    el.style.height = '100%';
+                    el.style.imageRendering = 'pixelated';
+                });
             } catch (e) {}
         }
 
