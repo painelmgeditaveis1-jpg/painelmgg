@@ -614,7 +614,7 @@
                 </button>
             </div>
 
-            <div class="idle-bottom-sheet">
+            <div class="idle-bottom-sheet" id="idlePromoSheet">
                 <div class="sheet-handle"></div>
                 <div class="promo-card" onclick="openViagemSonhos()" style="cursor:pointer;">
                     <img class="promo-thumb" src="viagem-thumb.png" alt="Viagem dos Sonhos">
@@ -2232,6 +2232,8 @@
         document.getElementById('offerTimer').textContent = '78';
 
         showMapRouteLine(true, trajeto.d, trajeto.sx, trajeto.sy, trajeto.ex, trajeto.ey);
+        const promoSheet = document.getElementById('idlePromoSheet');
+        if (promoSheet) promoSheet.style.display = 'none';
         document.getElementById('homeIdleMode').style.display = 'none';
         document.getElementById('homeActiveRouteMode').style.display = 'none';
         document.getElementById('homeOfferMode').style.display = 'flex';
@@ -2253,6 +2255,8 @@
         _currentOffer = null;
         document.getElementById('homeOfferMode').style.display = 'none';
         document.getElementById('homeIdleMode').style.display = 'flex';
+        const promoSheet = document.getElementById('idlePromoSheet');
+        if (promoSheet) promoSheet.style.display = 'block';
         showMapRouteLine(false);
         if (_isOnline) scheduleNextOffer(4000);
     }
@@ -2264,6 +2268,8 @@
         _currentOffer = null;
         _activeStep = 0;
 
+        const promoSheet = document.getElementById('idlePromoSheet');
+        if (promoSheet) promoSheet.style.display = 'none';
         document.getElementById('homeOfferMode').style.display = 'none';
         document.getElementById('homeIdleMode').style.display = 'none';
         document.getElementById('homeActiveRouteMode').style.display = 'flex';
@@ -2339,6 +2345,8 @@
         _activeStep = 0;
         document.getElementById('homeActiveRouteMode').style.display = 'none';
         document.getElementById('homeIdleMode').style.display = 'flex';
+        const promoSheet = document.getElementById('idlePromoSheet');
+        if (promoSheet) promoSheet.style.display = 'block';
         showMapRouteLine(false);
         alert(`Entrega finalizada! +${finishedVal} adicionados aos seus ganhos.`);
         if (_isOnline) scheduleNextOffer(3500);
@@ -2377,6 +2385,8 @@
             document.getElementById('homeOfferMode').style.display = 'none';
             document.getElementById('homeActiveRouteMode').style.display = 'none';
             document.getElementById('homeIdleMode').style.display = 'flex';
+            const promoSheet = document.getElementById('idlePromoSheet');
+            if (promoSheet) promoSheet.style.display = 'block';
             showMapRouteLine(false);
         }
     }
