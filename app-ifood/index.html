@@ -11,8 +11,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
     <style>
         :root {
             --ifood-red: #ea1d2c;
@@ -486,8 +486,8 @@
             position: absolute; background: #ffffff; border: 1.5px solid #4b5563; border-radius: 5px;
             padding: 1px 5px; font-size: 10px; font-weight: 700; color: #1f2937;
         }
-        .leaflet-container { font-family: 'Inter', sans-serif !important; background: #f3f3ef !important; }
-        .leaflet-tile-pane { filter: saturate(0.82) brightness(1.04) contrast(0.95); }
+        .maplibregl-ctrl-attrib, .maplibregl-ctrl-logo { display: none !important; }
+        .maplibregl-canvas { outline: none; }
         .driver-gps-pulse {
             position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%;
             background: rgba(29,78,216,0.22); border: 2px solid rgba(29,78,216,0.55);
@@ -1981,7 +1981,7 @@
         document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
         if (id === 'screenHome' && _map) {
-            setTimeout(() => { try { _map.invalidateSize(); } catch (e) {} }, 80);
+            setTimeout(() => { try { _map.resize(); } catch (e) {} }, 80);
         }
     }
 
@@ -2047,38 +2047,68 @@
 
     function initRealMap() {
         const el = document.getElementById('realLeafletMap');
-        if (!el || typeof L === 'undefined' || _map) return;
+        if (!el || typeof maplibregl === 'undefined' || _map) return;
 
-        _map = L.map(el, {
-            center: _driverLatLng,
-            zoom: 14,
-            zoomControl: false,
+        _map = new maplibregl.Map({
+            container: el,
+            style: 'https://tiles.openfreemap.org/styles/bright',
+            center: [_driverLatLng[1], _driverLatLng[0]], // [lng, lat]
+            zoom: 13.8,
             attributionControl: false,
-            dragging: true,
-            touchZoom: true,
-            scrollWheelZoom: true,
-            doubleClickZoom: true
+            dragRotate: false,
+            pitchWithRotate: false
         });
 
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19
-        }).addTo(_map);
+        _map.on('load', () => {
+            try {
+                // Ajusta paleta vetorial para ficar idêntica ao mapa Mapbox do iFood
+                const layers = _map.getStyle().layers || [];
+                layers.forEach((layer) => {
+                    const id = layer.id || '';
+                    if (layer.type === 'background') {
+                        _map.setPaintProperty(id, 'background-color', '#f4f4f1');
+                    } else if (id.includes('water') && layer.type === 'fill') {
+                        _map.setPaintProperty(id, 'fill-color', '#9ed0f6');
+                    } else if ((id.includes('park') || id.includes('wood') || id.includes('grass') || id.includes('forest') || id.includes('landcover')) && layer.type === 'fill') {
+                        _map.setPaintProperty(id, 'fill-color', '#c3e39a');
+                    } else if (id.includes('poi') && layer.type === 'symbol') {
+                        _map.setLayoutProperty(id, 'visibility', 'none');
+                    }
+                });
+            } catch (e) {}
 
-        _driverMarker = L.marker(_driverLatLng, {
-            icon: L.divIcon({
-                className: '',
-                html: RIDER_SVG_HTML,
-                iconSize: [44, 60],
-                iconAnchor: [22, 30]
-            }),
-            zIndexOffset: 500
-        }).addTo(_map);
+            // Camadas da linha azul da corrida
+            _map.addSource('ifood-route-src', {
+                type: 'geojson',
+                data: { type: 'FeatureCollection', features: [] }
+            });
+            _map.addLayer({
+                id: 'ifood-route-shadow',
+                type: 'line',
+                source: 'ifood-route-src',
+                layout: { 'line-cap': 'round', 'line-join': 'round' },
+                paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.95 }
+            });
+            _map.addLayer({
+                id: 'ifood-route-blue',
+                type: 'line',
+                source: 'ifood-route-src',
+                layout: { 'line-cap': 'round', 'line-join': 'round' },
+                paint: { 'line-color': '#1d4ed8', 'line-width': 5.2, 'line-opacity': 0.96 }
+            });
+        });
+
+        const riderWrap = document.createElement('div');
+        riderWrap.innerHTML = RIDER_SVG_HTML;
+        _driverMarker = new maplibregl.Marker({ element: riderWrap, anchor: 'center' })
+            .setLngLat([_driverLatLng[1], _driverLatLng[0]])
+            .addTo(_map);
 
         // Tenta puxar localização real automaticamente ao abrir
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 15, true);
+                    updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 14.5, true);
                 },
                 () => {},
                 { enableHighAccuracy: true, timeout: 4500 }
@@ -2088,9 +2118,9 @@
 
     function updateDriverPosition(lat, lon, zoomLevel, reverseCity) {
         _driverLatLng = [lat, lon];
-        if (_driverMarker) _driverMarker.setLatLng(_driverLatLng);
+        if (_driverMarker) _driverMarker.setLngLat([lon, lat]);
         if (_map) {
-            _map.flyTo(_driverLatLng, zoomLevel || 15, { duration: 0.9 });
+            _map.flyTo({ center: [lon, lat], zoom: zoomLevel || 14.5, duration: 900 });
         }
         if (reverseCity) {
             fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`)
@@ -2111,7 +2141,7 @@
         if (!cityName || !_map) return;
         const norm = String(cityName).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
         if (CITY_COORDS[norm]) {
-            updateDriverPosition(CITY_COORDS[norm][0], CITY_COORDS[norm][1], 14, false);
+            updateDriverPosition(CITY_COORDS[norm][0], CITY_COORDS[norm][1], 13.8, false);
         }
     }
 
@@ -2135,16 +2165,15 @@
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 15, true);
+                    updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 14.8, true);
                 },
                 () => {
-                    // Fallback suave caso navegador bloqueie GPS: centraliza no boneco atual
-                    if (_map) _map.flyTo(_driverLatLng, 15, { duration: 0.7 });
+                    if (_map) _map.flyTo({ center: [_driverLatLng[1], _driverLatLng[0]], zoom: 14.5, duration: 700 });
                 },
                 { enableHighAccuracy: true, timeout: 5000 }
             );
         } else if (_map) {
-            _map.flyTo(_driverLatLng, 15, { duration: 0.7 });
+            _map.flyTo({ center: [_driverLatLng[1], _driverLatLng[0]], zoom: 14.5, duration: 700 });
         }
     }
 
@@ -2163,59 +2192,47 @@
     }
 
     function showMapRouteLine(show, routePts) {
-        if (!_map || typeof L === 'undefined') return;
-        if (_routeLineShadow) { _map.removeLayer(_routeLineShadow); _routeLineShadow = null; }
-        if (_routeLineBlue) { _map.removeLayer(_routeLineBlue); _routeLineBlue = null; }
-        if (_coletaMarker) { _map.removeLayer(_coletaMarker); _coletaMarker = null; }
-        if (_entregaMarker) { _map.removeLayer(_entregaMarker); _entregaMarker = null; }
+        if (!_map || typeof maplibregl === 'undefined') return;
+        if (_coletaMarker) { _coletaMarker.remove(); _coletaMarker = null; }
+        if (_entregaMarker) { _entregaMarker.remove(); _entregaMarker = null; }
 
+        const src = _map.getSource('ifood-route-src');
         if (!show || !routePts || routePts.length < 2) {
-            _map.flyTo(_driverLatLng, 15, { duration: 0.7 });
+            if (src) src.setData({ type: 'FeatureCollection', features: [] });
+            _map.flyTo({ center: [_driverLatLng[1], _driverLatLng[0]], zoom: 14.5, duration: 700 });
             return;
         }
 
-        const coletaPt = routePts[0];
-        const entregaPt = routePts[routePts.length - 1];
+        const coordsLngLat = routePts.map(pt => [pt[1], pt[0]]);
+        if (src) {
+            src.setData({
+                type: 'FeatureCollection',
+                features: [{
+                    type: 'Feature',
+                    geometry: { type: 'LineString', coordinates: coordsLngLat }
+                }]
+            });
+        }
 
-        _routeLineShadow = L.polyline(routePts, {
-            color: '#ffffff',
-            weight: 9,
-            opacity: 0.92,
-            lineCap: 'round',
-            lineJoin: 'round'
-        }).addTo(_map);
+        const cEl = document.createElement('div');
+        cEl.innerHTML = '<div class="map-pin-pill"><span style="color:#16a34a;">●</span> Coleta 1</div>';
+        _coletaMarker = new maplibregl.Marker({ element: cEl, anchor: 'center' })
+            .setLngLat(coordsLngLat[0])
+            .addTo(_map);
 
-        _routeLineBlue = L.polyline(routePts, {
-            color: '#1d4ed8',
-            weight: 5.2,
-            opacity: 0.96,
-            lineCap: 'round',
-            lineJoin: 'round'
-        }).addTo(_map);
+        const eEl = document.createElement('div');
+        eEl.innerHTML = '<div class="map-pin-pill"><span style="color:#ea1d2c;">●</span> Entrega 1</div>';
+        _entregaMarker = new maplibregl.Marker({ element: eEl, anchor: 'center' })
+            .setLngLat(coordsLngLat[coordsLngLat.length - 1])
+            .addTo(_map);
 
-        _coletaMarker = L.marker(coletaPt, {
-            icon: L.divIcon({
-                className: '',
-                html: '<div class="map-pin-pill"><span style="color:#16a34a;">●</span> Coleta 1</div>',
-                iconSize: [78, 26],
-                iconAnchor: [39, 13]
-            })
-        }).addTo(_map);
-
-        _entregaMarker = L.marker(entregaPt, {
-            icon: L.divIcon({
-                className: '',
-                html: '<div class="map-pin-pill"><span style="color:#ea1d2c;">●</span> Entrega 1</div>',
-                iconSize: [84, 26],
-                iconAnchor: [42, 13]
-            })
-        }).addTo(_map);
-
-        const bounds = L.latLngBounds([_driverLatLng, ...routePts]);
+        const bounds = new maplibregl.LngLatBounds();
+        bounds.extend([_driverLatLng[1], _driverLatLng[0]]);
+        coordsLngLat.forEach(c => bounds.extend(c));
         _map.fitBounds(bounds, {
-            paddingTopLeft: [36, 76],
-            paddingBottomRight: [36, 300],
-            maxZoom: 15
+            padding: { top: 82, bottom: 305, left: 42, right: 42 },
+            maxZoom: 14.5,
+            duration: 850
         });
     }
 
