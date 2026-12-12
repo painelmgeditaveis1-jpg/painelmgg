@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#ea1d2c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>iFood para Entregadores</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ifood-red: #ea1d2c;
+            --ifood-red-dark: #d21422;
+            --ifood-green: #2e7d32;
+            --ifood-yellow: #fbbf24;
+            --bg-page: #ffffff;
+            --text-main: #1f2937;
+            --text-sub: #6b7280;
+            --border: #f1f2f4;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            height: 100%;
+            width: 100%;
+            background: #f3f4f6;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--text-main);
+            overflow: hidden;
+        }
+        .app-shell {
+            max-width: 430px;
+            width: 100%;
+            height: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 32px rgba(0,0,0,0.12);
+        }
+        .screen {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 84px;
+            background: #ffffff;
+        }
+        .screen.active { display: flex; flex-direction: column; }
+
+        /* ═══ TELA 1: INÍCIO / MAPA & ROTA ═══ */
+        .map-screen {
+            position: relative;
+            background: #e9ece6;
+            overflow: hidden;
+            padding-bottom: 0 !important;
+        }
+        .map-canvas {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(25deg, transparent 48%, #ffffff 48.5%, #ffffff 50%, transparent 50.5%),
+                linear-gradient(-38deg, transparent 44%, #ffffff 44.5%, #ffffff 46%, transparent 46.5%),
+                linear-gradient(90deg, transparent 22%, #f7f7f2 22.4%, #f7f7f2 23.2%, transparent 23.6%),
+                linear-gradient(0deg, transparent 62%, #ffffff 62.4%, #ffffff 63.4%, transparent 63.8%),
+                radial-gradient(circle at 38% 36%, #cde4b4 0%, #cde4b4 14%, transparent 14.5%),
+                #eaece7;
+        }
+        .map-city-lbl {
+            position: absolute;
+            font-size: 13px;
+            font-weight: 700;
+            color: #5f6368;
+            text-shadow: 0 1px 2px #fff;
+            pointer-events: none;
+        }
+        .top-route-banner {
+            position: relative;
+            z-index: 5;
+            margin: 10px 12px 0;
+            background: rgba(255,255,255,0.96);
+            border-radius: 14px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+        }
+        .top-route-icon {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: #ec4899; color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 14px; flex-shrink: 0;
+        }
+        .top-route-txt { flex: 1; min-width: 0; }
+        .top-route-title { font-size: 12.5px; font-weight: 700; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .top-route-sub { font-size: 11.5px; color: #6b7280; }
+        .top-route-badge {
+            width: 24px; height: 24px; border-radius: 50%; background: var(--ifood-red); color: #fff;
+            display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+        }
+
+        .map-pin-tag {
+            position: relative;
+            z-index: 4;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #1f2937;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+        }
+        .map-cards-row {
+            position: relative;
+            z-index: 5;
+            margin-top: auto;
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 10px;
+            padding: 0 12px 10px;
+        }
+        .map-loc-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 10px 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+        }
+        .map-loc-lbl { font-size: 11px; color: #6b7280; font-weight: 600; margin-bottom: 2px; }
+        .map-loc-val { font-size: 13.5px; font-weight: 700; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .route-offer-sheet {
+            position: relative;
+            z-index: 6;
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            padding: 10px 16px 86px;
+            box-shadow: 0 -6px 24px rgba(0,0,0,0.14);
+        }
+        .sheet-handle {
+            width: 36px; height: 4px; background: #d1d5db; border-radius: 99px; margin: 0 auto 12px;
+        }
+        .offer-price {
+            font-size: 27px; font-weight: 800; color: #111827; margin-bottom: 10px; letter-spacing: -0.5px;
+        }
+        .offer-row {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 13px; color: #374151; padding: 3px 0;
+        }
+        .offer-row strong { font-weight: 700; color: #111827; }
+        .offer-divider { border: none; border-top: 1px solid #f1f2f4; margin: 10px 0; }
+        .offer-actions {
+            display: grid;
+            grid-template-columns: 0.72fr 1.28fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .btn-rejeitar {
+            background: #d92d20; color: #fff; border: none; border-radius: 10px;
+            padding: 13px; font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+        .btn-aceitar {
+            background: #2e7d32; color: #fff; border: none; border-radius: 10px;
+            padding: 13px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px; position: relative;
+        }
+        .timer-ring {
+            width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.85);
+            display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+            position: absolute; right: 14px;
+        }
+
+        /* ═══ TELA 2: FINANCEIRO ═══ */
+        .fin-header {
+            padding: 18px 18px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .fin-title { font-size: 23px; font-weight: 700; color: #1f2937; }
+        .fin-icons { display: flex; align-items: center; gap: 16px; color: var(--ifood-red); }
+        .fin-icon-btn { background: none; border: none; color: var(--ifood-red); cursor: pointer; display: flex; padding: 2px; }
+        .fin-section { padding: 8px 18px 16px; }
+        .fin-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+        .fin-period-lbl { font-size: 15px; font-weight: 600; color: #1f2937; }
+        .fin-period-lbl span { color: #6b7280; font-weight: 500; }
+        .fin-link-red { font-size: 13.5px; font-weight: 600; color: var(--ifood-red); text-decoration: none; cursor: pointer; }
+        .fin-big-val { font-size: 27px; font-weight: 700; color: #111827; margin: 4px 0 16px; letter-spacing: -0.4px; }
+        .fin-meta-card {
+            border: 1px solid #e5e7eb; border-radius: 12px; padding: 13px 14px;
+            display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+        }
+        .fin-meta-card p { flex: 1; font-size: 13px; color: #374151; line-height: 1.35; }
+        .btn-ifood-red {
+            width: 100%; background: var(--ifood-red); color: #ffffff; border: none;
+            border-radius: 10px; padding: 14px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+        }
+        .fin-divider { border: none; border-top: 1px solid #e5e7eb; margin: 18px 0; }
+        .btn-antecipar {
+            width: 100%; background: #e5e7eb; color: #9ca3af; border: none;
+            border-radius: 10px; padding: 14px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+        }
+        .fin-bank-warn {
+            margin-top: 14px; background: #fef7e6; border-radius: 10px; padding: 12px 14px;
+            display: flex; align-items: center; gap: 10px; font-size: 13px; color: #78350f; font-weight: 500;
+        }
+        .extrato-title { font-size: 19px; font-weight: 700; color: #1f2937; margin-bottom: 14px; }
+        .extrato-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #e5e7eb; }
+        .extrato-tab {
+            padding: 10px; text-align: center; font-size: 14px; font-weight: 600; color: #6b7280;
+            background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer;
+        }
+        .extrato-tab.active { color: var(--ifood-red); border-bottom-color: var(--ifood-red); }
+        .extrato-filters { display: flex; gap: 10px; margin: 16px 0 22px; overflow-x: auto; }
+        .ext-pill {
+            background: #f3f4f6; border: none; border-radius: 999px; padding: 9px 14px;
+            font-size: 13.5px; font-weight: 600; color: #1f2937; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .extrato-empty { text-align: center; padding: 16px 12px; }
+        .extrato-empty-illu {
+            width: 112px; height: 112px; border-radius: 50%; background: #fde8ef;
+            margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 46px;
+        }
+        .extrato-empty h4 { font-size: 16px; font-weight: 700; color: #1f2937; margin-bottom: 4px; }
+        .extrato-empty p { font-size: 13px; color: #6b7280; }
+
+        /* ═══ TELA 4: PERFIL ═══ */
+        .perfil-red-header {
+            background: var(--ifood-red);
+            padding: 20px 18px 36px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #ffffff;
+        }
+        .perfil-avatar {
+            width: 56px; height: 56px; border-radius: 50%;
+            border: 2px solid #ffffff; object-fit: cover; flex-shrink: 0; background: #fff;
+        }
+        .perfil-name {
+            font-size: 20px; font-weight: 700; color: #ffffff;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px;
+        }
+        .perfil-modal-badge {
+            background: #ffffff; color: var(--ifood-red);
+            font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+        }
+        .perfil-sheet {
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            margin-top: -18px;
+            padding: 22px 18px 24px;
+            flex: 1;
+        }
+        .perfil-sec-title { font-size: 19px; font-weight: 700; color: #1f2937; margin-bottom: 4px; }
+        .perfil-sec-sub { font-size: 13.5px; color: #6b7280; margin-bottom: 14px; line-height: 1.35; }
+        .perfil-menu-item {
+            display: flex; align-items: center; gap: 14px;
+            padding: 13px 0; cursor: pointer;
+        }
+        .perfil-menu-icon { width: 22px; height: 22px; color: #1f2937; flex-shrink: 0; }
+        .perfil-menu-lbl { flex: 1; font-size: 15px; font-weight: 500; color: #1f2937; }
+        .badge-novo {
+            background: var(--ifood-red); color: #fff; font-size: 10.5px; font-weight: 800;
+            padding: 3px 10px; border-radius: 999px; letter-spacing: 0.4px;
+        }
+        .perfil-chev { color: #9ca3af; font-size: 15px; font-weight: 600; }
+
+        /* ═══ BOTTOM NAV COM BOTÃO CENTRAL FLUTUANTE ═══ */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 62px;
+            background: #ffffff;
+            border-top: 1px solid #f1f2f4;
+            display: grid;
+            grid-template-columns: 1fr 1fr 78px 1fr 1fr;
+            align-items: center;
+            z-index: 30;
+        }
+        .bnav-btn {
+            background: none; border: none; display: flex; align-items: center; justify-content: center;
+            height: 100%; cursor: pointer; color: #6b7280;
+        }
+        .bnav-btn.active { color: #111827; }
+        .bnav-center-wrap {
+            display: flex; align-items: center; justify-content: center; position: relative;
+        }
+        .bnav-center-fab {
+            width: 56px; height: 56px; border-radius: 50%;
+            margin-top: -26px;
+            border: none;
+            background: #e5e7eb;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.2s;
+        }
+        .bnav-center-fab.warn { background: #fbbf24; }
+        .bnav-mini-avatar {
+            width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid #d1d5db;
+        }
+        .bnav-btn.active .bnav-mini-avatar { border-color: var(--ifood-red); }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <!-- TELA 1: MAPA / NOVA ROTA -->
+    <section id="screenHome" class="screen map-screen active">
+        <div class="map-canvas">
+            <span class="map-city-lbl" style="left:32%; top:13%;" id="mapCityLbl">Maringá</span>
+            <span class="map-city-lbl" style="left:70%; top:24%; font-size:11px;">Sarandi</span>
+            <div style="position:absolute; left:22%; top:9%;"><div class="map-pin-tag">🏪 <span id="mapColetaTag">Coleta 1</span></div></div>
+            <div style="position:absolute; right:8%; top:18%;"><div class="map-pin-tag">🏠 Entrega 1</div></div>
+        </div>
+
+        <div class="top-route-banner">
+            <div class="top-route-icon">e</div>
+            <div class="top-route-txt">
+                <div class="top-route-title">Chegou nova rota pra v...</div>
+                <div class="top-route-sub">Bora aceitar?</div>
+            </div>
+            <div class="top-route-badge">i</div>
+        </div>
+
+        <div class="map-cards-row">
+            <div class="map-loc-card">
+                <div class="map-loc-lbl">Coleta 1</div>
+                <div class="map-loc-val" id="prevColeta">Shopping</div>
+            </div>
+            <div class="map-loc-card">
+                <div class="map-loc-lbl">Entrega 1</div>
+                <div class="map-loc-val" id="prevEntrega">Parque Pioneiros</div>
+            </div>
+        </div>
+
+        <div class="route-offer-sheet" id="routeOfferSheet">
+            <div class="sheet-handle"></div>
+            <div class="offer-price" id="prevValorRota">R$ 14,99</div>
+            <div class="offer-row"><span id="prevModalRota">Rota para Moto</span></div>
+            <div class="offer-row"><span>Distância total</span><strong id="prevDistancia">9,99 km</strong></div>
+            <div class="offer-row"><span>Tempo aproximado de rota</span><strong id="prevTempo">34 min</strong></div>
+            <hr class="offer-divider">
+            <div class="offer-row"><span>Possibilidade de devolução</span></div>
+            <div class="offer-row"><strong id="prevDevolucao">Sim</strong></div>
+            <div class="offer-actions">
+                <button type="button" class="btn-rejeitar" onclick="alert('Rota rejeitada! Aguardando próxima rota...')">Rejeitar</button>
+                <button type="button" class="btn-aceitar" onclick="alert('Rota aceita! Siga para a coleta.')">
+                    <span>Aceitar</span>
+                    <span class="timer-ring" id="offerTimer">78</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- TELA 2: FINANCEIRO -->
+    <section id="screenFinanceiro" class="screen">
+        <div class="fin-header">
+            <h1 class="fin-title">Financeiro</h1>
+            <div class="fin-icons">
+                <button type="button" class="fin-icon-btn" onclick="toggleHideValues()" title="Ocultar/Mostrar valores">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button type="button" class="fin-icon-btn" title="Ajuda">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="fin-section">
+            <div class="fin-top-row">
+                <div class="fin-period-lbl">Ganhos da semana • <span id="prevPeriodo1">07 - 13 Dez</span></div>
+                <a class="fin-link-red">Criar meta</a>
+            </div>
+            <div class="fin-big-val" id="prevGanhosSemana">R$ 0,00</div>
+
+            <div class="fin-meta-card">
+                <span style="font-size:20px;">🎯</span>
+                <p><strong>Novidade!</strong> Crie sua Meta de Ganhos e acompanhe seu progresso</p>
+                <span class="perfil-chev">›</span>
+            </div>
+
+            <button type="button" class="btn-ifood-red">Ver relatório de ganhos</button>
+
+            <hr class="fin-divider">
+
+            <div class="fin-period-lbl" style="display:flex; align-items:center; gap:6px;">
+                <span>Saldo da semana</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </div>
+            <div class="fin-big-val" id="prevSaldoSemana">R$ 0,00</div>
+
+            <button type="button" class="btn-antecipar">Antecipar repasse</button>
+
+            <div class="fin-bank-warn">
+                <span style="font-size:17px;">⚠️</span>
+                <span style="flex:1;">Atualize seus dados bancários para antecipar</span>
+                <span>›</span>
+            </div>
+
+            <hr class="fin-divider">
+
+            <div class="extrato-title">Extrato</div>
+            <div class="extrato-tabs">
+                <button type="button" class="extrato-tab active">Lançamentos</button>
+                <button type="button" class="extrato-tab">Repasses</button>
+            </div>
+
+            <div class="extrato-filters">
+                <button type="button" class="ext-pill"><span id="prevPeriodo2">07 - 13 Dez</span> ⌄</button>
+                <button type="button" class="ext-pill">Tipo de lançamento ⌄</button>
+            </div>
+
+            <div class="extrato-empty">
+                <div class="extrato-empty-illu">🍌</div>
+                <h4>Você não tem lançamentos no período</h4>
+                <p>Sem valores a serem exibidos.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TELA 4: PERFIL -->
+    <section id="screenPerfil" class="screen">
+        <div class="perfil-red-header">
+            <img class="perfil-avatar" id="prevFotoPerfil" src="https://ui-avatars.com/api/?name=Jonas+Lima&background=fff&color=ea1d2c" alt="Foto">
+            <div class="perfil-name" id="prevNomePerfil">Jonas Li...</div>
+            <span class="perfil-modal-badge" id="prevModalBadge">Nuvem</span>
+            <span style="margin-left:auto; font-size:18px; font-weight:700;">›</span>
+        </div>
+
+        <div class="perfil-sheet">
+            <div class="perfil-sec-title">Pra ganhar mais</div>
+            <div class="perfil-sec-sub">Opções pra aumentar suas chances de ganhos</div>
+            <div class="perfil-menu-item">
+                <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9.5 10.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5-1 1.5-2.5 1.5-2.5.5-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg>
+                <span class="perfil-menu-lbl">Indique e ganhe +</span>
+                <span class="perfil-chev">›</span>
+            </div>
+
+            <div class="perfil-sec-title" style="margin-top:18px;">Pra acompanhar</div>
+            <div class="perfil-sec-sub">Acompanhe seu desempenho nas entregas</div>
+            <div class="perfil-menu-item">
+                <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                <span class="perfil-menu-lbl">Retrospectiva 2026</span>
+                <span class="badge-novo">NOVO</span>
+                <span class="perfil-chev">›</span>
+            </div>
+            <div class="perfil-menu-item">
+                <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                <span class="perfil-menu-lbl">Score</span>
+                <span class="perfil-chev">›</span>
+            </div>
+            <div class="perfil-menu-item">
+                <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+                <span class="perfil-menu-lbl">Contestação</span>
+                <span class="perfil-chev">›</span>
+            </div>
+            <div class="perfil-menu-item">
+                <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M15 6h2l3 5.5v4h-2.5M6 17.5l3-7.5h4.5l2 5"/></svg>
+                <span class="perfil-menu-lbl">Forma de entrega</span>
+                <span class="perfil-chev">›</span>
+            </div>
+            <div class="perfil-menu-item">
+                <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="perfil-menu-lbl">Perfil</span>
+                <span class="perfil-chev">›</span>
+            </div>
+
+            <div class="perfil-sec-title" style="margin-top:18px;">Pra aproveitar</div>
+            <div class="perfil-sec-sub">Confira o que o iFood oferece pra você</div>
+            <div class="perfil-menu-item">
+                <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+                <span class="perfil-menu-lbl">Sorteio &amp; Prêmios</span>
+                <span class="badge-novo">NOVO</span>
+                <span class="perfil-chev">›</span>
+            </div>
+            <div class="perfil-menu-item">
+                <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7v4l1.5 2.5H3.5L5 13V9a7 7 0 0 1 7-7Z"/></svg>
+                <span class="perfil-menu-lbl">Vantagens</span>
+                <span class="perfil-chev">›</span>
+            </div>
+            <div class="perfil-menu-item">
+                <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span class="perfil-menu-lbl">Decola</span>
+                <span class="perfil-chev">›</span>
+            </div>
+            <div class="perfil-menu-item">
+                <svg class="perfil-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/></svg>
+                <span class="perfil-menu-lbl">Eventos</span>
+                <span class="perfil-chev">›</span>
+            </div>
+
+            <hr class="fin-divider" style="margin:12px 0;">
+
+            <div class="perfil-menu-item" style="color:#6b7280;">
+                <svg class="perfil-menu-icon" style="color:#6b7280;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span class="perfil-menu-lbl" style="color:#6b7280;">Configurações</span>
+                <span class="perfil-chev">›</span>
+            </div>
+            <div class="perfil-menu-item" style="color:#6b7280;">
+                <svg class="perfil-menu-icon" style="color:#6b7280;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span class="perfil-menu-lbl" style="color:#6b7280;">Sair</span>
+                <span class="perfil-chev">›</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav">
+        <button type="button" class="bnav-btn active" onclick="goTab('screenHome', this)" aria-label="Início">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </button>
+        <button type="button" class="bnav-btn" onclick="goTab('screenFinanceiro', this)" aria-label="Financeiro">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 7v10M9.5 10c0-.8.8-1.3 2.5-1.3s2.5.5 2.5 1.3-.8 1.3-2.5 1.3-2.5.5-2.5 1.3.8 1.3 2.5 1.3 2.5-.5 2.5-1.3"/></svg>
+        </button>
+        <div class="bnav-center-wrap">
+            <button type="button" class="bnav-center-fab warn" id="centerStatusFab" onclick="toggleOnlineStatus()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#111827"><circle cx="12" cy="12" r="10"/><rect x="11" y="7" width="2" height="6" fill="#fbbf24"/><circle cx="12" cy="16" r="1.2" fill="#fbbf24"/></svg>
+            </button>
+        </div>
+        <button type="button" class="bnav-btn" onclick="alert('Central de Ajuda iFood Entregador')" aria-label="Ajuda">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+        <button type="button" class="bnav-btn" onclick="goTab('screenPerfil', this)" aria-label="Perfil">
+            <img class="bnav-mini-avatar" id="navMiniAvatar" src="https://ui-avatars.com/api/?name=Jonas+Lima&background=fff&color=ea1d2c" alt="Perfil">
+        </button>
+    </nav>
+</div>
+
+<script>
+    let _hideVals = false;
+    let _savedGanhos = 'R$ 0,00';
+    let _savedSaldo = 'R$ 0,00';
+
+    function goTab(id, btn) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const el = document.getElementById(id);
+        if (el) el.classList.add('active');
+        document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+    }
+
+    function toggleHideValues() {
+        _hideVals = !_hideVals;
+        document.getElementById('prevGanhosSemana').textContent = _hideVals ? 'R$ ••••' : _savedGanhos;
+        document.getElementById('prevSaldoSemana').textContent = _hideVals ? 'R$ ••••' : _savedSaldo;
+    }
+
+    function toggleOnlineStatus() {
+        const fab = document.getElementById('centerStatusFab');
+        fab.classList.toggle('warn');
+    }
+
+    function applyData(d) {
+        if (!d) return;
+        const set = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+        set('prevNomePerfil', d.nome || 'Jonas Li...');
+        set('prevModalBadge', d.modalidade || 'Nuvem');
+        set('mapCityLbl', d.cidade || 'Maringá');
+        set('prevColeta', d.coleta || 'Shopping');
+        set('prevEntrega', d.entrega || 'Parque Pioneiros');
+        set('prevValorRota', d.valor_rota || 'R$ 14,99');
+        set('prevModalRota', d.rota_tipo || 'Rota para Moto');
+        set('prevDistancia', d.distancia || '9,99 km');
+        set('prevTempo', d.tempo || '34 min');
+        set('prevDevolucao', d.devolucao || 'Sim');
+        set('prevPeriodo1', d.periodo || '07 - 13 Dez');
+        set('prevPeriodo2', d.periodo || '07 - 13 Dez');
+        _savedGanhos = d.ganhos_semana || 'R$ 0,00';
+        _savedSaldo = d.saldo_semana || 'R$ 0,00';
+        if (!_hideVals) {
+            set('prevGanhosSemana', _savedGanhos);
+            set('prevSaldoSemana', _savedSaldo);
+        }
+        if (d.foto) {
+            document.getElementById('prevFotoPerfil').src = d.foto;
+            document.getElementById('navMiniAvatar').src = d.foto;
+        }
+        if (d.tab) {
+            const tabMap = { home: 'screenHome', financeiro: 'screenFinanceiro', perfil: 'screenPerfil' };
+            if (tabMap[d.tab]) goTab(tabMap[d.tab]);
+        }
+    }
+
+    window.addEventListener('message', (ev) => {
+        if (ev.data && ev.data.type === 'ifood_sync') applyData(ev.data.payload);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const p = new URLSearchParams(window.location.search);
+        const id = p.get('id');
+        if (id) {
+            try {
+                const list = JSON.parse(localStorage.getItem('mg_ifood_hist') || '[]') || [];
+                const found = list.find(x => x.id === id);
+                if (found) applyData(found);
+            } catch (e) {}
+        }
+        setInterval(() => {
+            const t = document.getElementById('offerTimer');
+            if (!t) return;
+            let v = parseInt(t.textContent, 10) || 78;
+            t.textContent = v > 1 ? String(v - 1) : '78';
+        }, 1000);
+    });
+</script>
+</body>
+</html>

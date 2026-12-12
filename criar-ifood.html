@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/dev-guard.js"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | iFood Entregador App (Modo Dev)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="saldo-sync.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0b0d0e;
+            --surface: #141718;
+            --surface-2: #181c1d;
+            --border: #232729;
+            --border-light: rgba(255, 255, 255, 0.08);
+            --accent: #00dc82;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-dark); color: var(--text); font-family: var(--font-ui); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+        .header { height: 62px; background: #141716; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; }
+        .header-inner { max-width: 1480px; margin: 0 auto; height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .header-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 16px; }
+        .brand-logo { width: 34px; height: 34px; border-radius: 9px; overflow: hidden; background: #191c1d; border: 1px solid var(--border); }
+        .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .dev-pill { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fbbf24; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+        .saldo-pill { background: rgba(0,220,130,0.1); border: 1px solid rgba(0,220,130,0.25); color: #00dc82; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+        .btn-voltar { display: inline-flex; align-items: center; gap: 6px; background: #1b2022; border: 1px solid var(--border); color: #e5e7eb; padding: 7px 12px; border-radius: 9px; text-decoration: none; font-size: 12.5px; font-weight: 600; }
+
+        .main-grid { max-width: 1480px; width: 100%; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 20px; align-items: start; }
+        .sidebar-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .panel-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border-light); }
+        .panel-title { font-size: 15.5px; font-weight: 800; color: #fff; }
+        .panel-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+        .form-section { background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 11px; padding: 13px; display: flex; flex-direction: column; gap: 10px; }
+        .sec-title { font-size: 11px; font-weight: 800; color: #ea1d2c; text-transform: uppercase; letter-spacing: 0.7px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+        .form-input { width: 100%; background: #0f1213; border: 1px solid #262b2e; color: #f3f4f6; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-family: var(--font-ui); outline: none; }
+        .form-input:focus { border-color: #ea1d2c; }
+        .upload-row { display: flex; align-items: center; gap: 10px; }
+        .photo-thumb { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid #ea1d2c; background: #fff; }
+        .btn-upload { flex: 1; background: rgba(234,29,44,0.1); border: 1px dashed rgba(234,29,44,0.45); color: #f87171; padding: 9px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
+
+        .checkout-card { background: rgba(0,220,130,0.06); border: 1px solid rgba(0,220,130,0.22); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .price-row { display: flex; align-items: center; justify-content: space-between; }
+        .price-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .price-value { font-size: 19px; font-weight: 800; color: #00dc82; }
+        .btn-emitir { width: 100%; background: #00dc82; color: #052315; border: none; border-radius: 10px; padding: 12px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+
+        .preview-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+        .preview-toolbar { width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .tab-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .tab-pill { background: #1b2022; border: 1px solid var(--border); color: #d1d5db; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .tab-pill.active { background: #ea1d2c; border-color: #ea1d2c; color: #fff; }
+        .phone-frame {
+            width: 380px;
+            height: 760px;
+            border-radius: 34px;
+            border: 8px solid #262b2e;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 22px 50px rgba(0,0,0,0.6);
+        }
+        .phone-frame iframe { width: 100%; height: 100%; border: none; display: block; }
+        .access-box { width: 100%; background: #0f1213; border: 1px solid rgba(0,220,130,0.35); border-radius: 10px; padding: 12px; display: none; flex-direction: column; gap: 8px; }
+        .access-box a { color: #00dc82; font-weight: 700; word-break: break-all; font-size: 12.5px; }
+
+        @media (max-width: 1020px) { .main-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="header-brand">
+            <div class="brand-logo"><img src="logo-icone.png" alt="MG Logo"></div>
+            <span>MG Editáveis</span>
+        </a>
+        <div class="header-right">
+            <span class="dev-pill">MODO DEV • ADM</span>
+            <a href="recargas.html" class="saldo-pill" id="userHeaderSaldo">Saldo R$ 0,00</a>
+            <a href="ifood.html" class="btn-voltar">← Recentes</a>
+        </div>
+    </div>
+</header>
+
+<main class="main-grid">
+    <aside class="sidebar-panel">
+        <div class="panel-head">
+            <div>
+                <h1 class="panel-title">iFood Entregador (App PWA)</h1>
+                <p class="panel-sub">Editor completo das telas internas do entregador</p>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">Perfil do Entregador</span>
+            <div class="upload-row">
+                <img id="thumbFoto" class="photo-thumb" src="https://ui-avatars.com/api/?name=Jonas+Lima&background=fff&color=ea1d2c" alt="Foto">
+                <label class="btn-upload">
+                    Enviar Foto do Entregador
+                    <input type="file" id="inp_foto" accept="image/*" style="display:none;">
+                </label>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Nome no App</label>
+                    <input type="text" class="form-input" id="inp_nome" value="Jonas Li...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Modalidade (Badge)</label>
+                    <input type="text" class="form-input" id="inp_modalidade" value="Nuvem">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">Tela 1 — Mapa &amp; Nova Rota</span>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Cidade no Mapa</label>
+                    <input type="text" class="form-input" id="inp_cidade" value="Maringá">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Valor da Rota</label>
+                    <input type="text" class="form-input" id="inp_valor_rota" value="R$ 14,99">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Coleta 1</label>
+                    <input type="text" class="form-input" id="inp_coleta" value="Shopping">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Entrega 1</label>
+                    <input type="text" class="form-input" id="inp_entrega" value="Parque Pioneiros">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Tipo de Veículo</label>
+                    <input type="text" class="form-input" id="inp_rota_tipo" value="Rota para Moto">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Devolução</label>
+                    <input type="text" class="form-input" id="inp_devolucao" value="Sim">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Distância total</label>
+                    <input type="text" class="form-input" id="inp_distancia" value="9,99 km">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tempo aproximado</label>
+                    <input type="text" class="form-input" id="inp_tempo" value="34 min">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <span class="sec-title">Tela 2 — Financeiro</span>
+            <div class="form-group">
+                <label class="form-label">Período</label>
+                <input type="text" class="form-input" id="inp_periodo" value="07 - 13 Dez">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Ganhos da semana</label>
+                    <input type="text" class="form-input" id="inp_ganhos" value="R$ 0,00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Saldo da semana</label>
+                    <input type="text" class="form-input" id="inp_saldo_sem" value="R$ 0,00">
+                </div>
+            </div>
+        </div>
+
+        <div class="checkout-card">
+            <div class="price-row">
+                <span class="price-label">Taxa de emissão (App PWA)</span>
+                <span class="price-value" id="custoDisplay">R$ 20,00</span>
+            </div>
+            <button type="button" class="btn-emitir" id="btnEmitirIfood" onclick="emitirIfoodApp()">
+                Emitir &amp; Gerar Link do App
+            </button>
+        </div>
+
+        <div class="access-box" id="accessBox">
+            <span style="font-size:12px; font-weight:700; color:#00dc82;">✅ App iFood Entregador Gerado!</span>
+            <a id="accessLink" href="#" target="_blank">Abrir WebApp</a>
+        </div>
+    </aside>
+
+    <section class="preview-panel">
+        <div class="preview-toolbar">
+            <strong style="font-size:13px;">Pré-visualização Interativa</strong>
+            <div class="tab-pills">
+                <button type="button" class="tab-pill active" onclick="switchPreviewTab('home', this)">Mapa / Rota</button>
+                <button type="button" class="tab-pill" onclick="switchPreviewTab('financeiro', this)">Financeiro</button>
+                <button type="button" class="tab-pill" onclick="switchPreviewTab('perfil', this)">Perfil</button>
+            </div>
+        </div>
+        <div class="phone-frame">
+            <iframe id="ifoodFrame" src="app-ifood/index.html"></iframe>
+        </div>
+    </section>
+</main>
+
+<script>
+    const HIST_KEY = 'mg_ifood_hist';
+    let currentFoto = '';
+    let currentTab = 'home';
+
+    function collectPayload() {
+        return {
+            nome: document.getElementById('inp_nome').value,
+            modalidade: document.getElementById('inp_modalidade').value,
+            cidade: document.getElementById('inp_cidade').value,
+            valor_rota: document.getElementById('inp_valor_rota').value,
+            coleta: document.getElementById('inp_coleta').value,
+            entrega: document.getElementById('inp_entrega').value,
+            rota_tipo: document.getElementById('inp_rota_tipo').value,
+            devolucao: document.getElementById('inp_devolucao').value,
+            distancia: document.getElementById('inp_distancia').value,
+            tempo: document.getElementById('inp_tempo').value,
+            periodo: document.getElementById('inp_periodo').value,
+            ganhos_semana: document.getElementById('inp_ganhos').value,
+            saldo_semana: document.getElementById('inp_saldo_sem').value,
+            foto: currentFoto || undefined,
+            tab: currentTab
+        };
+    }
+
+    function syncPreview() {
+        const frame = document.getElementById('ifoodFrame');
+        if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'ifood_sync', payload: collectPayload() }, '*');
+        }
+    }
+
+    function switchPreviewTab(tab, btn) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        syncPreview();
+    }
+
+    function refreshSaldoUI() {
+        try {
+            const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+            const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);
+            document.getElementById('userHeaderSaldo').textContent = `Saldo R$ ${saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        } catch (e) {}
+    }
+
+    function refreshPriceUI() {
+        try {
+            const raw = parseFloat(localStorage.getItem('happynation_ifood_price'));
+            const base = (!isNaN(raw) && raw >= 0) ? raw : 20.00;
+            const custo = (window.MGSaldo && typeof window.MGSaldo.calcDiscount === 'function') ? window.MGSaldo.calcDiscount(base) : base;
+            document.getElementById('custoDisplay').textContent = `R$ ${custo.toFixed(2).replace('.', ',')}`;
+        } catch (e) {}
+    }
+
+    async function emitirIfoodApp() {
+        const custo = parseFloat(localStorage.getItem('happynation_ifood_price')) || 20.00;
+        if (!window._ifoodDeducted && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+            const ok = await window.MGSaldo.deduct(custo, 'Emissão App iFood Entregador');
+            if (!ok) return;
+            window._ifoodDeducted = true;
+        }
+        const payload = collectPayload();
+        payload.id = 'ifd_' + Date.now();
+        payload.ts = Date.now();
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(HIST_KEY) || '[]') || []; } catch (e) {}
+        list.unshift(payload);
+        localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 30)));
+        refreshSaldoUI();
+
+        const url = `app-ifood/index.html?id=${encodeURIComponent(payload.id)}`;
+        document.getElementById('accessBox').style.display = 'flex';
+        const link = document.getElementById('accessLink');
+        link.href = url;
+        link.textContent = window.location.origin + '/' + url;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        refreshSaldoUI();
+        refreshPriceUI();
+
+        const id = new URLSearchParams(window.location.search).get('id');
+        if (id) {
+            try {
+                const list = JSON.parse(localStorage.getItem(HIST_KEY) || '[]') || [];
+                const item = list.find(x => x.id === id);
+                if (item) {
+                    const map = {
+                        inp_nome: 'nome', inp_modalidade: 'modalidade', inp_cidade: 'cidade',
+                        inp_valor_rota: 'valor_rota', inp_coleta: 'coleta', inp_entrega: 'entrega',
+                        inp_rota_tipo: 'rota_tipo', inp_devolucao: 'devolucao', inp_distancia: 'distancia',
+                        inp_tempo: 'tempo', inp_periodo: 'periodo', inp_ganhos: 'ganhos_semana',
+                        inp_saldo_sem: 'saldo_semana'
+                    };
+                    Object.entries(map).forEach(([elId, key]) => {
+                        if (item[key] !== undefined) document.getElementById(elId).value = item[key];
+                    });
+                    if (item.foto) {
+                        currentFoto = item.foto;
+                        document.getElementById('thumbFoto').src = item.foto;
+                    }
+                    window._ifoodDeducted = true;
+                }
+            } catch (e) {}
+        }
+
+        document.querySelectorAll('.sidebar-panel input[type="text"]').forEach(el => {
+            el.addEventListener('input', syncPreview);
+        });
+
+        document.getElementById('inp_foto').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                currentFoto = reader.result;
+                document.getElementById('thumbFoto').src = reader.result;
+                syncPreview();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('ifoodFrame').addEventListener('load', syncPreview);
+    });
+</script>
+</body>
+</html>
