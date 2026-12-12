@@ -2046,6 +2046,9 @@
         'brasilia': [-15.79389, -47.88278]
     };
 
+    let _hasCustomRegion = false;
+    let _lastGeocodedCity = '';
+
     function initRealMap() {
         const el = document.getElementById('realLeafletMap');
         if (!el || typeof maplibregl === 'undefined' || _map) return;
@@ -2105,11 +2108,13 @@
             .setLngLat([_driverLatLng[1], _driverLatLng[0]])
             .addTo(_map);
 
-        // Tenta puxar localização real automaticamente ao abrir
-        if (navigator.geolocation) {
+        // Só puxa GPS automático se não houver região/cidade específica configurada
+        if (!_hasCustomRegion && navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 14.5, true);
+                    if (!_hasCustomRegion) {
+                        updateDriverPosition(pos.coords.latitude, pos.coords.longitude, 14.5, true);
+                    }
                 },
                 () => {},
                 { enableHighAccuracy: true, timeout: 4500 }
@@ -2139,11 +2144,23 @@
     }
 
     function centerMapByCityName(cityName) {
-        if (!cityName || !_map) return;
-        const norm = String(cityName).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        if (!cityName) return;
+        const clean = String(cityName).trim();
+        if (!clean || clean === _lastGeocodedCity) return;
+        _lastGeocodedCity = clean;
+        const norm = clean.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
         if (CITY_COORDS[norm]) {
             updateDriverPosition(CITY_COORDS[norm][0], CITY_COORDS[norm][1], 13.8, false);
+            return;
         }
+        fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q=${encodeURIComponent(clean)}`)
+            .then(r => r.json())
+            .then(res => {
+                if (Array.isArray(res) && res[0] && res[0].lat && res[0].lon) {
+                    updateDriverPosition(parseFloat(res[0].lat), parseFloat(res[0].lon), 13.8, false);
+                }
+            })
+            .catch(() => {});
     }
 
     function parseBRL(str) {
@@ -2346,6 +2363,30 @@
         document.getElementById('homeActiveRouteMode').style.display = 'none';
         document.getElementById('homeOfferMode').style.display = 'flex';
         playOfferSound();
+
+        // Enriquece entrega com nome real da rua e bairro da região atual
+        const offerRef = _currentOffer;
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${entregaPt[0]}&lon=${entregaPt[1]}`)
+            .then(r => r.json())
+            .then(data => {
+                const a = data && data.address ? data.address : {};
+                const road = a.road || a.pedestrian || a.residential || a.suburb;
+                const hood = a.suburb || a.neighbourhood || a.city_district || '';
+                if (road) {
+                    const num = Math.floor(40 + Math.random() * 1400);
+                    const realEnd = hood && hood !== road ? `${road}, ${num} - ${hood}` : `${road}, ${num}`;
+                    offerRef.entrega = realEnd;
+                    if (_currentOffer === offerRef) {
+                        const el = document.getElementById('prevEntrega');
+                        if (el) el.textContent = realEnd;
+                    }
+                    if (_activeRoute === offerRef) {
+                        const el2 = document.getElementById('activeEntrega');
+                        if (el2) el2.textContent = realEnd;
+                    }
+                }
+            })
+            .catch(() => {});
     }
 
     function scheduleNextOffer(delayMs) {
@@ -2573,8 +2614,10 @@
                 openDadosBancarios();
             }
         }
-        if (d.cidade) {
-            centerMapByCityName(d.cidade);
+        const targetRegion = (d.regiao || d.cidade || '').trim();
+        if (targetRegion) {
+            _hasCustomRegion = true;
+            centerMapByCityName(targetRegion);
         }
     }
 
