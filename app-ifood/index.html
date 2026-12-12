@@ -1591,44 +1591,15 @@
             </div>
 
             <div class="sub-sec-title" style="margin-bottom:4px;">Forma de entrega</div>
-            <div style="font-size:14px; color:#6b7280; line-height:1.4; margin-bottom:14px;">Consulte e altere a sua forma de entrega</div>
+            <div style="font-size:14px; color:#6b7280; line-height:1.4; margin-bottom:14px;">Consulte a sua forma de entrega cadastrada</div>
 
-            <div onclick="openVehiclePicker()" style="border:1px solid #e5e7eb; border-radius:14px; padding:16px; display:flex; align-items:center; gap:14px; cursor:pointer;">
+            <div style="border:1px solid #e5e7eb; border-radius:14px; padding:16px; display:flex; align-items:center; gap:14px;">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" style="flex-shrink:0;"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h-3l-2 6h6l2.5 5.5"/></svg>
                 <div style="flex:1;">
                     <div style="font-size:15.5px; font-weight:700; color:#111827; margin-bottom:3px;" id="prevPrefVeiculo">Moto</div>
                     <div style="font-size:13.5px; color:#6b7280; line-height:1.35;" id="prevPrefVeiculoSub">Honda CG 160 Fan • Placa FGR4J21</div>
                 </div>
                 <span class="perfil-chev">›</span>
-            </div>
-
-            <!-- Seletor Moto / Bicicleta + Dados da Moto -->
-            <div id="vehiclePickerBox" style="display:none; margin-top:12px; border:1px solid #e5e7eb; border-radius:14px; padding:14px; background:#f9fafb;">
-                <div style="font-size:13px; font-weight:700; color:#374151; margin-bottom:8px;">Escolha sua forma de entrega:</div>
-                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
-                    <button type="button" id="btnPickMoto" onclick="selectVehicleMode('Moto')" style="padding:10px 6px; border-radius:10px; border:1.5px solid #ea1d2c; background:#fff; color:#111827; font-weight:700; font-size:13px; cursor:pointer;">🏍️ Moto</button>
-                    <button type="button" id="btnPickCar" onclick="selectVehicleMode('Carro')" style="padding:10px 6px; border-radius:10px; border:1.5px solid #d1d5db; background:#fff; color:#111827; font-weight:700; font-size:13px; cursor:pointer;">🚗 Carro</button>
-                    <button type="button" id="btnPickBike" onclick="selectVehicleMode('Bicicleta')" style="padding:10px 6px; border-radius:10px; border:1.5px solid #d1d5db; background:#fff; color:#111827; font-weight:700; font-size:13px; cursor:pointer;">🚲 Bike</button>
-                </div>
-
-                <div id="motoDetailsForm" style="margin-top:12px; padding-top:12px; border-top:1px solid #e5e7eb;">
-                    <div id="motoDetailsTitle" style="font-size:13px; font-weight:700; color:#111827; margin-bottom:8px;">Dados da motocicleta</div>
-                    <div style="margin-bottom:8px;">
-                        <label id="lblAppMotoModelo" style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Modelo do veículo</label>
-                        <input type="text" id="inpAppMotoModelo" value="Honda CG 160 Fan" placeholder="Ex: Honda CG 160 Fan" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13.5px; background:#fff; outline:none;">
-                    </div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-                        <div>
-                            <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Placa</label>
-                            <input type="text" id="inpAppMotoPlaca" value="FGR4J21" maxlength="8" placeholder="ABC1D23" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13.5px; text-transform:uppercase; background:#fff; outline:none;">
-                        </div>
-                        <div>
-                            <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Cor</label>
-                            <input type="text" id="inpAppMotoCor" value="Vermelha" placeholder="Ex: Preta" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13.5px; background:#fff; outline:none;">
-                        </div>
-                    </div>
-                    <button type="button" onclick="saveMotoDetails()" style="width:100%; background:#ea1d2c; color:#ffffff; border:none; border-radius:8px; padding:11px; font-size:13.5px; font-weight:700; cursor:pointer;">Salvar dados do veículo</button>
-                </div>
             </div>
         </div>
     </section>
@@ -2294,59 +2265,14 @@
         set('prevModalRota', 'Rota para ' + modeLabel);
         if (!isBike) {
             const info = [_motoDetails.modelo, _motoDetails.placa ? `Placa ${_motoDetails.placa}` : '', _motoDetails.cor].filter(Boolean).join(' • ');
-            set('prevPrefVeiculoSub', info || 'Toque para editar modelo e placa');
+            set('prevPrefVeiculoSub', info || 'Forma de entrega cadastrada');
             set('prevSubPerfilVeiculoSub', info ? `${modeLabel} • ${info}` : modeLabel);
             set('prevPubVeiculo', _motoDetails.modelo ? `${modeLabel} (${_motoDetails.modelo})` : modeLabel);
         } else {
-            set('prevPrefVeiculoSub', 'Toque para alternar entre Moto, Carro e Bicicleta');
+            set('prevPrefVeiculoSub', 'Forma de entrega cadastrada');
             set('prevSubPerfilVeiculoSub', 'Bicicleta');
             set('prevPubVeiculo', 'Bicicleta');
         }
-        const mForm = document.getElementById('motoDetailsForm');
-        const mTitle = document.getElementById('motoDetailsTitle');
-        const btnM = document.getElementById('btnPickMoto');
-        const btnC = document.getElementById('btnPickCar');
-        const btnB = document.getElementById('btnPickBike');
-        if (mForm) mForm.style.display = !isBike ? 'block' : 'none';
-        if (mTitle) mTitle.textContent = isCar ? 'Dados do carro' : 'Dados da motocicleta';
-        if (btnM) btnM.style.borderColor = (!isBike && !isCar) ? '#ea1d2c' : '#d1d5db';
-        if (btnC) btnC.style.borderColor = isCar ? '#ea1d2c' : '#d1d5db';
-        if (btnB) btnB.style.borderColor = isBike ? '#ea1d2c' : '#d1d5db';
-    }
-
-    function openVehiclePicker() {
-        const box = document.getElementById('vehiclePickerBox');
-        if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
-        updateVehicleDisplayUI();
-    }
-
-    function selectVehicleMode(mode) {
-        _vehicleMode = mode || 'Moto';
-        updateVehicleDisplayUI();
-        if (_vehicleMode === 'Bicicleta') {
-            const box = document.getElementById('vehiclePickerBox');
-            if (box) box.style.display = 'none';
-        }
-    }
-
-    function saveMotoDetails() {
-        const isCar = (_vehicleMode || '').toLowerCase() === 'carro';
-        const m = (document.getElementById('inpAppMotoModelo')?.value || '').trim();
-        const p = (document.getElementById('inpAppMotoPlaca')?.value || '').trim().toUpperCase();
-        const c = (document.getElementById('inpAppMotoCor')?.value || '').trim();
-        _motoDetails = {
-            modelo: m || (isCar ? 'Hyundai HB20' : 'Honda CG 160 Fan'),
-            placa: p || 'FGR4J21',
-            cor: c || 'Vermelha'
-        };
-        updateVehicleDisplayUI();
-        try {
-            const id = new URLSearchParams(window.location.search).get('id') || 'default';
-            localStorage.setItem('mg_ifood_moto_' + id, JSON.stringify(_motoDetails));
-        } catch (e) {}
-        const box = document.getElementById('vehiclePickerBox');
-        if (box) box.style.display = 'none';
-        alert(`Dados do ${isCar ? 'carro' : 'veículo'} salvos com sucesso!`);
     }
 
     function showMapRouteLine(show, routePts) {
