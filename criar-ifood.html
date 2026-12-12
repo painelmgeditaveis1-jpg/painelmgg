@@ -173,49 +173,10 @@
             </div>
         </div>
 
-        <div class="form-section">
-            <span class="sec-title">Tela 1 — Mapa &amp; Nova Rota</span>
-            <div class="form-row-2">
-                <div class="form-group">
-                    <label class="form-label">Cidade no Mapa</label>
-                    <input type="text" class="form-input" id="inp_cidade" value="Maringá">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Valor da Rota</label>
-                    <input type="text" class="form-input" id="inp_valor_rota" value="R$ 14,99">
-                </div>
+            <div class="form-group">
+                <label class="form-label">Cidade no Mapa</label>
+                <input type="text" class="form-input" id="inp_cidade" value="Balneário Camboriú">
             </div>
-            <div class="form-row-2">
-                <div class="form-group">
-                    <label class="form-label">Coleta 1</label>
-                    <input type="text" class="form-input" id="inp_coleta" value="Shopping">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Entrega 1</label>
-                    <input type="text" class="form-input" id="inp_entrega" value="Parque Pioneiros">
-                </div>
-            </div>
-            <div class="form-row-2">
-                <div class="form-group">
-                    <label class="form-label">Tipo de Veículo</label>
-                    <input type="text" class="form-input" id="inp_rota_tipo" value="Rota para Moto">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Devolução</label>
-                    <input type="text" class="form-input" id="inp_devolucao" value="Sim">
-                </div>
-            </div>
-            <div class="form-row-2">
-                <div class="form-group">
-                    <label class="form-label">Distância total</label>
-                    <input type="text" class="form-input" id="inp_distancia" value="9,99 km">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Tempo aproximado</label>
-                    <input type="text" class="form-input" id="inp_tempo" value="34 min">
-                </div>
-            </div>
-        </div>
 
         <div class="form-section">
             <span class="sec-title">Tela 2 — Financeiro</span>
@@ -256,7 +217,6 @@
             <strong style="font-size:13px;">Pré-visualização Interativa</strong>
             <div class="tab-pills">
                 <button type="button" class="tab-pill active" onclick="switchPreviewTab('home', this)">Início Rotas</button>
-                <button type="button" class="tab-pill" onclick="switchPreviewTab('rota', this)">Oferta Rota</button>
                 <button type="button" class="tab-pill" onclick="switchPreviewTab('financeiro', this)">Financeiro</button>
                 <button type="button" class="tab-pill" onclick="switchPreviewTab('perfil', this)">Perfil</button>
                 <button type="button" class="tab-pill" onclick="switchPreviewTab('perfil_sub', this)">Sub-Perfil</button>
@@ -291,13 +251,6 @@
             email: document.getElementById('inp_email').value,
             regiao: document.getElementById('inp_regiao').value,
             cidade: document.getElementById('inp_cidade').value,
-            valor_rota: document.getElementById('inp_valor_rota').value,
-            coleta: document.getElementById('inp_coleta').value,
-            entrega: document.getElementById('inp_entrega').value,
-            rota_tipo: document.getElementById('inp_rota_tipo').value,
-            devolucao: document.getElementById('inp_devolucao').value,
-            distancia: document.getElementById('inp_distancia').value,
-            tempo: document.getElementById('inp_tempo').value,
             periodo: document.getElementById('inp_periodo').value,
             ganhos_semana: document.getElementById('inp_ganhos').value,
             saldo_semana: document.getElementById('inp_saldo_sem').value,
@@ -375,9 +328,7 @@
                         inp_ano_ifood: 'ano_ifood', inp_veiculo_pub: 'veiculo_pub', inp_entregas: 'entregas',
                         inp_codigo_indicacao: 'codigo_indicacao', inp_celular: 'celular',
                         inp_cpf: 'cpf', inp_email: 'email', inp_regiao: 'regiao', inp_cidade: 'cidade',
-                        inp_valor_rota: 'valor_rota', inp_coleta: 'coleta', inp_entrega: 'entrega',
-                        inp_rota_tipo: 'rota_tipo', inp_devolucao: 'devolucao', inp_distancia: 'distancia',
-                        inp_tempo: 'tempo', inp_periodo: 'periodo', inp_ganhos: 'ganhos_semana',
+                        inp_periodo: 'periodo', inp_ganhos: 'ganhos_semana',
                         inp_saldo_sem: 'saldo_semana'
                     };
                     Object.entries(map).forEach(([elId, key]) => {
