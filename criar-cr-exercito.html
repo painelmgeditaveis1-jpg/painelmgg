@@ -1528,7 +1528,8 @@
             const assinante = document.getElementById('inpAssinante').value.trim() || DEFAULT_CR.assinante;
             const localData = document.getElementById('inpLocalData').value.trim() || DEFAULT_CR.localData;
             const sisgcorp = document.getElementById('inpSisGCorp').value.trim() || DEFAULT_CR.sisgcorp;
-            const id = 'CR' + crNum.replace(/\D/g, '').slice(-8) || ('CR' + Math.floor(100000 + Math.random() * 900000));
+            const existingCrId = new URLSearchParams(window.location.search).get('id');
+            const id = existingCrId || ('CR' + crNum.replace(/\D/g, '').slice(-8)) || ('CR' + Math.floor(100000 + Math.random() * 900000));
 
             let crUser = {};
             try { crUser = JSON.parse(localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user') || '{}'); } catch(e){}
@@ -1548,6 +1549,9 @@
                 assinante: assinante,
                 localData: localData,
                 sisgcorp: sisgcorp,
+                ativ1: !!document.getElementById('chkAtiv1')?.checked,
+                ativ2: !!document.getElementById('chkAtiv2')?.checked,
+                ativ3: !!document.getElementById('chkAtiv3')?.checked,
                 data: new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
                 created_at: new Date().toISOString(),
                 status: 'Ativo'
@@ -1816,6 +1820,9 @@
                     if (record.assinante) document.getElementById('inpAssinante').value = record.assinante;
                     if (record.localData) document.getElementById('inpLocalData').value = record.localData;
                     if (record.sisgcorp) document.getElementById('inpSisGCorp').value = record.sisgcorp;
+                    if (typeof record.ativ1 === 'boolean') document.getElementById('chkAtiv1').checked = record.ativ1;
+                    if (typeof record.ativ2 === 'boolean') document.getElementById('chkAtiv2').checked = record.ativ2;
+                    if (typeof record.ativ3 === 'boolean') document.getElementById('chkAtiv3').checked = record.ativ3;
                     localStorage.removeItem('happynation_edit_cr');
                     sessionStorage.removeItem('happynation_edit_cr');
                 }

@@ -1128,7 +1128,7 @@ JD SOUZA CEP: 04917-130</div>
                         titulo: 'DUT / ATPV-e Veicular',
                         tipoLabel: 'DADOS DA TRANSFERÊNCIA (ATPV-E)',
                         backUrl: 'editaveis.html',
-                        editUrl: 'criar-dut.html',
+                        editUrl: 'criar-dut.html?id=' + encodeURIComponent(dId) + '&edit=true',
                         hasPhoto: false,
                         nome: dComp,
                         cpf: savedDutRec?.comp_cpf || savedDutRec?.vend_cpf || '--',

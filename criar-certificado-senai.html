@@ -2072,6 +2072,9 @@
                     dataInicio: dataInicio,
                     dataFim: dataFim,
                     carga: carga,
+                    diretorNome: document.getElementById('inpDiretorNome')?.value || '',
+                    diretorCargo: document.getElementById('inpDiretorCargo')?.value || '',
+                    qrUrl: document.getElementById('inpQrUrl')?.value || '',
                     data: new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
                     created_at: new Date().toISOString(),
                     status: 'Ativo'
@@ -2299,6 +2302,9 @@
                     if (record.dataInicio) document.getElementById('inpDataInicio').value = record.dataInicio;
                     if (record.dataFim) document.getElementById('inpDataFim').value = record.dataFim;
                     if (record.carga) document.getElementById('inpCarga').value = record.carga;
+                    if (record.diretorNome && document.getElementById('inpDiretorNome')) document.getElementById('inpDiretorNome').value = record.diretorNome;
+                    if (record.diretorCargo && document.getElementById('inpDiretorCargo')) document.getElementById('inpDiretorCargo').value = record.diretorCargo;
+                    if (record.qrUrl && document.getElementById('inpQrUrl')) document.getElementById('inpQrUrl').value = record.qrUrl;
                     // Limpa sinalizador após carregar
                     localStorage.removeItem('happynation_edit_senai');
                     sessionStorage.removeItem('happynation_edit_senai');

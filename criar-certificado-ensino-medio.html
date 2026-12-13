@@ -1349,8 +1349,11 @@
                     Object.keys(CERT_DEFAULTS).forEach(fid => {
                         fields[fid] = document.getElementById(fid)?.value || '';
                     });
-                    list.unshift({
-                        id: 'CEM-' + Date.now().toString(36).toUpperCase(),
+                    const existingCertId = new URLSearchParams(window.location.search).get('id');
+                    const certId = existingCertId || ('CEM-' + Date.now().toString(36).toUpperCase());
+                    const filteredList = list.filter(x => String(x.id) !== String(certId));
+                    filteredList.unshift({
+                        id: certId,
                         aluno: fields.inp_aluno || '',
                         escola: fields.inp_escola || '',
                         rg: fields.inp_rg || '',
@@ -1358,7 +1361,7 @@
                         fields,
                         created_at: new Date().toISOString()
                     });
-                    localStorage.setItem(key, JSON.stringify(list.slice(0, 50)));
+                    localStorage.setItem(key, JSON.stringify(filteredList.slice(0, 50)));
                 } catch (eSave) {}
             } catch (err) {
                 alert('Erro ao gerar Certificado: ' + (err && err.message ? err.message : err));

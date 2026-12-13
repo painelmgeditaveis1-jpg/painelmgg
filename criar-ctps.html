@@ -1271,14 +1271,15 @@
                     try { sessionStorage.setItem('happynation_last_pdf_filename', filename); } catch(eF) {}
                     const cNome = (document.getElementById('inpNomeCivil')?.value || 'TRABALHADOR').trim();
                     const cCpf = (document.getElementById('inpCpf')?.value || '--').trim();
-                    const cId = window.__currentCtpsId || ('CTPS-' + Math.floor(10000 + Math.random() * 90000));
+                    const cId = window.__currentCtpsId || new URLSearchParams(window.location.search).get('id') || ('CTPS-' + Math.floor(10000 + Math.random() * 90000));
+                    window.__currentCtpsId = cId;
                     const docPayload = {
                         id: cId,
                         tipo: 'ctps',
                         titulo: 'Carteira de Trabalho Digital (CTPS)',
                         tipoLabel: 'DADOS DA CTPS DIGITAL',
                         backUrl: 'editaveis.html',
-                        editUrl: 'criar-ctps.html',
+                        editUrl: 'criar-ctps.html?id=' + encodeURIComponent(cId) + '&edit=true',
                         hasPhoto: false,
                         nome: cNome,
                         cpf: cCpf,
@@ -1340,20 +1341,35 @@
         }
 
         // Salvar Histórico
+        const CTPS_FIELD_IDS = [
+            'inpNomeCivil', 'inpCpf', 'inpNasc', 'inpSexo', 'inpNac', 'inpMae',
+            'inpDataEmissao', 'inpExibirContrato', 'inpPeriodo', 'inpEmpresa',
+            'inpCnpj', 'inpOcupacao', 'inpSalario', 'inpRemunInicial', 'inpUltimaRemun',
+            'inpCompetencia', 'inpAnotacoes', 'inpDataAssinatura', 'inpPagina'
+        ];
         function salvarHistoricoCtps() {
             try {
-                const id = 'CTPS' + Math.floor(100000 + Math.random() * 900000);
+                const existingId = window.__currentCtpsId || new URLSearchParams(window.location.search).get('id');
+                const id = existingId || ('CTPS' + Math.floor(100000 + Math.random() * 900000));
+                window.__currentCtpsId = id;
+                const fields = {};
+                CTPS_FIELD_IDS.forEach(fid => {
+                    const el = document.getElementById(fid);
+                    if (el) fields[fid] = el.value;
+                });
                 const rec = {
                     id: id,
                     nome: document.getElementById('inpNomeCivil').value.trim() || DEFAULT_CTPS.nomeCivil,
                     cpf: document.getElementById('inpCpf').value.trim() || DEFAULT_CTPS.cpf,
                     empresa: document.getElementById('inpEmpresa').value.trim() || DEFAULT_CTPS.empresa,
+                    fields: fields,
                     data: new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
                     tipo: 'Carteira de Trabalho Digital (CTPS)',
                     status: 'Emitido'
                 };
 
                 let list = JSON.parse(localStorage.getItem('ctps_historico') || '[]');
+                list = list.filter(x => String(x.id) !== String(id));
                 list.unshift(rec);
                 localStorage.setItem('ctps_historico', JSON.stringify(list));
 
@@ -1361,11 +1377,40 @@
                 try { u = JSON.parse(localStorage.getItem('happynation_user') || '{}'); } catch(e){}
                 const email = (u.email || 'admin@mgeditaveis.com.br').toLowerCase().trim();
                 let userList = JSON.parse(localStorage.getItem('happynation_ctps_' + email) || '[]');
+                userList = userList.filter(x => String(x.id) !== String(id));
                 userList.unshift(rec);
                 localStorage.setItem('happynation_ctps_' + email, JSON.stringify(userList));
+                localStorage.setItem('happynation_edit_ctps', JSON.stringify(rec));
             } catch(e) {
                 console.error('Erro ao salvar no histórico:', e);
             }
+        }
+        function loadCtpsEditMode() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const qId = params.get('id');
+                if (!qId && params.get('edit') !== 'true') return;
+                let rec = null;
+                try {
+                    const raw = localStorage.getItem('happynation_edit_ctps') || sessionStorage.getItem('happynation_edit_ctps');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && (!qId || String(parsed.id) === String(qId))) rec = parsed;
+                    }
+                } catch(e) {}
+                if (!rec && qId) {
+                    const list = JSON.parse(localStorage.getItem('ctps_historico') || '[]');
+                    rec = list.find(x => String(x.id) === String(qId)) || null;
+                }
+                if (rec) {
+                    window.__currentCtpsId = rec.id || qId;
+                    const fields = rec.fields || {};
+                    Object.entries(fields).forEach(([k, v]) => {
+                        const el = document.getElementById(k);
+                        if (el && v !== undefined) el.value = v;
+                    });
+                }
+            } catch(e) {}
         }
 
         function updateHeaderSaldo() {
@@ -1380,6 +1425,7 @@
 
         // Inicialização
         window.addEventListener('DOMContentLoaded', function() {
+            loadCtpsEditMode();
             updateHeaderSaldo();
             updateCtps();
             applyZoom();

@@ -2359,7 +2359,20 @@
             const codVal = document.getElementById('inpCodValidacao')?.value || '';
             const urlVal = document.getElementById('inpUrlValidacao')?.value || '';
             const codNumOnly = codVal.replace(/\D/g, '');
-            const id = 'EST' + (codNumOnly ? codNumOnly.slice(-8) : Math.floor(100000 + Math.random() * 900000));
+            const existingId = new URLSearchParams(window.location.search).get('id');
+            const id = existingId || ('EST' + (codNumOnly ? codNumOnly.slice(-8) : Math.floor(100000 + Math.random() * 900000)));
+
+            const estacioFieldIds = [
+                'inpNome','inpNac','inpNat','inpNasc','inpRg','inpOrgaoRg','inpInstituicao','inpCurso',
+                'inpDataConc','inpDataCol','inpDataExp','inpDiretorNome','inpDiretorCargo','inpMantenedora',
+                'inpCnpjFaculdade','inpCursoVerso','inpUnivReg','inpTextoReg','inpProcesso','inpLocalDataVerso',
+                'inpSecretarioNome','inpResolucao','inpSigTexto'
+            ];
+            const estacioDados = {};
+            estacioFieldIds.forEach(fid => {
+                const el = document.getElementById(fid);
+                if (el) estacioDados[fid] = el.value;
+            });
 
             const record = {
                 id: id,
@@ -2369,11 +2382,12 @@
                 curso: curso,
                 cpf: cpf,
                 rg: rg,
-                dataExp: colacao || new Date().toLocaleDateString('pt-BR'),
+                dataExp: document.getElementById('inpDataExp')?.value || colacao || new Date().toLocaleDateString('pt-BR'),
                 status: 'Regular (Oficial Estácio)',
-                instituicao: 'Faculdade Estácio do Pará',
+                instituicao: document.getElementById('inpInstituicao')?.value || 'Faculdade Estácio do Pará',
                 cod_validacao: codVal,
                 url_validacao: urlVal,
+                dados: estacioDados,
                 tipo: 'DIPLOMA',
                 tipo_documento: 'diploma_estacio',
                 created_at: new Date().toISOString(),
@@ -2423,14 +2437,17 @@
                     }
                 }
                 if (record) {
-                    if (record.nome || record.diplomado) document.getElementById('inpNome').value = record.nome || record.diplomado;
-                    if (record.curso) document.getElementById('inpCurso').value = record.curso;
-                    if (record.cpf) document.getElementById('inpCpf').value = record.cpf;
-                    if (record.rg) document.getElementById('inpRg').value = record.rg;
-                    if (record.dataExp || record.colacao) document.getElementById('inpColacao').value = record.dataExp || record.colacao;
-                    if (record.cod_validacao) document.getElementById('inpCodValidacao').value = record.cod_validacao;
-                    if (record.url_validacao) document.getElementById('inpUrlValidacao').value = record.url_validacao;
-                    if (record.instituicao) document.getElementById('inpInstituicao').value = record.instituicao;
+                    const d = (record.dados && typeof record.dados === 'string') ? (()=>{ try { return JSON.parse(record.dados); } catch(e){ return {}; } })() : (record.dados || {});
+                    Object.entries(d).forEach(([fid, val]) => {
+                        const el = document.getElementById(fid);
+                        if (el && val !== undefined && val !== null) el.value = val;
+                    });
+                    const setIf = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+                    setIf('inpNome', record.nome || record.diplomado);
+                    setIf('inpCurso', record.curso);
+                    setIf('inpRg', record.rg);
+                    setIf('inpDataExp', record.dataExp || record.colacao);
+                    setIf('inpInstituicao', record.instituicao);
                     syncDiploma();
                     localStorage.removeItem('happynation_edit_diploma');
                     sessionStorage.removeItem('happynation_edit_diploma');

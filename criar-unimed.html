@@ -2021,6 +2021,7 @@ async function gerarPdf() {
                     acomp: g('inpAcomp'),
                     cpfAcomp: g('inpCpfAcomp'),
                     unidade2: g('inpUnidade2'),
+                    funcaoStamp: g('inpFuncaoStamp'),
                     codValid: g('inpCodValid'),
                     urlQr: g('inpUrlQr')
                 }
@@ -2190,6 +2191,7 @@ function loadIfEditing() {
         setVal('inpCpfAcomp', d.cpfAcomp || found.cpfAcomp);
         setVal('inpUnidade1', found.unidade || d.unidade || d.unidade1);
         setVal('inpUnidade2', d.unidade2 || found.unidade2);
+        setVal('inpFuncaoStamp', d.funcaoStamp || found.funcaoStamp);
         setVal('inpCodValid', d.codValid || found.codValid || found.auth_hash);
         setVal('inpUrlQr', d.urlQr || found.urlQr || found.validation_url);
 

@@ -1279,12 +1279,12 @@
             docLabel = 'DADOS DA RESERVISTA MILITAR';
         } else if (tipo.includes('ctps')) {
             backHref = d.backUrl || 'editaveis.html';
-            editHref = d.editUrl || 'criar-ctps.html';
+            editHref = d.editUrl || ('criar-ctps.html?id=' + encodeURIComponent(d.id || ''));
             docTitle = 'Carteira de Trabalho Digital (CTPS)';
             docLabel = 'DADOS DA CTPS DIGITAL';
         } else if (tipo.includes('dut') || tipo.includes('atpv')) {
             backHref = d.backUrl || 'editaveis.html';
-            editHref = d.editUrl || 'criar-dut.html';
+            editHref = d.editUrl || ('criar-dut.html?id=' + encodeURIComponent(d.id || ''));
             docTitle = 'DUT / ATPV-e Veicular';
             docLabel = 'DADOS DA TRANSFERÊNCIA (ATPV-E)';
         } else if (tipo.includes('historico-escolar')) {
