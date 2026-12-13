@@ -1,0 +1,18 @@
+{
+  "name": "99 Motorista",
+  "short_name": "99 Motorista",
+  "description": "99 Motorista - App Oficial do Motorista Parceiro",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5b417",
+  "theme_color": "#f5b417",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-99.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

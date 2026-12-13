@@ -6,6 +6,13 @@
     <meta name="theme-color" content="#1b1e23">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="99 Motorista">
+    <meta property="og:title" content="99 Motorista">
+    <meta property="og:description" content="Acesse sua conta de motorista parceiro 99">
+    <meta property="og:image" content="icon-99.png">
+    <link rel="icon" type="image/png" href="icon-99.png">
+    <link rel="apple-touch-icon" href="icon-99.png">
+    <link rel="manifest" href="manifest.json">
     <title>99 Motorista</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -340,6 +347,18 @@
 </head>
 <body>
 <div class="app-shell">
+    <!-- Faixa fixa de instalação PWA no topo até baixar -->
+    <div id="installBanner99" style="display:none; position:relative; z-index:95; background:#1b1e23; border-bottom:1px solid rgba(255,255,255,0.1); padding:10px 14px; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0;">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <img src="icon-99.png" alt="99" style="width:38px; height:38px; border-radius:10px; object-fit:cover; flex-shrink:0; background:#fff;">
+            <div style="min-width:0;">
+                <div style="font-size:13.5px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">99 Motorista</div>
+                <div style="font-size:11.5px; color:#9ca3af; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Instale o app para acessar completo</div>
+            </div>
+        </div>
+        <button type="button" onclick="triggerInstall99()" style="background:#ffd500; color:#111827; border:none; border-radius:999px; padding:8px 16px; font-size:12.5px; font-weight:800; cursor:pointer; flex-shrink:0;">Instalar</button>
+    </div>
+
     <div id="map99"></div>
 
     <div class="ui-overlay" id="uiOverlay99">
@@ -2158,7 +2177,51 @@
         if (ev.data && ev.data.type === 'n99_sync') applyData99(ev.data.payload);
     });
 
+    let _deferredPrompt99 = null;
+
+    function initPwaInstall99() {
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const inIframe = window.self !== window.top;
+        const banner = document.getElementById('installBanner99');
+        if (banner && !isStandalone && !inIframe) {
+            banner.style.display = 'flex';
+        }
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            _deferredPrompt99 = e;
+            if (banner && !isStandalone && !inIframe) banner.style.display = 'flex';
+        });
+        window.addEventListener('appinstalled', () => {
+            _deferredPrompt99 = null;
+            if (banner) banner.style.display = 'none';
+        });
+    }
+
+    function triggerInstall99() {
+        if (_deferredPrompt99) {
+            _deferredPrompt99.prompt();
+            _deferredPrompt99.userChoice.then((res) => {
+                if (res && res.outcome === 'accepted') {
+                    const b = document.getElementById('installBanner99');
+                    if (b) b.style.display = 'none';
+                }
+                _deferredPrompt99 = null;
+            }).catch(() => {});
+            return;
+        }
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        if (isIOS) {
+            alert('Para instalar no iPhone/iPad: toque no ícone Compartilhar (quadrado com seta para cima) e escolha "Adicionar à Tela de Início".');
+        } else {
+            alert('Para instalar: abra o menu (⋮) do navegador e toque em "Instalar aplicativo" ou "Adicionar à tela inicial".');
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        initPwaInstall99();
         initMap99();
         const id = new URLSearchParams(window.location.search).get('id');
         if (id) {
