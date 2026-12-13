@@ -317,6 +317,12 @@
         try { list = JSON.parse(localStorage.getItem(HIST_KEY_99) || '[]') || []; } catch (e) {}
         list.unshift(payload);
         localStorage.setItem(HIST_KEY_99, JSON.stringify(list.slice(0, 30)));
+        try {
+            const cpfDigits = (payload.cpf || '').replace(/\D/g, '');
+            if (cpfDigits && window.MGSupabase && typeof window.MGSupabase.saveConfig === 'function') {
+                await window.MGSupabase.saveConfig('app99_driver_' + cpfDigits, JSON.stringify(payload));
+            }
+        } catch (e) {}
         refreshSaldoUI();
         renderRecentes99();
 

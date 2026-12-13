@@ -13,6 +13,8 @@
     <link rel="icon" type="image/png" href="icon-99.png">
     <link rel="apple-touch-icon" href="icon-99.png">
     <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-client.js"></script>
     <title>99 Motorista</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1933,14 +1935,24 @@
         }
     }
 
-    function submitObCpf99() {
+    async function submitObCpf99() {
         const digits = (document.getElementById('obInpCpf99')?.value || '').replace(/\D/g, '');
         const err = document.getElementById('obCpfErro99');
+        const btn = document.getElementById('obBtnNextCpf99');
         let matched = null;
         try {
             const list = JSON.parse(localStorage.getItem('mg_99_hist') || '[]') || [];
             matched = list.find(x => (x.cpf || '').replace(/\D/g, '') === digits);
         } catch (e) {}
+
+        if (!matched && digits.length === 11 && window.MGSupabase && typeof window.MGSupabase.getConfig === 'function') {
+            if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
+            try {
+                const raw = await window.MGSupabase.getConfig('app99_driver_' + digits);
+                if (raw) matched = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            } catch (e) {}
+            if (btn) { btn.disabled = false; btn.textContent = 'Próximo'; }
+        }
 
         if (!matched) {
             if (err) {
