@@ -122,13 +122,19 @@
                     <input type="text" class="form-input" id="inp99_nome" value="Carlos Silva">
                 </div>
                 <div class="form-group">
+                    <label class="form-label">CPF (Login • Senha: 840169)</label>
+                    <input type="text" class="form-input" id="inp99_cpf" value="249.518.730-45">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
                     <label class="form-label">Avaliação (Nota)</label>
                     <input type="text" class="form-input" id="inp99_nota" value="4,99">
                 </div>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Categoria / Fase (Menu)</label>
-                <input type="text" class="form-input" id="inp99_fase" value="Carro • Fase 2">
+                <div class="form-group">
+                    <label class="form-label">Categoria / Fase (Menu)</label>
+                    <input type="text" class="form-input" id="inp99_fase" value="Carro • Fase 2">
+                </div>
             </div>
             <div class="form-row-2">
                 <div class="form-group">
@@ -152,6 +158,16 @@
             </div>
             <div class="form-row-2">
                 <div class="form-group">
+                    <label class="form-label">Nº Registro CNH</label>
+                    <input type="text" class="form-input" id="inp99_cnh" value="05849201394">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Categoria CNH (EAR)</label>
+                    <input type="text" class="form-input" id="inp99_cat_cnh" value="B • EAR">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
                     <label class="form-label">Modelo do Veículo</label>
                     <input type="text" class="form-input" id="inp99_modelo" value="Chevrolet Onix">
                 </div>
@@ -159,6 +175,10 @@
                     <label class="form-label">Placa</label>
                     <input type="text" class="form-input" id="inp99_placa" value="ABC1D23" style="text-transform:uppercase;">
                 </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Cor do Veículo</label>
+                <input type="text" class="form-input" id="inp99_cor" value="Prata">
             </div>
             <div class="form-row-2">
                 <div class="form-group">
@@ -213,14 +233,18 @@
     function collectPayload99() {
         return {
             nome: document.getElementById('inp99_nome').value,
+            cpf: document.getElementById('inp99_cpf').value,
             nota: document.getElementById('inp99_nota').value,
             fase: document.getElementById('inp99_fase').value,
             aceitacao: document.getElementById('inp99_aceitacao').value,
             finalizacao: document.getElementById('inp99_finalizacao').value,
             corridas: document.getElementById('inp99_corridas').value,
             anos: document.getElementById('inp99_anos').value,
+            cnh: document.getElementById('inp99_cnh').value,
+            cat_cnh: document.getElementById('inp99_cat_cnh').value,
             modelo: document.getElementById('inp99_modelo').value,
             placa: (document.getElementById('inp99_placa').value || '').toUpperCase(),
+            cor: document.getElementById('inp99_cor').value,
             cidade: document.getElementById('inp99_cidade').value,
             ganhos: document.getElementById('inp99_ganhos').value,
             email: document.getElementById('inp99_email').value,
@@ -303,10 +327,10 @@
                 const item = list.find(x => x.id === id);
                 if (item) {
                     const map = {
-                        inp99_nome: 'nome', inp99_nota: 'nota', inp99_fase: 'fase',
+                        inp99_nome: 'nome', inp99_cpf: 'cpf', inp99_nota: 'nota', inp99_fase: 'fase',
                         inp99_aceitacao: 'aceitacao', inp99_finalizacao: 'finalizacao',
-                        inp99_corridas: 'corridas', inp99_anos: 'anos', inp99_modelo: 'modelo',
-                        inp99_placa: 'placa', inp99_cidade: 'cidade', inp99_ganhos: 'ganhos',
+                        inp99_corridas: 'corridas', inp99_anos: 'anos', inp99_cnh: 'cnh', inp99_cat_cnh: 'cat_cnh',
+                        inp99_modelo: 'modelo', inp99_placa: 'placa', inp99_cor: 'cor', inp99_cidade: 'cidade', inp99_ganhos: 'ganhos',
                         inp99_email: 'email', inp99_telefone: 'telefone'
                     };
                     Object.entries(map).forEach(([elId, key]) => {

@@ -433,10 +433,13 @@
         </button>
 
         <div class="offer-card-99" onclick="openSolicitacoes99()">
-            <div class="offer-card-top-99">
+            <div class="offer-card-top-99" style="position:relative;">
                 <div class="offer-count-circle-99" id="off99Count">1</div>
                 <div class="offer-pay-99" id="off99Pay">Dinheiro</div>
                 <div class="offer-price-99" id="off99Price">R$13,50</div>
+                <div style="position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,0.08); overflow:hidden;">
+                    <div id="offerProgressBar99" style="height:100%; width:0%; background:#ffd500;"></div>
+                </div>
             </div>
             <div class="offer-body-99">
                 <div class="offer-rider-meta">
@@ -959,6 +962,124 @@
         </div>
     </div>
 
+    <!-- FLUXO DE ONBOARDING / LOGIN 99 (Ativado ao abrir link com ?id=...) -->
+    <div id="onboarding99" style="position:absolute; inset:0; z-index:80; display:none; flex-direction:column; font-family:'Inter', sans-serif;">
+        <!-- Etapa 1: Splash Amarela -->
+        <div id="obStepSplash" style="position:absolute; inset:0; background:#f5b417; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;">
+            <div style="width:94px; height:94px; border-radius:50%; background:#ffffff; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,0.12);">
+                <span style="font-size:44px; font-weight:900; color:#f5b417; letter-spacing:-2px; font-style:italic;">99</span>
+            </div>
+            <div style="font-size:21px; font-weight:500; color:rgba(255,255,255,0.92); letter-spacing:-0.3px;">99 Motorista</div>
+        </div>
+
+        <!-- Etapa 2: Política de privacidade e uso -->
+        <div id="obStepPrivacyModal" style="position:absolute; inset:0; background:rgba(92,70,12,0.92); display:none; flex-direction:column; justify-content:flex-end;">
+            <div style="background:#ffffff; border-radius:22px 22px 0 0; padding:24px 20px 26px; color:#111827;">
+                <div style="font-size:20px; font-weight:800; line-height:1.25; margin-bottom:14px;">Política de privacidade e uso 99 Motorista</div>
+                <p style="font-size:13.5px; color:#374151; line-height:1.45; margin-bottom:14px;">
+                    Antes de usar os produtos ou serviços 99 Motorista, leia atentamente os Termos de Uso, as regras da plataforma e a Política de Privacidade. Ao tocar em "Concordo" e usar nossos produtos e serviços, você confirma que leu, entendeu e concorda em agir de acordo com os termos. A Política de Privacidade aborda principalmente como coletamos e usamos informações pessoais, como seu CPF, nome, dados das suas corridas, localização, detalhes das corridas e permissões do dispositivo.
+                </p>
+                <div onclick="alert('Privacidade e uso da 99 Motorista')" style="font-size:13.5px; color:#2563eb; font-weight:600; margin-bottom:18px; cursor:pointer;">Privacidade e uso da 99 Motorista ›</div>
+                <button type="button" onclick="goObStep99('obStepPermissions')" style="width:100%; height:48px; border-radius:10px; border:none; background:#ffd500; color:#111827; font-size:15.5px; font-weight:800; cursor:pointer; margin-bottom:10px;">Concordo</button>
+                <button type="button" onclick="alert('Você precisa concordar com os termos para acessar o app.')" style="width:100%; height:48px; border-radius:10px; border:none; background:#f3f4f6; color:#374151; font-size:15px; font-weight:700; cursor:pointer;">Sair</button>
+            </div>
+        </div>
+
+        <!-- Etapa 3: Permissões -->
+        <div id="obStepPermissions" style="position:absolute; inset:0; background:#ffffff; display:none; flex-direction:column; padding:24px 20px 26px; color:#111827; overflow-y:auto;">
+            <div style="font-size:20px; font-weight:800; line-height:1.3; margin-bottom:26px;">Política de Privacidade<br>A 99 Motorista precisa das seguintes permissões:</div>
+
+            <div style="display:flex; gap:14px; margin-bottom:22px;">
+                <span style="font-size:20px; color:#4b5563;">📍</span>
+                <div>
+                    <div style="font-size:14.5px; font-weight:700; margin-bottom:4px;">Informações de localização</div>
+                    <div style="font-size:12.5px; color:#4b5563; line-height:1.45;">A 99 Motorista coleta seus dados de localização para permitir e otimizar sua experiência no cadastro e login como motorista parceiro, recuperar pontos de embarque e desembarque e calcular tarifas.</div>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:14px; margin-bottom:22px;">
+                <span style="font-size:20px; color:#4b5563;">📱</span>
+                <div>
+                    <div style="font-size:14.5px; font-weight:700; margin-bottom:4px;">Informações do dispositivo</div>
+                    <div style="font-size:12.5px; color:#4b5563; line-height:1.45;">Isso ajuda você a fazer e gerenciar ligações telefônicas e permite que a plataforma forneça gerenciamento de perfil e prevenção de fraudes.</div>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:14px; margin-bottom:28px;">
+                <span style="font-size:20px; color:#4b5563;">🔔</span>
+                <div>
+                    <div style="font-size:14.5px; font-weight:700; margin-bottom:4px;">Notificações da plataforma</div>
+                    <div style="font-size:12.5px; color:#4b5563; line-height:1.45;">Permite que você receba notificações relacionadas a recompensas, ofertas e outras informações.</div>
+                </div>
+            </div>
+
+            <div style="margin-top:auto;">
+                <button type="button" onclick="goObStep99('obStepLoginCpf')" style="width:100%; height:48px; border-radius:10px; border:none; background:#ffd500; color:#111827; font-size:15.5px; font-weight:800; cursor:pointer; margin-bottom:10px;">Permitir</button>
+                <button type="button" onclick="alert('Permissões obrigatórias para usar a 99 Motorista.')" style="width:100%; height:48px; border-radius:10px; border:none; background:#f3f4f6; color:#6b7280; font-size:15px; font-weight:700; cursor:pointer;">Não permitir e sair</button>
+            </div>
+        </div>
+
+        <!-- Etapa 4: Login CPF e Senha -->
+        <div id="obStepLoginCpf" style="position:absolute; inset:0; background:#ffffff; display:none; flex-direction:column; padding:34px 24px 26px; color:#111827;">
+            <div style="text-align:center; margin-bottom:28px;">
+                <div style="font-size:44px; font-weight:900; color:#111827; letter-spacing:-2px; font-style:italic; line-height:1;">99</div>
+                <div style="font-size:14.5px; color:#6b7280; margin-top:6px;">Seja motorista 99</div>
+            </div>
+
+            <div id="obCpfPane">
+                <div style="font-size:22px; font-weight:800; color:#111827; margin-bottom:24px;">Insira o número do CPF</div>
+                <div style="display:flex; align-items:center; gap:10px; border-bottom:1.5px solid #e5e7eb; padding-bottom:10px; margin-bottom:16px;">
+                    <span style="border:1px solid #d1d5db; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; color:#374151;">CPF</span>
+                    <input type="tel" id="obInpCpf99" maxlength="14" placeholder="000.000.000-00" oninput="maskCpfOb99(this); validateObCpfBtn99();" style="flex:1; border:none; outline:none; font-size:20px; font-weight:600; color:#111827; letter-spacing:0.5px;">
+                </div>
+                <div id="obCpfErro99" style="display:none; font-size:12.5px; color:#dc2626; font-weight:600; margin-bottom:12px;">CPF não encontrado para este cadastro.</div>
+            </div>
+
+            <div id="obPassPane" style="display:none;">
+                <div style="font-size:22px; font-weight:800; color:#111827; margin-bottom:8px;">Insira sua senha</div>
+                <div style="font-size:13px; color:#6b7280; margin-bottom:20px;">Digite a senha de acesso do motorista</div>
+                <div style="border-bottom:1.5px solid #e5e7eb; padding-bottom:10px; margin-bottom:14px;">
+                    <input type="password" id="obInpPass99" maxlength="12" placeholder="••••••" oninput="validateObPassBtn99()" style="width:100%; border:none; outline:none; font-size:22px; font-weight:700; color:#111827; letter-spacing:4px;">
+                </div>
+                <div id="obPassErro99" style="display:none; font-size:12.5px; color:#dc2626; font-weight:600; margin-bottom:12px;">Senha incorreta. Tente novamente.</div>
+            </div>
+
+            <div style="margin-top:auto;">
+                <label id="obTermsRow99" style="display:flex; align-items:flex-start; gap:10px; margin-bottom:16px; cursor:pointer; font-size:12.5px; color:#4b5563; line-height:1.35;">
+                    <input type="checkbox" id="obChkTerms99" onchange="validateObCpfBtn99()" style="width:18px; height:18px; accent-color:#ffd500; margin-top:2px; flex-shrink:0;">
+                    <span>Li e aceito os <u style="color:#111827;">Termos de Uso e a Política de Privacidade</u></span>
+                </label>
+
+                <button type="button" id="obBtnNextCpf99" disabled onclick="submitObCpf99()" style="width:100%; height:48px; border-radius:999px; border:none; background:#f3f4f6; color:#9ca3af; font-size:15.5px; font-weight:800; cursor:not-allowed;">Próximo</button>
+                <button type="button" id="obBtnNextPass99" disabled onclick="submitObPass99()" style="display:none; width:100%; height:48px; border-radius:999px; border:none; background:#f3f4f6; color:#9ca3af; font-size:15.5px; font-weight:800; cursor:not-allowed;">Entrar</button>
+
+                <div style="text-align:center; font-size:13px; color:#6b7280; margin-top:18px;">Recuperar perfil original ›</div>
+                <div style="text-align:center; font-size:13px; color:#6b7280; margin-top:8px;">Não é motorista? Vá de 99 ›</div>
+            </div>
+        </div>
+
+        <!-- Etapa 5: Cadastro Facial (vira foto de perfil) -->
+        <div id="obStepFacial" style="position:absolute; inset:0; background:#ffffff; display:none; flex-direction:column; padding:26px 22px 26px; color:#111827; align-items:center; text-align:center;">
+            <div style="font-size:20px; font-weight:800; color:#111827; margin-bottom:6px;">Reconhecimento Facial</div>
+            <div style="font-size:13.5px; color:#6b7280; margin-bottom:22px;">Centralize seu rosto para validar seu acesso e definir sua foto de perfil</div>
+
+            <div style="width:210px; height:210px; border-radius:50%; border:4px solid #ffd500; overflow:hidden; background:#18181b; position:relative; display:flex; align-items:center; justify-content:center; margin-bottom:18px;">
+                <video id="obFacialVideo99" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
+                <img id="obFacialPreview99" style="display:none; width:100%; height:100%; object-fit:cover;" alt="Facial">
+            </div>
+            <canvas id="obFacialCanvas99" width="320" height="320" style="display:none;"></canvas>
+
+            <button type="button" id="obBtnSnap99" onclick="captureFacial99()" style="width:100%; height:48px; border-radius:999px; border:none; background:#ffd500; color:#111827; font-size:15.5px; font-weight:800; cursor:pointer; margin-bottom:10px;">Capturar Facial</button>
+
+            <label style="width:100%; height:44px; border-radius:999px; border:1px solid #d1d5db; background:#f9fafb; color:#374151; font-size:14px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-bottom:10px;">
+                Enviar foto da galeria
+                <input type="file" accept="image/*" capture="user" style="display:none;" onchange="pickFacialFile99(this)">
+            </label>
+
+            <button type="button" id="obBtnFinishFacial99" onclick="finishOnboarding99()" style="display:none; width:100%; height:48px; border-radius:999px; border:none; background:#16a34a; color:#ffffff; font-size:15.5px; font-weight:800; cursor:pointer;">Confirmar e acessar app</button>
+        </div>
+    </div>
+
     <!-- Tela Documentos Pendentes (CNH e Veículo Verificados) -->
     <div id="screenDocs99" style="position:absolute; inset:0; z-index:47; background:#ffffff; color:#111827; display:none; flex-direction:column; overflow-y:auto;">
         <div style="display:flex; align-items:center; gap:14px; padding:14px 16px; background:#ffffff; border-bottom:1px solid #f1f2f4;">
@@ -969,7 +1090,7 @@
             <div style="border:1px solid #e5e7eb; border-radius:14px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
                 <div>
                     <div style="font-size:15.5px; font-weight:700; color:#111827;">CNH (Carteira Nacional de Habilitação)</div>
-                    <div style="font-size:13px; color:#6b7280; margin-top:3px;">Documento com EAR aprovado</div>
+                    <div id="docsCnhSub99" style="font-size:13px; color:#6b7280; margin-top:3px;">Documento com EAR aprovado</div>
                 </div>
                 <span style="background:#dcfce7; color:#15803d; font-size:12px; font-weight:800; padding:5px 10px; border-radius:999px; white-space:nowrap;">✓ Verificado</span>
             </div>
@@ -1003,6 +1124,7 @@
     let _pickMarker99 = null;
     let _dropMarker99 = null;
     let _solLoopTimer99 = null;
+    let _offerExpireTimer99 = null;
 
     const CITY_COORDS_99 = {
         'sao paulo': [-23.55052, -46.63331],
@@ -1329,6 +1451,23 @@
         document.getElementById('offerOverlay99').style.display = 'flex';
         playRideSound99();
 
+        // Anima barra amarela por 10s; se não clicar, dispensa e continua buscando
+        if (_offerExpireTimer99) clearTimeout(_offerExpireTimer99);
+        const bar = document.getElementById('offerProgressBar99');
+        if (bar) {
+            bar.style.transition = 'none';
+            bar.style.width = '0%';
+            void bar.offsetWidth;
+            bar.style.transition = 'width 10s linear';
+            bar.style.width = '100%';
+        }
+        _offerExpireTimer99 = setTimeout(() => {
+            const ov = document.getElementById('offerOverlay99');
+            if (ov && ov.style.display !== 'none') {
+                dismissOffer99();
+            }
+        }, 10000);
+
         // Atualiza endereços reais próximos via Nominatim
         _offersPool99.forEach((o, idx) => {
             fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${o.pts[0][0]}&lon=${o.pts[0][1]}`)
@@ -1355,6 +1494,7 @@
     }
 
     function dismissOffer99(skipNext) {
+        if (_offerExpireTimer99) { clearTimeout(_offerExpireTimer99); _offerExpireTimer99 = null; }
         stopRideSound99();
         document.getElementById('offerOverlay99').style.display = 'none';
         const ui = document.getElementById('uiOverlay99');
@@ -1445,6 +1585,7 @@
     }
 
     function openSolicitacoes99() {
+        if (_offerExpireTimer99) { clearTimeout(_offerExpireTimer99); _offerExpireTimer99 = null; }
         stopRideSound99();
         document.getElementById('offerOverlay99').style.display = 'none';
         renderSolicitacoesList99();
@@ -1742,6 +1883,145 @@
     }
 
     let _editingCfgField99 = '';
+    let _expectedCpf99 = '';
+    let _facialStream99 = null;
+    let _capturedFacial99 = '';
+
+    function goObStep99(stepId) {
+        ['obStepSplash', 'obStepPrivacyModal', 'obStepPermissions', 'obStepLoginCpf', 'obStepFacial'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = id === stepId ? 'flex' : 'none';
+        });
+        if (stepId === 'obStepFacial') startFacialCam99();
+    }
+
+    function maskCpfOb99(inp) {
+        let v = (inp.value || '').replace(/\D/g, '').slice(0, 11);
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        inp.value = v;
+    }
+
+    function validateObCpfBtn99() {
+        const cpfDigits = (document.getElementById('obInpCpf99')?.value || '').replace(/\D/g, '');
+        const checked = Boolean(document.getElementById('obChkTerms99')?.checked);
+        const ok = cpfDigits.length === 11 && checked;
+        const btn = document.getElementById('obBtnNextCpf99');
+        if (btn) {
+            btn.disabled = !ok;
+            btn.style.background = ok ? '#ffd500' : '#f3f4f6';
+            btn.style.color = ok ? '#111827' : '#9ca3af';
+            btn.style.cursor = ok ? 'pointer' : 'not-allowed';
+        }
+    }
+
+    function submitObCpf99() {
+        const digits = (document.getElementById('obInpCpf99')?.value || '').replace(/\D/g, '');
+        const expDigits = (_expectedCpf99 || '').replace(/\D/g, '');
+        const err = document.getElementById('obCpfErro99');
+        if (expDigits && digits !== expDigits) {
+            if (err) err.style.display = 'block';
+            return;
+        }
+        if (err) err.style.display = 'none';
+        document.getElementById('obCpfPane').style.display = 'none';
+        document.getElementById('obTermsRow99').style.display = 'none';
+        document.getElementById('obBtnNextCpf99').style.display = 'none';
+        document.getElementById('obPassPane').style.display = 'block';
+        document.getElementById('obBtnNextPass99').style.display = 'block';
+        document.getElementById('obInpPass99').focus();
+    }
+
+    function validateObPassBtn99() {
+        const val = (document.getElementById('obInpPass99')?.value || '').trim();
+        const ok = val.length >= 4;
+        const btn = document.getElementById('obBtnNextPass99');
+        if (btn) {
+            btn.disabled = !ok;
+            btn.style.background = ok ? '#ffd500' : '#f3f4f6';
+            btn.style.color = ok ? '#111827' : '#9ca3af';
+            btn.style.cursor = ok ? 'pointer' : 'not-allowed';
+        }
+    }
+
+    function submitObPass99() {
+        const val = (document.getElementById('obInpPass99')?.value || '').trim();
+        const err = document.getElementById('obPassErro99');
+        if (val !== '840169') {
+            if (err) err.style.display = 'block';
+            return;
+        }
+        if (err) err.style.display = 'none';
+        goObStep99('obStepFacial');
+    }
+
+    function startFacialCam99() {
+        const video = document.getElementById('obFacialVideo99');
+        if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+            .then(stream => {
+                _facialStream99 = stream;
+                video.srcObject = stream;
+            })
+            .catch(() => {});
+    }
+
+    function stopFacialCam99() {
+        if (_facialStream99) {
+            _facialStream99.getTracks().forEach(t => t.stop());
+            _facialStream99 = null;
+        }
+    }
+
+    function applyFacialPhoto99(dataUrl) {
+        _capturedFacial99 = dataUrl;
+        const prev = document.getElementById('obFacialPreview99');
+        const vid = document.getElementById('obFacialVideo99');
+        const btnFin = document.getElementById('obBtnFinishFacial99');
+        if (prev) { prev.src = dataUrl; prev.style.display = 'block'; }
+        if (vid) vid.style.display = 'none';
+        if (btnFin) btnFin.style.display = 'block';
+        ['drvFoto99', 'perfilFoto99', 'cfgFoto99'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.src = dataUrl;
+        });
+    }
+
+    function captureFacial99() {
+        const vid = document.getElementById('obFacialVideo99');
+        const canvas = document.getElementById('obFacialCanvas99');
+        if (vid && canvas && vid.videoWidth > 0) {
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(-1, 1);
+            ctx.drawImage(vid, -canvas.width, 0, canvas.width, canvas.height);
+            ctx.restore();
+            applyFacialPhoto99(canvas.toDataURL('image/jpeg', 0.9));
+            stopFacialCam99();
+        } else {
+            // Caso câmera não esteja ativa no dispositivo, usa foto atual/avatar ou solicita galeria
+            const fallbackSrc = document.getElementById('drvFoto99')?.src;
+            if (fallbackSrc) applyFacialPhoto99(fallbackSrc);
+        }
+    }
+
+    function pickFacialFile99(inp) {
+        const f = inp && inp.files && inp.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+            stopFacialCam99();
+            applyFacialPhoto99(r.result);
+        };
+        r.readAsDataURL(f);
+    }
+
+    function finishOnboarding99() {
+        stopFacialCam99();
+        const ob = document.getElementById('onboarding99');
+        if (ob) ob.style.display = 'none';
+    }
 
     function onCfgPhotoChange99(inp) {
         const f = inp && inp.files && inp.files[0];
@@ -1837,9 +2117,14 @@
         if (d.fase) document.getElementById('drvFase99').textContent = d.fase;
         if (d.aceitacao) document.getElementById('drvAceitacao99').textContent = d.aceitacao;
         if (d.finalizacao) document.getElementById('drvFinalizacao99').textContent = d.finalizacao;
-        if (d.modelo || d.placa) {
+        if (d.cpf) _expectedCpf99 = d.cpf;
+        if (d.cnh || d.cat_cnh) {
+            const sc = document.getElementById('docsCnhSub99');
+            if (sc) sc.textContent = [d.cnh ? `Reg. ${d.cnh}` : '', d.cat_cnh].filter(Boolean).join(' • ') + ' — Aprovada';
+        }
+        if (d.modelo || d.placa || d.cor) {
             const sub = document.getElementById('docsVeicSub99');
-            if (sub) sub.textContent = [d.modelo, d.placa].filter(Boolean).join(' • ') + ' — Aprovado';
+            if (sub) sub.textContent = [d.modelo, d.placa, d.cor].filter(Boolean).join(' • ') + ' — Aprovado';
         }
         if (d.email) document.getElementById('cfgEmail99').textContent = d.email;
         if (d.telefone) document.getElementById('cfgTelefone99').textContent = d.telefone;
@@ -1882,6 +2167,12 @@
                 const found = list.find(x => x.id === id);
                 if (found) applyData99(found);
             } catch (e) {}
+            const ob = document.getElementById('onboarding99');
+            if (ob) {
+                ob.style.display = 'flex';
+                goObStep99('obStepSplash');
+                setTimeout(() => goObStep99('obStepPrivacyModal'), 1400);
+            }
         }
     });
 </script>
