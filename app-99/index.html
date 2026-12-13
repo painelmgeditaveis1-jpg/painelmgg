@@ -464,7 +464,7 @@
                 <span id="navDot99" style="width:8px; height:8px; border-radius:50%; background:#10b981; margin-top:4px; flex-shrink:0;"></span>
                 <div id="navTargetAddr99">R. Loja Maçônica Independente, 648</div>
             </div>
-            <div class="nav-ir-btn" onclick="toggleActiveRideDrawer99(true)">▲ &nbsp;Ir</div>
+            <div class="nav-ir-btn" onclick="advanceRide99()">▲ &nbsp;Ir</div>
         </div>
 
         <div class="nav-mid-99">
@@ -498,37 +498,13 @@
             </div>
         </div>
 
-        <div class="nav-bottom-bar-99" onclick="toggleActiveRideDrawer99(true)">
+        <div class="nav-bottom-bar-99" onclick="advanceRide99()">
             <span style="color:#d1d5db; font-size:17px; font-weight:700;">⌃</span>
             <div>
                 <div class="nav-eta-main" id="navEtaMain99">6 min • 2,3 km</div>
                 <div class="nav-eta-sub">Chegue antes de <span id="navEtaTime99" style="color:#fb923c; font-weight:700;">15:37</span></div>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-        </div>
-    </div>
-
-    <!-- Corrida Ativa no Mapa -->
-    <div class="active-ride-sheet-99" id="activeRideSheet99" style="z-index:26;">
-        <div class="handle-99" style="margin-bottom:4px; cursor:pointer;" onclick="toggleActiveRideDrawer99(false)"></div>
-        <div style="display:flex; align-items:center; justify-content:space-between;">
-            <div>
-                <div id="act99Title" style="font-size:15.5px; font-weight:800; color:#ffffff;">Indo buscar passageiro</div>
-                <div id="act99Pass" style="font-size:12.5px; color:#9ca3af;">Passageiro • 5,00 ★</div>
-            </div>
-            <div id="act99Price" style="font-size:21px; font-weight:800; color:#ffd500;">R$13,50</div>
-        </div>
-        <div class="offer-addr-row">
-            <span class="dot-green-99"></span>
-            <div id="act99Pick" style="font-size:13px; color:#e5e7eb;">Embarque</div>
-        </div>
-        <div class="offer-addr-row">
-            <span class="dot-orange-99"></span>
-            <div id="act99Drop" style="font-size:13px; color:#e5e7eb;">Destino</div>
-        </div>
-        <div style="display:flex; gap:8px; margin-top:4px;">
-            <button type="button" onclick="toggleActiveRideDrawer99(false)" style="width:88px; height:48px; border-radius:12px; border:1px solid #374151; background:#262930; color:#e5e7eb; font-size:13.5px; font-weight:700; cursor:pointer;">Mapa</button>
-            <button type="button" id="btnAdvanceRide99" onclick="advanceRide99()" style="flex:1; height:48px; border-radius:12px; border:none; background:#ffd500; color:#111827; font-size:15px; font-weight:800; cursor:pointer;">Cheguei no embarque</button>
         </div>
     </div>
 
@@ -771,12 +747,20 @@
     };
 
     const ARROW_MARKER_99 = `
-        <div style="width:36px; height:36px; border-radius:50%; background:rgba(38,44,54,0.92); border:2px solid #ffffff; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 12px rgba(0,0,0,0.45);">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="#93c5fd" style="transform:rotate(-35deg);">
+        <div style="width:38px; height:38px; border-radius:50%; background:rgba(34,42,58,0.94); border:2px solid #ffffff; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 12px rgba(0,0,0,0.5);">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="#93c5fd">
                 <path d="M12 2L4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/>
             </svg>
         </div>
     `;
+
+    function calcBearing99(lat1, lon1, lat2, lon2) {
+        const r = (d) => d * Math.PI / 180;
+        const dLon = r(lon2 - lon1);
+        const y = Math.sin(dLon) * Math.cos(r(lat2));
+        const x = Math.cos(r(lat1)) * Math.sin(r(lat2)) - Math.sin(r(lat1)) * Math.cos(r(lat2)) * Math.cos(dLon);
+        return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+    }
 
     function initMap99() {
         const el = document.getElementById('map99');
@@ -798,26 +782,26 @@
                     const id = (layer.id || '').toLowerCase();
                     try {
                         if (layer.type === 'background') {
-                            _map99.setPaintProperty(layer.id, 'background-color', '#1f2329');
+                            _map99.setPaintProperty(layer.id, 'background-color', '#151d2b');
                         } else if (id.includes('water') && layer.type === 'fill') {
-                            _map99.setPaintProperty(layer.id, 'fill-color', '#14181e');
+                            _map99.setPaintProperty(layer.id, 'fill-color', '#101622');
                         } else if (id.includes('water') && layer.type === 'line') {
-                            _map99.setPaintProperty(layer.id, 'line-color', '#14181e');
+                            _map99.setPaintProperty(layer.id, 'line-color', '#101622');
                         } else if ((id.includes('park') || id.includes('wood') || id.includes('grass') || id.includes('forest') || id.includes('landcover')) && layer.type === 'fill') {
-                            _map99.setPaintProperty(layer.id, 'fill-color', '#1c2320');
-                        } else if (id.includes('building') && layer.type === 'fill') {
-                            _map99.setPaintProperty(layer.id, 'fill-color', '#242931');
+                            _map99.setPaintProperty(layer.id, 'fill-color', '#162226');
+                        } else if (id.includes('building')) {
+                            _map99.setLayoutProperty(layer.id, 'visibility', 'none');
                         } else if (layer.type === 'line' && !id.includes('water') && !id.includes('boundary') && !id.includes('admin')) {
-                            if (id.includes('casing') || id.includes('outline') || id.includes('border')) {
-                                _map99.setPaintProperty(layer.id, 'line-color', '#232830');
+                            if (id.includes('casing') || id.includes('outline') || id.includes('border') || id.includes('rail')) {
+                                _map99.setLayoutProperty(layer.id, 'visibility', 'none');
                             } else {
-                                _map99.setPaintProperty(layer.id, 'line-color', '#343b46');
+                                _map99.setPaintProperty(layer.id, 'line-color', '#263144');
                             }
                         } else if ((id.includes('poi') || id.includes('transit')) && layer.type === 'symbol') {
                             _map99.setLayoutProperty(layer.id, 'visibility', 'none');
                         } else if (layer.type === 'symbol') {
-                            _map99.setPaintProperty(layer.id, 'text-color', '#8b93a1');
-                            _map99.setPaintProperty(layer.id, 'text-halo-color', '#1c2026');
+                            _map99.setPaintProperty(layer.id, 'text-color', '#8b95a8');
+                            _map99.setPaintProperty(layer.id, 'text-halo-color', '#151d2b');
                         }
                     } catch (errL) {}
                 });
@@ -915,23 +899,53 @@
             return;
         }
         const lngLatPts = [[_latLng99[1], _latLng99[0]], ...pts.map(p => [p[1], p[0]])];
-        if (src) {
-            src.setData({
-                type: 'FeatureCollection',
-                features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: lngLatPts } }]
-            });
-        }
+        const setGeo = (coords) => {
+            if (src) {
+                src.setData({
+                    type: 'FeatureCollection',
+                    features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: coords } }]
+                });
+            }
+        };
+        setGeo(lngLatPts);
+
+        const pickCoord = lngLatPts[1];
+        const dropCoord = lngLatPts[lngLatPts.length - 1];
+
         const pEl = document.createElement('div');
         pEl.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;"><div style="width:28px;height:28px;border-radius:50%;background:#10b981;color:#fff;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.45);margin-bottom:3px;">↑</div><div style="width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #10b981;"></div></div>';
-        _pickMarker99 = new maplibregl.Marker({ element: pEl, anchor: 'bottom' }).setLngLat(lngLatPts[1]).addTo(_map99);
+        _pickMarker99 = new maplibregl.Marker({ element: pEl, anchor: 'bottom' }).setLngLat(pickCoord).addTo(_map99);
 
         const dEl = document.createElement('div');
         dEl.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;"><div style="width:28px;height:28px;border-radius:50%;background:#f97316;color:#fff;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.45);margin-bottom:3px;">↓</div><div style="width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #f97316;"></div></div>';
-        _dropMarker99 = new maplibregl.Marker({ element: dEl, anchor: 'bottom' }).setLngLat(lngLatPts[lngLatPts.length - 1]).addTo(_map99);
+        _dropMarker99 = new maplibregl.Marker({ element: dEl, anchor: 'bottom' }).setLngLat(dropCoord).addTo(_map99);
 
         const b = new maplibregl.LngLatBounds();
         lngLatPts.forEach(c => b.extend(c));
         _map99.fitBounds(b, { padding: { top: 80, bottom: 320, left: 40, right: 40 }, maxZoom: 15.2, duration: 800 });
+
+        // Busca traçado real seguindo as ruas e curvas via OSRM
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${_latLng99[1]},${_latLng99[0]};${pickCoord[0]},${pickCoord[1]};${dropCoord[0]},${dropCoord[1]}?overview=full&geometries=geojson`;
+        fetch(osrmUrl)
+            .then(r => r.json())
+            .then(data => {
+                const coords = data && data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates;
+                if (Array.isArray(coords) && coords.length > 2) {
+                    setGeo(coords);
+                    if (_activeRide99 && _map99) {
+                        const brg = calcBearing99(coords[0][1], coords[0][0], coords[1][1], coords[1][0]);
+                        _map99.easeTo({
+                            center: [coords[0][0], coords[0][1]],
+                            zoom: 16.9,
+                            pitch: 50,
+                            bearing: brg,
+                            offset: [0, 155],
+                            duration: 750
+                        });
+                    }
+                }
+            })
+            .catch(() => {});
     }
 
     function makeRide99(idx) {
@@ -1144,11 +1158,6 @@
         }
     }
 
-    function toggleActiveRideDrawer99(show) {
-        const s = document.getElementById('activeRideSheet99');
-        if (s) s.style.display = show ? 'flex' : 'none';
-    }
-
     function chooseRide99(idx) {
         stopSolDynamicLoop99();
         const chosen = _offersPool99[idx];
@@ -1162,23 +1171,21 @@
 
         drawRoute99(true, chosen.pts);
         if (_map99) {
-            _map99.easeTo({ center: [_latLng99[1], _latLng99[0]], zoom: 16.4, pitch: 42, duration: 850 });
+            const brg = calcBearing99(_latLng99[0], _latLng99[1], chosen.pts[0][0], chosen.pts[0][1]);
+            _map99.easeTo({
+                center: [_latLng99[1], _latLng99[0]],
+                zoom: 16.9,
+                pitch: 50,
+                bearing: brg,
+                offset: [0, 155],
+                duration: 850
+            });
         }
-        document.getElementById('act99Price').textContent = chosen.priceStr;
-        document.getElementById('act99Pass').textContent = `Passageiro • ${chosen.rating} ★ (${chosen.pay})`;
-        document.getElementById('act99Pick').textContent = chosen.pickAddr;
-        document.getElementById('act99Drop').textContent = chosen.dropAddr;
         updateActiveRideUI99();
         document.getElementById('navOverlay99').style.display = 'flex';
-        document.getElementById('activeRideSheet99').style.display = 'none';
     }
 
     function updateActiveRideUI99() {
-        const titles = ['Indo buscar passageiro', 'Aguardando passageiro', 'Em corrida para o destino'];
-        const btns = ['Cheguei no embarque', 'Iniciar corrida', `Finalizar corrida (+${_activeRide99.priceStr})`];
-        document.getElementById('act99Title').textContent = titles[_activeStep99] || titles[0];
-        document.getElementById('btnAdvanceRide99').textContent = btns[_activeStep99] || btns[0];
-
         const isToDrop = _activeStep99 >= 2;
         const targetAddr = isToDrop ? _activeRide99.dropAddr : _activeRide99.pickAddr;
         const streetShort = String(targetAddr).split(',')[0] || targetAddr;
@@ -1201,9 +1208,6 @@
         if (_activeStep99 < 2) {
             _activeStep99++;
             updateActiveRideUI99();
-            if (_activeStep99 === 2) {
-                toggleActiveRideDrawer99(false);
-            }
             return;
         }
         const total = parseBRL99(_savedGanhos99) + _activeRide99.priceNum;
@@ -1212,11 +1216,10 @@
         const finished = _activeRide99.priceStr;
         _activeRide99 = null;
         _activeStep99 = 0;
-        document.getElementById('activeRideSheet99').style.display = 'none';
         document.getElementById('navOverlay99').style.display = 'none';
         const ui = document.getElementById('uiOverlay99');
         if (ui) ui.style.display = 'flex';
-        if (_map99) _map99.easeTo({ pitch: 0, zoom: 15.6, duration: 700 });
+        if (_map99) _map99.easeTo({ pitch: 0, bearing: 0, offset: [0, 0], zoom: 15.6, duration: 700 });
         drawRoute99(false);
         alert(`Corrida finalizada! +${finished} adicionados aos seus ganhos.`);
         if (_online99) scheduleRide99(3000);
