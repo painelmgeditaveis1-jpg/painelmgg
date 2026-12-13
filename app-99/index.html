@@ -268,6 +268,41 @@
             border-top: 1px solid rgba(255,255,255,0.08);
             box-shadow: 0 -8px 28px rgba(0,0,0,0.55);
         }
+        /* Modo Navegação GPS Ativa (Foto Escolher) */
+        .nav-overlay-99 {
+            position: absolute; inset: 0; z-index: 21;
+            display: none; flex-direction: column; justify-content: space-between;
+            pointer-events: none;
+        }
+        .nav-top-card-99 {
+            margin: 12px 12px 0;
+            background: #21242b; border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 14px 16px 10px;
+            box-shadow: 0 8px 26px rgba(0,0,0,0.55);
+            pointer-events: auto;
+        }
+        .nav-turn-row { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+        .nav-dist-big { font-size: 27px; font-weight: 800; color: #ffffff; line-height: 1; }
+        .nav-street-sub { font-size: 14.5px; color: #e5e7eb; font-weight: 500; margin-top: 4px; }
+        .nav-dest-row { display: flex; align-items: flex-start; gap: 8px; padding: 10px 0 8px; font-size: 13px; color: #d1d5db; line-height: 1.3; }
+        .nav-ir-btn { text-align: center; font-size: 12.5px; font-weight: 700; color: #f3f4f6; padding-top: 2px; cursor: pointer; }
+        .nav-mid-99 { flex: 1; position: relative; pointer-events: none; }
+        .nav-left-stack { position: absolute; left: 12px; bottom: 14px; display: flex; flex-direction: column; gap: 10px; align-items: center; pointer-events: auto; }
+        .speed-box-99 {
+            width: 48px; height: 48px; border-radius: 12px;
+            background: rgba(33, 36, 43, 0.94); border: 1px solid rgba(255,255,255,0.08);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+        }
+        .nav-right-stack { position: absolute; right: 12px; bottom: 14px; display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+        .nav-bottom-bar-99 {
+            background: #1b1e23; border-top: 1px solid rgba(255,255,255,0.08);
+            padding: 12px 18px 16px; display: flex; align-items: center; justify-content: space-between;
+            pointer-events: auto; cursor: pointer;
+        }
+        .nav-eta-main { font-size: 17px; font-weight: 800; color: #ffffff; text-align: center; }
+        .nav-eta-sub { font-size: 13px; color: #9ca3af; text-align: center; margin-top: 2px; }
     </style>
 </head>
 <body>
@@ -412,9 +447,70 @@
         <div class="sol-list-99" id="solList99"></div>
     </div>
 
+    <!-- Modo Navegação GPS Ativa (Ao clicar em Escolher) -->
+    <div class="nav-overlay-99" id="navOverlay99">
+        <div class="nav-top-card-99">
+            <div class="nav-turn-row">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                    <path d="M9 20v-9a4 4 0 0 1 4-4h6"/>
+                    <polyline points="15 3 19 7 15 11"/>
+                </svg>
+                <div style="flex:1; min-width:0;">
+                    <div class="nav-dist-big" id="navDistStep99">154 <span style="font-size:17px; font-weight:700;">m</span></div>
+                    <div class="nav-street-sub" id="navStreetStep99">R. Santina Augusto</div>
+                </div>
+            </div>
+            <div class="nav-dest-row">
+                <span id="navDot99" style="width:8px; height:8px; border-radius:50%; background:#10b981; margin-top:4px; flex-shrink:0;"></span>
+                <div id="navTargetAddr99">R. Loja Maçônica Independente, 648</div>
+            </div>
+            <div class="nav-ir-btn" onclick="toggleActiveRideDrawer99(true)">▲ &nbsp;Ir</div>
+        </div>
+
+        <div class="nav-mid-99">
+            <div class="nav-left-stack">
+                <div class="speed-box-99">
+                    <div id="navSpeedVal99" style="font-size:18px; font-weight:800; line-height:1;">0</div>
+                    <div style="font-size:9.5px; color:#9ca3af; font-weight:600;">km/h</div>
+                </div>
+                <button type="button" class="shield-fab-99" style="position:static;" onclick="alert('Central de Segurança 99 ativa 24h.')" aria-label="Segurança">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round">
+                        <path d="M12 3l7 3v5c0 4.8-3 8.9-7 10-4-1.1-7-5.2-7-10V6l7-3z" fill="rgba(59,130,246,0.18)"/>
+                        <path d="M9 12l2 2 4-4" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="nav-right-stack">
+                <button type="button" class="btn-circle-99" onclick="alert('Nenhum alerta de trânsito na rota.')" aria-label="Alerta">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <circle cx="12" cy="17" r="0.8" fill="#ffffff"/>
+                    </svg>
+                </button>
+                <button type="button" class="btn-circle-99" onclick="pullGps99()" aria-label="Rota alternativa">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 17V7a3 3 0 0 0-6 0v10a3 3 0 0 1-6 0V7"/>
+                        <polyline points="14 14 17 17 20 14"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="nav-bottom-bar-99" onclick="toggleActiveRideDrawer99(true)">
+            <span style="color:#d1d5db; font-size:17px; font-weight:700;">⌃</span>
+            <div>
+                <div class="nav-eta-main" id="navEtaMain99">6 min • 2,3 km</div>
+                <div class="nav-eta-sub">Chegue antes de <span id="navEtaTime99" style="color:#fb923c; font-weight:700;">15:37</span></div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </div>
+    </div>
+
     <!-- Corrida Ativa no Mapa -->
-    <div class="active-ride-sheet-99" id="activeRideSheet99">
-        <div class="handle-99" style="margin-bottom:4px;"></div>
+    <div class="active-ride-sheet-99" id="activeRideSheet99" style="z-index:26;">
+        <div class="handle-99" style="margin-bottom:4px; cursor:pointer;" onclick="toggleActiveRideDrawer99(false)"></div>
         <div style="display:flex; align-items:center; justify-content:space-between;">
             <div>
                 <div id="act99Title" style="font-size:15.5px; font-weight:800; color:#ffffff;">Indo buscar passageiro</div>
@@ -430,7 +526,10 @@
             <span class="dot-orange-99"></span>
             <div id="act99Drop" style="font-size:13px; color:#e5e7eb;">Destino</div>
         </div>
-        <button type="button" id="btnAdvanceRide99" onclick="advanceRide99()" style="width:100%; height:48px; border-radius:12px; border:none; background:#ffd500; color:#111827; font-size:15px; font-weight:800; cursor:pointer; margin-top:4px;">Cheguei no embarque</button>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+            <button type="button" onclick="toggleActiveRideDrawer99(false)" style="width:88px; height:48px; border-radius:12px; border:1px solid #374151; background:#262930; color:#e5e7eb; font-size:13.5px; font-weight:700; cursor:pointer;">Mapa</button>
+            <button type="button" id="btnAdvanceRide99" onclick="advanceRide99()" style="flex:1; height:48px; border-radius:12px; border:none; background:#ffd500; color:#111827; font-size:15px; font-weight:800; cursor:pointer;">Cheguei no embarque</button>
+        </div>
     </div>
 
     <!-- Menu Lateral do Motorista -->
@@ -657,6 +756,7 @@
     let _activeStep99 = 0;
     let _pickMarker99 = null;
     let _dropMarker99 = null;
+    let _solLoopTimer99 = null;
 
     const CITY_COORDS_99 = {
         'sao paulo': [-23.55052, -46.63331],
@@ -942,9 +1042,9 @@
         if (!skipNext && _online99) scheduleRide99(3500);
     }
 
-    function openSolicitacoes99() {
-        document.getElementById('offerOverlay99').style.display = 'none';
+    function renderSolicitacoesList99() {
         const listEl = document.getElementById('solList99');
+        if (!listEl) return;
         listEl.innerHTML = _offersPool99.map((o, i) => `
             <div class="sol-card-99">
                 <div class="sol-card-head">
@@ -975,17 +1075,76 @@
                 <button type="button" class="btn-escolher-99" onclick="chooseRide99(${i})">Escolher</button>
             </div>
         `).join('') + '<div style="text-align:center; font-size:13px; color:#6b7280; padding:12px 0;">Isso é tudo por enquanto</div>';
+    }
+
+    function stopSolDynamicLoop99() {
+        if (_solLoopTimer99) {
+            clearTimeout(_solLoopTimer99);
+            _solLoopTimer99 = null;
+        }
+    }
+
+    function scheduleSolDynamicStep99() {
+        stopSolDynamicLoop99();
+        const scr = document.getElementById('screenSolicitacoes99');
+        if (!scr || scr.style.display === 'none') return;
+        const waitMs = 4500 + Math.floor(Math.random() * 3500); // 4.5s a 8s
+        _solLoopTimer99 = setTimeout(() => {
+            const scrNow = document.getElementById('screenSolicitacoes99');
+            if (!scrNow || scrNow.style.display === 'none') return;
+            if (_offersPool99.length > 1 && Math.random() < 0.55) {
+                // Remove uma solicitação aleatória (fica só 1 ou 2)
+                const rmIdx = Math.floor(Math.random() * _offersPool99.length);
+                _offersPool99.splice(rmIdx, 1);
+            } else {
+                // Adiciona novas até 2 ou 3 solicitações diferentes
+                const target = _offersPool99.length <= 1 ? (2 + Math.floor(Math.random() * 2)) : 3;
+                while (_offersPool99.length < target) {
+                    const novo = makeRide99(_offersPool99.length + 1);
+                    _offersPool99.push(novo);
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${novo.pts[0][0]}&lon=${novo.pts[0][1]}`)
+                        .then(r => r.json()).then(d => {
+                            const a = d && d.address ? d.address : {};
+                            const road = a.road || a.pedestrian;
+                            const hood = a.suburb || a.neighbourhood || '';
+                            if (road) { novo.pickAddr = `${road}, ${Math.floor(40 + Math.random() * 1200)}${hood ? ', ' + hood : ''}`; renderSolicitacoesList99(); }
+                        }).catch(() => {});
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${novo.pts[2][0]}&lon=${novo.pts[2][1]}`)
+                        .then(r => r.json()).then(d => {
+                            const a = d && d.address ? d.address : {};
+                            const road = a.road || a.pedestrian;
+                            const hood = a.suburb || a.neighbourhood || '';
+                            if (road) { novo.dropAddr = `${road}, ${Math.floor(40 + Math.random() * 1200)}${hood ? ', ' + hood : ''}`; renderSolicitacoesList99(); }
+                        }).catch(() => {});
+                }
+            }
+            renderSolicitacoesList99();
+            scheduleSolDynamicStep99();
+        }, waitMs);
+    }
+
+    function openSolicitacoes99() {
+        document.getElementById('offerOverlay99').style.display = 'none';
+        renderSolicitacoesList99();
         document.getElementById('screenSolicitacoes99').style.display = 'flex';
+        scheduleSolDynamicStep99();
     }
 
     function closeSolicitacoes99() {
+        stopSolDynamicLoop99();
         document.getElementById('screenSolicitacoes99').style.display = 'none';
         if (_online99 && !_activeRide99) {
             scheduleRide99(3000);
         }
     }
 
+    function toggleActiveRideDrawer99(show) {
+        const s = document.getElementById('activeRideSheet99');
+        if (s) s.style.display = show ? 'flex' : 'none';
+    }
+
     function chooseRide99(idx) {
+        stopSolDynamicLoop99();
         const chosen = _offersPool99[idx];
         if (!chosen) return;
         _activeRide99 = chosen;
@@ -994,12 +1153,16 @@
         document.getElementById('offerOverlay99').style.display = 'none';
 
         drawRoute99(true, chosen.pts);
+        if (_map99) {
+            _map99.easeTo({ center: [_latLng99[1], _latLng99[0]], zoom: 16.4, pitch: 42, duration: 850 });
+        }
         document.getElementById('act99Price').textContent = chosen.priceStr;
         document.getElementById('act99Pass').textContent = `Passageiro • ${chosen.rating} ★ (${chosen.pay})`;
         document.getElementById('act99Pick').textContent = chosen.pickAddr;
         document.getElementById('act99Drop').textContent = chosen.dropAddr;
         updateActiveRideUI99();
-        document.getElementById('activeRideSheet99').style.display = 'flex';
+        document.getElementById('navOverlay99').style.display = 'flex';
+        document.getElementById('activeRideSheet99').style.display = 'none';
     }
 
     function updateActiveRideUI99() {
@@ -1007,6 +1170,22 @@
         const btns = ['Cheguei no embarque', 'Iniciar corrida', `Finalizar corrida (+${_activeRide99.priceStr})`];
         document.getElementById('act99Title').textContent = titles[_activeStep99] || titles[0];
         document.getElementById('btnAdvanceRide99').textContent = btns[_activeStep99] || btns[0];
+
+        const isToDrop = _activeStep99 >= 2;
+        const targetAddr = isToDrop ? _activeRide99.dropAddr : _activeRide99.pickAddr;
+        const streetShort = String(targetAddr).split(',')[0] || targetAddr;
+        const mins = isToDrop ? _activeRide99.dropMin : _activeRide99.pickMin;
+        const kmStr = isToDrop ? _activeRide99.dropKmStr.replace('km', ' km') : _activeRide99.pickKmStr.replace('km', ' km');
+        const distM = isToDrop ? (220 + Math.floor(Math.random() * 280)) : (110 + Math.floor(Math.random() * 160));
+        const eta = new Date(Date.now() + mins * 60000);
+        const etaStr = String(eta.getHours()).padStart(2, '0') + ':' + String(eta.getMinutes()).padStart(2, '0');
+
+        document.getElementById('navDistStep99').innerHTML = `${distM} <span style="font-size:17px; font-weight:700;">m</span>`;
+        document.getElementById('navStreetStep99').textContent = streetShort;
+        document.getElementById('navTargetAddr99').textContent = targetAddr;
+        document.getElementById('navDot99').style.background = isToDrop ? '#f97316' : '#10b981';
+        document.getElementById('navEtaMain99').textContent = `${mins} min • ${kmStr}`;
+        document.getElementById('navEtaTime99').textContent = etaStr;
     }
 
     function advanceRide99() {
@@ -1014,6 +1193,9 @@
         if (_activeStep99 < 2) {
             _activeStep99++;
             updateActiveRideUI99();
+            if (_activeStep99 === 2) {
+                toggleActiveRideDrawer99(false);
+            }
             return;
         }
         const total = parseBRL99(_savedGanhos99) + _activeRide99.priceNum;
@@ -1023,6 +1205,8 @@
         _activeRide99 = null;
         _activeStep99 = 0;
         document.getElementById('activeRideSheet99').style.display = 'none';
+        document.getElementById('navOverlay99').style.display = 'none';
+        if (_map99) _map99.easeTo({ pitch: 0, zoom: 15.6, duration: 700 });
         drawRoute99(false);
         alert(`Corrida finalizada! +${finished} adicionados aos seus ganhos.`);
         if (_online99) scheduleRide99(3000);
