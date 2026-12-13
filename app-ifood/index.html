@@ -2386,15 +2386,18 @@
         }
 
         const coordsLngLat = routePts.map(pt => [pt[1], pt[0]]);
-        if (src) {
-            src.setData({
-                type: 'FeatureCollection',
-                features: [{
-                    type: 'Feature',
-                    geometry: { type: 'LineString', coordinates: coordsLngLat }
-                }]
-            });
-        }
+        const setRouteGeo = (coords) => {
+            if (src) {
+                src.setData({
+                    type: 'FeatureCollection',
+                    features: [{
+                        type: 'Feature',
+                        geometry: { type: 'LineString', coordinates: coords }
+                    }]
+                });
+            }
+        };
+        setRouteGeo(coordsLngLat);
 
         const cEl = document.createElement('div');
         cEl.innerHTML = '<div class="map-pin-pill"><span style="color:#16a34a;">●</span> Coleta 1</div>';
@@ -2417,6 +2420,20 @@
             maxZoom: maxZ,
             duration: 850
         });
+
+        // Busca traçado real seguindo as ruas e curvas via OSRM
+        const p1 = coordsLngLat[0];
+        const p2 = coordsLngLat[coordsLngLat.length - 1];
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${_driverLatLng[1]},${_driverLatLng[0]};${p1[0]},${p1[1]};${p2[0]},${p2[1]}?overview=full&geometries=geojson`;
+        fetch(osrmUrl)
+            .then(r => r.json())
+            .then(data => {
+                const coords = data && data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates;
+                if (Array.isArray(coords) && coords.length > 2) {
+                    setRouteGeo(coords);
+                }
+            })
+            .catch(() => {});
     }
 
     function playOfferSound() {
