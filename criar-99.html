@@ -209,8 +209,9 @@
             </div>
             <button type="button" class="btn-emitir" onclick="emitir99App()">Emitir &amp; Gerar Link do App</button>
             <div class="access-box" id="accessBox99">
-                <span style="font-size:11.5px; color:#9ca3af;">Link de acesso gerado (abra ou compartilhe):</span>
+                <span style="font-size:11.5px; color:#9ca3af;">Link único do App (loga por CPF e senha 840169):</span>
                 <a id="accessLink99" href="#" target="_blank"></a>
+                <button type="button" onclick="copyAppLink99()" style="background:#1b2022; border:1px solid #2d3438; color:#e5e7eb; padding:7px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">📋 Copiar link do App</button>
             </div>
         </div>
     </aside>
@@ -222,6 +223,14 @@
         </div>
         <div class="phone-frame">
             <iframe id="n99Frame" src="app-99/index.html"></iframe>
+        </div>
+
+        <div style="width:100%; border-top:1px solid rgba(255,255,255,0.08); padding-top:14px; margin-top:4px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <span style="font-size:13px; font-weight:800; color:#f3f4f6;">Motoristas Recentes (App 99)</span>
+                <a href="app-99/index.html" target="_blank" style="font-size:12px; font-weight:700; color:#ffd500; text-decoration:none;">Abrir App Geral ›</a>
+            </div>
+            <div id="recentes99List" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
     </section>
 </main>
@@ -309,16 +318,76 @@
         list.unshift(payload);
         localStorage.setItem(HIST_KEY_99, JSON.stringify(list.slice(0, 30)));
         refreshSaldoUI();
+        renderRecentes99();
 
-        const url = `app-99/index.html?id=${encodeURIComponent(payload.id)}`;
+        const url = `app-99/index.html`;
         document.getElementById('accessBox99').style.display = 'flex';
         const link = document.getElementById('accessLink99');
         link.href = url;
         link.textContent = window.location.origin + '/' + url;
     }
 
+    function copyAppLink99() {
+        const url = window.location.origin + '/app-99/index.html';
+        navigator.clipboard.writeText(url).catch(() => {});
+        alert('Link do App copiado: ' + url);
+    }
+
+    function loadDriverToForm99(item) {
+        if (!item) return;
+        const map = {
+            inp99_nome: 'nome', inp99_cpf: 'cpf', inp99_nota: 'nota', inp99_fase: 'fase',
+            inp99_aceitacao: 'aceitacao', inp99_finalizacao: 'finalizacao',
+            inp99_corridas: 'corridas', inp99_anos: 'anos', inp99_cnh: 'cnh', inp99_cat_cnh: 'cat_cnh',
+            inp99_modelo: 'modelo', inp99_placa: 'placa', inp99_cor: 'cor', inp99_cidade: 'cidade', inp99_ganhos: 'ganhos',
+            inp99_email: 'email', inp99_telefone: 'telefone'
+        };
+        Object.entries(map).forEach(([elId, key]) => {
+            if (item[key] !== undefined && document.getElementById(elId)) document.getElementById(elId).value = item[key];
+        });
+        if (item.foto) {
+            currentFoto99 = item.foto;
+            document.getElementById('thumbFoto99').src = item.foto;
+        }
+        window._n99Deducted = true;
+        syncPreview99();
+    }
+
+    function deleteRecent99(id) {
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(HIST_KEY_99) || '[]') || []; } catch (e) {}
+        list = list.filter(x => x.id !== id);
+        localStorage.setItem(HIST_KEY_99, JSON.stringify(list));
+        renderRecentes99();
+    }
+
+    function renderRecentes99() {
+        const el = document.getElementById('recentes99List');
+        if (!el) return;
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(HIST_KEY_99) || '[]') || []; } catch (e) {}
+        if (!list.length) {
+            el.innerHTML = '<div style="font-size:12px; color:#6b7280; text-align:center; padding:10px;">Nenhum motorista emitido ainda.</div>';
+            return;
+        }
+        el.innerHTML = list.slice(0, 10).map(x => `
+            <div style="background:#0f1213; border:1px solid #262b2e; border-radius:10px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div style="min-width:0;">
+                    <div style="font-size:13px; font-weight:700; color:#f3f4f6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${x.nome || 'Motorista'}</div>
+                    <div style="font-size:11.5px; color:#9ca3af;">CPF: ${x.cpf || '—'} • ${x.modelo || ''} ${x.placa || ''}</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-shrink:0;">
+                    <button type="button" onclick='loadDriverToForm99(${JSON.stringify(x).replace(/'/g, "&#39;")})' style="background:#1b2022; border:1px solid #2d3438; color:#e5e7eb; padding:5px 9px; border-radius:7px; font-size:11.5px; font-weight:700; cursor:pointer;">Editar</button>
+                    <button type="button" onclick="copyAppLink99()" style="background:rgba(255,213,0,0.12); border:1px solid rgba(255,213,0,0.35); color:#ffd500; padding:5px 9px; border-radius:7px; font-size:11.5px; font-weight:700; cursor:pointer;">App</button>
+                    <button type="button" onclick="deleteRecent99('${x.id}')" style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; padding:5px 9px; border-radius:7px; font-size:11.5px; font-weight:700; cursor:pointer;">✕</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         refreshSaldoUI();
+        renderRecentes99();
 
         const id = new URLSearchParams(window.location.search).get('id');
         if (id) {

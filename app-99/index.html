@@ -1935,12 +1935,21 @@
 
     function submitObCpf99() {
         const digits = (document.getElementById('obInpCpf99')?.value || '').replace(/\D/g, '');
-        const expDigits = (_expectedCpf99 || '').replace(/\D/g, '');
         const err = document.getElementById('obCpfErro99');
-        if (expDigits && digits !== expDigits) {
-            if (err) err.style.display = 'block';
+        let matched = null;
+        try {
+            const list = JSON.parse(localStorage.getItem('mg_99_hist') || '[]') || [];
+            matched = list.find(x => (x.cpf || '').replace(/\D/g, '') === digits);
+        } catch (e) {}
+
+        if (!matched) {
+            if (err) {
+                err.textContent = 'CPF não encontrado. Cadastre este motorista no painel primeiro.';
+                err.style.display = 'block';
+            }
             return;
         }
+        applyData99(matched);
         if (err) err.style.display = 'none';
         document.getElementById('obCpfPane').style.display = 'none';
         document.getElementById('obTermsRow99').style.display = 'none';
@@ -2222,12 +2231,15 @@
         initPwaInstall99();
         initMap99();
         const id = new URLSearchParams(window.location.search).get('id');
+        const inIframe = window.self !== window.top;
         if (id) {
             try {
                 const list = JSON.parse(localStorage.getItem('mg_99_hist') || '[]') || [];
                 const found = list.find(x => x.id === id);
                 if (found) applyData99(found);
             } catch (e) {}
+        }
+        if (!inIframe) {
             const ob = document.getElementById('onboarding99');
             if (ob) {
                 ob.style.display = 'flex';
