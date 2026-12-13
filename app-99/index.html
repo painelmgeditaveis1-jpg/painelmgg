@@ -687,7 +687,6 @@
                 <button type="button" onclick="closeChatPass99()" aria-label="Fechar" style="background:none; border:none; color:#ffffff; font-size:20px; cursor:pointer; padding:2px 6px;">✕</button>
                 <span id="chatPassTitle99" style="font-size:17.5px; font-weight:700; color:#ffffff;">Passageiro</span>
             </div>
-            <button type="button" onclick="openAppFullscreen99('Ligando para o passageiro via número mascarado 99...', 'Ligação 99')" style="background:#2b2e35; border:none; color:#ffd500; font-size:13px; font-weight:700; padding:7px 12px; border-radius:999px; cursor:pointer;">📞 Ligar</button>
         </div>
 
         <div id="chatMessages99" style="flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px;">
@@ -1386,6 +1385,191 @@
         </div>
     </div>
 
+    <!-- Tela Rota 99 Fase (Foto enviada ao clicar em Carro/Moto Fase 2 >) -->
+    <div id="screenRota99Fase99" style="position:absolute; inset:0; z-index:43; background:#23252a; color:#f3f4f6; display:none; flex-direction:column; overflow-y:auto;">
+        <div style="background:linear-gradient(180deg, #b8915c 0%, #866134 65%, #664622 100%); padding:14px 16px 24px; color:#ffffff; flex-shrink:0;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button type="button" onclick="closeRota99Fase99()" aria-label="Voltar" style="background:none; border:none; color:#ffffff; font-size:24px; cursor:pointer; padding:2px 6px;">‹</button>
+                    <span id="rota99HeaderTitle99" style="font-size:18px; font-weight:700; color:#ffffff;">Rota 99 Carro</span>
+                </div>
+                <span onclick="openAppFullscreen99('O programa Rota 99 recompensa motoristas com benefícios exclusivos de acordo com sua pontuação, taxa de finalização, aceitação e avaliação.', 'Sobre a Rota 99')" style="position:relative; font-size:14.5px; font-weight:600; color:#ffffff; cursor:pointer; padding-right:8px;">
+                    Saiba mais
+                    <span style="position:absolute; top:-2px; right:0; width:6px; height:6px; border-radius:50%; background:#f97316;"></span>
+                </span>
+            </div>
+
+            <!-- Card Bronze Fase Atual -->
+            <div style="position:relative; background:rgba(58,38,15,0.44); border-radius:16px; padding:16px 18px 20px; margin:0 4px 20px;">
+                <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.16); padding:3px 10px; border-radius:6px; font-size:12px; font-weight:600; color:#f3f4f6; margin-bottom:10px;">
+                    <span id="rota99VehIcon99">🚗</span>
+                    <span>Fase atual</span>
+                </div>
+                <div id="rota99FaseTitle99" style="font-size:28px; font-weight:800; color:#ffffff; line-height:1.15; margin-bottom:6px;">Fase 2</div>
+                <div id="rota99DataAtual99" style="font-size:12.5px; color:rgba(255,255,255,0.78);">Atualizado em 13/12/2026 ⓘ</div>
+
+                <!-- Medalha Losango 2 -->
+                <div style="position:absolute; right:16px; top:-10px; width:74px; height:74px; background:linear-gradient(135deg, #f3c694 0%, #c88a50 100%); border-radius:14px; transform:rotate(45deg); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(0,0,0,0.35); border:2px solid rgba(255,235,205,0.7);">
+                    <div style="width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg, #f6cf9e 0%, #d4945a 100%); border:2px solid rgba(255,255,255,0.5); transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:900; color:#fff7ed; text-shadow:0 2px 4px rgba(120,60,15,0.45);" id="rota99MedalNum99">2</div>
+                </div>
+            </div>
+
+            <!-- Linha do Tempo Fase 2 -> Fase 3 -->
+            <div style="position:relative; height:2px; background:rgba(255,255,255,0.22); margin:10px 0 8px;">
+                <div style="position:absolute; left:0; top:0; width:50%; height:2px; background:#ffffff;"></div>
+                <div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:12px; height:12px; border-radius:50%; background:#ffffff; box-shadow:0 0 10px #ffffff;"></div>
+                <div style="position:absolute; right:14%; top:50%; transform:translate(50%,-50%); width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,0.45);"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:0 10% 0 44%; font-size:13px; color:#ffffff; font-weight:600;">
+                <span id="rota99StepCur99">Fase 2</span>
+                <span id="rota99StepNext99" style="opacity:0.75;">Fase 3</span>
+            </div>
+        </div>
+
+        <!-- Painel Inferior Requisitos e Vantagens -->
+        <div style="background:#23252a; border-radius:20px 20px 0 0; margin-top:-14px; padding:20px 18px 28px; flex:1;">
+            <div style="font-size:17.5px; font-weight:700; color:#ffffff; margin-bottom:16px;">Requisitos da fase</div>
+
+            <!-- Pontos da fase -->
+            <div onclick="openAppFullscreen99('Você acumula pontos a cada corrida finalizada para subir de fase na Rota 99.', 'Pontos da fase')" style="padding:12px 0; cursor:pointer;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.9"><polygon points="6 3 18 3 22 9 12 21 2 9 6 3"/></svg>
+                        <span style="font-size:15px; color:#f3f4f6;">Pontos da fase</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:15px; color:#9ca3af;"><strong id="rota99PontosVal99" style="color:#ffffff;">3.260</strong>/3.300</span>
+                        <span style="color:#9ca3af; font-size:16px;">›</span>
+                    </div>
+                </div>
+                <div style="margin-top:6px; display:flex; justify-content:flex-end; padding-right:16px;">
+                    <div style="width:94px; height:4px; border-radius:999px; background:#374151; overflow:hidden;">
+                        <div id="rota99PontosBar99" style="width:92%; height:100%; background:#e5e7eb; border-radius:999px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Taxa de Finalização (TF) -->
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 0;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <span style="width:20px; height:20px; border-radius:50%; border:1.5px solid #10b981; color:#10b981; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:800;">✓</span>
+                    <span style="font-size:15px; color:#f3f4f6;">Taxa de Finalização (TF)</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:15px; color:#9ca3af;"><strong id="rota99FinVal99" style="color:#10b981;">87%</strong>/70%</span>
+                    <span style="color:#9ca3af; font-size:16px;">›</span>
+                </div>
+            </div>
+
+            <!-- Taxa de Aceitação (TA) -->
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 0;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <span style="width:20px; height:20px; border-radius:50%; border:1.5px solid #10b981; color:#10b981; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:800;">✓</span>
+                    <span style="font-size:15px; color:#f3f4f6;">Taxa de Aceitação (TA)</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:15px; color:#9ca3af;"><strong id="rota99AceitVal99" style="color:#10b981;">43%</strong>/0%</span>
+                    <span style="color:#9ca3af; font-size:16px;">›</span>
+                </div>
+            </div>
+
+            <!-- Avaliação -->
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 0;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <span style="width:20px; height:20px; border-radius:50%; border:1.5px solid #10b981; color:#10b981; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:800;">✓</span>
+                    <span style="font-size:15px; color:#f3f4f6;">Avaliação</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:15px; color:#9ca3af;"><strong id="rota99NotaVal99" style="color:#10b981;">4,99</strong>/4,85</span>
+                    <span style="color:#9ca3af; font-size:16px;">›</span>
+                </div>
+            </div>
+
+            <div style="font-size:17.5px; font-weight:700; color:#ffffff; margin:18px 0 12px;">Vantagens da fase</div>
+
+            <div style="background:#2c2f36; border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="width:42px; height:42px; border-radius:50%; background:#ffffff; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">⛽</div>
+                    <div>
+                        <div style="font-size:15px; font-weight:700; color:#ffffff; line-height:1.25;">Desconto em<br>combustível</div>
+                        <div style="font-size:12.5px; color:#9ca3af; margin-top:2px;">Especial</div>
+                    </div>
+                </div>
+                <button type="button" onclick="openAppFullscreen99('Desconto exclusivo em postos parceiros 99Abastece liberado para sua fase atual!', 'Desconto em combustível')" style="background:#3a3e47; border:none; color:#ffffff; font-size:13.5px; font-weight:700; padding:8px 18px; border-radius:999px; cursor:pointer;">Ver</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela Convidar Motoristas (Foto enviada ao clicar em Indique um amigo) -->
+    <div id="screenConvidarMotoristas99" style="position:absolute; inset:0; z-index:43; background:#f4f5f7; color:#111827; display:none; flex-direction:column;">
+        <div style="background:#ffffff; padding:14px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0; border-bottom:1px solid #eceef0;">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <button type="button" onclick="closeConvidarMotoristas99()" aria-label="Voltar" style="background:none; border:none; font-size:24px; color:#111827; cursor:pointer; padding:2px 6px;">‹</button>
+                <span style="font-size:18px; font-weight:700; color:#111827; white-space:nowrap;">Convidar motoristas</span>
+            </div>
+            <span onclick="openAppFullscreen99('Convide amigos motoristas e entregadores com seu código e acompanhe seus bônus por aqui.', 'Mais recompensas')" style="font-size:12.5px; font-weight:600; color:#ea580c; white-space:nowrap; cursor:pointer;">Mais recompensas ▾</span>
+        </div>
+
+        <div style="flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px;">
+            <!-- Card 1: Pop R$500 -->
+            <div onclick="openAppFullscreen99('Compartilhe seu link de indicação para motoristas Pop e ganhe até R$500 após o amigo completar as primeiras corridas.', 'Indicar motorista Pop')" style="position:relative; overflow:hidden; background:#ffffff; border-radius:14px; padding:18px 16px; display:flex; align-items:center; gap:16px; box-shadow:0 2px 8px rgba(0,0,0,0.03); cursor:pointer;">
+                <div style="position:absolute; top:0; right:0; width:0; height:0; border-top:20px solid #f97316; border-left:20px solid transparent;"></div>
+                <img src="badge-1.png" alt="Pop" style="width:54px; height:40px; object-fit:contain; flex-shrink:0;">
+                <div style="font-size:15.5px; font-weight:500; color:#1f2937; line-height:1.35;">Convide motoristas Pop,<br>ganhe até <span style="color:#ea580c; font-weight:700;">R$500</span></div>
+            </div>
+
+            <!-- Card 2: Entregador R$1.000 -->
+            <div onclick="openAppFullscreen99('Compartilhe seu link de indicação para entregadores e ganhe até R$1.000 após as primeiras entregas.', 'Indicar entregador')" style="background:#ffffff; border-radius:14px; padding:18px 16px; display:flex; align-items:center; gap:16px; box-shadow:0 2px 8px rgba(0,0,0,0.03); cursor:pointer;">
+                <svg width="54" height="40" viewBox="0 0 64 48" style="flex-shrink:0;">
+                    <ellipse cx="32" cy="40" rx="22" ry="4" fill="#e5e7eb"/>
+                    <rect x="20" y="10" width="24" height="22" rx="3" fill="#e5b97b"/>
+                    <path d="M20 18h24" stroke="#c8934b" stroke-width="2"/>
+                    <rect x="29" y="10" width="6" height="9" fill="#d9a55b"/>
+                    <path d="M14 28c6 4 14 7 24 7 6 0 11-2 13-5-3-1-8 0-12 1-7-2-15-5-25-3z" fill="#ea580c"/>
+                    <circle cx="15" cy="34" r="5" fill="#1f2937"/>
+                </svg>
+                <div style="font-size:15.5px; font-weight:500; color:#1f2937; line-height:1.35;">Convide um entregador e<br>ganhe até <span style="color:#ea580c; font-weight:700;">R$1.000</span></div>
+            </div>
+
+            <!-- Card 3: Moto R$750 -->
+            <div onclick="openAppFullscreen99('Compartilhe seu link de indicação para motoristas 99Moto e ganhe até R$750.', 'Indicar motorista Moto')" style="background:#ffffff; border-radius:14px; padding:18px 16px; display:flex; align-items:center; gap:16px; box-shadow:0 2px 8px rgba(0,0,0,0.03); cursor:pointer;">
+                <img src="badge-3.png" alt="Moto" style="width:54px; height:40px; object-fit:contain; flex-shrink:0;">
+                <div style="font-size:15.5px; font-weight:500; color:#1f2937; line-height:1.35;">Convide motoristas Moto,<br>ganhe até <span style="color:#ea580c; font-weight:700;">R$750</span></div>
+            </div>
+
+            <!-- Card 4: Táxi -->
+            <div style="background:#ffffff; border-radius:14px; padding:18px 16px; display:flex; align-items:center; gap:16px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+                <svg width="54" height="40" viewBox="0 0 64 44" style="flex-shrink:0;">
+                    <ellipse cx="32" cy="36" rx="24" ry="4" fill="#e5e7eb"/>
+                    <path d="M10 24l7-9c2-2.5 5-4 9-4h14c4 0 7 1.5 9 4l6 9v6c0 1.5-1.5 3-3 3H13c-1.5 0-3-1.5-3-3v-6z" fill="#facc15"/>
+                    <path d="M19 22l4-6h16l4 6H19z" fill="#1f2937"/>
+                    <rect x="27" y="7" width="8" height="4" rx="1" fill="#fde047"/>
+                    <circle cx="19" cy="32" r="5" fill="#111827"/>
+                    <circle cx="45" cy="32" r="5" fill="#111827"/>
+                </svg>
+                <div style="font-size:15px; color:#1f2937; line-height:1.38;">Não há campanhas para Táxi disponíveis na cidade atual. Tente mudar para outra cidade.</div>
+            </div>
+
+            <!-- Card 5: Veículos de carga -->
+            <div style="background:#ffffff; border-radius:14px; padding:18px 16px; display:flex; align-items:center; gap:16px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+                <img src="badge-4.png" alt="Carga" style="width:54px; height:40px; object-fit:contain; flex-shrink:0;">
+                <div style="font-size:15px; color:#1f2937; line-height:1.38;">Não há campanhas para veículos de carga na cidade atual. Tente mudar para outra cidade</div>
+            </div>
+
+            <!-- Card 6: Táxi Moto -->
+            <div style="background:#ffffff; border-radius:14px; padding:18px 16px; display:flex; align-items:center; gap:16px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+                <svg width="54" height="40" viewBox="0 0 64 44" style="flex-shrink:0;">
+                    <ellipse cx="32" cy="38" rx="22" ry="3.5" fill="#e5e7eb"/>
+                    <circle cx="17" cy="31" r="6" fill="#111827"/><circle cx="17" cy="31" r="2.5" fill="#d1d5db"/>
+                    <circle cx="47" cy="31" r="6" fill="#111827"/><circle cx="47" cy="31" r="2.5" fill="#d1d5db"/>
+                    <path d="M16 28l8-9h12l8 9H16z" fill="#facc15"/>
+                    <path d="M35 19l4-7h6" stroke="#111827" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                </svg>
+                <div style="font-size:15px; color:#1f2937; line-height:1.38;">Não há campanhas para Táxi Moto disponíveis na cidade atual. Tente mudar para outra cidade.</div>
+            </div>
+        </div>
+    </div>
+
     <!-- Tela Horas Dirigindo (Foto enviada) -->
     <div id="screenHorasDirigindo99" style="position:absolute; inset:0; z-index:43; background:#f4f5f7; color:#111827; display:none; flex-direction:column;">
         <div style="background:#ffffff; padding:14px 16px; display:flex; align-items:center; gap:14px;">
@@ -1618,7 +1802,7 @@
                     <span id="drvNomeNota99">Carlos Silva • 4,99</span>
                     <span style="font-size:13px;">★</span>
                 </div>
-                <div class="driver-phase-pill" onclick="alert('Categoria 99 Motorista')">
+                <div class="driver-phase-pill" onclick="openRota99Fase99()">
                     <span style="width:14px; height:14px; border-radius:50%; background:#f3f4f6; display:inline-flex; align-items:center; justify-content:center; border:1px solid #d1d5db;">
                         <span style="width:7px; height:7px; background:#d97706; transform:rotate(45deg); display:block;"></span>
                     </span>
@@ -1641,7 +1825,7 @@
                 <div class="drawer-menu-item" onclick="openCentralGanhos99()">Ganhos</div>
                 <div class="drawer-menu-item" onclick="alert('Recompensas 99 Motorista')">Recompensas</div>
                 <div class="drawer-menu-item" onclick="sacarGanhos99()">Saque a qualquer hora</div>
-                <div class="drawer-menu-item" onclick="alert('Indique um amigo e ganhe bônus')">Indique um amigo</div>
+                <div class="drawer-menu-item" onclick="openConvidarMotoristas99()">Indique um amigo</div>
                 <div class="drawer-menu-item" onclick="alert('99Abastece: descontos em postos parceiros')">99Abastece</div>
                 <div class="drawer-menu-item" onclick="alert('Central de Ajuda 99')">Central de Ajuda</div>
                 <div class="drawer-menu-item" onclick="alert('99 notificações não lidas')">
@@ -2730,7 +2914,7 @@
         document.getElementById('offerOverlay99').style.display = 'none';
 
         document.getElementById('cePrice99').textContent = chosen.priceStr;
-        document.getElementById('cePerKm99').textContent = `R$${chosen.perKm}/km`;
+        document.getElementById('cePerKm99').textContent = chosen.perKmStr || ('R$' + (chosen.priceNum / Math.max(1, chosen.dropKm || 1)).toFixed(2).replace('.', ',') + '/km');
         document.getElementById('cePick99').innerHTML = `<strong style="color:#ffffff;">(${chosen.pickMin} min ${chosen.pickKmStr.replace('km', ' km')})</strong> ${chosen.pickAddr}`;
         document.getElementById('ceDrop99').innerHTML = `<strong style="color:#ffffff;">(${chosen.dropMin} min ${chosen.dropKmStr.replace('km', ' km')})</strong> ${chosen.dropAddr}`;
 
@@ -3090,6 +3274,57 @@
         const barEl = document.getElementById('horasRestantesBar99');
         if (valEl) valEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
         if (barEl) barEl.style.width = ((remSec / totalSec) * 100).toFixed(1) + '%';
+    }
+
+    function openRota99Fase99() {
+        toggleDrawer99(false);
+        const faseTxt = (document.getElementById('drvFase99')?.textContent || 'Carro • Fase 2').trim();
+        const isMoto = /moto/i.test(faseTxt);
+        const faseMatch = faseTxt.match(/Fase\s*(\d+)/i);
+        const faseNum = faseMatch ? parseInt(faseMatch[1], 10) : 2;
+        const nomeNota = (document.getElementById('drvNomeNota99')?.textContent || '4,99').trim();
+        const notaMatch = nomeNota.match(/(\d[,\.]\d+)/);
+        const notaStr = notaMatch ? notaMatch[1].replace('.', ',') : '4,99';
+        const aceitStr = (document.getElementById('drvAceitacao99')?.textContent || '43%').trim();
+        const finStr = (document.getElementById('drvFinalizacao99')?.textContent || '87%').trim();
+        const corrStr = (document.getElementById('perfilCorridas99')?.textContent || '2000+').trim();
+        const corrNum = parseInt(corrStr.replace(/\D/g, ''), 10) || 2000;
+        const pts = Math.min(3290, 1220 + corrNum + (_historicoCorridas99 ? _historicoCorridas99.length * 40 : 0));
+        const ptsFmt = String(pts).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        const pct = Math.min(99, Math.max(10, Math.round((pts / 3300) * 100)));
+
+        const dt = new Date();
+        const dtStr = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+
+        document.getElementById('rota99HeaderTitle99').textContent = isMoto ? 'Rota 99 Moto' : 'Rota 99 Carro';
+        document.getElementById('rota99VehIcon99').textContent = isMoto ? '🏍️' : '🚗';
+        document.getElementById('rota99FaseTitle99').textContent = 'Fase ' + faseNum;
+        document.getElementById('rota99MedalNum99').textContent = String(faseNum);
+        document.getElementById('rota99StepCur99').textContent = 'Fase ' + faseNum;
+        document.getElementById('rota99StepNext99').textContent = 'Fase ' + (faseNum + 1);
+        document.getElementById('rota99DataAtual99').textContent = `Atualizado em ${dtStr} ⓘ`;
+        document.getElementById('rota99PontosVal99').textContent = ptsFmt;
+        document.getElementById('rota99PontosBar99').style.width = pct + '%';
+        document.getElementById('rota99FinVal99').textContent = finStr;
+        document.getElementById('rota99AceitVal99').textContent = aceitStr;
+        document.getElementById('rota99NotaVal99').textContent = notaStr;
+
+        document.getElementById('screenRota99Fase99').style.display = 'flex';
+    }
+
+    function closeRota99Fase99() {
+        document.getElementById('screenRota99Fase99').style.display = 'none';
+    }
+
+    function openConvidarMotoristas99() {
+        toggleDrawer99(false);
+        const s = document.getElementById('screenConvidarMotoristas99');
+        if (s) s.style.display = 'flex';
+    }
+
+    function closeConvidarMotoristas99() {
+        const s = document.getElementById('screenConvidarMotoristas99');
+        if (s) s.style.display = 'none';
     }
 
     function openHorasDirigindo99() {
