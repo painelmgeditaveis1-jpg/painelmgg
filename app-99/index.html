@@ -153,29 +153,32 @@
             display: block;
         }
         .bw-l, .bw-r {
-            position: absolute; top: 50%; width: 58px; height: 76px;
-            margin-top: -38px; border-radius: 50%; opacity: 0;
+            position: absolute; top: 50%; width: 48px; height: 66px;
+            margin-top: -33px; border-radius: 50%; opacity: 0;
+            border: 3px solid transparent;
         }
         .bw-l {
-            right: 50%; margin-right: 36px;
-            background: radial-gradient(circle at right center, rgba(234, 198, 22, 0.55) 0%, rgba(234, 198, 22, 0.25) 45%, rgba(234, 198, 22, 0) 75%);
-            animation: pulseOutLeft99 1.6s ease-out infinite;
+            right: 50%; margin-right: 14px;
+            border-left-color: rgba(234, 198, 22, 0.68);
+            box-shadow: -3px 0 10px rgba(234, 198, 22, 0.18);
+            animation: pulseOutLeft99 1.5s ease-out infinite;
         }
         .bw-r {
-            left: 50%; margin-left: 36px;
-            background: radial-gradient(circle at left center, rgba(234, 198, 22, 0.55) 0%, rgba(234, 198, 22, 0.25) 45%, rgba(234, 198, 22, 0) 75%);
-            animation: pulseOutRight99 1.6s ease-out infinite;
+            left: 50%; margin-left: 14px;
+            border-right-color: rgba(234, 198, 22, 0.68);
+            box-shadow: 3px 0 10px rgba(234, 198, 22, 0.18);
+            animation: pulseOutRight99 1.5s ease-out infinite;
         }
-        .bw-2 { animation-delay: 0.8s; }
+        .bw-2 { animation-delay: 0.75s; }
         @keyframes pulseOutLeft99 {
-            0%   { transform: translateX(6px) scale(0.55); opacity: 0; }
-            25%  { opacity: 0.95; }
-            100% { transform: translateX(-52px) scale(1.35); opacity: 0; }
+            0%   { transform: translateX(4px) scale(0.65); opacity: 0; }
+            22%  { opacity: 0.85; }
+            100% { transform: translateX(-48px) scale(1.28); opacity: 0; }
         }
         @keyframes pulseOutRight99 {
-            0%   { transform: translateX(-6px) scale(0.55); opacity: 0; }
-            25%  { opacity: 0.95; }
-            100% { transform: translateX(52px) scale(1.35); opacity: 0; }
+            0%   { transform: translateX(-4px) scale(0.65); opacity: 0; }
+            22%  { opacity: 0.85; }
+            100% { transform: translateX(48px) scale(1.28); opacity: 0; }
         }
 
         /* Drawer lateral do motorista 99 */
@@ -523,14 +526,15 @@
 
         <div class="offer-card-99" onclick="openSolicitacoes99()" style="position:relative;">
             <button type="button" onclick="event.stopPropagation(); stopRideSound99();" aria-label="Silenciar alerta" style="position:absolute; top:-42px; right:0; width:34px; height:34px; border-radius:50%; background:rgba(38,40,46,0.92); border:1px solid rgba(255,255,255,0.12); color:#d1d5db; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:15px;">♪)</button>
-            <div class="offer-card-top-99" style="position:relative; background:#1c1e22; overflow:hidden; padding:12px 16px 16px;">
+            <div class="offer-card-top-99" style="position:relative; background:#1c1e22; overflow:hidden; padding:0 16px 14px;">
                 <div id="offerProgressBar99" style="position:absolute; left:0; top:0; bottom:0; width:100%; background:#2f3136; border-bottom:3px solid #ffd500; z-index:1;"></div>
                 <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center;">
-                    <div id="off99TagLonga" style="display:inline-flex; align-items:center; gap:5px; background:rgba(251,191,36,0.12); color:#fbbf24; font-size:13px; font-weight:700; padding:3px 10px; border-radius:6px; margin-bottom:6px;">
-                        <span>🔥</span><span>Corrida longa</span>
+                    <div id="off99TagLonga" style="display:inline-flex; align-items:center; gap:5px; background:rgba(0,0,0,0.28); color:#f5c16c; font-size:13px; font-weight:700; padding:4px 12px 5px; border-radius:0 0 8px 8px; margin-bottom:8px;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="#f5b041" style="flex-shrink:0;"><path d="M13.5 2.2c.4 2.7-.9 4.7-2.4 6.2-1.4 1.4-2.5 2.7-2.1 4.8.2-1.1.9-2 1.9-2.5-.5 1.8.2 3.3 1.4 4.2-.2-1.2.4-2.4 1.4-3.1 1.6 1.5 2.4 3.4 1.9 5.5-.4 1.9-2 3.7-4.4 4.4 4.5.3 8.8-2.8 9.2-7.5.4-4.1-2-7.4-4.6-9.7-.7-.6-1.5-1.4-2.3-2.3zM9.2 11.4c-2.3 1.8-3.5 4.4-2.8 7 .5 1.9 2 3.1 3.8 3.5-1.2-1.1-1.7-2.7-1.2-4.4.4-1.5 1.4-2.4 1.4-2.4s-.6 1.4.2 2.6c.4.6 1 1 1.6 1.2-1.2-1-1.6-2.5-1.1-4.1-.8.4-1.6.9-1.9-3.4z"/></svg>
+                        <span>Corrida longa</span>
                     </div>
-                    <div class="offer-pay-99" id="off99Pay" style="margin-top:0;">Dinheiro</div>
-                    <div class="offer-price-99" id="off99Price">R$13,50</div>
+                    <div class="offer-pay-99" id="off99Pay" style="margin-top:0; font-size:14px; color:#e5e7eb;">Dinheiro</div>
+                    <div class="offer-price-99" id="off99Price" style="font-size:32px; font-weight:800; color:#ffffff;">R$13,50</div>
                 </div>
             </div>
             <div class="offer-body-99">
@@ -733,27 +737,27 @@
     </div>
 
     <!-- Modal Corrida Encontrada (Foto 1 enviada ao clicar em Escolher) -->
-    <div id="corridaEncontradaModal99" style="position:absolute; inset:0; z-index:45; background:rgba(0,0,0,0.65); display:none; flex-direction:column; justify-content:flex-end;">
-        <div style="background:#23252a; border-radius:20px 20px 0 0; padding:18px 16px 20px; color:#ffffff; box-shadow:0 -10px 30px rgba(0,0,0,0.55);">
-            <div style="font-size:18.5px; font-weight:700; color:#ffffff; margin-bottom:14px;">Corrida encontrada</div>
+    <div id="corridaEncontradaModal99" style="position:absolute; inset:0; z-index:45; background:rgba(0,0,0,0.72); display:none; flex-direction:column; justify-content:flex-end;">
+        <div style="background:#1e2024; border-radius:20px 20px 0 0; padding:20px 16px 20px; color:#ffffff; box-shadow:0 -10px 30px rgba(0,0,0,0.6);">
+            <div style="font-size:19px; font-weight:700; color:#ffffff; margin-bottom:14px;">Corrida encontrada</div>
 
-            <div style="background:#191b1f; border-radius:14px; padding:14px 16px; margin-bottom:16px;">
-                <span style="display:inline-block; background:#2d3038; color:#d1d5db; font-size:12px; font-weight:600; padding:2px 8px; border-radius:5px; margin-bottom:8px;">Pop</span>
-                <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:12px;">
-                    <span id="cePrice99" style="font-size:28px; font-weight:800; color:#ffffff;">R$7,00</span>
-                    <span id="cePerKm99" style="font-size:13.5px; color:#9ca3af; font-weight:600;">R$2,01/km</span>
+            <div style="background:#27292e; border-radius:12px; padding:14px 15px; margin-bottom:16px;">
+                <span style="display:inline-block; background:#36383f; color:#d1d5db; font-size:12px; font-weight:600; padding:2px 8px; border-radius:5px; margin-bottom:8px;">Pop</span>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+                    <span id="cePrice99" style="font-size:28px; font-weight:800; color:#ffffff; line-height:1;">R$7,00</span>
+                    <span id="cePerKm99" style="background:rgba(251,146,60,0.14); color:#fed7aa; font-size:12.5px; font-weight:600; padding:2px 7px; border-radius:5px;">R$2,01/km</span>
                 </div>
                 <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
-                    <span style="width:14px; height:14px; border-radius:50%; background:#10b981; color:#ffffff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; margin-top:3px; flex-shrink:0;">↑</span>
-                    <div id="cePick99" style="font-size:13.5px; color:#e5e7eb; line-height:1.35;">(7 min 2,3 km) R. Loja Maçônica Independente, 648</div>
+                    <span style="width:12px; height:12px; border-radius:50%; background:#10b981; color:#ffffff; font-size:8.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; margin-top:4px; flex-shrink:0;">↑</span>
+                    <div id="cePick99" style="font-size:13.5px; color:#d1d5db; line-height:1.4;"></div>
                 </div>
                 <div style="display:flex; align-items:flex-start; gap:10px;">
-                    <span style="width:14px; height:14px; border-radius:50%; background:#f97316; color:#ffffff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; margin-top:3px; flex-shrink:0;">↓</span>
-                    <div id="ceDrop99" style="font-size:13.5px; color:#e5e7eb; line-height:1.35;">(3 min 1,2 km) Avenida Armando Mario Tozi, 81</div>
+                    <span style="width:12px; height:12px; border-radius:50%; background:#f97316; color:#ffffff; font-size:8.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; margin-top:4px; flex-shrink:0;">↓</span>
+                    <div id="ceDrop99" style="font-size:13.5px; color:#d1d5db; line-height:1.4;"></div>
                 </div>
             </div>
 
-            <button type="button" id="btnVamosNessa99" onclick="confirmarCorridaEncontrada99()" style="width:100%; height:50px; border-radius:12px; border:none; background:#ffd500; color:#111827; font-size:17px; font-weight:800; cursor:pointer;">Vamos nessa! (4 s)</button>
+            <button type="button" id="btnVamosNessa99" onclick="confirmarCorridaEncontrada99()" style="width:100%; height:50px; border-radius:12px; border:none; background:#ffd500; color:#111827; font-size:17px; font-weight:700; cursor:pointer;">Vamos nessa! (4 s)</button>
         </div>
     </div>
 
@@ -1937,10 +1941,59 @@
             </div>
         </div>
     </div>
+
+    <!-- Tela Cheia Padrão (substitui qualquer alert/confirm nativo do navegador) -->
+    <div id="appFullscreenInfo99" style="position:absolute; inset:0; z-index:9999; background:#141518; color:#f3f4f6; display:none; flex-direction:column;">
+        <div style="background:#212328; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.06); flex-shrink:0;">
+            <span id="appFsTitle99" style="font-size:18px; font-weight:700; color:#ffffff;">99 Motorista</span>
+            <button type="button" onclick="closeAppFullscreen99()" aria-label="Fechar" style="width:34px; height:34px; border-radius:50%; border:1.5px solid #9ca3af; background:transparent; color:#ffffff; font-size:18px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px 24px; text-align:center; overflow-y:auto;">
+            <div style="width:58px; height:58px; border-radius:16px; background:#ffd500; color:#111827; font-size:24px; font-weight:900; font-style:italic; display:flex; align-items:center; justify-content:center; margin-bottom:20px; letter-spacing:-1px;">99</div>
+            <div id="appFsMsg99" style="font-size:16px; line-height:1.55; color:#e5e7eb; max-width:340px; white-space:pre-line;"></div>
+        </div>
+        <div style="padding:14px 20px 24px; display:flex; flex-direction:column; gap:10px; flex-shrink:0;">
+            <button type="button" id="appFsConfirmBtn99" onclick="runAppFsConfirm99()" style="display:none; width:100%; height:48px; border-radius:12px; border:none; background:#ffd500; color:#111827; font-size:16px; font-weight:800; cursor:pointer;">Confirmar</button>
+            <button type="button" id="appFsCloseBtn99" onclick="closeAppFullscreen99()" style="width:100%; height:48px; border-radius:12px; border:none; background:#2b2e35; color:#f3f4f6; font-size:15.5px; font-weight:700; cursor:pointer;">Fechar</button>
+        </div>
+    </div>
 </div>
 <audio id="rideAlertAudio99" src="nova-corrida.mp4" loop preload="auto"></audio>
 
 <script>
+    let _appFsConfirmCb99 = null;
+    function openAppFullscreen99(msg, title) {
+        _appFsConfirmCb99 = null;
+        const wrap = document.getElementById('appFullscreenInfo99');
+        const tEl = document.getElementById('appFsTitle99');
+        const mEl = document.getElementById('appFsMsg99');
+        const cBtn = document.getElementById('appFsConfirmBtn99');
+        const xBtn = document.getElementById('appFsCloseBtn99');
+        if (tEl) tEl.textContent = title || '99 Motorista';
+        if (mEl) mEl.textContent = String(msg == null ? '' : msg);
+        if (cBtn) cBtn.style.display = 'none';
+        if (xBtn) xBtn.textContent = 'Fechar';
+        if (wrap) wrap.style.display = 'flex';
+    }
+    function openAppConfirm99(msg, onConfirm, title) {
+        openAppFullscreen99(msg, title || 'Confirmação');
+        _appFsConfirmCb99 = typeof onConfirm === 'function' ? onConfirm : null;
+        const cBtn = document.getElementById('appFsConfirmBtn99');
+        const xBtn = document.getElementById('appFsCloseBtn99');
+        if (cBtn) cBtn.style.display = 'block';
+        if (xBtn) xBtn.textContent = 'Cancelar';
+    }
+    function runAppFsConfirm99() {
+        const cb = _appFsConfirmCb99;
+        closeAppFullscreen99();
+        if (cb) cb();
+    }
+    function closeAppFullscreen99() {
+        _appFsConfirmCb99 = null;
+        const wrap = document.getElementById('appFullscreenInfo99');
+        if (wrap) wrap.style.display = 'none';
+    }
+    window.alert = function(msg) { openAppFullscreen99(msg); };
     let _map99 = null;
     let _marker99 = null;
     let _latLng99 = [-23.55052, -46.63331];
@@ -2252,7 +2305,7 @@
         return {
             id: 'r99_' + Date.now() + '_' + idx,
             passengerName,
-            tag: dropKm >= 6 ? '🔥 Corrida longa' : '⚡ Pop',
+            tag: dropKm >= 6 ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="#f5b041" style="vertical-align:-1px;margin-right:3px;"><path d="M13.5 2.2c.4 2.7-.9 4.7-2.4 6.2-1.4 1.4-2.5 2.7-2.1 4.8.2-1.1.9-2 1.9-2.5-.5 1.8.2 3.3 1.4 4.2-.2-1.2.4-2.4 1.4-3.1 1.6 1.5 2.4 3.4 1.9 5.5-.4 1.9-2 3.7-4.4 4.4 4.5.3 8.8-2.8 9.2-7.5.4-4.1-2-7.4-4.6-9.7-.7-.6-1.5-1.4-2.3-2.3z"/></svg>Corrida longa' : '⚡ Pop',
             pay: pays[Math.floor(Math.random() * pays.length)],
             priceNum,
             priceStr: formatBRL99(priceNum),
@@ -2544,15 +2597,17 @@
     }
 
     function cancelarCorridaAtiva99() {
-        if (!confirm('Deseja realmente cancelar esta corrida?')) return;
-        closeMaisCorrida99();
-        _activeRide99 = null;
-        _activeStep99 = 0;
-        document.getElementById('navOverlay99').style.display = 'none';
-        const ui = document.getElementById('uiOverlay99');
-        if (ui) ui.style.display = 'flex';
-        drawRoute99(false);
-        if (_online99) scheduleRide99(3000);
+        openAppConfirm99('Deseja realmente cancelar esta corrida?', () => {
+            closeMaisCorrida99();
+            _activeRide99 = null;
+            _activeStep99 = 0;
+            stopWaitTimer99();
+            document.getElementById('navOverlay99').style.display = 'none';
+            const ui = document.getElementById('uiOverlay99');
+            if (ui) ui.style.display = 'flex';
+            drawRoute99(false);
+            if (_online99) scheduleRide99(3000);
+        }, 'Cancelar corrida');
     }
 
     function toggleRecusarNovas99() {
@@ -2591,8 +2646,8 @@
 
         document.getElementById('cePrice99').textContent = chosen.priceStr;
         document.getElementById('cePerKm99').textContent = `R$${chosen.perKm}/km`;
-        document.getElementById('cePick99').textContent = `(${chosen.pickMin} min ${chosen.pickKmStr}) ${chosen.pickAddr}`;
-        document.getElementById('ceDrop99').textContent = `(${chosen.dropMin} min ${chosen.dropKmStr}) ${chosen.dropAddr}`;
+        document.getElementById('cePick99').innerHTML = `<strong style="color:#ffffff;">(${chosen.pickMin} min ${chosen.pickKmStr.replace('km', ' km')})</strong> ${chosen.pickAddr}`;
+        document.getElementById('ceDrop99').innerHTML = `<strong style="color:#ffffff;">(${chosen.dropMin} min ${chosen.dropKmStr.replace('km', ' km')})</strong> ${chosen.dropAddr}`;
 
         const btn = document.getElementById('btnVamosNessa99');
         let sec = 4;
