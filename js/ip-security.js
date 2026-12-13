@@ -11,6 +11,46 @@
 (function(window) {
     'use strict';
 
+    const EXEMPT_EMAILS_KEY = 'happynation_ip_exempt_emails';
+
+    function getLocalExemptEmails() {
+        try {
+            const raw = localStorage.getItem(EXEMPT_EMAILS_KEY);
+            if (!raw) return [];
+            const arr = JSON.parse(raw);
+            return Array.isArray(arr) ? arr.map(e => String(e || '').toLowerCase().trim()).filter(Boolean) : [];
+        } catch(e) { return []; }
+    }
+
+    function isEmailExempt(userOrEmail) {
+        const email = (typeof userOrEmail === 'string'
+            ? userOrEmail
+            : (userOrEmail && userOrEmail.email ? userOrEmail.email : '')
+        ).toLowerCase().trim();
+        if (!email) return false;
+        return getLocalExemptEmails().includes(email);
+    }
+
+    async function fetchRemoteExemptEmails() {
+        try {
+            const res = await fetch(`${SUP_URL}/rest/v1/configuracoes?chave=eq.ip_exempt_emails`, {
+                headers: { 'apikey': SUP_KEY, 'Authorization': 'Bearer ' + SUP_KEY }
+            });
+            if (res.ok) {
+                const rows = await res.json();
+                if (Array.isArray(rows) && rows.length > 0 && rows[0].valor) {
+                    const arr = JSON.parse(rows[0].valor);
+                    if (Array.isArray(arr)) {
+                        const clean = arr.map(e => String(e || '').toLowerCase().trim()).filter(Boolean);
+                        try { localStorage.setItem(EXEMPT_EMAILS_KEY, JSON.stringify(clean)); } catch(eS) {}
+                        return clean;
+                    }
+                }
+            }
+        } catch(e) {}
+        return getLocalExemptEmails();
+    }
+
     function isExemptAdmin(user) {
         if (!user) {
             try {
@@ -44,6 +84,10 @@
         }
 
         if (role === 'admin' || role === 'adm' || role === 'operator' || role === 'suporte') {
+            return true;
+        }
+
+        if (isEmailExempt(email)) {
             return true;
         }
 
@@ -222,9 +266,11 @@
     async function checkDeviceAccess(user, currentIp) {
         if (!user) return { allowed: false, reason: 'no_user' };
 
-        // Administradores e Operadores são 100% isentos
-        if (isExemptAdmin(user)) {
-            return { allowed: true, isAdmin: true };
+        await fetchRemoteExemptEmails();
+
+        // Administradores, Operadores e E-mails na Whitelist são 100% isentos
+        if (isExemptAdmin(user) || isEmailExempt(user)) {
+            return { allowed: true, isAdmin: isExemptAdmin(user), exemptEmail: isEmailExempt(user) };
         }
 
         const registeredIp = (user.register_ip || user.ip || '').trim();
@@ -399,6 +445,10 @@
             email = param2;
             registeredIp = param3;
             currentIp = param4;
+        }
+
+        if (isEmailExempt(email || param1)) {
+            return;
         }
 
         try {
@@ -610,7 +660,10 @@
         bindUserIp: bindUserDevice, // alias
         lockUserByIp: lockUserByIp,
         showBlockedModal: showBlockedModal,
-        getSupportPhone: getSupportPhone
+        getSupportPhone: getSupportPhone,
+        isExemptAdmin: isExemptAdmin,
+        isEmailExempt: isEmailExempt,
+        fetchRemoteExemptEmails: fetchRemoteExemptEmails
     };
 
     // Auto-detecta parâmetros de bloqueio na URL ao carregar
