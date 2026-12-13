@@ -309,7 +309,7 @@
 <div class="app-shell">
     <div id="map99"></div>
 
-    <div class="ui-overlay">
+    <div class="ui-overlay" id="uiOverlay99">
         <div class="top-bar-99">
             <button type="button" class="btn-circle-99" onclick="toggleDrawer99(true)" aria-label="Menu">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round">
@@ -1009,6 +1009,8 @@
         document.getElementById('off99DropAddr').textContent = first.dropAddr;
 
         drawRoute99(true, first.pts);
+        const ui = document.getElementById('uiOverlay99');
+        if (ui) ui.style.display = 'none';
         document.getElementById('offerOverlay99').style.display = 'flex';
 
         // Atualiza endereços reais próximos via Nominatim
@@ -1038,6 +1040,8 @@
 
     function dismissOffer99(skipNext) {
         document.getElementById('offerOverlay99').style.display = 'none';
+        const ui = document.getElementById('uiOverlay99');
+        if (ui && !_activeRide99) ui.style.display = 'flex';
         drawRoute99(false);
         if (!skipNext && _online99) scheduleRide99(3500);
     }
@@ -1133,6 +1137,8 @@
     function closeSolicitacoes99() {
         stopSolDynamicLoop99();
         document.getElementById('screenSolicitacoes99').style.display = 'none';
+        const ui = document.getElementById('uiOverlay99');
+        if (ui && !_activeRide99) ui.style.display = 'flex';
         if (_online99 && !_activeRide99) {
             scheduleRide99(3000);
         }
@@ -1151,6 +1157,8 @@
         _activeStep99 = 0;
         document.getElementById('screenSolicitacoes99').style.display = 'none';
         document.getElementById('offerOverlay99').style.display = 'none';
+        const ui = document.getElementById('uiOverlay99');
+        if (ui) ui.style.display = 'none';
 
         drawRoute99(true, chosen.pts);
         if (_map99) {
@@ -1206,6 +1214,8 @@
         _activeStep99 = 0;
         document.getElementById('activeRideSheet99').style.display = 'none';
         document.getElementById('navOverlay99').style.display = 'none';
+        const ui = document.getElementById('uiOverlay99');
+        if (ui) ui.style.display = 'flex';
         if (_map99) _map99.easeTo({ pitch: 0, zoom: 15.6, duration: 700 });
         drawRoute99(false);
         alert(`Corrida finalizada! +${finished} adicionados aos seus ganhos.`);
