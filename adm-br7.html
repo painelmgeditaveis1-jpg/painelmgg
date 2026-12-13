@@ -4416,6 +4416,10 @@
         }
 
         let supabaseAtividades = [];
+        try {
+            const cachedActs = JSON.parse(localStorage.getItem('happynation_admin_supabase_atividades') || '[]');
+            if (Array.isArray(cachedActs)) supabaseAtividades = cachedActs;
+        } catch(e) {}
         let recargasData = JSON.parse(localStorage.getItem('happynation_admin_recargas')) || [];
         let indicacoesData = JSON.parse(localStorage.getItem('happynation_indicacoes')) || [];
         let cnhsData = JSON.parse(localStorage.getItem('happynation_admin_cnhs')) || [];
@@ -4946,6 +4950,7 @@
                 const sAtividades = resAtividades.status === 'fulfilled' ? resAtividades.value : null;
                 if (Array.isArray(sAtividades)) {
                     supabaseAtividades = sAtividades;
+                    try { localStorage.setItem('happynation_admin_supabase_atividades', JSON.stringify(sAtividades.slice(0, 120))); } catch(eS) {}
                 }
 
                 // 9. IPs Bloqueados
@@ -6407,8 +6412,11 @@
 
                 let valorHtml;
                 const vStr = String(a.valor || '');
-                if (vStr.startsWith('+')) {
-                    valorHtml = '<span style="color:#00dc82; font-weight:800; font-family:var(--font-mono);">' + vStr + '</span>';
+                const isCreditAct = (_tipo === 'recarga' || _tipo === 'saldo' || _tipo === 'comissao');
+                if (vStr.startsWith('+') || (isCreditAct && vStr.startsWith('R$'))) {
+                    const cleanPos = vStr.replace(/^[+]\s*/, '');
+                    const posText = '+ ' + (cleanPos.startsWith('R$') ? cleanPos : 'R$ ' + cleanPos);
+                    valorHtml = '<span style="color:#00dc82; font-weight:800; font-family:var(--font-mono);">' + posText + '</span>';
                 } else if (vStr.startsWith('-') || vStr.startsWith('R$')) {
                     const cleanV = vStr.replace(/^[-+]\s*/, '');
                     valorHtml = '<span style="color:' + cor + '; font-weight:800; font-family:var(--font-mono);">- ' + (cleanV.startsWith('R$') ? cleanV : 'R$ ' + cleanV) + '</span>';
