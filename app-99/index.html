@@ -382,7 +382,7 @@
                         <path d="M14 10h2a2 2 0 0 1 2 2v5a2 2 0 0 0 4 0v-6l-2-2"/>
                     </svg>
                 </button>
-                <button type="button" class="btn-circle-99" onclick="alert('Nenhum alerta de trânsito na região.')" aria-label="Alertas">
+                <button type="button" class="btn-circle-99" onclick="openVerInfo99()" aria-label="Alertas">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
                         <line x1="12" y1="9" x2="12" y2="13"/>
@@ -515,7 +515,7 @@
             </div>
 
             <div class="nav-right-stack">
-                <button type="button" class="btn-circle-99" onclick="alert('Nenhum alerta de trânsito na rota.')" aria-label="Alerta">
+                <button type="button" class="btn-circle-99" onclick="openVerInfo99()" aria-label="Alerta">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
                         <line x1="12" y1="9" x2="12" y2="13"/>
@@ -544,8 +544,9 @@
             <!-- Barra deslizante amarela (arrastar pro lado pra avançar/finalizar) -->
             <div id="navSlideBox99" style="display:none; flex-direction:column;">
                 <div class="slide-track-99" id="slideTrack99">
+                    <div id="slideTrail99" style="position:absolute; left:4px; top:4px; bottom:4px; width:42px; border-radius:999px; background:#e5e7eb; pointer-events:none;"></div>
                     <div class="slide-thumb-99" id="slideThumb99"></div>
-                    <span class="slide-label-99" id="slideLabel99">Finalizar corrida</span>
+                    <span class="slide-label-99" id="slideLabel99" style="position:relative; z-index:2;">Finalizar corrida</span>
                 </div>
             </div>
         </div>
@@ -701,6 +702,50 @@
         </div>
     </div>
 
+    <!-- Modal Ver Informações (ao clicar no ícone de atenção) -->
+    <div id="modalVerInfo99" onclick="closeVerInfo99()" style="position:absolute; inset:0; z-index:44; background:rgba(0,0,0,0.5); display:none; flex-direction:column; justify-content:flex-end;">
+        <div onclick="event.stopPropagation()" style="background:#212328; border-radius:20px 20px 0 0; border-top:1px solid rgba(255,255,255,0.08); padding:16px 20px 22px; color:#f3f4f6;">
+            <button type="button" onclick="closeVerInfo99()" aria-label="Fechar" style="background:none; border:none; color:#ffffff; font-size:20px; cursor:pointer; padding:2px 4px; margin-bottom:10px;">✕</button>
+            <div style="font-size:18px; font-weight:700; color:#ffffff; margin-bottom:18px;">Ver informações</div>
+
+            <div style="display:flex; flex-direction:column; gap:18px; margin-bottom:24px; font-size:15px; color:#e5e7eb;">
+                <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                    <span style="display:flex; align-items:center; gap:12px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.9"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/><circle cx="12" cy="12" r="2.5"/></svg>
+                        <span>Mapa de Chamadas</span>
+                    </span>
+                    <input type="checkbox" style="width:18px; height:18px; accent-color:#ffd500; cursor:pointer;">
+                </label>
+
+                <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                    <span style="display:flex; align-items:center; gap:12px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.9"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/><polygon points="13 7 9 13 12 13 11 17 15 11 12 11"/></svg>
+                        <span>Mapa de Tarifas</span>
+                    </span>
+                    <input type="checkbox" style="width:18px; height:18px; accent-color:#ffd500; cursor:pointer;">
+                </label>
+
+                <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                    <span style="display:flex; align-items:center; gap:12px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.9"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="8" cy="12" r="1" fill="#9ca3af"/><circle cx="12" cy="12" r="1" fill="#9ca3af"/><circle cx="16" cy="12" r="1" fill="#9ca3af"/></svg>
+                        <span>Trânsito</span>
+                    </span>
+                    <input type="checkbox" style="width:18px; height:18px; accent-color:#ffd500; cursor:pointer;">
+                </label>
+
+                <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                    <span style="display:flex; align-items:center; gap:12px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.9"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="#9ca3af"/></svg>
+                        <span>Relatório de trânsito</span>
+                    </span>
+                    <input type="checkbox" style="width:18px; height:18px; accent-color:#ffd500; cursor:pointer;">
+                </label>
+            </div>
+
+            <button type="button" onclick="closeVerInfo99()" style="width:100%; height:48px; border-radius:10px; border:none; background:#ffd500; color:#111827; font-size:15.5px; font-weight:800; cursor:pointer;">Confirmar</button>
+        </div>
+    </div>
+
     <!-- Menu Lateral do Motorista -->
     <div class="drawer-backdrop" id="drawer99" onclick="toggleDrawer99(false)">
         <div class="drawer-panel" onclick="event.stopPropagation()">
@@ -811,34 +856,22 @@
             </div>
 
             <div style="width:100%; font-size:18px; font-weight:800; color:#111827; margin-bottom:14px;">Minhas avaliações positivas</div>
-            <div style="width:100%; display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; text-align:center;">
+            <div style="width:100%; display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; text-align:center;">
                 <div>
-                    <div style="position:relative; width:64px; height:64px; margin:0 auto 6px; border-radius:50%; background:#f3f4f6; display:flex; align-items:center; justify-content:center; font-size:28px;">
-                        🧑‍✈️
-                        <span style="position:absolute; top:0; right:0; background:#f97316; color:#fff; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:999px;">77</span>
-                    </div>
+                    <img src="badge-1.png" alt="Bom" style="width:68px; height:74px; object-fit:contain; display:block; margin:0 auto 4px;">
                     <div style="font-size:12.5px; color:#374151; font-weight:600;">Bom</div>
                 </div>
                 <div>
-                    <div style="position:relative; width:64px; height:64px; margin:0 auto 6px; border-radius:50%; background:#fef08a; display:flex; align-items:center; justify-content:center; font-size:28px;">
-                        📍
-                        <span style="position:absolute; top:0; right:0; background:#f97316; color:#fff; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:999px;">62</span>
-                    </div>
+                    <img src="badge-2.png" alt="Sabe o" style="width:68px; height:74px; object-fit:contain; display:block; margin:0 auto 4px;">
                     <div style="font-size:12.5px; color:#374151; font-weight:600;">Sabe o</div>
                 </div>
                 <div>
-                    <div style="position:relative; width:64px; height:64px; margin:0 auto 6px; border-radius:50%; background:#f3f4f6; display:flex; align-items:center; justify-content:center; font-size:28px;">
-                        🚕
-                        <span style="position:absolute; top:0; right:0; background:#f97316; color:#fff; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:999px;">59</span>
-                    </div>
+                    <img src="badge-3.png" alt="Veículo" style="width:68px; height:74px; object-fit:contain; display:block; margin:0 auto 4px;">
                     <div style="font-size:12.5px; color:#374151; font-weight:600;">Veículo</div>
                 </div>
                 <div>
-                    <div style="position:relative; width:64px; height:64px; margin:0 auto 6px; border-radius:50%; background:#dbeafe; display:flex; align-items:center; justify-content:center; font-size:28px;">
-                        🚘
-                        <span style="position:absolute; top:0; right:0; background:#f97316; color:#fff; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:999px;">48</span>
-                    </div>
-                    <div style="font-size:12.5px; color:#374151; font-weight:600;">Educado</div>
+                    <img src="badge-4.png" alt="Educação" style="width:68px; height:74px; object-fit:contain; display:block; margin:0 auto 4px;">
+                    <div style="font-size:12.5px; color:#374151; font-weight:600;">Educação</div>
                 </div>
             </div>
         </div>
@@ -855,13 +888,14 @@
         <div style="padding:10px 18px 28px;">
             <div style="font-size:17.5px; font-weight:800; color:#111827; margin:8px 0 14px;">Informações pessoais</div>
 
-            <div style="display:flex; align-items:center; gap:14px; padding:12px 0; cursor:pointer;">
+            <label for="cfgInpFoto99" style="display:flex; align-items:center; gap:14px; padding:12px 0; cursor:pointer;">
                 <img id="cfgFoto99" src="https://ui-avatars.com/api/?name=Carlos+Silva&background=ffd500&color=111827" alt="Foto" style="width:40px; height:40px; border-radius:50%; object-fit:cover; background:#e5e7eb; flex-shrink:0;">
                 <div style="flex:1; font-size:15.5px; font-weight:500; color:#111827;">Foto de perfil</div>
                 <span style="color:#6b7280; font-size:18px;">›</span>
-            </div>
+                <input type="file" id="cfgInpFoto99" accept="image/*" style="display:none;" onchange="onCfgPhotoChange99(this)">
+            </label>
 
-            <div style="display:flex; align-items:center; gap:16px; padding:14px 0; cursor:pointer;">
+            <div onclick="openCfgEdit99('telefone')" style="display:flex; align-items:center; gap:16px; padding:14px 0; cursor:pointer;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="1.9" style="margin-left:8px; flex-shrink:0;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                 <div style="flex:1;">
                     <div style="font-size:15.5px; font-weight:500; color:#111827;">Número de telefone</div>
@@ -870,7 +904,7 @@
                 <span style="color:#6b7280; font-size:18px;">›</span>
             </div>
 
-            <div style="display:flex; align-items:center; gap:16px; padding:14px 0; cursor:pointer;">
+            <div onclick="openCfgEdit99('email')" style="display:flex; align-items:center; gap:16px; padding:14px 0; cursor:pointer;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="1.9" style="margin-left:8px; flex-shrink:0;"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
                 <div style="flex:1;">
                     <div style="font-size:15.5px; font-weight:500; color:#111827;">E-mail</div>
@@ -879,7 +913,7 @@
                 <span style="color:#6b7280; font-size:18px;">›</span>
             </div>
 
-            <div style="display:flex; align-items:center; gap:16px; padding:14px 0; cursor:pointer;">
+            <div onclick="openCfgEdit99('cidade')" style="display:flex; align-items:center; gap:16px; padding:14px 0; cursor:pointer;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="1.9" style="margin-left:8px; flex-shrink:0;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 <div style="flex:1;">
                     <div style="font-size:15.5px; font-weight:500; color:#111827;">Cidade</div>
@@ -888,15 +922,18 @@
                 <span style="color:#6b7280; font-size:18px;">›</span>
             </div>
 
-            <div style="display:flex; align-items:center; gap:16px; padding:14px 0; cursor:pointer;" onclick="alert('Senha protegida pela conta 99.')">
+            <div onclick="openCfgEdit99('senha')" style="display:flex; align-items:center; gap:16px; padding:14px 0; cursor:pointer;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="1.9" style="margin-left:8px; flex-shrink:0;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-                <div style="flex:1; font-size:15.5px; font-weight:500; color:#111827;">Senha</div>
+                <div style="flex:1;">
+                    <div style="font-size:15.5px; font-weight:500; color:#111827;">Senha</div>
+                    <div id="cfgSenha99" style="font-size:13px; color:#6b7280; margin-top:2px;">••••••••</div>
+                </div>
                 <span style="color:#6b7280; font-size:18px;">›</span>
             </div>
 
             <div style="font-size:17.5px; font-weight:800; color:#111827; margin:22px 0 12px;">Gerenciamento de perfil</div>
 
-            <div style="display:flex; align-items:center; gap:16px; padding:14px 0; cursor:pointer;" onclick="alert('Nenhum documento pendente no momento.')">
+            <div style="display:flex; align-items:center; gap:16px; padding:14px 0; cursor:pointer;" onclick="openDocs99()">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="1.9" style="margin-left:8px; flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                 <div style="flex:1; font-size:15.5px; font-weight:500; color:#111827;">Documentos pendentes</div>
                 <span style="color:#6b7280; font-size:18px;">›</span>
@@ -909,7 +946,44 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal Editor de Campo (Configurações) -->
+    <div id="cfgEditModal99" onclick="closeCfgEdit99()" style="position:absolute; inset:0; z-index:48; background:rgba(0,0,0,0.45); display:none; align-items:flex-end;">
+        <div onclick="event.stopPropagation()" style="width:100%; background:#ffffff; border-radius:20px 20px 0 0; padding:18px 20px 24px;">
+            <div id="cfgEditTitle99" style="font-size:17px; font-weight:800; color:#111827; margin-bottom:12px;">Editar informação</div>
+            <input type="text" id="cfgEditInp99" style="width:100%; padding:12px 14px; border:1.5px solid #d1d5db; border-radius:10px; font-size:15px; outline:none; margin-bottom:14px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <button type="button" onclick="closeCfgEdit99()" style="height:46px; border-radius:10px; border:1px solid #d1d5db; background:#f9fafb; color:#374151; font-size:14.5px; font-weight:700; cursor:pointer;">Cancelar</button>
+                <button type="button" onclick="saveCfgEdit99()" style="height:46px; border-radius:10px; border:none; background:#ffd500; color:#111827; font-size:14.5px; font-weight:800; cursor:pointer;">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela Documentos Pendentes (CNH e Veículo Verificados) -->
+    <div id="screenDocs99" style="position:absolute; inset:0; z-index:47; background:#ffffff; color:#111827; display:none; flex-direction:column; overflow-y:auto;">
+        <div style="display:flex; align-items:center; gap:14px; padding:14px 16px; background:#ffffff; border-bottom:1px solid #f1f2f4;">
+            <button type="button" onclick="closeDocs99()" aria-label="Voltar" style="background:none; border:none; font-size:22px; color:#111827; cursor:pointer; padding:2px 6px;">‹</button>
+            <span style="font-size:18px; font-weight:700; color:#111827;">Documentos</span>
+        </div>
+        <div style="padding:18px; display:flex; flex-direction:column; gap:14px;">
+            <div style="border:1px solid #e5e7eb; border-radius:14px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                <div>
+                    <div style="font-size:15.5px; font-weight:700; color:#111827;">CNH (Carteira Nacional de Habilitação)</div>
+                    <div style="font-size:13px; color:#6b7280; margin-top:3px;">Documento com EAR aprovado</div>
+                </div>
+                <span style="background:#dcfce7; color:#15803d; font-size:12px; font-weight:800; padding:5px 10px; border-radius:999px; white-space:nowrap;">✓ Verificado</span>
+            </div>
+            <div style="border:1px solid #e5e7eb; border-radius:14px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                <div>
+                    <div style="font-size:15.5px; font-weight:700; color:#111827;">Documento do Veículo (CRLV)</div>
+                    <div id="docsVeicSub99" style="font-size:13px; color:#6b7280; margin-top:3px;">Veículo cadastrado aprovado</div>
+                </div>
+                <span style="background:#dcfce7; color:#15803d; font-size:12px; font-weight:800; padding:5px 10px; border-radius:999px; white-space:nowrap;">✓ Verificado</span>
+            </div>
+        </div>
+    </div>
 </div>
+<audio id="rideAlertAudio99" src="nova-corrida.mp4" loop preload="auto"></audio>
 
 <script>
     let _map99 = null;
@@ -1059,6 +1133,26 @@
         }
     }
 
+    function playRideSound99() {
+        const a = document.getElementById('rideAlertAudio99');
+        if (!a) return;
+        try {
+            a.loop = true;
+            a.currentTime = 0;
+            const p = a.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+    }
+
+    function stopRideSound99() {
+        const a = document.getElementById('rideAlertAudio99');
+        if (!a) return;
+        try {
+            a.pause();
+            a.currentTime = 0;
+        } catch (e) {}
+    }
+
     function toggleConnect99() {
         _online99 = !_online99;
         const btn = document.getElementById('btnConectar99');
@@ -1069,8 +1163,19 @@
         }
         if (pill) pill.style.display = _online99 ? 'block' : 'none';
         if (_online99) {
+            const a = document.getElementById('rideAlertAudio99');
+            if (a) {
+                try {
+                    a.muted = true;
+                    const p = a.play();
+                    if (p && typeof p.then === 'function') {
+                        p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
+                    }
+                } catch (e) {}
+            }
             scheduleRide99(1600);
         } else {
+            stopRideSound99();
             if (_rideTimer99) clearTimeout(_rideTimer99);
             dismissOffer99(true);
         }
@@ -1222,6 +1327,7 @@
         const ui = document.getElementById('uiOverlay99');
         if (ui) ui.style.display = 'none';
         document.getElementById('offerOverlay99').style.display = 'flex';
+        playRideSound99();
 
         // Atualiza endereços reais próximos via Nominatim
         _offersPool99.forEach((o, idx) => {
@@ -1249,6 +1355,7 @@
     }
 
     function dismissOffer99(skipNext) {
+        stopRideSound99();
         document.getElementById('offerOverlay99').style.display = 'none';
         const ui = document.getElementById('uiOverlay99');
         if (ui && !_activeRide99) ui.style.display = 'flex';
@@ -1338,6 +1445,7 @@
     }
 
     function openSolicitacoes99() {
+        stopRideSound99();
         document.getElementById('offerOverlay99').style.display = 'none';
         renderSolicitacoesList99();
         document.getElementById('screenSolicitacoes99').style.display = 'flex';
@@ -1369,15 +1477,21 @@
 
     function resetSlideThumb99() {
         const thumb = document.getElementById('slideThumb99');
+        const trail = document.getElementById('slideTrail99');
         if (thumb) {
             thumb.style.transition = 'left 0.2s ease';
             thumb.style.left = '4px';
+        }
+        if (trail) {
+            trail.style.transition = 'width 0.2s ease';
+            trail.style.width = '42px';
         }
     }
 
     function initSlideToFinish99() {
         const track = document.getElementById('slideTrack99');
         const thumb = document.getElementById('slideThumb99');
+        const trail = document.getElementById('slideTrail99');
         if (!track || !thumb || thumb.dataset.bound) return;
         thumb.dataset.bound = '1';
 
@@ -1390,11 +1504,13 @@
             startX = clientX;
             maxDx = Math.max(40, track.clientWidth - thumb.clientWidth - 8);
             thumb.style.transition = 'none';
+            if (trail) trail.style.transition = 'none';
         };
         const onMove = (clientX) => {
             if (!dragging) return;
             const dx = Math.max(0, Math.min(maxDx, clientX - startX));
             thumb.style.left = (4 + dx) + 'px';
+            if (trail) trail.style.width = (42 + dx) + 'px';
         };
         const onEnd = () => {
             if (!dragging) return;
@@ -1402,6 +1518,7 @@
             const curLeft = parseFloat(thumb.style.left) || 4;
             if (curLeft - 4 >= maxDx * 0.68) {
                 thumb.style.left = (4 + maxDx) + 'px';
+                if (trail) trail.style.width = (42 + maxDx) + 'px';
                 setTimeout(() => {
                     resetSlideThumb99();
                     advanceRide99();
@@ -1440,6 +1557,7 @@
     }
 
     function chooseRide99(idx) {
+        stopRideSound99();
         stopSolDynamicLoop99();
         const chosen = _offersPool99[idx];
         if (!chosen) return;
@@ -1618,6 +1736,90 @@
         if (s) s.style.display = 'none';
     }
 
+    function openVerInfo99() {
+        const m = document.getElementById('modalVerInfo99');
+        if (m) m.style.display = 'flex';
+    }
+
+    let _editingCfgField99 = '';
+
+    function onCfgPhotoChange99(inp) {
+        const f = inp && inp.files && inp.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+            ['cfgFoto99', 'perfilFoto99', 'drvFoto99'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.src = r.result;
+            });
+        };
+        r.readAsDataURL(f);
+    }
+
+    function openCfgEdit99(field) {
+        _editingCfgField99 = field;
+        const m = document.getElementById('cfgEditModal99');
+        const t = document.getElementById('cfgEditTitle99');
+        const inp = document.getElementById('cfgEditInp99');
+        const labels = { telefone: 'Editar número de telefone', email: 'Editar e-mail', cidade: 'Editar cidade', senha: 'Nova senha' };
+        if (t) t.textContent = labels[field] || 'Editar';
+        if (inp) {
+            inp.type = field === 'senha' ? 'password' : 'text';
+            if (field === 'telefone') inp.value = document.getElementById('cfgTelefone99')?.textContent || '';
+            else if (field === 'email') inp.value = document.getElementById('cfgEmail99')?.textContent || '';
+            else if (field === 'cidade') inp.value = document.getElementById('cfgCidade99')?.textContent || '';
+            else inp.value = '';
+            setTimeout(() => inp.focus(), 60);
+        }
+        if (m) m.style.display = 'flex';
+    }
+
+    function closeCfgEdit99() {
+        const m = document.getElementById('cfgEditModal99');
+        if (m) m.style.display = 'none';
+    }
+
+    function saveCfgEdit99() {
+        const val = (document.getElementById('cfgEditInp99')?.value || '').trim();
+        if (!val) { alert('Preencha o campo para salvar.'); return; }
+        if (_editingCfgField99 === 'telefone') {
+            document.getElementById('cfgTelefone99').textContent = val;
+        } else if (_editingCfgField99 === 'email') {
+            document.getElementById('cfgEmail99').textContent = val;
+        } else if (_editingCfgField99 === 'cidade') {
+            document.getElementById('cfgCidade99').textContent = val;
+            _customCity99 = true;
+            const norm = val.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+            if (CITY_COORDS_99[norm]) {
+                moveMap99(CITY_COORDS_99[norm][0], CITY_COORDS_99[norm][1], 15.6);
+            } else {
+                fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q=${encodeURIComponent(val)}`)
+                    .then(r => r.json()).then(res => {
+                        if (Array.isArray(res) && res[0] && res[0].lat && res[0].lon) moveMap99(parseFloat(res[0].lat), parseFloat(res[0].lon), 15.6);
+                    }).catch(() => {});
+            }
+        } else if (_editingCfgField99 === 'senha') {
+            document.getElementById('cfgSenha99').textContent = '••••••••';
+            alert('Senha atualizada com sucesso!');
+        }
+        closeCfgEdit99();
+    }
+
+    function openDocs99() {
+        const s = document.getElementById('screenDocs99');
+        if (s) s.style.display = 'flex';
+    }
+
+    function closeDocs99() {
+        const s = document.getElementById('screenDocs99');
+        if (s) s.style.display = 'none';
+    }
+
+    function closeVerInfo99() {
+        const m = document.getElementById('modalVerInfo99');
+        if (m) m.style.display = 'none';
+    }
+
     function applyData99(d) {
         if (!d) return;
         _savedGanhos99 = d.ganhos || 'R$0,00';
@@ -1635,6 +1837,10 @@
         if (d.fase) document.getElementById('drvFase99').textContent = d.fase;
         if (d.aceitacao) document.getElementById('drvAceitacao99').textContent = d.aceitacao;
         if (d.finalizacao) document.getElementById('drvFinalizacao99').textContent = d.finalizacao;
+        if (d.modelo || d.placa) {
+            const sub = document.getElementById('docsVeicSub99');
+            if (sub) sub.textContent = [d.modelo, d.placa].filter(Boolean).join(' • ') + ' — Aprovado';
+        }
         if (d.email) document.getElementById('cfgEmail99').textContent = d.email;
         if (d.telefone) document.getElementById('cfgTelefone99').textContent = d.telefone;
         if (d.cidade) {
