@@ -125,8 +125,8 @@
         }
         .btn-conectar-99:active { transform: scale(0.98); }
         .btn-conectar-99.online {
-            background: #16a34a; color: #ffffff;
-            box-shadow: 0 4px 16px rgba(22, 163, 74, 0.3);
+            background: #2a2e37; color: #e5e7eb;
+            box-shadow: none; border: 1px solid rgba(255,255,255,0.08);
         }
 
         /* Drawer lateral do motorista 99 */
@@ -1298,7 +1298,7 @@
         const pill = document.getElementById('statusPill99');
         if (btn) {
             btn.classList.toggle('online', _online99);
-            btn.textContent = _online99 ? 'Conectado' : 'Conectar';
+            btn.textContent = _online99 ? 'Procurando corridas...' : 'Conectar';
         }
         if (pill) pill.style.display = _online99 ? 'block' : 'none';
         if (_online99) {
