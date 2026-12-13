@@ -298,9 +298,29 @@
         .nav-right-stack { position: absolute; right: 12px; bottom: 14px; display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
         .nav-bottom-bar-99 {
             background: #1b1e23; border-top: 1px solid rgba(255,255,255,0.08);
-            padding: 12px 18px 16px; display: flex; align-items: center; justify-content: space-between;
-            pointer-events: auto; cursor: pointer;
+            padding: 12px 18px 16px; display: flex; flex-direction: column; gap: 12px;
+            pointer-events: auto;
         }
+        .nav-bottom-row-99 {
+            display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+        }
+        .slide-track-99 {
+            position: relative; width: 100%; height: 50px; border-radius: 999px;
+            background: #ffd500; overflow: hidden; user-select: none; touch-action: none;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 16px rgba(255, 213, 0, 0.25);
+        }
+        .slide-label-99 {
+            font-size: 16px; font-weight: 800; color: #111827; pointer-events: none;
+        }
+        .slide-thumb-99 {
+            position: absolute; left: 4px; top: 4px;
+            width: 42px; height: 42px; border-radius: 50%;
+            background: #e5e7eb; box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            cursor: grab; display: flex; align-items: center; justify-content: center;
+            color: #374151; font-weight: 800; font-size: 16px;
+        }
+        .slide-thumb-99:active { cursor: grabbing; }
         .nav-eta-main { font-size: 17px; font-weight: 800; color: #ffffff; text-align: center; }
         .nav-eta-sub { font-size: 13px; color: #9ca3af; text-align: center; margin-top: 2px; }
         /* Switches Configurar Solicitações */
@@ -511,13 +531,30 @@
             </div>
         </div>
 
-        <div class="nav-bottom-bar-99" onclick="toggleRideInfo99(true)">
-            <span style="color:#d1d5db; font-size:17px; font-weight:700; padding:4px 8px;">⌃</span>
-            <div>
-                <div class="nav-eta-main" id="navEtaMain99">6 min • 2,3 km</div>
-                <div class="nav-eta-sub">Chegue antes de <span id="navEtaTime99" style="color:#fb923c; font-weight:700;">15:37</span></div>
+        <div class="nav-bottom-bar-99">
+            <div class="nav-bottom-row-99" onclick="toggleNavActionBar99()">
+                <span id="navChevron99" style="color:#d1d5db; font-size:17px; font-weight:700; padding:4px 8px;">⌃</span>
+                <div>
+                    <div class="nav-eta-main" id="navEtaMain99">6 min • 2,3 km</div>
+                    <div class="nav-eta-sub" id="navEtaSubRow99">Chegue antes de <span id="navEtaTime99" style="color:#fb923c; font-weight:700;">15:37</span></div>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" style="pointer-events:none;"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
             </div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" style="pointer-events:none;"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+
+            <!-- Barra deslizante amarela (arrastar pro lado pra avançar/finalizar) -->
+            <div id="navSlideBox99" style="display:none; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#93c5fd;">
+                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="checkbox" checked style="accent-color:#2563eb; width:14px; height:14px;">
+                        <span>Gravação de áudio</span>
+                    </label>
+                    <span onclick="toggleRideInfo99(true)" style="color:#d1d5db; font-weight:600; cursor:pointer; text-decoration:underline;">Ver detalhes</span>
+                </div>
+                <div class="slide-track-99" id="slideTrack99">
+                    <div class="slide-thumb-99" id="slideThumb99">›</div>
+                    <span class="slide-label-99" id="slideLabel99">Finalizar corrida</span>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1324,6 +1361,76 @@
         }
     }
 
+    let _navExpanded99 = false;
+
+    function toggleNavActionBar99(forceState) {
+        _navExpanded99 = typeof forceState === 'boolean' ? forceState : !_navExpanded99;
+        const box = document.getElementById('navSlideBox99');
+        const chev = document.getElementById('navChevron99');
+        const sub = document.getElementById('navEtaSubRow99');
+        if (box) box.style.display = _navExpanded99 ? 'flex' : 'none';
+        if (chev) chev.textContent = _navExpanded99 ? '⌄' : '⌃';
+        if (sub) sub.style.display = _navExpanded99 ? 'none' : 'block';
+        resetSlideThumb99();
+    }
+
+    function resetSlideThumb99() {
+        const thumb = document.getElementById('slideThumb99');
+        if (thumb) {
+            thumb.style.transition = 'left 0.2s ease';
+            thumb.style.left = '4px';
+        }
+    }
+
+    function initSlideToFinish99() {
+        const track = document.getElementById('slideTrack99');
+        const thumb = document.getElementById('slideThumb99');
+        if (!track || !thumb || thumb.dataset.bound) return;
+        thumb.dataset.bound = '1';
+
+        let dragging = false;
+        let startX = 0;
+        let maxDx = 0;
+
+        const onStart = (clientX) => {
+            dragging = true;
+            startX = clientX;
+            maxDx = Math.max(40, track.clientWidth - thumb.clientWidth - 8);
+            thumb.style.transition = 'none';
+        };
+        const onMove = (clientX) => {
+            if (!dragging) return;
+            const dx = Math.max(0, Math.min(maxDx, clientX - startX));
+            thumb.style.left = (4 + dx) + 'px';
+        };
+        const onEnd = () => {
+            if (!dragging) return;
+            dragging = false;
+            const curLeft = parseFloat(thumb.style.left) || 4;
+            if (curLeft - 4 >= maxDx * 0.68) {
+                thumb.style.left = (4 + maxDx) + 'px';
+                setTimeout(() => {
+                    resetSlideThumb99();
+                    advanceRide99();
+                }, 140);
+            } else {
+                resetSlideThumb99();
+            }
+        };
+
+        thumb.addEventListener('mousedown', (e) => { e.preventDefault(); onStart(e.clientX); });
+        window.addEventListener('mousemove', (e) => onMove(e.clientX));
+        window.addEventListener('mouseup', onEnd);
+
+        thumb.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches[0]) onStart(e.touches[0].clientX);
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+            if (dragging && e.touches && e.touches[0]) onMove(e.touches[0].clientX);
+        }, { passive: true });
+        window.addEventListener('touchend', onEnd);
+    }
+
     function toggleRideInfo99(show) {
         const m = document.getElementById('navRideInfoModal99');
         if (!m) return;
@@ -1363,6 +1470,8 @@
             });
         }
         updateActiveRideUI99();
+        toggleNavActionBar99(false);
+        initSlideToFinish99();
         document.getElementById('navOverlay99').style.display = 'flex';
     }
 
@@ -1382,6 +1491,10 @@
         document.getElementById('navDot99').style.background = isToDrop ? '#f97316' : '#10b981';
         document.getElementById('navEtaMain99').textContent = `${mins} min • ${kmStr}`;
         document.getElementById('navEtaTime99').textContent = etaStr;
+
+        const slideLabels = ['Cheguei no embarque', 'Iniciar corrida', 'Finalizar corrida'];
+        const sLbl = document.getElementById('slideLabel99');
+        if (sLbl) sLbl.textContent = slideLabels[_activeStep99] || 'Finalizar corrida';
     }
 
     function advanceRide99() {
