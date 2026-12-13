@@ -170,6 +170,16 @@
                     <input type="text" class="form-input" id="inp99_ganhos" value="R$0,00">
                 </div>
             </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">E-mail (Configurações)</label>
+                    <input type="text" class="form-input" id="inp99_email" value="carlos.silva.99@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Telefone (Configurações)</label>
+                    <input type="text" class="form-input" id="inp99_telefone" value="(11) 98412-3094">
+                </div>
+            </div>
         </div>
 
         <div class="checkout-card">
@@ -213,6 +223,8 @@
             placa: (document.getElementById('inp99_placa').value || '').toUpperCase(),
             cidade: document.getElementById('inp99_cidade').value,
             ganhos: document.getElementById('inp99_ganhos').value,
+            email: document.getElementById('inp99_email').value,
+            telefone: document.getElementById('inp99_telefone').value,
             foto: currentFoto99 || undefined
         };
     }
@@ -294,7 +306,8 @@
                         inp99_nome: 'nome', inp99_nota: 'nota', inp99_fase: 'fase',
                         inp99_aceitacao: 'aceitacao', inp99_finalizacao: 'finalizacao',
                         inp99_corridas: 'corridas', inp99_anos: 'anos', inp99_modelo: 'modelo',
-                        inp99_placa: 'placa', inp99_cidade: 'cidade', inp99_ganhos: 'ganhos'
+                        inp99_placa: 'placa', inp99_cidade: 'cidade', inp99_ganhos: 'ganhos',
+                        inp99_email: 'email', inp99_telefone: 'telefone'
                     };
                     Object.entries(map).forEach(([elId, key]) => {
                         if (item[key] !== undefined) document.getElementById(elId).value = item[key];
