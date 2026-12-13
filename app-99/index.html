@@ -39,6 +39,19 @@
         }
         #map99 {
             position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+            transition: filter 0.35s ease;
+        }
+        #map99.map-offline-fosco {
+            filter: brightness(0.78) contrast(0.9) saturate(0.72);
+        }
+        #mapFoscoOverlay99 {
+            position: absolute; inset: 0; z-index: 2; pointer-events: none;
+            background: rgba(24, 30, 42, 0.24);
+            backdrop-filter: blur(0.6px);
+            transition: opacity 0.35s ease;
+        }
+        #mapFoscoOverlay99.hidden {
+            opacity: 0;
         }
         .maplibregl-ctrl-attrib, .maplibregl-ctrl-logo { display: none !important; }
         .maplibregl-canvas { outline: none; }
@@ -121,14 +134,48 @@
             flex: 1; height: 50px; border-radius: 999px; border: none;
             background: #ffd500; color: #111827;
             font-size: 17px; font-weight: 800; letter-spacing: -0.2px;
-            cursor: pointer;
+            cursor: pointer; position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
             box-shadow: 0 4px 16px rgba(255, 213, 0, 0.25);
             transition: background 0.2s, transform 0.12s, color 0.2s;
         }
         .btn-conectar-99:active { transform: scale(0.98); }
         .btn-conectar-99.online {
-            background: #2a2e37; color: #e5e7eb;
-            box-shadow: none; border: 1px solid rgba(255,255,255,0.08);
+            background: #1b1e23; color: #f3f4f6;
+            font-size: 18px; font-weight: 600;
+            box-shadow: none; border: none;
+        }
+        .buscando-waves-99 {
+            position: absolute; inset: 0; pointer-events: none;
+            display: none; overflow: hidden; border-radius: 999px;
+        }
+        .btn-conectar-99.online .buscando-waves-99 {
+            display: block;
+        }
+        .bw-l, .bw-r {
+            position: absolute; top: 50%; width: 58px; height: 76px;
+            margin-top: -38px; border-radius: 50%; opacity: 0;
+        }
+        .bw-l {
+            right: 50%; margin-right: 36px;
+            background: radial-gradient(circle at right center, rgba(234, 198, 22, 0.55) 0%, rgba(234, 198, 22, 0.25) 45%, rgba(234, 198, 22, 0) 75%);
+            animation: pulseOutLeft99 1.6s ease-out infinite;
+        }
+        .bw-r {
+            left: 50%; margin-left: 36px;
+            background: radial-gradient(circle at left center, rgba(234, 198, 22, 0.55) 0%, rgba(234, 198, 22, 0.25) 45%, rgba(234, 198, 22, 0) 75%);
+            animation: pulseOutRight99 1.6s ease-out infinite;
+        }
+        .bw-2 { animation-delay: 0.8s; }
+        @keyframes pulseOutLeft99 {
+            0%   { transform: translateX(6px) scale(0.55); opacity: 0; }
+            25%  { opacity: 0.95; }
+            100% { transform: translateX(-52px) scale(1.35); opacity: 0; }
+        }
+        @keyframes pulseOutRight99 {
+            0%   { transform: translateX(-6px) scale(0.55); opacity: 0; }
+            25%  { opacity: 0.95; }
+            100% { transform: translateX(52px) scale(1.35); opacity: 0; }
         }
 
         /* Drawer lateral do motorista 99 */
@@ -314,20 +361,19 @@
             display: flex; align-items: center; justify-content: space-between; cursor: pointer;
         }
         .slide-track-99 {
-            position: relative; width: 100%; height: 50px; border-radius: 999px;
-            background: #ffd500; overflow: hidden; user-select: none; touch-action: none;
+            position: relative; width: 100%; height: 52px; border-radius: 999px;
+            background: #157347; overflow: hidden; user-select: none; touch-action: none;
             display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 4px 16px rgba(255, 213, 0, 0.25);
         }
         .slide-label-99 {
-            font-size: 16px; font-weight: 800; color: #111827; pointer-events: none;
+            font-size: 16px; font-weight: 700; color: #ffffff; pointer-events: none; padding-left: 24px;
         }
         .slide-thumb-99 {
             position: absolute; left: 4px; top: 4px;
-            width: 42px; height: 42px; border-radius: 50%;
-            background: #e5e7eb; box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            width: 66px; height: 44px; border-radius: 999px;
+            background: #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.25);
             cursor: grab; display: flex; align-items: center; justify-content: center;
-            color: #374151; font-weight: 800; font-size: 16px;
+            color: #157347; font-weight: 800; font-size: 21px; line-height: 1;
         }
         .slide-thumb-99:active { cursor: grabbing; }
         .nav-eta-main { font-size: 17px; font-weight: 800; color: #ffffff; text-align: center; }
@@ -345,6 +391,11 @@
         }
         .switch-99.on { background: #6b7280; border-color: #d1d5db; }
         .switch-99.on::after { transform: translateX(20px); background: #ffffff; }
+        @keyframes scanLine99 {
+            0% { top: 10%; opacity: 0.25; }
+            50% { top: 86%; opacity: 0.95; }
+            100% { top: 10%; opacity: 0.25; }
+        }
     </style>
 </head>
 <body>
@@ -361,7 +412,8 @@
         <button type="button" onclick="triggerInstall99()" style="background:#ffd500; color:#111827; border:none; border-radius:999px; padding:8px 16px; font-size:12.5px; font-weight:800; cursor:pointer; flex-shrink:0;">Instalar</button>
     </div>
 
-    <div id="map99"></div>
+    <div id="map99" class="map-offline-fosco"></div>
+    <div id="mapFoscoOverlay99"></div>
 
     <div class="ui-overlay" id="uiOverlay99">
         <div class="top-bar-99">
@@ -403,14 +455,14 @@
                         <path d="M14 10h2a2 2 0 0 1 2 2v5a2 2 0 0 0 4 0v-6l-2-2"/>
                     </svg>
                 </button>
-                <button type="button" class="btn-circle-99" onclick="openVerInfo99()" aria-label="Alertas">
+                <button type="button" class="btn-circle-99" onclick="openReportar99()" aria-label="Alertas">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
                         <line x1="12" y1="9" x2="12" y2="13"/>
                         <circle cx="12" cy="17" r="0.8" fill="#ffffff"/>
                     </svg>
                 </button>
-                <button type="button" class="btn-circle-99" onclick="pullGps99()" aria-label="Localização e Camadas" title="Minha localização">
+                <button type="button" class="btn-circle-99" onclick="openVerInfo99()" aria-label="Ver informações" title="Ver informações">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="12 2 2 7 12 12 22 7 12 2"/>
                         <polyline points="2 12 12 17 22 12"/>
@@ -422,8 +474,15 @@
 
         <div class="bottom-sheet-99">
             <div class="handle-99"></div>
+            <div id="solicitacoesBar99" onclick="openBuscandoSol99()" style="display:none; align-items:center; justify-content:space-between; padding:2px 2px 14px; cursor:pointer;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:17px; font-weight:700; color:#f3f4f6;">Solicitações (1)</span>
+                    <span style="background:rgba(167,243,208,0.22); color:#34d399; font-size:12px; font-weight:700; padding:2px 9px; border-radius:999px;">Nova</span>
+                </div>
+                <span style="font-size:15px; color:#9ca3af; font-weight:500;">Mais ›</span>
+            </div>
             <div class="connect-row-99">
-                <button type="button" class="icon-btn-99" onclick="openConfigSol99()" aria-label="Preferências">
+                <button type="button" class="icon-btn-99" onclick="openPrefSolicitacoes99()" aria-label="Preferências de solicitações">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round">
                         <line x1="4" y1="8" x2="20" y2="8"/>
                         <circle cx="9" cy="8" r="2.5" fill="#1b1e23"/>
@@ -432,14 +491,23 @@
                     </svg>
                 </button>
 
-                <button type="button" class="btn-conectar-99" id="btnConectar99" onclick="toggleConnect99()">Conectar</button>
+                <button type="button" class="btn-conectar-99" id="btnConectar99" onclick="toggleConnect99()">
+                    <span class="buscando-waves-99" aria-hidden="true">
+                        <span class="bw-l bw-1"></span>
+                        <span class="bw-l bw-2"></span>
+                        <span class="bw-r bw-1"></span>
+                        <span class="bw-r bw-2"></span>
+                    </span>
+                    <span id="btnConectarTxt99" style="position:relative; z-index:2;">Conectar</span>
+                </button>
 
-                <button type="button" class="icon-btn-99" onclick="alert('Sem novas mensagens da Central 99.')" aria-label="Mensagens">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                        <line x1="8" y1="10" x2="15" y2="10"/>
-                        <line x1="8" y1="14" x2="12" y2="14"/>
-                        <polyline points="14 16 16 18 20 14"/>
+                <button type="button" class="icon-btn-99" onclick="openBuscandoSol99()" aria-label="Solicitações">
+                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+                        <rect x="9" y="5" width="14" height="16" rx="3.5" fill="#9c8a14"/>
+                        <path d="M13 21H7.5A2.5 2.5 0 0 1 5 18.5v-11A2.5 2.5 0 0 1 7.5 5H15a2.5 2.5 0 0 1 2.5 2.5V12" stroke="#f3f4f6" stroke-width="2.1" stroke-linecap="round"/>
+                        <line x1="9" y1="10" x2="14.5" y2="10" stroke="#f3f4f6" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="9" y1="14" x2="12.5" y2="14" stroke="#f3f4f6" stroke-width="2" stroke-linecap="round"/>
+                        <polyline points="15 19.5 17.5 22 22.5 16.5" stroke="#f3f4f6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
             </div>
@@ -453,13 +521,16 @@
             <span>Não afeta a TA</span>
         </button>
 
-        <div class="offer-card-99" onclick="openSolicitacoes99()">
-            <div class="offer-card-top-99" style="position:relative;">
-                <div class="offer-count-circle-99" id="off99Count">1</div>
-                <div class="offer-pay-99" id="off99Pay">Dinheiro</div>
-                <div class="offer-price-99" id="off99Price">R$13,50</div>
-                <div style="position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,0.08); overflow:hidden;">
-                    <div id="offerProgressBar99" style="height:100%; width:0%; background:#ffd500;"></div>
+        <div class="offer-card-99" onclick="openSolicitacoes99()" style="position:relative;">
+            <button type="button" onclick="event.stopPropagation(); stopRideSound99();" aria-label="Silenciar alerta" style="position:absolute; top:-42px; right:0; width:34px; height:34px; border-radius:50%; background:rgba(38,40,46,0.92); border:1px solid rgba(255,255,255,0.12); color:#d1d5db; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:15px;">♪)</button>
+            <div class="offer-card-top-99" style="position:relative; background:#1c1e22; overflow:hidden; padding:12px 16px 16px;">
+                <div id="offerProgressBar99" style="position:absolute; left:0; top:0; bottom:0; width:100%; background:#2f3136; border-bottom:3px solid #ffd500; z-index:1;"></div>
+                <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center;">
+                    <div id="off99TagLonga" style="display:inline-flex; align-items:center; gap:5px; background:rgba(251,191,36,0.12); color:#fbbf24; font-size:13px; font-weight:700; padding:3px 10px; border-radius:6px; margin-bottom:6px;">
+                        <span>🔥</span><span>Corrida longa</span>
+                    </div>
+                    <div class="offer-pay-99" id="off99Pay" style="margin-top:0;">Dinheiro</div>
+                    <div class="offer-price-99" id="off99Price">R$13,50</div>
                 </div>
             </div>
             <div class="offer-body-99">
@@ -539,7 +610,7 @@
             </div>
 
             <div class="nav-right-stack">
-                <button type="button" class="btn-circle-99" onclick="openVerInfo99()" aria-label="Alerta">
+                <button type="button" class="btn-circle-99" onclick="openReportar99()" aria-label="Alerta">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
                         <line x1="12" y1="9" x2="12" y2="13"/>
@@ -555,9 +626,19 @@
             </div>
         </div>
 
-        <div class="nav-bottom-bar-99">
+        <div class="nav-bottom-bar-99" style="position:relative;">
+            <!-- Banner Laranja Taxa de Espera (Foto 2 enviada) -->
+            <div id="navWaitBanner99" onclick="alert('Após 2 minutos de espera no local, uma taxa adicional é cobrada automaticamente do passageiro.')" style="display:none; background:#d96419; margin:-10px -16px 12px; padding:12px 16px; border-radius:16px 16px 0 0; align-items:center; gap:12px; cursor:pointer;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" style="flex-shrink:0;"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                <div style="flex:1; font-size:13.5px; color:#ffffff; line-height:1.35; font-weight:500;">Passaremos a cobrar uma taxa de espera do passageiro ao final da contagem regressiva</div>
+                <span style="color:#ffffff; font-size:18px; opacity:0.85;">›</span>
+            </div>
+
             <div class="nav-bottom-row-99" onclick="toggleNavActionBar99()">
-                <span id="navChevron99" style="color:#d1d5db; font-size:17px; font-weight:700; padding:4px 8px;">⌃</span>
+                <div style="display:flex; align-items:center;">
+                    <span id="navChevron99" style="color:#d1d5db; font-size:17px; font-weight:700; padding:4px 8px;">⌃</span>
+                    <div id="navWaitRing99" style="display:none; width:40px; height:40px; border-radius:50%; border:2.5px solid #2563eb; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#60a5fa; flex-shrink:0;">1:59</div>
+                </div>
                 <div>
                     <div class="nav-eta-main" id="navEtaMain99">6 min • 2,3 km</div>
                     <div class="nav-eta-sub" id="navEtaSubRow99">Chegue antes de <span id="navEtaTime99" style="color:#fb923c; font-weight:700;">15:37</span></div>
@@ -565,14 +646,114 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" style="pointer-events:none;"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
             </div>
 
-            <!-- Barra deslizante amarela (arrastar pro lado pra avançar/finalizar) -->
-            <div id="navSlideBox99" style="display:none; flex-direction:column;">
+            <!-- Barra deslizante + Passageiro (arrastar pro lado pra avançar/finalizar) -->
+            <div id="navSlideBox99" style="display:none; flex-direction:column; gap:12px; padding-top:10px;">
+                <div id="navPassRow99" onclick="openMaisCorrida99()" style="display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; padding:2px 2px 0;">
+                    <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                        <div style="position:relative; width:40px; height:40px; border-radius:50%; background:#374151; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="#9ca3af"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.4-3.5 4.2-5 7.5-5s6.1 1.5 7.5 5"/></svg>
+                            <span style="position:absolute; right:-2px; bottom:-2px; width:15px; height:15px; border-radius:50%; background:#2563eb; color:#ffffff; font-size:9px; font-weight:800; display:flex; align-items:center; justify-content:center; border:1.5px solid #1b1e23;">✓</span>
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="font-size:16px; font-weight:700; color:#f3f4f6;"><span id="navPassName99">Lucelia</span> <span style="color:#9ca3af;">›</span></div>
+                            <div id="navPassStats99" style="font-size:13px; color:#9ca3af; margin-top:2px;">5,00 ★ • 65 corridas</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); alert('Ligando / mensagem do passageiro...');" aria-label="Contato passageiro" style="position:relative; width:38px; height:38px; border-radius:50%; background:#282b32; border:none; color:#e5e7eb; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e5e7eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        <span style="position:absolute; top:-2px; right:-2px; width:16px; height:16px; border-radius:50%; background:#ef4444; color:#ffffff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center;">1</span>
+                    </button>
+                </div>
                 <div class="slide-track-99" id="slideTrack99">
-                    <div id="slideTrail99" style="position:absolute; left:4px; top:4px; bottom:4px; width:42px; border-radius:999px; background:#e5e7eb; pointer-events:none;"></div>
-                    <div class="slide-thumb-99" id="slideThumb99"></div>
-                    <span class="slide-label-99" id="slideLabel99" style="position:relative; z-index:2;">Finalizar corrida</span>
+                    <div id="slideTrail99" style="position:absolute; left:4px; top:4px; bottom:4px; width:66px; border-radius:999px; background:#e2e8f0; pointer-events:none;"></div>
+                    <div class="slide-thumb-99" id="slideThumb99">»</div>
+                    <span class="slide-label-99" id="slideLabel99" style="position:relative; z-index:2;">Cheguei no embarque</span>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal Você está no local de embarque? (Foto 1 enviada) -->
+    <div id="modalConfirmarChegada99" style="position:absolute; inset:0; z-index:47; background:rgba(0,0,0,0.65); display:none; flex-direction:column; justify-content:flex-end;">
+        <div style="background:#1f2229; border-radius:20px 20px 0 0; padding:22px 20px 24px; color:#ffffff; box-shadow:0 -10px 30px rgba(0,0,0,0.55);">
+            <div style="font-size:20px; font-weight:800; color:#ffffff; line-height:1.25; margin-bottom:10px;">Você está no local de embarque?</div>
+            <div style="font-size:14px; color:#d1d5db; line-height:1.45; margin-bottom:22px;">
+                Nosso sistema detectou que você não está no local de embarque. Se você confirmar sua chegada e o pedido for cancelado, pode ser que você não receba uma taxa de cancelamento.
+            </div>
+            <button type="button" onclick="confirmarChegada99()" style="width:100%; height:48px; border-radius:12px; border:none; background:#ffd500; color:#111827; font-size:16.5px; font-weight:800; cursor:pointer; margin-bottom:10px;">Confirmar chegada</button>
+            <button type="button" onclick="closeConfirmarChegada99()" style="width:100%; height:40px; border:none; background:transparent; color:#e5e7eb; font-size:15.5px; font-weight:600; cursor:pointer;">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Tela Mais da Corrida (Foto enviada ao clicar no nome do passageiro) -->
+    <div id="screenMaisCorrida99" style="position:absolute; inset:0; z-index:46; background:#141518; color:#f3f4f6; display:none; flex-direction:column;">
+        <div style="background:#1c1e22; padding:14px 16px; display:flex; align-items:center; gap:14px; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <button type="button" onclick="closeMaisCorrida99()" aria-label="Voltar" style="background:none; border:none; color:#ffffff; font-size:24px; cursor:pointer; padding:2px 6px;">‹</button>
+            <span style="font-size:18px; font-weight:700; color:#ffffff;">Mais</span>
+        </div>
+
+        <div style="padding:16px 14px; display:flex; flex-direction:column; gap:16px;">
+            <div style="background:#1e2025; border-radius:14px; padding:18px 16px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="position:relative; width:44px; height:44px; border-radius:50%; background:#374151; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="#9ca3af"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.4-3.5 4.2-5 7.5-5s6.1 1.5 7.5 5"/></svg>
+                            <span style="position:absolute; right:-2px; bottom:-2px; width:16px; height:16px; border-radius:50%; background:#2563eb; color:#ffffff; font-size:9.5px; font-weight:800; display:flex; align-items:center; justify-content:center; border:1.5px solid #1e2025;">✓</span>
+                        </div>
+                        <div>
+                            <div style="font-size:16.5px; font-weight:700; color:#ffffff;"><span id="maisPassName99">Lucelia</span> <span style="color:#9ca3af;">›</span></div>
+                            <div id="maisPassStats99" style="font-size:13px; color:#9ca3af; margin-top:2px;">5,00 ★ • 65 corridas</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="alert('Ligando para o passageiro via número mascarado 99...')" aria-label="Ligar" style="background:none; border:none; color:#d1d5db; cursor:pointer; padding:6px;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    </button>
+                </div>
+
+                <div style="position:relative; padding-left:20px; display:flex; flex-direction:column; gap:14px; margin-bottom:18px;">
+                    <div style="position:absolute; left:4px; top:8px; bottom:8px; width:1.5px; background:#374151;"></div>
+                    <div style="position:relative; font-size:14px; color:#e5e7eb; line-height:1.4;">
+                        <span style="position:absolute; left:-20px; top:5px; width:9px; height:9px; border-radius:50%; background:#10b981;"></span>
+                        <span id="maisPickAddr99">R. Loja Maçônica Independente, 648</span>
+                    </div>
+                    <div style="position:relative; font-size:14px; color:#e5e7eb; line-height:1.4;">
+                        <span style="position:absolute; left:-20px; top:5px; width:9px; height:9px; border-radius:50%; background:#f97316;"></span>
+                        <span id="maisDropAddr99">Avenida Armando Mario Tozi, 81</span>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <button type="button" onclick="cancelarCorridaAtiva99()" style="height:42px; border-radius:8px; border:none; background:#2b2e35; color:#d1d5db; font-size:14px; font-weight:600; cursor:pointer;">Cancelar Corrida</button>
+                    <button type="button" onclick="alert('Central de Ajuda 99: suporte 24h ativo para esta corrida.')" style="height:42px; border-radius:8px; border:none; background:#2b2e35; color:#d1d5db; font-size:14px; font-weight:600; cursor:pointer;">Central de Ajuda</button>
+                </div>
+            </div>
+
+            <button type="button" id="btnRecusarNovas99" onclick="toggleRecusarNovas99()" style="width:100%; height:46px; border-radius:10px; border:1px solid rgba(255,255,255,0.14); background:transparent; color:#e5e7eb; font-size:15px; font-weight:600; cursor:pointer;">Recusar novas corridas</button>
+        </div>
+    </div>
+
+    <!-- Modal Corrida Encontrada (Foto 1 enviada ao clicar em Escolher) -->
+    <div id="corridaEncontradaModal99" style="position:absolute; inset:0; z-index:45; background:rgba(0,0,0,0.65); display:none; flex-direction:column; justify-content:flex-end;">
+        <div style="background:#23252a; border-radius:20px 20px 0 0; padding:18px 16px 20px; color:#ffffff; box-shadow:0 -10px 30px rgba(0,0,0,0.55);">
+            <div style="font-size:18.5px; font-weight:700; color:#ffffff; margin-bottom:14px;">Corrida encontrada</div>
+
+            <div style="background:#191b1f; border-radius:14px; padding:14px 16px; margin-bottom:16px;">
+                <span style="display:inline-block; background:#2d3038; color:#d1d5db; font-size:12px; font-weight:600; padding:2px 8px; border-radius:5px; margin-bottom:8px;">Pop</span>
+                <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:12px;">
+                    <span id="cePrice99" style="font-size:28px; font-weight:800; color:#ffffff;">R$7,00</span>
+                    <span id="cePerKm99" style="font-size:13.5px; color:#9ca3af; font-weight:600;">R$2,01/km</span>
+                </div>
+                <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
+                    <span style="width:14px; height:14px; border-radius:50%; background:#10b981; color:#ffffff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; margin-top:3px; flex-shrink:0;">↑</span>
+                    <div id="cePick99" style="font-size:13.5px; color:#e5e7eb; line-height:1.35;">(7 min 2,3 km) R. Loja Maçônica Independente, 648</div>
+                </div>
+                <div style="display:flex; align-items:flex-start; gap:10px;">
+                    <span style="width:14px; height:14px; border-radius:50%; background:#f97316; color:#ffffff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; margin-top:3px; flex-shrink:0;">↓</span>
+                    <div id="ceDrop99" style="font-size:13.5px; color:#e5e7eb; line-height:1.35;">(3 min 1,2 km) Avenida Armando Mario Tozi, 81</div>
+                </div>
+            </div>
+
+            <button type="button" id="btnVamosNessa99" onclick="confirmarCorridaEncontrada99()" style="width:100%; height:50px; border-radius:12px; border:none; background:#ffd500; color:#111827; font-size:17px; font-weight:800; cursor:pointer;">Vamos nessa! (4 s)</button>
         </div>
     </div>
 
@@ -612,6 +793,136 @@
         </div>
     </div>
 
+    <!-- Tela Preferências de Solicitações (Foto 2 enviada) -->
+    <div id="screenPrefSolicitacoes99" style="position:absolute; inset:0; z-index:41; background:#121316; color:#f3f4f6; display:none; flex-direction:column; overflow-y:auto;">
+        <div style="background:#262930; padding:14px 16px; display:flex; align-items:center; gap:14px; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <button type="button" onclick="closePrefSolicitacoes99()" aria-label="Voltar" style="background:none; border:none; color:#ffffff; font-size:24px; cursor:pointer; padding:2px 6px;">‹</button>
+            <span style="font-size:18px; font-weight:700; color:#ffffff;">Preferências de solicitações</span>
+        </div>
+
+        <div style="padding:18px 14px; display:flex; flex-direction:column; gap:18px;">
+            <div>
+                <div style="font-size:18px; font-weight:700; color:#f3f4f6; margin:0 4px 12px;">Preferências de solicitações</div>
+                <div style="background:#26282e; border-radius:14px; overflow:hidden;">
+                    <div onclick="openDefinirDestino99()" style="padding:18px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; border-bottom:1px solid rgba(255,255,255,0.05);">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                            <span style="font-size:16px; color:#f3f4f6;">Definir meu destino</span>
+                        </div>
+                        <span style="font-size:18px; color:#9ca3af;">›</span>
+                    </div>
+                    <div onclick="openConfigSol99()" style="padding:18px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 6 19 18 12 22 5 18 5 6 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+                            <span style="font-size:16px; color:#f3f4f6;">Configurar solicitações</span>
+                        </div>
+                        <span style="font-size:18px; color:#9ca3af;">›</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div style="font-size:18px; font-weight:700; color:#f3f4f6; margin:4px 4px 12px;">Assistente de ganhos</div>
+                <div style="background:#26282e; border-radius:14px; overflow:hidden;">
+                    <div onclick="openTesteStatus99()" style="padding:18px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; border-bottom:1px solid rgba(255,255,255,0.05);">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/></svg>
+                            <span style="font-size:16px; color:#f3f4f6;">Teste de status</span>
+                        </div>
+                        <span style="font-size:18px; color:#9ca3af;">›</span>
+                    </div>
+                    <div onclick="alert('Eventos futuros: Nenhum evento programado na sua região hoje.')" style="padding:18px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V9"/><path d="M18 17v-3"/></svg>
+                            <span style="font-size:16px; color:#f3f4f6;">Eventos futuros</span>
+                        </div>
+                        <span style="font-size:18px; color:#9ca3af;">›</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela Definir meu destino (Foto 3 enviada) -->
+    <div id="screenDefinirDestino99" style="position:absolute; inset:0; z-index:43; background:#121316; color:#f3f4f6; display:none; flex-direction:column;">
+        <div style="background:#262930; padding:14px 16px; display:flex; align-items:center; gap:14px; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <button type="button" onclick="closeDefinirDestino99()" aria-label="Voltar" style="background:none; border:none; color:#ffffff; font-size:24px; cursor:pointer; padding:2px 6px;">‹</button>
+            <span style="font-size:18px; font-weight:700; color:#ffffff;">Definir meu destino</span>
+        </div>
+
+        <div style="padding:16px 14px;">
+            <div style="background:#26282e; border-radius:14px; padding:18px 16px;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 0-5 5c0 3.5 5 8 5 8s5-4.5 5-8a5 5 0 0 0-5-5z"/><circle cx="12" cy="7" r="1.5"/><path d="M5 20h14"/></svg>
+                    <span style="font-size:16px; font-weight:600; color:#f3f4f6;">Endereço residencial</span>
+                    <span onclick="alert('Defina seu endereço residencial para receber corridas na direção da sua casa.')" style="width:16px; height:16px; border-radius:50%; background:#9ca3af; color:#26282e; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">i</span>
+                </div>
+
+                <div style="background:#16171a; border-radius:10px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                    <input id="inputDestinoRes99" type="text" placeholder="Insira seu endereço" onkeydown="if(event.key==='Enter')salvarDestino99()" style="flex:1; background:transparent; border:none; outline:none; color:#f3f4f6; font-size:15px;">
+                    <button type="button" onclick="salvarDestino99()" aria-label="Confirmar endereço" style="background:none; border:none; color:#d1d5db; font-size:18px; cursor:pointer; padding:2px 4px;">›</button>
+                </div>
+
+                <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px; font-size:13.5px; color:#9ca3af;">
+                    <div><span id="destRestHoje99" style="color:#f97316; font-weight:700;">3</span> "Definir meu destino" restante(s) hoje</div>
+                    <div><span id="destRestFase99" style="color:#f97316; font-weight:700;">3</span> vez(es) restante(s) na fase atual</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela Teste de Status (Fotos 2 e 3 enviadas) -->
+    <div id="screenTesteStatus99" style="position:absolute; inset:0; z-index:43; background:#33353a; color:#f3f4f6; display:none; flex-direction:column; overflow-y:auto;">
+        <div style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                <button type="button" onclick="closeTesteStatus99()" aria-label="Voltar" style="background:none; border:none; color:#ffffff; font-size:24px; cursor:pointer; padding:2px 6px;">‹</button>
+                <span id="tsHeaderTitle99" style="font-size:18px; font-weight:700; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Teste de status</span>
+            </div>
+            <button id="tsRetryBtn99" type="button" onclick="runTesteStatus99()" style="display:none; background:#45474d; border:none; color:#d1d5db; font-size:13px; font-weight:600; padding:6px 12px; border-radius:999px; cursor:pointer; white-space:nowrap;">↻ Tentar novamente</button>
+        </div>
+
+        <!-- Fase 1: Carregando (6/6 Testando) -->
+        <div id="tsLoadingView99" style="padding:14px 20px 28px; display:flex; flex-direction:column; align-items:center;">
+            <div style="position:relative; width:176px; height:176px; display:flex; align-items:center; justify-content:center; margin:8px 0 26px;">
+                <svg width="176" height="176" viewBox="0 0 176 176" style="transform:rotate(-90deg);">
+                    <circle cx="88" cy="88" r="74" fill="none" stroke="#5a5c62" stroke-width="14"/>
+                    <circle id="tsArc99" cx="88" cy="88" r="74" fill="none" stroke="#d92644" stroke-width="14" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="465" style="transition:stroke-dashoffset 0.3s ease;"/>
+                </svg>
+                <div style="position:absolute; text-align:center;">
+                    <div id="tsCount99" style="font-size:30px; font-weight:800; color:#f3f4f6;">0/6</div>
+                    <div style="font-size:14px; color:#9ca3af; margin-top:2px;">Testando</div>
+                </div>
+            </div>
+
+            <div id="tsList99" style="width:100%; display:flex; flex-direction:column; gap:18px; font-size:15.5px;"></div>
+        </div>
+
+        <!-- Fase 2: Resultado (Anormal / Normal) -->
+        <div id="tsResultView99" style="display:none; padding:12px 16px 28px; flex-direction:column; align-items:center;">
+            <div style="position:relative; width:190px; height:160px; display:flex; align-items:center; justify-content:center; margin:6px 0 18px;">
+                <svg width="190" height="160" viewBox="0 0 190 160">
+                    <path d="M 35 135 A 72 72 0 1 1 155 135" fill="none" stroke="#5a5c62" stroke-width="15" stroke-linecap="round"/>
+                    <path id="tsResultArc99" d="M 35 135 A 72 72 0 1 1 155 135" fill="none" stroke="#d92644" stroke-width="15" stroke-linecap="round" stroke-dasharray="315" stroke-dashoffset="55"/>
+                </svg>
+                <div style="position:absolute; top:58px; text-align:center; width:130px;">
+                    <div id="tsResultStatus99" style="font-size:24px; font-weight:800; color:#ffffff;">Anormal</div>
+                    <div id="tsResultSub99" style="font-size:13.5px; color:#d1d5db; line-height:1.3; margin-top:4px;">1<br>otimização(ões)</div>
+                </div>
+            </div>
+
+            <div id="tsResultCard99" style="width:100%; background:#3c3e44; border-radius:14px; padding:16px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                    <span id="tsCardBadge99" style="width:20px; height:20px; border-radius:50%; background:#d92644; color:#ffffff; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;">!</span>
+                    <span id="tsCardTitle99" style="font-size:16px; font-weight:700; color:#ffffff;">Desconectado</span>
+                </div>
+                <div id="tsCardDesc99" style="font-size:14px; color:#d1d5db; line-height:1.45; margin-bottom:16px;">
+                    Você está desconectado(a). Para começar a receber chamadas, é preciso se conectar.
+                </div>
+                <button id="tsActionBtn99" type="button" onclick="conectarAgoraStatus99()" style="width:100%; height:44px; border-radius:999px; border:none; background:#4b4d54; color:#ffffff; font-size:15px; font-weight:600; cursor:pointer;">Conectar agora</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Tela Configurar Solicitações (Foto 2) -->
     <div id="screenConfigSol99" style="position:absolute; inset:0; z-index:42; background:#121316; color:#f3f4f6; display:none; flex-direction:column; overflow-y:auto;">
         <div style="background:#212328; padding:14px 16px; display:flex; align-items:center; gap:14px; border-bottom:1px solid rgba(255,255,255,0.06);">
@@ -647,6 +958,495 @@
                     <span onclick="alert('Pop Expresso: corridas rápidas com embarque imediato.')" style="width:15px; height:15px; border-radius:50%; background:#9ca3af; color:#212328; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">i</span>
                 </span>
                 <div class="switch-99 on" onclick="this.classList.toggle('on')"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela 1: Veículo (Lista) -->
+    <div id="screenVeiculos99" style="position:absolute; inset:0; z-index:43; background:#f4f5f7; color:#111827; display:none; flex-direction:column;">
+        <div style="background:#ffffff; padding:14px 16px; display:flex; align-items:center; gap:14px; border-bottom:1px solid #eceef0;">
+            <button type="button" onclick="closeVeiculos99()" aria-label="Voltar" style="background:none; border:none; font-size:22px; color:#111827; cursor:pointer; padding:2px 6px;">‹</button>
+            <span style="font-size:18px; font-weight:700; color:#111827;">Veículo</span>
+        </div>
+
+        <div id="veiculosList99" style="flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px;"></div>
+
+        <div style="padding:10px 14px 16px; background:#ffffff; border-top:1px solid #eceef0; position:relative;">
+            <div id="veicTip99" style="position:absolute; left:50%; top:-42px; transform:translateX(-50%); background:#52525b; color:#ffffff; font-size:12px; padding:7px 12px; border-radius:8px; white-space:nowrap; display:flex; align-items:center; gap:10px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+                <span>Adicione um veículo de carga aqui</span>
+                <span onclick="this.parentElement.style.display='none'" style="cursor:pointer; font-weight:700;">✕</span>
+            </div>
+            <button type="button" onclick="openAddVeicTipo99()" style="width:100%; height:48px; border-radius:10px; border:none; background:#ffd500; color:#111827; font-size:15.5px; font-weight:800; cursor:pointer;">Adicionar</button>
+        </div>
+    </div>
+
+    <!-- Tela 2: Qual tipo de veículo gostaria de adicionar? -->
+    <div id="screenAddVeicTipo99" style="position:absolute; inset:0; z-index:44; background:#f4f5f7; color:#111827; display:none; flex-direction:column;">
+        <div style="background:#ffffff; padding:14px 16px; display:flex; align-items:center; gap:14px; border-bottom:1px solid #eceef0;">
+            <button type="button" onclick="closeAddVeicTipo99()" aria-label="Voltar" style="background:none; border:none; font-size:22px; color:#111827; cursor:pointer; padding:2px 6px;">‹</button>
+            <button type="button" onclick="closeAddVeicTipo99(); closeVeiculos99();" aria-label="Fechar" style="background:none; border:none; font-size:18px; color:#111827; cursor:pointer; padding:2px 4px;">✕</button>
+            <span style="font-size:18px; font-weight:700; color:#111827;">Veículo</span>
+        </div>
+
+        <div style="padding:18px 16px; flex:1; overflow-y:auto;">
+            <div style="font-size:20px; font-weight:800; color:#1f2937; line-height:1.25; margin-bottom:18px;">Qual tipo de veículo gostaria de adicionar?</div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div onclick="selectAddVeicType99('Carro', this)" class="veic-type-opt-99" style="background:#ffffff; border-radius:14px; padding:18px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                    <div style="display:flex; align-items:center; gap:14px;">
+                        <span style="font-size:30px;">🚗</span>
+                        <span style="font-size:18px; font-weight:700; color:#1f2937;">Carro</span>
+                    </div>
+                    <span class="veic-radio-99 active" style="width:18px; height:18px; border-radius:50%; border:5px solid #f97316; background:#ffffff; display:inline-block;"></span>
+                </div>
+
+                <div onclick="selectAddVeicType99('Bicicleta', this)" class="veic-type-opt-99" style="background:#ffffff; border-radius:14px; padding:18px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                    <div style="display:flex; align-items:center; gap:14px;">
+                        <span style="font-size:30px;">🚲</span>
+                        <span style="font-size:18px; font-weight:700; color:#1f2937;">Bicicleta</span>
+                    </div>
+                    <span class="veic-radio-99" style="width:18px; height:18px; border-radius:50%; border:2px solid #9ca3af; background:#ffffff; display:inline-block;"></span>
+                </div>
+
+                <div onclick="selectAddVeicType99('Moto', this)" class="veic-type-opt-99" style="background:#ffffff; border-radius:14px; padding:18px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                    <div style="display:flex; align-items:center; gap:14px;">
+                        <span style="font-size:30px;">🏍️</span>
+                        <span style="font-size:18px; font-weight:700; color:#1f2937;">Moto</span>
+                    </div>
+                    <span class="veic-radio-99" style="width:18px; height:18px; border-radius:50%; border:2px solid #9ca3af; background:#ffffff; display:inline-block;"></span>
+                </div>
+
+                <div onclick="selectAddVeicType99('Veículo de carga', this)" class="veic-type-opt-99" style="background:#ffffff; border-radius:14px; padding:18px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                    <div style="display:flex; align-items:center; gap:14px;">
+                        <span style="font-size:30px;">🚐</span>
+                        <span style="font-size:18px; font-weight:700; color:#1f2937;">Veículo de carga</span>
+                    </div>
+                    <span class="veic-radio-99" style="width:18px; height:18px; border-radius:50%; border:2px solid #9ca3af; background:#ffffff; display:inline-block;"></span>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding:12px 16px 18px; background:#f4f5f7;">
+            <button type="button" onclick="openAddVeicForm99()" style="width:100%; height:48px; border-radius:10px; border:none; background:#ffd500; color:#111827; font-size:15.5px; font-weight:800; cursor:pointer;">Confirmar</button>
+        </div>
+    </div>
+
+    <!-- Modal rápido de cadastro do novo veículo após Confirmar -->
+    <div id="modalNewVeic99" onclick="closeAddVeicForm99()" style="position:absolute; inset:0; z-index:46; background:rgba(0,0,0,0.45); display:none; align-items:flex-end;">
+        <div onclick="event.stopPropagation()" style="width:100%; background:#ffffff; border-radius:20px 20px 0 0; padding:18px 20px 24px;">
+            <div style="font-size:17px; font-weight:800; color:#111827; margin-bottom:12px;" id="newVeicFormTitle99">Cadastrar Carro</div>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+                <input type="text" id="newVeicPlaca99" placeholder="Placa (Ex: FPZ-3968)" style="width:100%; padding:11px 12px; border:1.5px solid #d1d5db; border-radius:10px; font-size:14.5px; text-transform:uppercase; outline:none;">
+                <input type="text" id="newVeicModelo99" placeholder="Modelo (Ex: GM - Chevrolet Onix)" style="width:100%; padding:11px 12px; border:1.5px solid #d1d5db; border-radius:10px; font-size:14.5px; outline:none;">
+                <input type="text" id="newVeicCor99" placeholder="Cor (Ex: Branca)" style="width:100%; padding:11px 12px; border:1.5px solid #d1d5db; border-radius:10px; font-size:14.5px; outline:none;">
+            </div>
+            <button type="button" onclick="saveNewVehicle99()" style="width:100%; height:46px; border-radius:10px; border:none; background:#ffd500; color:#111827; font-size:15px; font-weight:800; cursor:pointer;">Salvar veículo</button>
+        </div>
+    </div>
+
+    <!-- Tela 3: Detalhes do Veículo Aprovado -->
+    <div id="screenDetalheVeic99" style="position:absolute; inset:0; z-index:45; background:#f4f5f7; color:#111827; display:none; flex-direction:column;">
+        <div style="background:#ffffff; padding:14px 16px; display:flex; align-items:center; gap:14px; border-bottom:1px solid #eceef0;">
+            <button type="button" onclick="closeDetalheVeic99()" aria-label="Voltar" style="background:none; border:none; font-size:22px; color:#111827; cursor:pointer; padding:2px 6px;">‹</button>
+            <button type="button" onclick="closeDetalheVeic99(); closeVeiculos99();" aria-label="Fechar" style="background:none; border:none; font-size:18px; color:#111827; cursor:pointer; padding:2px 4px;">✕</button>
+            <span style="font-size:18px; font-weight:700; color:#111827;">Veículo</span>
+        </div>
+
+        <div style="padding:14px; flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px;">
+            <div style="background:#ffffff; border-radius:14px; padding:16px; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                <span style="width:20px; height:20px; border-radius:50%; background:#10b981; color:#ffffff; font-size:12px; font-weight:900; display:inline-flex; align-items:center; justify-content:center;">✓</span>
+                <span style="font-size:16px; font-weight:700; color:#10b981;">Aprovado</span>
+            </div>
+
+            <div style="background:#ffffff; border-radius:14px; padding:18px 16px 14px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+                    <div>
+                        <div id="detVeicPlaca99" style="font-size:22px; font-weight:800; color:#111827;">ABC-1D23</div>
+                        <div id="detVeicModelo99" style="font-size:12.5px; color:#6b7280; margin-top:2px;">Chevrolet Onix (Prata)</div>
+                    </div>
+                    <span id="detVeicIcon99" style="font-size:38px;">🚗</span>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:14px; font-size:13.5px; padding-bottom:16px; border-bottom:1px solid #f1f2f4;">
+                    <div style="display:flex; justify-content:space-between;"><span style="color:#9ca3af;">Categoria</span><strong style="color:#111827;" id="detVeicCat99">POP</strong></div>
+                    <div style="display:flex; justify-content:space-between;"><span style="color:#9ca3af;">Cidade</span><strong style="color:#111827;" id="detVeicCidade99">São Paulo</strong></div>
+                    <div style="display:flex; justify-content:space-between;"><span style="color:#9ca3af;">Nome</span><strong style="color:#111827;" id="detVeicNome99">CARLOS SILVA</strong></div>
+                    <div style="display:flex; justify-content:space-between;"><span style="color:#9ca3af;">Data de cadastro</span><strong style="color:#111827;" id="detVeicData99">12/12/2026 14:22:10</strong></div>
+                </div>
+
+                <div onclick="alert('Atendimento 99 disponível 24h.')" style="padding-top:14px; text-align:center; font-size:13px; color:#6b7280; font-weight:600; cursor:pointer;">🎧 Atendimento</div>
+            </div>
+        </div>
+
+        <div style="padding:12px 14px 18px; background:#f4f5f7;">
+            <button type="button" onclick="removeSelectedVehicle99()" style="width:100%; height:48px; border-radius:10px; border:1px solid #e5e7eb; background:#ffffff; color:#111827; font-size:15px; font-weight:800; cursor:pointer;">Remover este veículo</button>
+        </div>
+    </div>
+
+    <!-- Tela Ainda Buscando Solicitações (Foto 2 enviada) -->
+    <div id="screenBuscandoSol99" style="position:absolute; inset:0; z-index:42; background:#141518; color:#f3f4f6; display:none; flex-direction:column;">
+        <div style="background:#262930; padding:14px 16px; display:flex; align-items:center; gap:14px; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <button type="button" onclick="closeBuscandoSol99()" aria-label="Voltar" style="background:none; border:none; color:#ffffff; font-size:24px; cursor:pointer; padding:2px 6px;">‹</button>
+            <span style="font-size:18px; font-weight:700; color:#ffffff;">Solicitações</span>
+        </div>
+
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 28px 60px; text-align:center;">
+            <svg width="118" height="90" viewBox="0 0 120 90" fill="none" style="margin-bottom:18px;">
+                <path d="M18 72c0-26 18-48 42-48s42 22 42 48H18z" fill="#e5e7eb"/>
+                <rect x="34" y="14" width="52" height="18" rx="9" fill="#fed7aa"/>
+                <circle cx="43" cy="23" r="6" fill="#ffffff"/>
+                <circle cx="43" cy="21.5" r="2.2" fill="#f97316"/>
+                <rect x="53" y="20" width="24" height="3" rx="1.5" fill="#fb923c"/>
+                <rect x="53" y="25" width="16" height="2.5" rx="1.2" fill="#fdba74"/>
+                <rect x="26" y="34" width="46" height="16" rx="8" fill="#ffedd5"/>
+                <circle cx="34" cy="42" r="5.5" fill="#ffffff"/>
+                <rect x="43" y="40" width="22" height="3" rx="1.5" fill="#fb923c"/>
+                <path d="M40 62l8-11c2-2.5 5-4 8.5-4h20c4.5 0 8.5 2 11 5.5l6.5 8.5h4c3 0 5 2 5 5v6c0 2-1.5 3.5-3.5 3.5H39.5C37.5 75.5 36 74 36 72v-5.5c0-2.5 1.8-4.5 4-4.5z" fill="#f59e0b"/>
+                <path d="M51 59l5.5-8h18l5 8H51z" fill="#1f2937"/>
+                <circle cx="52" cy="74" r="7" fill="#111827"/>
+                <circle cx="52" cy="74" r="3" fill="#9ca3af"/>
+                <circle cx="86" cy="74" r="7" fill="#111827"/>
+                <circle cx="86" cy="74" r="3" fill="#9ca3af"/>
+            </svg>
+
+            <div style="font-size:18.5px; font-weight:700; color:#ffffff; margin-bottom:8px;">Ainda buscando solicitações</div>
+            <div style="font-size:14.5px; color:#9ca3af; line-height:1.45; margin-bottom:24px;">Aguarde ou veja o Mapa de<br>Chamadas</div>
+
+            <button type="button" onclick="voltarMapaChamadas99()" style="width:210px; height:44px; border-radius:10px; border:none; background:#ffd500; color:#111827; font-size:15.5px; font-weight:700; cursor:pointer; margin-bottom:12px;">Mapa de Chamadas</button>
+            <button type="button" id="btnAtualizarBuscando99" onclick="atualizarBuscandoSol99()" style="width:210px; height:44px; border-radius:10px; border:none; background:#52545a; color:#d1d5db; font-size:15.5px; font-weight:700; cursor:pointer;">Atualizar</button>
+        </div>
+    </div>
+
+    <!-- Tela Preferências (Foto enviada) -->
+    <div id="screenPreferencias99" style="position:absolute; inset:0; z-index:43; background:#ffffff; color:#1f2937; display:none; flex-direction:column;">
+        <div style="background:#262930; color:#ffffff; padding:14px 16px; display:flex; align-items:center; justify-content:center; position:relative; flex-shrink:0;">
+            <button type="button" onclick="closePreferencias99()" aria-label="Voltar" style="position:absolute; left:10px; background:none; border:none; font-size:24px; color:#ffffff; cursor:pointer; padding:4px 10px;">‹</button>
+            <span style="font-size:18px; font-weight:600; color:#ffffff;">Preferências</span>
+        </div>
+
+        <div style="flex:1; overflow-y:auto; background:#ffffff;">
+            <div onclick="openOpcoesPagamento99()" style="padding:17px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <span style="font-size:16px; color:#1f2937;">Métodos de pagamento</span>
+                <span style="font-size:18px; color:#6b7280;">›</span>
+            </div>
+            <div onclick="alert('Apps de navegação: Waze e Google Maps disponíveis')" style="padding:17px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <span style="font-size:16px; color:#1f2937;">Apps de navegação</span>
+                <span style="font-size:18px; color:#6b7280;">›</span>
+            </div>
+            <div onclick="alert('Som e voz: Volume de notificações ativado')" style="padding:17px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <span style="font-size:16px; color:#1f2937;">Som e voz</span>
+                <span style="font-size:18px; color:#6b7280;">›</span>
+            </div>
+            <div onclick="alert('Privacidade: Seus dados estão protegidos')" style="padding:17px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <span style="font-size:16px; color:#1f2937;">Privacidade</span>
+                <span style="font-size:18px; color:#6b7280;">›</span>
+            </div>
+            <div onclick="alert('99 Motorista • Versão 8.4.2')" style="padding:17px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <span style="font-size:16px; color:#1f2937;">Sobre</span>
+                <span style="font-size:18px; color:#6b7280;">›</span>
+            </div>
+            <div onclick="alert('Termos de Uso da 99 Motorista')" style="padding:17px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <span style="font-size:16px; color:#1f2937;">Termos de Uso</span>
+                <span style="font-size:18px; color:#6b7280;">›</span>
+            </div>
+            <div onclick="alert('Políticas de Privacidade e Outras')" style="padding:17px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <span style="font-size:16px; color:#1f2937;">Políticas de Privacidade e Outras</span>
+                <span style="font-size:18px; color:#6b7280;">›</span>
+            </div>
+            <div onclick="alert('Senha de pagamento redefinida com sucesso!')" style="padding:17px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <span style="font-size:16px; color:#1f2937;">Senha de pagamento</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:14px; color:#9ca3af;">Redefinir</span>
+                    <span style="font-size:18px; color:#6b7280;">›</span>
+                </div>
+            </div>
+            <div style="padding:16px 18px;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-size:16px; color:#1f2937;">Assistente</span>
+                    <button type="button" id="btnAssistenteToggle99" onclick="toggleAssistente99()" aria-label="Assistente" style="width:46px; height:26px; border-radius:999px; border:none; background:#111827; padding:2px; cursor:pointer; display:flex; align-items:center; justify-content:flex-end; transition:all 0.2s;">
+                        <span style="width:22px; height:22px; border-radius:50%; background:#ffffff; display:block;"></span>
+                    </button>
+                </div>
+                <div style="font-size:12.5px; color:#9ca3af; line-height:1.45; margin-top:6px;">
+                    Permita janelas pop-up para não perder corridas quando o aplicativo estiver em segundo plano. Assim, você pode aumentar sua Taxa de Aceitação.
+                </div>
+            </div>
+        </div>
+
+        <div style="padding:12px 16px 18px; background:#ffffff; flex-shrink:0;">
+            <button type="button" onclick="sairAplicativo99()" style="width:100%; height:50px; border-radius:8px; border:none; background:#f3f4f6; color:#1f2937; font-size:16px; font-weight:600; cursor:pointer;">Sair do aplicativo</button>
+        </div>
+    </div>
+
+    <!-- Tela Opções de Pagamento (Foto enviada) -->
+    <div id="screenOpcoesPagamento99" style="position:absolute; inset:0; z-index:44; background:#f5f6f8; color:#1f2937; display:none; flex-direction:column;">
+        <div style="background:#ffffff; padding:14px 16px; display:flex; align-items:center; gap:14px; flex-shrink:0;">
+            <button type="button" onclick="closeOpcoesPagamento99()" aria-label="Voltar" style="background:none; border:none; font-size:24px; color:#111827; cursor:pointer; padding:2px 6px;">‹</button>
+            <span style="font-size:18px; font-weight:700; color:#111827;">Opções de pagamento</span>
+        </div>
+
+        <div style="flex:1; overflow-y:auto; padding:14px 14px 20px; display:flex; flex-direction:column; gap:12px;">
+            <div style="font-size:14px; color:#6b7280; line-height:1.45; padding:2px 2px 4px;">
+                Selecione abaixo as opções de pagamento que você aceita. Assim, selecionamos os passageiros certos para você :)
+            </div>
+
+            <!-- Pagamento no app (sempre ativo) -->
+            <div style="background:#ffffff; border-radius:10px; padding:18px 16px; display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    <div>
+                        <div style="font-size:16px; font-weight:600; color:#1f2937;">Pagamento no app</div>
+                        <div style="font-size:13px; color:#9ca3af; margin-top:2px;">Não pode ser desabilitado</div>
+                    </div>
+                </div>
+                <span style="width:22px; height:22px; border-radius:50%; background:#fcd5b5; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;">✓</span>
+            </div>
+
+            <!-- Dinheiro -->
+            <div onclick="togglePayOpt99('dinheiro')" style="background:#ffffff; border-radius:10px; padding:18px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                    <div style="font-size:16px; font-weight:600; color:#1f2937;">Dinheiro</div>
+                </div>
+                <span id="payCheckDinheiro99" style="width:22px; height:22px; border-radius:50%; background:#f37321; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;">✓</span>
+            </div>
+
+            <!-- Maquininha de Débito -->
+            <div onclick="togglePayOpt99('maquininha')" style="background:#ffffff; border-radius:10px; padding:18px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><rect x="9" y="6" width="6" height="4" rx="1"/><line x1="9" y1="14" x2="9.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="15" y1="14" x2="15.01" y2="14"/><line x1="9" y1="17" x2="9.01" y2="17"/><line x1="12" y1="17" x2="12.01" y2="17"/><line x1="15" y1="17" x2="15.01" y2="17"/></svg>
+                    <div>
+                        <div style="font-size:16px; font-weight:600; color:#1f2937;">Maquininha de Débito</div>
+                        <div style="font-size:13px; color:#9ca3af; margin-top:2px;">Visa/Mastercard</div>
+                    </div>
+                </div>
+                <span id="payCheckMaquininha99" style="width:22px; height:22px; border-radius:50%; background:#f37321; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;">✓</span>
+            </div>
+        </div>
+
+        <div style="padding:12px 14px 18px; background:#f5f6f8; flex-shrink:0;">
+            <button type="button" onclick="confirmarOpcoesPagamento99()" style="width:100%; height:52px; border-radius:8px; border:none; background:#ffd900; color:#111827; font-size:17px; font-weight:700; cursor:pointer;">Confirmar</button>
+        </div>
+    </div>
+
+    <!-- Modal Reportar um problema (Foto enviada) -->
+    <div id="sheetReportarProblema99" onclick="if(event.target===this)closeReportar99()" style="position:absolute; inset:0; z-index:46; background:rgba(0,0,0,0.55); display:none; flex-direction:column; justify-content:flex-end;">
+        <div style="background:#222326; border-radius:20px 20px 0 0; padding:10px 18px 26px; color:#ffffff; box-shadow:0 -10px 30px rgba(0,0,0,0.5);">
+            <div style="width:40px; height:4px; border-radius:999px; background:#d1d5db; margin:0 auto 14px;"></div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+                <button type="button" onclick="closeReportar99()" aria-label="Fechar" style="width:32px; height:32px; border-radius:50%; border:1.5px solid #9ca3af; background:transparent; color:#ffffff; font-size:18px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+                <div style="font-size:18px; font-weight:700; color:#ffffff; flex:1; text-align:center; margin-right:32px;">Reportar um problema</div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:18px 10px; text-align:center;">
+                <!-- Trânsito -->
+                <div onclick="enviarReport99('Trânsito')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+                    <svg width="62" height="62" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="30" fill="#e6192e"/>
+                        <path d="M16 25c-3 4-3 10 0 14" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M48 25c3 4 3 10 0 14" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M22 30l2.5-6.5c.6-1.5 2-2.5 3.6-2.5h7.8c1.6 0 3 1 3.6 2.5L42 30h1c1.7 0 3 1.3 3 3v6c0 1.1-.9 2-2 2h-1.5c-.8 0-1.5-.7-1.5-1.5V38H23v1.5c0 .8-.7 1.5-1.5 1.5H20c-1.1 0-2-.9-2-2v-6c0-1.7 1.3-3 3-3h1z" fill="#ffffff"/>
+                        <circle cx="24" cy="34" r="2" fill="#e6192e"/>
+                        <circle cx="40" cy="34" r="2" fill="#e6192e"/>
+                        <path d="M25.5 29l1.4-4h10.2l1.4 4H25.5z" fill="#e6192e"/>
+                    </svg>
+                    <span style="font-size:13px; color:#f3f4f6; margin-top:7px;">Trânsito</span>
+                </div>
+
+                <!-- Polícia -->
+                <div onclick="enviarReport99('Polícia')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+                    <svg width="62" height="62" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="30" fill="#0044ff"/>
+                        <path d="M17 27l15-6 15 6-3 7H20l-3-7z" fill="#ffffff"/>
+                        <circle cx="32" cy="26.5" r="2.2" fill="#0044ff"/>
+                        <path d="M20 35.5c4 1.8 20 1.8 24 0l-1.5 3.2c-4.5 2-16.5 2-21 0L20 35.5z" fill="#ffffff"/>
+                        <path d="M22.5 39c1.5 4.2 5.2 6.5 9.5 6.5s8-2.3 9.5-6.5H22.5z" fill="#ffffff"/>
+                    </svg>
+                    <span style="font-size:13px; color:#f3f4f6; margin-top:7px;">Polícia</span>
+                </div>
+
+                <!-- Acidente -->
+                <div onclick="enviarReport99('Acidente')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+                    <svg width="62" height="62" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="30" fill="#e6192e"/>
+                        <path d="M16 30l3-6c.5-1 1.5-1.5 2.6-1.5h7.4c1.3 0 2.5.8 3 2l2 5h2c1.1 0 2 .9 2 2v5h-3a4 4 0 0 1-8 0H18c-1.1 0-2-.9-2-2v-5z" fill="#ffffff"/>
+                        <rect x="20" y="25.5" width="7" height="4.5" rx="1" fill="#e6192e"/>
+                        <circle cx="31" cy="37.5" r="2.8" fill="#ffffff"/>
+                        <path d="M39 22l4 5 7-3-3 6 6 3-6 3 3 6-7-3-4 5-1-6-5-2 5-3z" fill="#ffffff"/>
+                    </svg>
+                    <span style="font-size:13px; color:#f3f4f6; margin-top:7px;">Acidente</span>
+                </div>
+
+                <!-- Perigo -->
+                <div onclick="enviarReport99('Perigo')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+                    <svg width="62" height="62" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="30" fill="#ffc200"/>
+                        <path d="M30.2 19.5c.8-1.4 2.8-1.4 3.6 0l12 21c.8 1.4-.2 3-1.8 3H20c-1.6 0-2.6-1.6-1.8-3l12-21z" fill="#111111"/>
+                        <rect x="30.6" y="26.5" width="2.8" height="9" rx="1.4" fill="#ffc200"/>
+                        <circle cx="32" cy="38.8" r="1.6" fill="#ffc200"/>
+                    </svg>
+                    <span style="font-size:13px; color:#f3f4f6; margin-top:7px;">Perigo</span>
+                </div>
+
+                <!-- Fechamento de rua -->
+                <div onclick="enviarReport99('Fechamento de rua')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+                    <svg width="62" height="62" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="30" fill="#ffc200"/>
+                        <rect x="18" y="23" width="28" height="10" rx="2" fill="#111111"/>
+                        <path d="M22 33l4-10h3.5l-4 10H22zm8.5 0l4-10H38l-4 10h-3.5zm8.5 0l4-10h2.5l-4 10H39z" fill="#ffc200"/>
+                        <rect x="22" y="33" width="3.5" height="9.5" rx="1" fill="#111111"/>
+                        <rect x="38.5" y="33" width="3.5" height="9.5" rx="1" fill="#111111"/>
+                    </svg>
+                    <span style="font-size:13px; color:#f3f4f6; margin-top:7px; line-height:1.25;">Fechamento de<br>rua</span>
+                </div>
+
+                <!-- Faixa fechada -->
+                <div onclick="enviarReport99('Faixa fechada')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+                    <svg width="62" height="62" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="30" fill="#ffc200"/>
+                        <path d="M29 19h6l5.5 21H23.5L29 19z" fill="#111111"/>
+                        <path d="M27.3 25.5h9.4l.8 3H26.5l.8-3zm-1.6 6h12.6l.8 3H24.9l.8-3z" fill="#ffc200"/>
+                        <rect x="19" y="39.5" width="26" height="3.8" rx="1.9" fill="#111111"/>
+                    </svg>
+                    <span style="font-size:13px; color:#f3f4f6; margin-top:7px;">Faixa fechada</span>
+                </div>
+
+                <!-- Erro no mapa -->
+                <div onclick="enviarReport99('Erro no mapa')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+                    <svg width="62" height="62" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="30" fill="#e6192e"/>
+                        <path d="M18 39l5-10h18l5 10-9 3.5-5-2-5 2L18 39z" fill="#ffffff"/>
+                        <circle cx="32" cy="24.5" r="7.5" fill="#ffffff"/>
+                        <path d="M28 30l4 5 4-5h-8z" fill="#ffffff"/>
+                        <text x="32" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="#e6192e">?</text>
+                    </svg>
+                    <span style="font-size:13px; color:#f3f4f6; margin-top:7px;">Erro no mapa</span>
+                </div>
+
+                <!-- Clima -->
+                <div onclick="enviarReport99('Clima')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+                    <svg width="62" height="62" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="30" fill="#0044ff"/>
+                        <path d="M23 36a6 6 0 0 1-.4-11.9A8.5 8.5 0 0 1 39 22.5a6.5 6.5 0 0 1 1 12.9H23z" fill="#ffffff"/>
+                        <path d="M33 33l-4.5 7h4l-2 6 6.5-8h-4l2.5-5H33z" fill="#ffffff"/>
+                    </svg>
+                    <span style="font-size:13px; color:#f3f4f6; margin-top:7px;">Clima</span>
+                </div>
+
+                <!-- Obras -->
+                <div onclick="enviarReport99('Obras')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+                    <svg width="62" height="62" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="30" fill="#ffc200"/>
+                        <path d="M21 20h4v22h-4V20zm5 11l10 11h-5.5l-4.5-5v-6zm0-1l8-8h4.5l-8.5 8.5L26 30z" fill="#111111"/>
+                        <circle cx="40.5" cy="25.5" r="5" fill="none" stroke="#111111" stroke-width="3.2"/>
+                        <circle cx="40.5" cy="25.5" r="1.8" fill="#111111"/>
+                    </svg>
+                    <span style="font-size:13px; color:#f3f4f6; margin-top:7px;">Obras</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela Horas Dirigindo (Foto enviada) -->
+    <div id="screenHorasDirigindo99" style="position:absolute; inset:0; z-index:43; background:#f4f5f7; color:#111827; display:none; flex-direction:column;">
+        <div style="background:#ffffff; padding:14px 16px; display:flex; align-items:center; gap:14px;">
+            <button type="button" onclick="closeHorasDirigindo99()" aria-label="Voltar" style="background:none; border:none; font-size:22px; color:#111827; cursor:pointer; padding:2px 6px;">‹</button>
+            <span style="font-size:18px; font-weight:700; color:#111827;">Horas dirigindo</span>
+        </div>
+
+        <div style="background:#ffffff; padding:16px 18px 22px; border-bottom:1px solid #eceef0;">
+            <div style="font-size:13px; color:#6b7280; margin-bottom:6px;">Horas restantes dirigindo</div>
+            <div id="horasRestantesVal99" style="font-size:26px; font-weight:800; color:#111827; margin-bottom:12px;">12:00</div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div style="flex:1; height:6px; background:#e5e7eb; border-radius:999px; overflow:hidden;">
+                    <div id="horasRestantesBar99" style="width:100%; height:100%; background:#232140; border-radius:999px; transition:width 0.4s ease;"></div>
+                </div>
+                <span style="font-size:12.5px; color:#4b5563; font-weight:600; white-space:nowrap;">12 h</span>
+            </div>
+        </div>
+
+        <div style="padding:22px 16px; text-align:center;">
+            <span onclick="alert('Para sua segurança, motoristas 99 podem dirigir até 12 horas por dia antes de uma pausa de descanso.')" style="font-size:14.5px; font-weight:600; color:#ea580c; cursor:pointer;">Saiba mais &nbsp;›</span>
+        </div>
+    </div>
+
+    <!-- Tela Central de Ganhos (ao clicar em Ganhos no menu) -->
+    <div id="screenCentralGanhos99" style="position:absolute; inset:0; z-index:42; background:#141619; color:#f3f4f6; display:none; flex-direction:column; overflow-y:auto;">
+        <div style="background:#212328; padding:14px 16px; display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:14px;">
+                <button type="button" onclick="closeCentralGanhos99()" aria-label="Voltar" style="background:none; border:none; color:#ffffff; font-size:22px; cursor:pointer; padding:2px 6px;">‹</button>
+                <span style="font-size:18px; font-weight:700; color:#ffffff;">Central de ganhos</span>
+            </div>
+            <button type="button" onclick="verHistorico99()" style="background:none; border:none; color:#d1d5db; font-size:14px; font-weight:600; cursor:pointer;">Histórico</button>
+        </div>
+
+        <div style="padding:14px 14px 28px; display:flex; flex-direction:column; gap:12px;">
+            <!-- Card Amarelo Ganhos do Dia -->
+            <div onclick="openGanhos99()" style="background:#ffd500; border-radius:16px; padding:18px 18px 20px; color:#111827; cursor:pointer; box-shadow:0 6px 20px rgba(255,213,0,0.18);">
+                <div id="cgDataDia99" style="font-size:14px; font-weight:600; color:#1f2937; margin-bottom:6px;">Ganhos do dia (dez.13)</div>
+                <div style="display:flex; align-items:center; gap:8px; font-size:32px; font-weight:900; color:#111827; letter-spacing:-0.8px;">
+                    <span id="cgValorDia99">R$0,00</span>
+                    <span style="font-size:22px; font-weight:700;">›</span>
+                </div>
+            </div>
+
+            <!-- Card 99Abastece -->
+            <div onclick="alert('99Abastece: descontos em postos parceiros')" style="background:#23252a; border-radius:14px; padding:16px; border:1px solid rgba(255,255,255,0.05); cursor:pointer;">
+                <div style="font-size:15.5px; font-weight:700; color:#ffffff; margin-bottom:10px;">99Abastece (Veja mais)</div>
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:13.5px; color:#d1d5db;">
+                    <span style="display:flex; align-items:center; gap:8px;">
+                        <span>⛽</span>
+                        <span>Economizado até agora</span>
+                    </span>
+                    <span style="font-weight:700; color:#ffffff;">R$0,00 ›</span>
+                </div>
+            </div>
+
+            <!-- Card Rota99 -->
+            <div onclick="alert('Rota99: vantagens disponíveis na sua fase')" style="background:#23252a; border-radius:14px; padding:16px; border:1px solid rgba(255,255,255,0.05); cursor:pointer;">
+                <div style="font-size:15.5px; font-weight:700; color:#ffffff; margin-bottom:10px;">Rota99 (Veja mais)</div>
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:13.5px; color:#d1d5db;">
+                    <span style="display:flex; align-items:center; gap:8px;">
+                        <span>🛡️</span>
+                        <span>Disponível na sua fase</span>
+                    </span>
+                    <span style="font-weight:700; color:#ffffff;">3 Vantagens ›</span>
+                </div>
+            </div>
+
+            <div style="font-size:18px; font-weight:800; color:#ffffff; margin:6px 2px 2px;">Meus recursos</div>
+
+            <!-- Card Meus Recursos -->
+            <div style="background:#23252a; border-radius:14px; padding:6px 16px; border:1px solid rgba(255,255,255,0.05); display:flex; flex-direction:column;">
+                <div onclick="sacarGanhos99()" style="display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid rgba(255,255,255,0.06); cursor:pointer;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="width:28px; height:28px; border-radius:50%; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800;">$</div>
+                        <div>
+                            <div style="font-size:15px; font-weight:600; color:#ffffff;">Saldo</div>
+                            <div style="font-size:12px; color:#9ca3af;" id="cgSaldoSub99">Disponível no app</div>
+                        </div>
+                    </div>
+                    <span style="font-size:15px; font-weight:700; color:#ffffff;" id="cgSaldoVal99">R$0,00 ›</span>
+                </div>
+
+                <div onclick="alert('Conta bancária configurada para recebimentos.')" style="display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid rgba(255,255,255,0.06); cursor:pointer;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="width:28px; height:28px; border-radius:50%; background:#f97316; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800;">🏦</div>
+                        <div style="font-size:15px; font-weight:600; color:#ffffff;">Conta bancária</div>
+                    </div>
+                    <span style="color:#9ca3af; font-size:16px;">›</span>
+                </div>
+
+                <div onclick="sacarGanhos99()" style="display:flex; align-items:center; justify-content:space-between; padding:14px 0; cursor:pointer;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="width:28px; height:28px; border-radius:8px; background:#ea580c; color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px;">👛</div>
+                        <div>
+                            <div style="font-size:15px; font-weight:600; color:#ffffff;">Conta99</div>
+                            <div style="font-size:12px; color:#9ca3af;">Saque quando quiser; aceita boleto</div>
+                        </div>
+                    </div>
+                    <span style="font-size:15px; font-weight:700; color:#ffffff;" id="cgConta99Val99">R$0,00 ›</span>
+                </div>
             </div>
         </div>
     </div>
@@ -799,7 +1599,7 @@
             </div>
 
             <div class="drawer-menu-list">
-                <div class="drawer-menu-item" onclick="openGanhos99()">Ganhos</div>
+                <div class="drawer-menu-item" onclick="openCentralGanhos99()">Ganhos</div>
                 <div class="drawer-menu-item" onclick="alert('Recompensas 99 Motorista')">Recompensas</div>
                 <div class="drawer-menu-item" onclick="sacarGanhos99()">Saque a qualquer hora</div>
                 <div class="drawer-menu-item" onclick="alert('Indique um amigo e ganhe bônus')">Indique um amigo</div>
@@ -811,6 +1611,9 @@
                 </div>
                 <div class="drawer-menu-item" onclick="alert('Central de Educação 99')">Central de Educação</div>
                 <div class="drawer-menu-item" onclick="alert('Loja 99')">Loja 99</div>
+                <div class="drawer-menu-item" onclick="openVeiculos99()">Veículo</div>
+                <div class="drawer-menu-item" onclick="openHorasDirigindo99()">Horas dirigindo</div>
+                <div class="drawer-menu-item" onclick="openPreferencias99()">Preferências</div>
             </div>
         </div>
     </div>
@@ -1077,25 +1880,37 @@
             </div>
         </div>
 
-        <!-- Etapa 5: Cadastro Facial (vira foto de perfil) -->
-        <div id="obStepFacial" style="position:absolute; inset:0; background:#ffffff; display:none; flex-direction:column; padding:26px 22px 26px; color:#111827; align-items:center; text-align:center;">
-            <div style="font-size:20px; font-weight:800; color:#111827; margin-bottom:6px;">Reconhecimento Facial</div>
-            <div style="font-size:13.5px; color:#6b7280; margin-bottom:22px;">Centralize seu rosto para validar seu acesso e definir sua foto de perfil</div>
+        <!-- Etapa 5: Cadastro Facial Tecnológico (automático, pede 1x por login) -->
+        <div id="obStepFacial" style="position:absolute; inset:0; background:#121418; display:none; flex-direction:column; padding:32px 22px 26px; color:#ffffff; align-items:center; text-align:center;">
+            <div style="font-size:12px; font-weight:800; color:#ffd500; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:6px;">Verificação Biométrica 99</div>
+            <div style="font-size:21px; font-weight:800; color:#ffffff; margin-bottom:8px;" id="obFacialTitle99">Posicione seu rosto</div>
+            <div style="font-size:13.5px; color:#9ca3af; margin-bottom:26px; min-height:38px;" id="obFacialSub99">Aguardando detecção automática do rosto...</div>
 
-            <div style="width:210px; height:210px; border-radius:50%; border:4px solid #ffd500; overflow:hidden; background:#18181b; position:relative; display:flex; align-items:center; justify-content:center; margin-bottom:18px;">
-                <video id="obFacialVideo99" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
-                <img id="obFacialPreview99" style="display:none; width:100%; height:100%; object-fit:cover;" alt="Facial">
+            <div style="width:236px; height:236px; position:relative; display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+                <svg width="236" height="236" viewBox="0 0 236 236" style="position:absolute; inset:0; transform:rotate(-90deg); z-index:3; pointer-events:none;">
+                    <circle cx="118" cy="118" r="112" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="6"/>
+                    <circle id="obFacialRing99" cx="118" cy="118" r="112" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-dasharray="704" stroke-dashoffset="704" style="transition:stroke-dashoffset 0.5s ease;"/>
+                </svg>
+                <div style="width:214px; height:214px; border-radius:50%; overflow:hidden; background:#1c2026; position:relative; display:flex; align-items:center; justify-content:center;">
+                    <video id="obFacialVideo99" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
+                    <img id="obFacialPreview99" style="display:none; width:100%; height:100%; object-fit:cover;" alt="Facial">
+                    <div id="obScanLine99" style="position:absolute; left:8%; right:8%; height:2.5px; background:linear-gradient(90deg, transparent, #10b981, transparent); box-shadow:0 0 12px #10b981; animation:scanLine99 2s ease-in-out infinite;"></div>
+                    <div id="obFacialVerifiedOverlay99" style="display:none; position:absolute; inset:0; background:rgba(16,185,129,0.88); flex-direction:column; align-items:center; justify-content:center; gap:8px;">
+                        <div style="width:58px; height:58px; border-radius:50%; background:#ffffff; color:#10b981; font-size:32px; font-weight:900; display:flex; align-items:center; justify-content:center;">✓</div>
+                        <div style="font-size:15px; font-weight:800; color:#ffffff;">Verificado!</div>
+                    </div>
+                </div>
             </div>
             <canvas id="obFacialCanvas99" width="320" height="320" style="display:none;"></canvas>
 
-            <button type="button" id="obBtnSnap99" onclick="captureFacial99()" style="width:100%; height:48px; border-radius:999px; border:none; background:#ffd500; color:#111827; font-size:15.5px; font-weight:800; cursor:pointer; margin-bottom:10px;">Capturar Facial</button>
+            <div id="obFacialProgPill99" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.1); border-radius:999px; padding:8px 18px; font-size:13px; font-weight:700; color:#e5e7eb; margin-bottom:20px;">
+                Analisando biometria... 0%
+            </div>
 
-            <label style="width:100%; height:44px; border-radius:999px; border:1px solid #d1d5db; background:#f9fafb; color:#374151; font-size:14px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-bottom:10px;">
-                Enviar foto da galeria
+            <label id="obFacialGalleryWrap99" style="margin-top:auto; width:100%; height:44px; border-radius:999px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.05); color:#d1d5db; font-size:13.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                Sem câmera? Selecionar foto
                 <input type="file" accept="image/*" capture="user" style="display:none;" onchange="pickFacialFile99(this)">
             </label>
-
-            <button type="button" id="obBtnFinishFacial99" onclick="finishOnboarding99()" style="display:none; width:100%; height:48px; border-radius:999px; border:none; background:#16a34a; color:#ffffff; font-size:15.5px; font-weight:800; cursor:pointer;">Confirmar e acessar app</button>
         </div>
     </div>
 
@@ -1297,11 +2112,20 @@
     function toggleConnect99() {
         _online99 = !_online99;
         const btn = document.getElementById('btnConectar99');
+        const btnTxt = document.getElementById('btnConectarTxt99');
         const pill = document.getElementById('statusPill99');
+        const solBar = document.getElementById('solicitacoesBar99');
+        const mapEl = document.getElementById('map99');
+        const foscoEl = document.getElementById('mapFoscoOverlay99');
         if (btn) {
             btn.classList.toggle('online', _online99);
-            btn.textContent = _online99 ? 'Procurando corridas...' : 'Conectar';
         }
+        if (btnTxt) {
+            btnTxt.textContent = _online99 ? 'Buscando' : 'Conectar';
+        }
+        if (solBar) solBar.style.display = _online99 ? 'flex' : 'none';
+        if (mapEl) mapEl.classList.toggle('map-offline-fosco', !_online99);
+        if (foscoEl) foscoEl.classList.toggle('hidden', _online99);
         if (pill) pill.style.display = _online99 ? 'block' : 'none';
         if (_online99) {
             const a = document.getElementById('rideAlertAudio99');
@@ -1422,8 +2246,12 @@
         const pt3 = [pt1[0] + Math.sin(a2) * d2, pt1[1] + Math.cos(a2) * d2];
         const pt2 = [(pt1[0] + pt3[0]) / 2 + (Math.random() - 0.5) * 0.005, (pt1[1] + pt3[1]) / 2 + (Math.random() - 0.5) * 0.005];
 
+        const nomesPass = ['Lucelia', 'Gabriel', 'Mariana', 'Rafael', 'Camila', 'Lucas', 'Beatriz', 'Fernando', 'Juliana', 'Thiago'];
+        const passengerName = nomesPass[Math.floor(Math.random() * nomesPass.length)];
+
         return {
             id: 'r99_' + Date.now() + '_' + idx,
+            passengerName,
             tag: dropKm >= 6 ? '🔥 Corrida longa' : '⚡ Pop',
             pay: pays[Math.floor(Math.random() * pays.length)],
             priceNum,
@@ -1470,15 +2298,15 @@
         document.getElementById('offerOverlay99').style.display = 'flex';
         playRideSound99();
 
-        // Anima barra amarela por 10s; se não clicar, dispensa e continua buscando
+        // Anima barra amarela + fundo do topo por 10s (100% -> 0%); se não aceitar, some e continua buscando
         if (_offerExpireTimer99) clearTimeout(_offerExpireTimer99);
         const bar = document.getElementById('offerProgressBar99');
         if (bar) {
             bar.style.transition = 'none';
-            bar.style.width = '0%';
+            bar.style.width = '100%';
             void bar.offsetWidth;
             bar.style.transition = 'width 10s linear';
-            bar.style.width = '100%';
+            bar.style.width = '0%';
         }
         _offerExpireTimer99 = setTimeout(() => {
             const ov = document.getElementById('offerOverlay99');
@@ -1628,10 +2456,8 @@
         _navExpanded99 = typeof forceState === 'boolean' ? forceState : !_navExpanded99;
         const box = document.getElementById('navSlideBox99');
         const chev = document.getElementById('navChevron99');
-        const sub = document.getElementById('navEtaSubRow99');
         if (box) box.style.display = _navExpanded99 ? 'flex' : 'none';
         if (chev) chev.textContent = _navExpanded99 ? '⌄' : '⌃';
-        if (sub) sub.style.display = _navExpanded99 ? 'none' : 'block';
         resetSlideThumb99();
     }
 
@@ -1644,7 +2470,7 @@
         }
         if (trail) {
             trail.style.transition = 'width 0.2s ease';
-            trail.style.width = '42px';
+            trail.style.width = '66px';
         }
     }
 
@@ -1701,6 +2527,40 @@
         window.addEventListener('touchend', onEnd);
     }
 
+    let _recusarNovas99 = false;
+
+    function openMaisCorrida99() {
+        if (_activeRide99) {
+            document.getElementById('maisPassName99').textContent = _activeRide99.passengerName || 'Lucelia';
+            document.getElementById('maisPassStats99').textContent = `${_activeRide99.rating} ★ • ${_activeRide99.rides} corridas`;
+            document.getElementById('maisPickAddr99').textContent = _activeRide99.pickAddr;
+            document.getElementById('maisDropAddr99').textContent = _activeRide99.dropAddr;
+        }
+        document.getElementById('screenMaisCorrida99').style.display = 'flex';
+    }
+
+    function closeMaisCorrida99() {
+        document.getElementById('screenMaisCorrida99').style.display = 'none';
+    }
+
+    function cancelarCorridaAtiva99() {
+        if (!confirm('Deseja realmente cancelar esta corrida?')) return;
+        closeMaisCorrida99();
+        _activeRide99 = null;
+        _activeStep99 = 0;
+        document.getElementById('navOverlay99').style.display = 'none';
+        const ui = document.getElementById('uiOverlay99');
+        if (ui) ui.style.display = 'flex';
+        drawRoute99(false);
+        if (_online99) scheduleRide99(3000);
+    }
+
+    function toggleRecusarNovas99() {
+        _recusarNovas99 = !_recusarNovas99;
+        const b = document.getElementById('btnRecusarNovas99');
+        if (b) b.textContent = _recusarNovas99 ? 'Aceitar novas corridas' : 'Recusar novas corridas';
+    }
+
     function toggleRideInfo99(show) {
         const m = document.getElementById('navRideInfoModal99');
         if (!m) return;
@@ -1716,15 +2576,49 @@
         m.style.display = show ? 'flex' : 'none';
     }
 
+    let _ceTimer99 = null;
+    let _cePendingRide99 = null;
+
     function chooseRide99(idx) {
         stopRideSound99();
         stopSolDynamicLoop99();
         const chosen = _offersPool99[idx];
         if (!chosen) return;
-        _activeRide99 = chosen;
-        _activeStep99 = 0;
+        _cePendingRide99 = chosen;
+
         document.getElementById('screenSolicitacoes99').style.display = 'none';
         document.getElementById('offerOverlay99').style.display = 'none';
+
+        document.getElementById('cePrice99').textContent = chosen.priceStr;
+        document.getElementById('cePerKm99').textContent = `R$${chosen.perKm}/km`;
+        document.getElementById('cePick99').textContent = `(${chosen.pickMin} min ${chosen.pickKmStr}) ${chosen.pickAddr}`;
+        document.getElementById('ceDrop99').textContent = `(${chosen.dropMin} min ${chosen.dropKmStr}) ${chosen.dropAddr}`;
+
+        const btn = document.getElementById('btnVamosNessa99');
+        let sec = 4;
+        if (btn) btn.textContent = `Vamos nessa! (${sec} s)`;
+        document.getElementById('corridaEncontradaModal99').style.display = 'flex';
+
+        if (_ceTimer99) clearInterval(_ceTimer99);
+        _ceTimer99 = setInterval(() => {
+            sec--;
+            if (sec > 0) {
+                if (btn) btn.textContent = `Vamos nessa! (${sec} s)`;
+            } else {
+                confirmarCorridaEncontrada99();
+            }
+        }, 1000);
+    }
+
+    function confirmarCorridaEncontrada99() {
+        if (_ceTimer99) { clearInterval(_ceTimer99); _ceTimer99 = null; }
+        document.getElementById('corridaEncontradaModal99').style.display = 'none';
+        const chosen = _cePendingRide99;
+        _cePendingRide99 = null;
+        if (!chosen) return;
+
+        _activeRide99 = chosen;
+        _activeStep99 = 0;
         const ui = document.getElementById('uiOverlay99');
         if (ui) ui.style.display = 'none';
 
@@ -1760,18 +2654,94 @@
         document.getElementById('navStreetStep99').textContent = streetShort;
         document.getElementById('navTargetAddr99').textContent = targetAddr;
         document.getElementById('navDot99').style.background = isToDrop ? '#f97316' : '#10b981';
-        document.getElementById('navEtaMain99').textContent = `${mins} min • ${kmStr}`;
-        document.getElementById('navEtaTime99').textContent = etaStr;
+
+        const waitBanner = document.getElementById('navWaitBanner99');
+        const waitRing = document.getElementById('navWaitRing99');
+        const chev = document.getElementById('navChevron99');
+        const etaMain = document.getElementById('navEtaMain99');
+        const etaSub = document.getElementById('navEtaSubRow99');
+
+        if (_activeStep99 === 1) {
+            if (waitBanner) waitBanner.style.display = 'flex';
+            if (waitRing) waitRing.style.display = 'flex';
+            if (chev) chev.style.display = 'none';
+            if (etaMain) etaMain.textContent = 'Por favor, aguarde';
+            if (etaSub) etaSub.innerHTML = 'Se precisar, contate o passageiro';
+        } else {
+            if (waitBanner) waitBanner.style.display = 'none';
+            if (waitRing) waitRing.style.display = 'none';
+            if (chev) chev.style.display = 'inline';
+            if (etaMain) etaMain.textContent = `${mins} min • ${kmStr}`;
+            if (etaSub) etaSub.innerHTML = `Chegue antes de <span id="navEtaTime99" style="color:#fb923c; font-weight:700;">${etaStr}</span>`;
+        }
 
         const slideLabels = ['Cheguei no embarque', 'Iniciar corrida', 'Finalizar corrida'];
         const sLbl = document.getElementById('slideLabel99');
-        if (sLbl) sLbl.textContent = slideLabels[_activeStep99] || 'Finalizar corrida';
+        if (sLbl) {
+            sLbl.textContent = slideLabels[_activeStep99] || 'Finalizar corrida';
+            sLbl.style.color = _activeStep99 <= 1 ? '#ffffff' : '#111827';
+        }
+        const sTrack = document.getElementById('slideTrack99');
+        const sThumb = document.getElementById('slideThumb99');
+        const trackColors = ['#157347', '#1d4ed8', '#ffd500'];
+        const thumbColors = ['#157347', '#1d4ed8', '#111827'];
+        if (sTrack) sTrack.style.background = trackColors[_activeStep99] || '#ffd500';
+        if (sThumb) sThumb.style.color = thumbColors[_activeStep99] || '#111827';
+        const pName = document.getElementById('navPassName99');
+        const pStats = document.getElementById('navPassStats99');
+        if (pName) pName.textContent = _activeRide99.passengerName || 'Passageiro';
+        if (pStats) pStats.textContent = `${_activeRide99.rating} ★ • ${_activeRide99.rides} corridas`;
+    }
+
+    let _waitTimer99 = null;
+    let _waitSec99 = 119;
+
+    function startWaitTimer99() {
+        if (_waitTimer99) clearInterval(_waitTimer99);
+        _waitSec99 = 119;
+        const renderWait = () => {
+            const m = Math.floor(_waitSec99 / 60);
+            const s = _waitSec99 % 60;
+            const el = document.getElementById('navWaitRing99');
+            if (el) el.textContent = `${m}:${String(s).padStart(2, '0')}`;
+        };
+        renderWait();
+        _waitTimer99 = setInterval(() => {
+            if (_waitSec99 > 0) {
+                _waitSec99--;
+                renderWait();
+            } else {
+                clearInterval(_waitTimer99);
+                _waitTimer99 = null;
+            }
+        }, 1000);
+    }
+
+    function stopWaitTimer99() {
+        if (_waitTimer99) { clearInterval(_waitTimer99); _waitTimer99 = null; }
+    }
+
+    function closeConfirmarChegada99() {
+        document.getElementById('modalConfirmarChegada99').style.display = 'none';
+    }
+
+    function confirmarChegada99() {
+        closeConfirmarChegada99();
+        _activeStep99 = 1;
+        updateActiveRideUI99();
+        toggleNavActionBar99(true);
+        startWaitTimer99();
     }
 
     function advanceRide99() {
         if (!_activeRide99) return;
-        if (_activeStep99 < 2) {
-            _activeStep99++;
+        if (_activeStep99 === 0) {
+            document.getElementById('modalConfirmarChegada99').style.display = 'flex';
+            return;
+        }
+        if (_activeStep99 === 1) {
+            stopWaitTimer99();
+            _activeStep99 = 2;
             updateActiveRideUI99();
             return;
         }
@@ -1828,6 +2798,253 @@
         if (c) c.style.display = 'none';
     }
 
+    let _vehicles99 = [
+        { id: 'v_main', tipo: 'Carro', cat: 'POP', placa: 'ABC-1D23', modelo: 'Chevrolet Onix', cor: 'Prata', active: true, data: '12/12/2026 14:22:10' }
+    ];
+    let _selectedAddType99 = 'Carro';
+    let _viewingVehicleIdx99 = 0;
+
+    function getVeicEmoji99(tipo) {
+        if (tipo === 'Bicicleta') return '🚲';
+        if (tipo === 'Moto') return '🏍️';
+        if (tipo === 'Veículo de carga') return '🚐';
+        return '🚗';
+    }
+
+    function renderVehiclesList99() {
+        const listEl = document.getElementById('veiculosList99');
+        if (!listEl) return;
+        listEl.innerHTML = _vehicles99.map((v, i) => `
+            <div style="background:#ffffff; border-radius:14px; padding:14px 16px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                <div onclick="openDetalheVeic99(${i})" style="cursor:pointer;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                        <span style="background:#f3f4f6; color:#4b5563; font-size:11px; font-weight:800; font-style:italic; padding:2px 10px; border-radius:999px;">${v.cat || 'POP'}</span>
+                        <span style="color:#10b981; font-size:12.5px; font-weight:700;">Aprovado</span>
+                    </div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid #f1f2f4;">
+                        <div>
+                            <div style="font-size:21px; font-weight:800; color:#111827;">${v.placa}</div>
+                            <div style="font-size:12.5px; color:#6b7280; margin-top:2px;">${v.modelo}${v.cor ? ` (${v.cor})` : ''}</div>
+                        </div>
+                        <span style="font-size:38px;">${getVeicEmoji99(v.tipo)}</span>
+                    </div>
+                </div>
+                <div onclick="setActiveVehicle99(${i})" style="padding-top:10px; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13.5px; font-weight:600; color:${v.active ? '#111827' : '#4b5563'};">
+                    <span style="width:16px; height:16px; border-radius:50%; background:${v.active ? '#10b981' : '#d1d5db'}; color:#ffffff; font-size:10px; font-weight:900; display:inline-flex; align-items:center; justify-content:center;">✓</span>
+                    <span>${v.active ? 'Veículo ativo' : 'Definir como padrão'}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openVeiculos99() {
+        toggleDrawer99(false);
+        renderVehiclesList99();
+        document.getElementById('screenVeiculos99').style.display = 'flex';
+    }
+
+    function closeVeiculos99() {
+        document.getElementById('screenVeiculos99').style.display = 'none';
+    }
+
+    function setActiveVehicle99(idx) {
+        _vehicles99.forEach((v, i) => { v.active = i === idx; });
+        renderVehiclesList99();
+    }
+
+    function openAddVeicTipo99() {
+        document.getElementById('screenAddVeicTipo99').style.display = 'flex';
+    }
+
+    function closeAddVeicTipo99() {
+        document.getElementById('screenAddVeicTipo99').style.display = 'none';
+    }
+
+    function selectAddVeicType99(tipo, cardEl) {
+        _selectedAddType99 = tipo;
+        document.querySelectorAll('.veic-radio-99').forEach(r => {
+            r.style.border = '2px solid #9ca3af';
+        });
+        const radio = cardEl ? cardEl.querySelector('.veic-radio-99') : null;
+        if (radio) radio.style.border = '5px solid #f97316';
+    }
+
+    function openAddVeicForm99() {
+        document.getElementById('newVeicFormTitle99').textContent = `Cadastrar ${_selectedAddType99}`;
+        document.getElementById('newVeicPlaca99').value = '';
+        document.getElementById('newVeicModelo99').value = '';
+        document.getElementById('newVeicCor99').value = '';
+        document.getElementById('modalNewVeic99').style.display = 'flex';
+    }
+
+    function closeAddVeicForm99() {
+        document.getElementById('modalNewVeic99').style.display = 'none';
+    }
+
+    function saveNewVehicle99() {
+        const placa = (document.getElementById('newVeicPlaca99').value || '').trim().toUpperCase() || 'NEW-9901';
+        const modelo = (document.getElementById('newVeicModelo99').value || '').trim() || _selectedAddType99;
+        const cor = (document.getElementById('newVeicCor99').value || '').trim() || 'Branca';
+        const now = new Date();
+        const dataStr = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+        _vehicles99.push({
+            id: 'v_' + Date.now(),
+            tipo: _selectedAddType99,
+            cat: 'POP',
+            placa,
+            modelo,
+            cor,
+            active: false,
+            data: dataStr
+        });
+        closeAddVeicForm99();
+        closeAddVeicTipo99();
+        renderVehiclesList99();
+    }
+
+    function openDetalheVeic99(idx) {
+        _viewingVehicleIdx99 = idx;
+        const v = _vehicles99[idx];
+        if (!v) return;
+        document.getElementById('detVeicPlaca99').textContent = v.placa;
+        document.getElementById('detVeicModelo99').textContent = `${v.modelo}${v.cor ? ` (${v.cor})` : ''}`;
+        document.getElementById('detVeicIcon99').textContent = getVeicEmoji99(v.tipo);
+        document.getElementById('detVeicCat99').textContent = v.cat || 'POP';
+        document.getElementById('detVeicCidade99').textContent = document.getElementById('cfgCidade99')?.textContent || 'São Paulo';
+        document.getElementById('detVeicNome99').textContent = ((_loggedDriver99 && _loggedDriver99.nome) || document.getElementById('perfilNome99')?.textContent || 'Carlos Silva').toUpperCase();
+        document.getElementById('detVeicData99').textContent = v.data || '12/12/2026 14:22:10';
+        document.getElementById('screenDetalheVeic99').style.display = 'flex';
+    }
+
+    function closeDetalheVeic99() {
+        document.getElementById('screenDetalheVeic99').style.display = 'none';
+    }
+
+    function removeSelectedVehicle99() {
+        if (_vehicles99.length <= 1) {
+            alert('Você precisa manter pelo menos 1 veículo ativo cadastrado.');
+            return;
+        }
+        _vehicles99.splice(_viewingVehicleIdx99, 1);
+        if (!_vehicles99.some(v => v.active)) _vehicles99[0].active = true;
+        closeDetalheVeic99();
+        renderVehiclesList99();
+    }
+
+    let _drivingSeconds99 = 0;
+
+    setInterval(() => {
+        if (_online99 || _activeRide99) {
+            _drivingSeconds99++;
+            const scr = document.getElementById('screenHorasDirigindo99');
+            if (scr && scr.style.display !== 'none') updateHorasDirigindoUI99();
+        }
+    }, 1000);
+
+    function updateHorasDirigindoUI99() {
+        const totalSec = 12 * 3600;
+        const remSec = Math.max(0, totalSec - _drivingSeconds99);
+        const h = Math.floor(remSec / 3600);
+        const m = Math.floor((remSec % 3600) / 60);
+        const valEl = document.getElementById('horasRestantesVal99');
+        const barEl = document.getElementById('horasRestantesBar99');
+        if (valEl) valEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        if (barEl) barEl.style.width = ((remSec / totalSec) * 100).toFixed(1) + '%';
+    }
+
+    function openHorasDirigindo99() {
+        toggleDrawer99(false);
+        updateHorasDirigindoUI99();
+        document.getElementById('screenHorasDirigindo99').style.display = 'flex';
+    }
+
+    function closeHorasDirigindo99() {
+        document.getElementById('screenHorasDirigindo99').style.display = 'none';
+    }
+
+    function openReportar99() {
+        const sh = document.getElementById('sheetReportarProblema99');
+        if (sh) sh.style.display = 'flex';
+    }
+
+    function closeReportar99() {
+        const sh = document.getElementById('sheetReportarProblema99');
+        if (sh) sh.style.display = 'none';
+    }
+
+    function enviarReport99(tipo) {
+        closeReportar99();
+        alert('Alerta de "' + tipo + '" enviado no mapa! Obrigado por ajudar outros motoristas.');
+    }
+
+    let _assistenteAtivo99 = true;
+    const _payOpts99 = { dinheiro: true, maquininha: true };
+
+    function openPreferencias99() {
+        toggleDrawer99(false);
+        document.getElementById('screenPreferencias99').style.display = 'flex';
+    }
+
+    function closePreferencias99() {
+        document.getElementById('screenPreferencias99').style.display = 'none';
+    }
+
+    function toggleAssistente99() {
+        _assistenteAtivo99 = !_assistenteAtivo99;
+        const btn = document.getElementById('btnAssistenteToggle99');
+        if (btn) {
+            btn.style.background = _assistenteAtivo99 ? '#111827' : '#d1d5db';
+            btn.style.justifyContent = _assistenteAtivo99 ? 'flex-end' : 'flex-start';
+        }
+    }
+
+    function openOpcoesPagamento99() {
+        renderOpcoesPagamentoUI99();
+        document.getElementById('screenOpcoesPagamento99').style.display = 'flex';
+    }
+
+    function closeOpcoesPagamento99() {
+        document.getElementById('screenOpcoesPagamento99').style.display = 'none';
+    }
+
+    function togglePayOpt99(key) {
+        _payOpts99[key] = !_payOpts99[key];
+        renderOpcoesPagamentoUI99();
+    }
+
+    function renderOpcoesPagamentoUI99() {
+        const d = document.getElementById('payCheckDinheiro99');
+        const m = document.getElementById('payCheckMaquininha99');
+        if (d) d.style.background = _payOpts99.dinheiro ? '#f37321' : '#d1d5db';
+        if (m) m.style.background = _payOpts99.maquininha ? '#f37321' : '#d1d5db';
+    }
+
+    function confirmarOpcoesPagamento99() {
+        closeOpcoesPagamento99();
+    }
+
+    function sairAplicativo99() {
+        closePreferencias99();
+        if (typeof _online99 !== 'undefined' && _online99) {
+            try { toggleOnline99(); } catch (e) {}
+        }
+        const loginScr = document.getElementById('screenLogin99');
+        if (loginScr) loginScr.style.display = 'flex';
+        else location.reload();
+    }
+
+    function openCentralGanhos99() {
+        toggleDrawer99(false);
+        updateGanhosScreenUI99();
+        const cg = document.getElementById('screenCentralGanhos99');
+        if (cg) cg.style.display = 'flex';
+    }
+
+    function closeCentralGanhos99() {
+        const cg = document.getElementById('screenCentralGanhos99');
+        if (cg) cg.style.display = 'none';
+    }
+
     function openGanhos99() {
         toggleDrawer99(false);
         updateGanhosScreenUI99();
@@ -1862,6 +3079,12 @@
         document.getElementById('ganhosSolicitacoes99').textContent = tStr + ' ›';
         document.getElementById('ganhosQtd99').textContent = String(_historicoCorridas99.length);
         document.getElementById('ganhosSaque99').textContent = formatBRL99(_ganhosAppNum99);
+        const cgDia = document.getElementById('cgValorDia99');
+        const cgSal = document.getElementById('cgSaldoVal99');
+        const cgC99 = document.getElementById('cgConta99Val99');
+        if (cgDia) cgDia.textContent = tStr;
+        if (cgSal) cgSal.textContent = formatBRL99(_ganhosAppNum99) + ' ›';
+        if (cgC99) cgC99.textContent = formatBRL99(_ganhosAppNum99) + ' ›';
     }
 
     function sacarGanhos99() {
@@ -1886,6 +3109,205 @@
         alert('Últimas corridas:\n\n' + resumo);
     }
 
+    let _destRestHoje99 = 3;
+
+    function openBuscandoSol99() {
+        const s = document.getElementById('screenBuscandoSol99');
+        if (s) s.style.display = 'flex';
+    }
+
+    function closeBuscandoSol99() {
+        const s = document.getElementById('screenBuscandoSol99');
+        if (s) s.style.display = 'none';
+    }
+
+    function voltarMapaChamadas99() {
+        closeBuscandoSol99();
+        if (!_online99 && typeof toggleConnect99 === 'function') {
+            toggleConnect99();
+        } else if (_online99 && !_activeRide99) {
+            scheduleRide99(1500);
+        }
+    }
+
+    function atualizarBuscandoSol99() {
+        const b = document.getElementById('btnAtualizarBuscando99');
+        if (b) {
+            b.textContent = 'Atualizando...';
+            setTimeout(() => { b.textContent = 'Atualizar'; }, 900);
+        }
+        if (_online99 && !_activeRide99) {
+            setTimeout(() => {
+                closeBuscandoSol99();
+                showOffer99();
+            }, 950);
+        }
+    }
+
+    function openPrefSolicitacoes99() {
+        const s = document.getElementById('screenPrefSolicitacoes99');
+        if (s) s.style.display = 'flex';
+    }
+
+    function closePrefSolicitacoes99() {
+        const s = document.getElementById('screenPrefSolicitacoes99');
+        if (s) s.style.display = 'none';
+    }
+
+    function openDefinirDestino99() {
+        const s = document.getElementById('screenDefinirDestino99');
+        if (s) s.style.display = 'flex';
+    }
+
+    function closeDefinirDestino99() {
+        const s = document.getElementById('screenDefinirDestino99');
+        if (s) s.style.display = 'none';
+    }
+
+    function salvarDestino99() {
+        const inp = document.getElementById('inputDestinoRes99');
+        const val = inp ? inp.value.trim() : '';
+        if (!val) {
+            if (inp) inp.focus();
+            return;
+        }
+        if (_destRestHoje99 > 0) _destRestHoje99--;
+        const hEl = document.getElementById('destRestHoje99');
+        const fEl = document.getElementById('destRestFase99');
+        if (hEl) hEl.textContent = String(_destRestHoje99);
+        if (fEl) fEl.textContent = String(_destRestHoje99);
+        alert('Destino definido para: ' + val);
+        closeDefinirDestino99();
+    }
+
+    let _tsTimer99 = null;
+
+    function openTesteStatus99() {
+        const s = document.getElementById('screenTesteStatus99');
+        if (s) s.style.display = 'flex';
+        runTesteStatus99();
+    }
+
+    function closeTesteStatus99() {
+        if (_tsTimer99) { clearInterval(_tsTimer99); _tsTimer99 = null; }
+        const s = document.getElementById('screenTesteStatus99');
+        if (s) s.style.display = 'none';
+    }
+
+    function runTesteStatus99() {
+        if (_tsTimer99) { clearInterval(_tsTimer99); _tsTimer99 = null; }
+        const loadView = document.getElementById('tsLoadingView99');
+        const resView = document.getElementById('tsResultView99');
+        const retryBtn = document.getElementById('tsRetryBtn99');
+        const hdr = document.getElementById('tsHeaderTitle99');
+        const arc = document.getElementById('tsArc99');
+        const cnt = document.getElementById('tsCount99');
+        const list = document.getElementById('tsList99');
+
+        if (loadView) loadView.style.display = 'flex';
+        if (resView) resView.style.display = 'none';
+        if (retryBtn) retryBtn.style.display = 'none';
+        if (hdr) hdr.textContent = 'Teste de status';
+        if (arc) {
+            arc.style.stroke = _online99 ? '#2eb872' : '#d92644';
+            arc.style.strokeDashoffset = '465';
+        }
+        if (cnt) cnt.textContent = '0/6';
+
+        const steps = [
+            { label: 'Status de internet', ok: true },
+            { label: 'Localização', ok: true },
+            { label: 'Status do perfil', ok: true },
+            { label: 'Análise de documentos', ok: true },
+            { label: 'Status da solicitação', ok: !!_online99 },
+            { label: 'Configurações da solicitação', ok: true }
+        ];
+
+        let idx = 0;
+        const renderList = (doneCount) => {
+            if (!list) return;
+            list.innerHTML = steps.map((st, i) => {
+                if (i < doneCount) {
+                    const color = st.ok ? '#2eb872' : '#c92c3e';
+                    const icon = st.ok ? '✓' : '!';
+                    return `<div style="display:flex; align-items:center; justify-content:space-between; color:${color};">
+                        <span>${st.label}</span>
+                        <span style="width:20px; height:20px; border-radius:50%; border:1.5px solid ${color}; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:700;">${icon}</span>
+                    </div>`;
+                }
+                if (i === doneCount) {
+                    return `<div style="display:flex; align-items:center; justify-content:space-between; color:#ffffff; font-weight:700;">
+                        <span>${st.label}</span>
+                        <span style="width:20px; height:20px; border-radius:50%; border:1.5px solid #d1d5db; border-top-color:transparent; display:inline-block;"></span>
+                    </div>`;
+                }
+                return `<div style="display:flex; align-items:center; justify-content:space-between; color:#9ca3af;">
+                    <span>${st.label}</span>
+                    <span style="width:20px; height:20px; border-radius:50%; border:1.5px solid #6b7280; display:inline-block;"></span>
+                </div>`;
+            }).join('');
+        };
+
+        renderList(0);
+        _tsTimer99 = setInterval(() => {
+            idx++;
+            if (idx <= 6) {
+                if (cnt) cnt.textContent = idx + '/6';
+                if (arc) arc.style.strokeDashoffset = String(Math.round(465 - (465 * (idx / 6))));
+                renderList(idx);
+            } else {
+                clearInterval(_tsTimer99);
+                _tsTimer99 = null;
+                showTesteStatusResult99();
+            }
+        }, 380);
+    }
+
+    function showTesteStatusResult99() {
+        const loadView = document.getElementById('tsLoadingView99');
+        const resView = document.getElementById('tsResultView99');
+        const retryBtn = document.getElementById('tsRetryBtn99');
+        const hdr = document.getElementById('tsHeaderTitle99');
+        const resArc = document.getElementById('tsResultArc99');
+        const resStatus = document.getElementById('tsResultStatus99');
+        const resSub = document.getElementById('tsResultSub99');
+        const badge = document.getElementById('tsCardBadge99');
+        const title = document.getElementById('tsCardTitle99');
+        const desc = document.getElementById('tsCardDesc99');
+        const btn = document.getElementById('tsActionBtn99');
+
+        if (loadView) loadView.style.display = 'none';
+        if (resView) resView.style.display = 'flex';
+        if (retryBtn) retryBtn.style.display = 'inline-block';
+        if (hdr) hdr.textContent = 'Teste de stat...';
+
+        if (_online99) {
+            if (resArc) { resArc.style.stroke = '#2eb872'; resArc.style.strokeDashoffset = '0'; }
+            if (resStatus) resStatus.textContent = 'Normal';
+            if (resSub) resSub.innerHTML = '0<br>otimização(ões)';
+            if (badge) { badge.style.background = '#2eb872'; badge.textContent = '✓'; }
+            if (title) title.textContent = 'Conectado';
+            if (desc) desc.textContent = 'Você está conectado(a) e pronto(a) para receber novas chamadas.';
+            if (btn) btn.style.display = 'none';
+        } else {
+            if (resArc) { resArc.style.stroke = '#d92644'; resArc.style.strokeDashoffset = '55'; }
+            if (resStatus) resStatus.textContent = 'Anormal';
+            if (resSub) resSub.innerHTML = '1<br>otimização(ões)';
+            if (badge) { badge.style.background = '#d92644'; badge.textContent = '!'; }
+            if (title) title.textContent = 'Desconectado';
+            if (desc) desc.textContent = 'Você está desconectado(a). Para começar a receber chamadas, é preciso se conectar.';
+            if (btn) btn.style.display = 'block';
+        }
+    }
+
+    function conectarAgoraStatus99() {
+        if (!_online99 && typeof toggleConnect99 === 'function') {
+            toggleConnect99();
+        }
+        closeTesteStatus99();
+        closePrefSolicitacoes99();
+    }
+
     function openConfigSol99() {
         const s = document.getElementById('screenConfigSol99');
         if (s) s.style.display = 'flex';
@@ -1905,6 +3327,8 @@
     let _expectedCpf99 = '';
     let _facialStream99 = null;
     let _capturedFacial99 = '';
+    let _facialTimers99 = [];
+    let _loggedDriver99 = null;
 
     function goObStep99(stepId) {
         ['obStepSplash', 'obStepPrivacyModal', 'obStepPermissions', 'obStepLoginCpf', 'obStepFacial'].forEach(id => {
@@ -1962,6 +3386,7 @@
             return;
         }
         applyData99(matched);
+        _loggedDriver99 = matched;
         if (err) err.style.display = 'none';
         document.getElementById('obCpfPane').style.display = 'none';
         document.getElementById('obTermsRow99').style.display = 'none';
@@ -1991,21 +3416,63 @@
             return;
         }
         if (err) err.style.display = 'none';
+        const cpfDigits = ((_loggedDriver99 && _loggedDriver99.cpf) || document.getElementById('obInpCpf99')?.value || '').replace(/\D/g, '');
+        let savedFacial = '';
+        try { savedFacial = localStorage.getItem('mg_99_facial_' + cpfDigits) || ''; } catch (e) {}
+        if (savedFacial) {
+            applyFacialPhoto99(savedFacial);
+            saveSession99(cpfDigits, savedFacial);
+            finishOnboarding99();
+            return;
+        }
         goObStep99('obStepFacial');
     }
 
+    function saveSession99(cpfDigits, photoUrl) {
+        try {
+            if (cpfDigits && photoUrl) localStorage.setItem('mg_99_facial_' + cpfDigits, photoUrl);
+            if (_loggedDriver99) {
+                const sess = { ..._loggedDriver99, foto: photoUrl || _loggedDriver99.foto, facialDone: true };
+                localStorage.setItem('mg_99_session', JSON.stringify(sess));
+            }
+        } catch (e) {}
+    }
+
+    function setFacialProgress99(pct, title, sub) {
+        const ring = document.getElementById('obFacialRing99');
+        const t = document.getElementById('obFacialTitle99');
+        const s = document.getElementById('obFacialSub99');
+        const pill = document.getElementById('obFacialProgPill99');
+        if (ring) ring.style.strokeDashoffset = String(Math.round(704 * (1 - pct / 100)));
+        if (t && title) t.textContent = title;
+        if (s && sub) s.textContent = sub;
+        if (pill) pill.textContent = pct >= 100 ? '✓ Verificação facial concluída!' : `Analisando biometria... ${pct}%`;
+    }
+
     function startFacialCam99() {
+        _facialTimers99.forEach(clearTimeout);
+        _facialTimers99 = [];
+        setFacialProgress99(8, 'Centralize seu rosto', 'Mantenha o rosto dentro do círculo iluminado');
+
         const video = document.getElementById('obFacialVideo99');
-        if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
-            .then(stream => {
-                _facialStream99 = stream;
-                video.srcObject = stream;
-            })
-            .catch(() => {});
+        if (video && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+                .then(stream => {
+                    _facialStream99 = stream;
+                    video.srcObject = stream;
+                })
+                .catch(() => {});
+        }
+
+        _facialTimers99.push(setTimeout(() => setFacialProgress99(32, 'Vire para a esquerda', 'Vire o rosto levemente para a esquerda...'), 1600));
+        _facialTimers99.push(setTimeout(() => setFacialProgress99(64, 'Vire para a direita', 'Agora vire o rosto levemente para a direita...'), 3300));
+        _facialTimers99.push(setTimeout(() => setFacialProgress99(88, 'Pisque os olhos', 'Olhe para a câmera e pisque os olhos...'), 5000));
+        _facialTimers99.push(setTimeout(() => captureFacial99(true), 6600));
     }
 
     function stopFacialCam99() {
+        _facialTimers99.forEach(clearTimeout);
+        _facialTimers99 = [];
         if (_facialStream99) {
             _facialStream99.getTracks().forEach(t => t.stop());
             _facialStream99 = null;
@@ -2016,31 +3483,43 @@
         _capturedFacial99 = dataUrl;
         const prev = document.getElementById('obFacialPreview99');
         const vid = document.getElementById('obFacialVideo99');
-        const btnFin = document.getElementById('obBtnFinishFacial99');
         if (prev) { prev.src = dataUrl; prev.style.display = 'block'; }
         if (vid) vid.style.display = 'none';
-        if (btnFin) btnFin.style.display = 'block';
         ['drvFoto99', 'perfilFoto99', 'cfgFoto99'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.src = dataUrl;
         });
     }
 
-    function captureFacial99() {
+    function captureFacial99(autoFinish) {
         const vid = document.getElementById('obFacialVideo99');
         const canvas = document.getElementById('obFacialCanvas99');
+        let finalImg = document.getElementById('drvFoto99')?.src || '';
         if (vid && canvas && vid.videoWidth > 0) {
             const ctx = canvas.getContext('2d');
             ctx.save();
             ctx.scale(-1, 1);
             ctx.drawImage(vid, -canvas.width, 0, canvas.width, canvas.height);
             ctx.restore();
-            applyFacialPhoto99(canvas.toDataURL('image/jpeg', 0.9));
-            stopFacialCam99();
-        } else {
-            // Caso câmera não esteja ativa no dispositivo, usa foto atual/avatar ou solicita galeria
-            const fallbackSrc = document.getElementById('drvFoto99')?.src;
-            if (fallbackSrc) applyFacialPhoto99(fallbackSrc);
+            finalImg = canvas.toDataURL('image/jpeg', 0.9);
+        }
+        stopFacialCam99();
+        if (finalImg) applyFacialPhoto99(finalImg);
+
+        const cpfDigits = ((_loggedDriver99 && _loggedDriver99.cpf) || document.getElementById('obInpCpf99')?.value || '').replace(/\D/g, '');
+        saveSession99(cpfDigits, finalImg);
+
+        setFacialProgress99(100, 'Identidade Verificada', 'Acesso liberado! Entrando na sua conta...');
+        const scanLine = document.getElementById('obScanLine99');
+        const verOv = document.getElementById('obFacialVerifiedOverlay99');
+        if (scanLine) scanLine.style.display = 'none';
+        if (verOv) verOv.style.display = 'flex';
+
+        if (autoFinish !== false) {
+            setTimeout(() => {
+                finishOnboarding99();
+                alert('✓ Facial verificada com sucesso!');
+            }, 1300);
         }
     }
 
@@ -2051,6 +3530,17 @@
         r.onload = () => {
             stopFacialCam99();
             applyFacialPhoto99(r.result);
+            const cpfDigits = ((_loggedDriver99 && _loggedDriver99.cpf) || document.getElementById('obInpCpf99')?.value || '').replace(/\D/g, '');
+            saveSession99(cpfDigits, r.result);
+            setFacialProgress99(100, 'Identidade Verificada', 'Acesso liberado! Entrando na sua conta...');
+            const scanLine = document.getElementById('obScanLine99');
+            const verOv = document.getElementById('obFacialVerifiedOverlay99');
+            if (scanLine) scanLine.style.display = 'none';
+            if (verOv) verOv.style.display = 'flex';
+            setTimeout(() => {
+                finishOnboarding99();
+                alert('✓ Facial verificada com sucesso!');
+            }, 1200);
         };
         r.readAsDataURL(f);
     }
@@ -2163,6 +3653,11 @@
         if (d.modelo || d.placa || d.cor) {
             const sub = document.getElementById('docsVeicSub99');
             if (sub) sub.textContent = [d.modelo, d.placa, d.cor].filter(Boolean).join(' • ') + ' — Aprovado';
+            if (_vehicles99[0]) {
+                if (d.modelo) _vehicles99[0].modelo = d.modelo;
+                if (d.placa) _vehicles99[0].placa = d.placa;
+                if (d.cor) _vehicles99[0].cor = d.cor;
+            }
         }
         if (d.email) document.getElementById('cfgEmail99').textContent = d.email;
         if (d.telefone) document.getElementById('cfgTelefone99').textContent = d.telefone;
@@ -2252,8 +3747,18 @@
             } catch (e) {}
         }
         if (!inIframe) {
+            let sess = null;
+            try { sess = JSON.parse(localStorage.getItem('mg_99_session') || 'null'); } catch (e) {}
             const ob = document.getElementById('onboarding99');
-            if (ob) {
+            if (sess && sess.facialDone) {
+                applyData99(sess);
+                if (sess.foto) applyFacialPhoto99(sess.foto);
+                if (ob) {
+                    ob.style.display = 'flex';
+                    goObStep99('obStepSplash');
+                    setTimeout(() => { ob.style.display = 'none'; }, 950);
+                }
+            } else if (ob) {
                 ob.style.display = 'flex';
                 goObStep99('obStepSplash');
                 setTimeout(() => goObStep99('obStepPrivacyModal'), 1400);
