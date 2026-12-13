@@ -2933,7 +2933,7 @@
                             </div>
                             <div class="search-box-wrap">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                                <input type="text" class="search-inp" id="searchPendingUserInp" placeholder="Buscar pendentes..." onkeyup="filterPendingUsersTable()" style="width:180px; padding-top:5px; padding-bottom:5px;">
+                                <input type="search" class="search-inp" id="searchPendingUserInp" name="search_pending_no_autofill" autocomplete="off" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" placeholder="Buscar pendentes..." oninput="this.dataset.userTyped='1';filterPendingUsersTable()" onkeyup="filterPendingUsersTable()" style="width:180px; padding-top:5px; padding-bottom:5px;">
                             </div>
                         </div>
                         <div class="table-responsive">
@@ -2966,7 +2966,7 @@
                         <div style="display:flex; align-items:center; gap:10px;">
                             <div class="search-box-wrap">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                                <input type="text" class="search-inp" id="searchUserInp" placeholder="Buscar por nome, e-mail ou tel..." onkeyup="filterUsersTable()">
+                                <input type="search" class="search-inp" id="searchUserInp" name="search_users_no_autofill" autocomplete="off" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" placeholder="Buscar por nome, e-mail ou tel..." oninput="this.dataset.userTyped='1';filterUsersTable()" onkeyup="filterUsersTable()">
                             </div>
                         </div>
                     </div>
@@ -3015,7 +3015,7 @@
                             </div>
                             <div class="search-box-wrap">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                                <input type="text" class="search-inp" id="searchBlockedUserInp" placeholder="Buscar bloqueados..." onkeyup="filterBlockedUsersTable()" style="width:180px; padding-top:5px; padding-bottom:5px;">
+                                <input type="search" class="search-inp" id="searchBlockedUserInp" name="search_blocked_no_autofill" autocomplete="off" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" placeholder="Buscar bloqueados..." oninput="this.dataset.userTyped='1';filterBlockedUsersTable()" onkeyup="filterBlockedUsersTable()" style="width:180px; padding-top:5px; padding-bottom:5px;">
                             </div>
                         </div>
                         <div class="table-responsive">
@@ -11129,6 +11129,26 @@
         function filterBlockedUsersTable() {
             renderUsersTable();
         }
+        // Bloqueia autofill do navegador nos campos de busca de clientes
+        function clearUserSearchAutofill() {
+            let changed = false;
+            ['searchUserInp', 'searchPendingUserInp', 'searchBlockedUserInp'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && !el.dataset.userTyped && el.value) {
+                    el.value = '';
+                    changed = true;
+                }
+            });
+            if (changed) {
+                currentUsersPage = 1;
+                try { renderUsersTable(); } catch(e){}
+            }
+        }
+        clearUserSearchAutofill();
+        setTimeout(clearUserSearchAutofill, 150);
+        setTimeout(clearUserSearchAutofill, 500);
+        setTimeout(clearUserSearchAutofill, 1200);
+
         // Renderiza imediatamente com dados em cache (sem esperar window.onload)
         try { renderUsersTable(); } catch(e){}
 
