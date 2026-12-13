@@ -2322,23 +2322,15 @@
             try {
                 let user = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
                 let newSaldo;
-                if (apiResp && apiResp.credited && typeof apiResp.new_saldo === 'number') {
+                if (apiResp && typeof apiResp.new_saldo === 'number') {
                     newSaldo = apiResp.new_saldo;
                 } else {
-                    const curSaldo = parseFloat(user.saldo) || 0;
-                    newSaldo = +(curSaldo + val).toFixed(2);
                     const client = window.supabaseInstance || window.supabaseClient;
                     if (client && user.id) {
-                        await client.from('usuarios').update({ saldo: newSaldo }).eq('id', user.id);
-                        try {
-                            await client.from('recargas').insert({
-                                usuario_id: user.id,
-                                valor: val,
-                                status: 'aprovado',
-                                metodo: 'VexaPay PIX',
-                                referencia: charge.id
-                            });
-                        } catch(e) {}
+                        const { data: uRow } = await client.from('usuarios').select('saldo').eq('id', user.id).single();
+                        newSaldo = uRow && uRow.saldo !== undefined ? parseFloat(uRow.saldo) : (parseFloat(user.saldo) || 0);
+                    } else {
+                        newSaldo = parseFloat(user.saldo) || 0;
                     }
                 }
                 user.saldo = newSaldo;

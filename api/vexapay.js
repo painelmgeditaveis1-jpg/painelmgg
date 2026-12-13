@@ -214,6 +214,16 @@ module.exports = async function handler(req, res) {
                     const alreadyApproved = recRow && recRow.status === 'approved';
                     const targetUserId = body.user_id || (recRow && recRow.user_id) || null;
 
+                    if (alreadyApproved && targetUserId) {
+                        const uChk = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=saldo&id=eq.${encodeURIComponent(String(targetUserId))}&limit=1`, {
+                            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+                        });
+                        const uRows = uChk.ok ? await uChk.json() : [];
+                        if (Array.isArray(uRows) && uRows.length > 0) {
+                            newSaldo = parseFloat(uRows[0].saldo) || 0;
+                        }
+                    }
+
                     if (!alreadyApproved && targetUserId) {
                         const userIdEnc = encodeURIComponent(String(targetUserId));
                         const uRes = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id,saldo&id=eq.${userIdEnc}&limit=1`, {
@@ -245,6 +255,48 @@ module.exports = async function handler(req, res) {
                             } else {
                                 const cur = parseFloat(users[0].saldo) || 0;
                                 newSaldo = +(cur + val).toFixed(2);
+
+                                // Bônus de indicação SOMENTE se o usuário tiver indicação pendente
+                                let bonusIndicado = 0;
+                                let bonusIndicador = 0;
+                                let pendingInd = null;
+                                try {
+                                    const indRes = await fetch(`${SUPABASE_URL}/rest/v1/indicacoes?select=*&indicado_id=eq.${userIdEnc}&status=eq.pendente&limit=1`, {
+                                        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+                                    });
+                                    const indRows = indRes.ok ? await indRes.json() : [];
+                                    if (Array.isArray(indRows) && indRows.length > 0) {
+                                        pendingInd = indRows[0];
+                                    }
+                                } catch (eInd) {}
+
+                                if (pendingInd) {
+                                    let minDep = 20.0;
+                                    let cfgBIndicado = 20.0;
+                                    let cfgBIndicador = 40.0;
+                                    try {
+                                        const cfgRes = await fetch(`${SUPABASE_URL}/rest/v1/configuracoes?select=chave,valor&chave=in.(ref_min_deposit,ref_bonus_indicado,ref_bonus_indicador)`, {
+                                            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+                                        });
+                                        const cfgRows = cfgRes.ok ? await cfgRes.json() : [];
+                                        if (Array.isArray(cfgRows)) {
+                                            cfgRows.forEach(c => {
+                                                if (c.chave === 'ref_min_deposit') minDep = parseFloat(c.valor) || 20.0;
+                                                if (c.chave === 'ref_bonus_indicado') cfgBIndicado = parseFloat(c.valor) || 20.0;
+                                                if (c.chave === 'ref_bonus_indicador') cfgBIndicador = parseFloat(c.valor) || 40.0;
+                                            });
+                                        }
+                                    } catch (eCfg) {}
+
+                                    if (val >= minDep) {
+                                        bonusIndicado = parseFloat(pendingInd.bonus_indicado) || cfgBIndicado;
+                                        bonusIndicador = parseFloat(pendingInd.bonus_indicador) || cfgBIndicador;
+                                        newSaldo = +(newSaldo + bonusIndicado).toFixed(2);
+                                    } else {
+                                        pendingInd = null;
+                                    }
+                                }
+
                                 await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${userIdEnc}`, {
                                     method: 'PATCH',
                                     headers: {
@@ -255,6 +307,45 @@ module.exports = async function handler(req, res) {
                                     body: JSON.stringify({ saldo: newSaldo })
                                 });
                                 credited = true;
+
+                                if (pendingInd) {
+                                    try {
+                                        if (pendingInd.indicador_id && bonusIndicador > 0) {
+                                            const indrEnc = encodeURIComponent(String(pendingInd.indicador_id));
+                                            const rIndr = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id,saldo&id=eq.${indrEnc}&limit=1`, {
+                                                headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+                                            });
+                                            const rIndrRows = rIndr.ok ? await rIndr.json() : [];
+                                            if (Array.isArray(rIndrRows) && rIndrRows.length > 0) {
+                                                const newIndrSaldo = +((parseFloat(rIndrRows[0].saldo) || 0) + bonusIndicador).toFixed(2);
+                                                await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${indrEnc}`, {
+                                                    method: 'PATCH',
+                                                    headers: {
+                                                        apikey: SUPABASE_KEY,
+                                                        Authorization: `Bearer ${SUPABASE_KEY}`,
+                                                        'Content-Type': 'application/json'
+                                                    },
+                                                    body: JSON.stringify({ saldo: newIndrSaldo })
+                                                });
+                                            }
+                                        }
+                                        await fetch(`${SUPABASE_URL}/rest/v1/indicacoes?id=eq.${encodeURIComponent(String(pendingInd.id))}`, {
+                                            method: 'PATCH',
+                                            headers: {
+                                                apikey: SUPABASE_KEY,
+                                                Authorization: `Bearer ${SUPABASE_KEY}`,
+                                                'Content-Type': 'application/json'
+                                            },
+                                            body: JSON.stringify({
+                                                status: 'pago',
+                                                valor_deposito: val,
+                                                bonus_indicador: bonusIndicador,
+                                                bonus_indicado: bonusIndicado,
+                                                pago_em: new Date().toISOString()
+                                            })
+                                        });
+                                    } catch (ePayInd) {}
+                                }
                             }
                         }
                     }

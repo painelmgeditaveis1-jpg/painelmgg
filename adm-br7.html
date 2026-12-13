@@ -3613,6 +3613,44 @@
                     </div>
                 </div>
 
+                <!-- Adicionar Indicação Manualmente -->
+                <div class="card" style="margin-bottom:20px; border:1px solid rgba(0,220,130,0.22);">
+                    <div class="card-header-bar" style="flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <div class="table-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                            <span>Vincular Indicação Manualmente</span>
+                        </div>
+                        <span style="font-size:12px; color:var(--text-muted);">Escolha quem indicou (Indicador) e o cliente indicado</span>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; align-items:end;">
+                        <div>
+                            <label style="display:block; font-size:11.5px; font-weight:700; color:#94a3b8; margin-bottom:6px;">Indicador (Quem Indicou)</label>
+                            <select id="manualIndicadorSelect" class="cfg-input" style="width:100%; font-size:13px;">
+                                <option value="">Selecione o indicador...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:11.5px; font-weight:700; color:#94a3b8; margin-bottom:6px;">Indicado (Cliente que entrou)</label>
+                            <select id="manualIndicadoSelect" class="cfg-input" style="width:100%; font-size:13px;">
+                                <option value="">Selecione o indicado...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:11.5px; font-weight:700; color:#94a3b8; margin-bottom:6px;">Status do Bônus</label>
+                            <select id="manualIndicacaoStatus" class="cfg-input" style="width:100%; font-size:13px;">
+                                <option value="pendente">⏳ Pendente (paga bônus no 1º depósito)</option>
+                                <option value="pago_creditar">✓ Pago + Creditar Bônus Agora</option>
+                                <option value="pago_sem_credito">✓ Apenas Registrar Vínculo (sem bônus)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="button" class="btn-save-cfg" onclick="criarIndicacaoManual()" style="width:100%; height:42px; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                                <span>+ Vincular Indicação</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Tabela de Indicações -->
                 <div class="card">
                     <div class="card-header-bar" style="flex-wrap:wrap; gap:12px;">
@@ -9065,7 +9103,116 @@
             } catch(e) {}
         }
 
+        function populateManualIndicacaoSelects() {
+            const selIndr = document.getElementById('manualIndicadorSelect');
+            const selIndd = document.getElementById('manualIndicadoSelect');
+            if (!selIndr || !selIndd) return;
+            const curIndr = selIndr.value;
+            const curIndd = selIndd.value;
+            const sorted = [...(usersData || [])]
+                .filter(u => u && u.status !== 'deleted' && u.status !== 'excluido')
+                .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
+            const opts = ['<option value="">Selecione o cliente...</option>'].concat(
+                sorted.map(u => {
+                    const label = `${(u.nome || 'Sem Nome')} — ${(u.email || '--')} (ID ${u.id})`;
+                    const esc = String(label).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+                    return `<option value="${String(u.id)}">${esc}</option>`;
+                })
+            ).join('');
+            selIndr.innerHTML = opts;
+            selIndd.innerHTML = opts;
+            if (curIndr) selIndr.value = curIndr;
+            if (curIndd) selIndd.value = curIndd;
+        }
+
+        async function criarIndicacaoManual() {
+            const indrId = document.getElementById('manualIndicadorSelect')?.value || '';
+            const inddId = document.getElementById('manualIndicadoSelect')?.value || '';
+            const mode = document.getElementById('manualIndicacaoStatus')?.value || 'pendente';
+
+            if (!indrId || !inddId) {
+                showToast('Selecione o Indicador e o Indicado!');
+                return;
+            }
+            if (String(indrId) === String(inddId)) {
+                showToast('O Indicador e o Indicado não podem ser a mesma pessoa!');
+                return;
+            }
+
+            const indicador = usersData.find(u => String(u.id) === String(indrId));
+            const indicado = usersData.find(u => String(u.id) === String(inddId));
+            if (!indicador || !indicado) {
+                showToast('Usuário selecionado não encontrado!');
+                return;
+            }
+
+            const existing = indicacoesData.find(i =>
+                (i.indicado_id && String(i.indicado_id) === String(indicado.id)) ||
+                (i.indicado_email && indicado.email && i.indicado_email.toLowerCase().trim() === indicado.email.toLowerCase().trim())
+            );
+            if (existing && !confirm(`O cliente ${indicado.nome} já possui um registro de indicação. Deseja adicionar outro vínculo mesmo assim?`)) {
+                return;
+            }
+
+            const bInd = parseFloat(localStorage.getItem('happynation_ref_bonus_indicador')) || 40.00;
+            const bAmi = parseFloat(localStorage.getItem('happynation_ref_bonus_indicado')) || 20.00;
+            const isPaidNoCredit = (mode === 'pago_sem_credito');
+            const nowIso = new Date().toISOString();
+
+            const payload = {
+                id: 'IND-' + Date.now(),
+                indicador_id: indicador.id,
+                indicador_nome: indicador.nome || '',
+                indicador_email: indicador.email || '',
+                indicado_id: indicado.id,
+                indicado_nome: indicado.nome || '',
+                indicado_email: indicado.email || '',
+                codigo_ref: 'MG-' + indicador.id,
+                status: isPaidNoCredit ? 'pago' : 'pendente',
+                bonus_indicador: bInd,
+                bonus_indicado: bAmi,
+                valor_deposito: 0,
+                created_at: nowIso,
+                pago_em: isPaidNoCredit ? nowIso : null
+            };
+
+            try {
+                if (window.MGSupabase && typeof window.MGSupabase.createIndicacao === 'function') {
+                    const created = await window.MGSupabase.createIndicacao(payload);
+                    if (created && created.id) payload.id = created.id;
+                } else {
+                    const r = await fetch('https://yvkxqpuuvfigmvzvgrtr.supabase.co/rest/v1/indicacoes', {
+                        method: 'POST',
+                        headers: {
+                            'apikey': 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj',
+                            'Authorization': 'Bearer sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj',
+                            'Content-Type': 'application/json',
+                            'Prefer': 'return=representation'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    if (r.ok) {
+                        const rows = await r.json();
+                        if (Array.isArray(rows) && rows[0] && rows[0].id) payload.id = rows[0].id;
+                    }
+                }
+            } catch(e) {}
+
+            indicacoesData.unshift(payload);
+            saveStorage();
+
+            if (mode === 'pago_creditar') {
+                await manualPayReferralBonus(payload.id);
+            } else {
+                renderIndicadosAdmin();
+                showToast(`✅ Indicação vinculada: ${indicador.nome} → ${indicado.nome}!`);
+            }
+            document.getElementById('manualIndicadorSelect').value = '';
+            document.getElementById('manualIndicadoSelect').value = '';
+        }
+
         function renderIndicadosAdmin() {
+            populateManualIndicacaoSelects();
             const tbody = document.getElementById('indicadosTableBody');
             if (!tbody) return;
 
@@ -9262,7 +9409,7 @@
 
         async function approveRecarga(recId) {
             const r = recargasData.find(item => String(item.id) === String(recId));
-            if (r) {
+            if (r && r.status !== 'approved') {
                 r.status = 'approved';
                 const v = parseFloat(r.valor) || 0;
                 
