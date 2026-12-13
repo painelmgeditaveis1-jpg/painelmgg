@@ -303,6 +303,19 @@
         }
         .nav-eta-main { font-size: 17px; font-weight: 800; color: #ffffff; text-align: center; }
         .nav-eta-sub { font-size: 13px; color: #9ca3af; text-align: center; margin-top: 2px; }
+        /* Switches Configurar Solicitações */
+        .switch-99 {
+            width: 44px; height: 24px; border-radius: 999px;
+            background: #374151; position: relative; cursor: pointer;
+            transition: background 0.2s; flex-shrink: 0; border: 1.5px solid #6b7280;
+        }
+        .switch-99::after {
+            content: ''; position: absolute; top: 2px; left: 2px;
+            width: 17px; height: 17px; border-radius: 50%;
+            background: #9ca3af; transition: transform 0.2s, background 0.2s;
+        }
+        .switch-99.on { background: #6b7280; border-color: #d1d5db; }
+        .switch-99.on::after { transform: translateX(20px); background: #ffffff; }
     </style>
 </head>
 <body>
@@ -369,7 +382,7 @@
         <div class="bottom-sheet-99">
             <div class="handle-99"></div>
             <div class="connect-row-99">
-                <button type="button" class="icon-btn-99" onclick="alert('Preferências de corrida: 99Pop / Moto / Entrega')" aria-label="Preferências">
+                <button type="button" class="icon-btn-99" onclick="openConfigSol99()" aria-label="Preferências">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round">
                         <line x1="4" y1="8" x2="20" y2="8"/>
                         <circle cx="9" cy="8" r="2.5" fill="#1b1e23"/>
@@ -508,39 +521,94 @@
         </div>
     </div>
 
-    <!-- Modal Informações da Corrida (Foto 1 - ao clicar na setinha ^) -->
-    <div id="navRideInfoModal99" onclick="toggleRideInfo99(false)" style="position:absolute; inset:0; z-index:28; background:rgba(0,0,0,0.45); display:none; flex-direction:column; justify-content:flex-end; padding:12px;">
-        <div class="offer-card-99" onclick="event.stopPropagation()" style="cursor:default;">
-            <div class="offer-card-top-99" style="border-bottom:3px solid #ffd500; background:linear-gradient(180deg, rgba(255,213,0,0.08) 0%, #22252b 100%);">
-                <div class="offer-tag-99" id="info99Tag" style="display:inline-flex;">🔥 Corrida longa</div>
-                <div class="offer-pay-99" id="info99Pay">Dinheiro</div>
-                <div class="offer-price-99" id="info99Price">R$13,50</div>
-            </div>
-            <div class="offer-body-99">
-                <div class="offer-rider-meta">
-                    <div style="display:flex; align-items:center; gap:7px; color:#f3f4f6; font-weight:600;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="#e5e7eb" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3.2" fill="#22252b"/><path d="M6.8 18c1.1-2.5 3-3.6 5.2-3.6s4.1 1.1 5.2 3.6" fill="#22252b"/></svg>
-                        <span id="info99PassRating">5,00 • 65 corridas</span>
+    <!-- Bottom Sheet Informações da Corrida (ao clicar na setinha ^) -->
+    <div id="navRideInfoModal99" onclick="toggleRideInfo99(false)" style="position:absolute; inset:0; z-index:28; background:rgba(0,0,0,0.45); display:none; flex-direction:column; justify-content:flex-end;">
+        <div onclick="event.stopPropagation()" style="background:#21242b; border-radius:20px 20px 0 0; border-top:1px solid rgba(255,255,255,0.08); padding:10px 18px 22px; box-shadow:0 -10px 30px rgba(0,0,0,0.6);">
+            <div onclick="toggleRideInfo99(false)" style="width:38px; height:4px; border-radius:99px; background:#4b5563; margin:0 auto 12px; cursor:pointer;"></div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <div style="width:42px; height:42px; border-radius:50%; background:#32363f; display:flex; align-items:center; justify-content:center;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#e5e7eb"><circle cx="12" cy="9" r="3.5"/><path d="M5.5 19.5c1.3-3 3.6-4.5 6.5-4.5s5.2 1.5 6.5 4.5"/></svg>
                     </div>
-                    <div style="display:flex; align-items:center; gap:7px; color:#e5e7eb; font-weight:500;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" style="flex-shrink:0;"><path d="M12 2l7.5 3v5.5c0 4.9-3.2 9.1-7.5 10.5-4.3-1.4-7.5-5.6-7.5-10.5V5L12 2z" fill="#2563eb"/><path d="M9 12.2l2.1 2.1 4.1-4.3" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-                        <span>Perfil Essencial</span>
+                    <div>
+                        <div style="font-size:15px; font-weight:700; color:#ffffff;" id="info99PassRating">4,91 • 60 corridas</div>
+                        <div style="display:flex; align-items:center; gap:5px; font-size:12.5px; color:#93c5fd; margin-top:2px;">
+                            <svg width="13" height="13" viewBox="0 0 24 24"><path d="M12 2l7.5 3v5.5c0 4.9-3.2 9.1-7.5 10.5-4.3-1.4-7.5-5.6-7.5-10.5V5L12 2z" fill="#2563eb"/><path d="M9 12.2l2.1 2.1 4.1-4.3" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                            <span>Perfil Essencial</span>
+                        </div>
                     </div>
                 </div>
+                <div style="text-align:right;">
+                    <div style="font-size:12px; color:#9ca3af; font-weight:600;" id="info99Pay">Pix</div>
+                    <div style="font-size:20px; font-weight:800; color:#ffd500;" id="info99Price">R$17,31</div>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
                 <div class="offer-addr-row">
                     <span class="dot-green-99">↑</span>
                     <div>
-                        <div style="font-weight:800; color:#ffffff;" id="info99PickMeta">7min (1,6km)</div>
-                        <div style="color:#d1d5db;" id="info99PickAddr">Rua Orlando Viana, 345</div>
+                        <div style="font-weight:700; color:#ffffff;" id="info99PickMeta">4min (1,2km)</div>
+                        <div style="color:#d1d5db;" id="info99PickAddr">Avenida do Estado, 52, Glicério</div>
                     </div>
                 </div>
                 <div class="offer-addr-row">
                     <span class="dot-orange-99">↓</span>
                     <div>
-                        <div style="font-weight:800; color:#ffffff;" id="info99DropMeta">16min (10km)</div>
-                        <div style="color:#d1d5db;" id="info99DropAddr">Avenida Paulo Provenza Sobrinho, 1270</div>
+                        <div style="font-weight:700; color:#ffffff;" id="info99DropMeta">18min (9,5km)</div>
+                        <div style="color:#d1d5db;" id="info99DropAddr">Rua Santa Maria Goretti, 700</div>
                     </div>
                 </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                <button type="button" onclick="alert('Chat com o passageiro aberto.')" style="height:40px; border-radius:10px; border:1px solid rgba(255,255,255,0.1); background:#2a2e37; color:#f3f4f6; font-size:13px; font-weight:700; cursor:pointer;">💬 Mensagem</button>
+                <button type="button" onclick="alert('Ligando para o passageiro...')" style="height:40px; border-radius:10px; border:1px solid rgba(255,255,255,0.1); background:#2a2e37; color:#f3f4f6; font-size:13px; font-weight:700; cursor:pointer;">📞 Ligar</button>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+                <button type="button" onclick="cancelActiveRide99()" style="width:105px; height:46px; border-radius:10px; border:1px solid rgba(239,68,68,0.35); background:rgba(239,68,68,0.12); color:#fca5a5; font-size:13px; font-weight:700; cursor:pointer;">Cancelar</button>
+                <button type="button" id="btnInfoAdvance99" onclick="toggleRideInfo99(false); advanceRide99();" style="flex:1; height:46px; border-radius:10px; border:none; background:#ffd500; color:#111827; font-size:14.5px; font-weight:800; cursor:pointer;">Cheguei no embarque</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela Configurar Solicitações (Foto 2) -->
+    <div id="screenConfigSol99" style="position:absolute; inset:0; z-index:42; background:#121316; color:#f3f4f6; display:none; flex-direction:column; overflow-y:auto;">
+        <div style="background:#212328; padding:14px 16px; display:flex; align-items:center; gap:14px; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <button type="button" onclick="closeConfigSol99()" aria-label="Voltar" style="background:none; border:none; color:#ffffff; font-size:22px; cursor:pointer; padding:2px 6px;">‹</button>
+            <span style="font-size:17.5px; font-weight:700; color:#ffffff;">Configurar solicitações</span>
+        </div>
+
+        <div style="background:#1b1d21; padding:16px 18px; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div style="font-size:16px; font-weight:700; color:#f3f4f6; margin-bottom:4px;">Preferências de solicitações</div>
+            <div style="font-size:13px; color:#9ca3af; line-height:1.35;">Selecione quais tipos de solicitação você quer receber</div>
+        </div>
+
+        <div style="background:#212328; display:flex; flex-direction:column;">
+            <div style="padding:18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:15.5px; font-weight:500; color:#f3f4f6;">Pop</span>
+                <div class="switch-99 on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div style="padding:18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:15.5px; font-weight:500; color:#f3f4f6;">Entrega Carro</span>
+                <div class="switch-99 on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div style="padding:18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:15.5px; font-weight:500; color:#f3f4f6;">Negocia</span>
+                <div class="switch-99" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div style="padding:18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:15.5px; font-weight:500; color:#f3f4f6;">Entrega Carro Empresas</span>
+                <div class="switch-99 on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div style="padding:18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:15.5px; font-weight:500; color:#f3f4f6; display:inline-flex; align-items:center; gap:6px;">
+                    Pop Expresso
+                    <span onclick="alert('Pop Expresso: corridas rápidas com embarque imediato.')" style="width:15px; height:15px; border-radius:50%; background:#9ca3af; color:#212328; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">i</span>
+                </span>
+                <div class="switch-99 on" onclick="this.classList.toggle('on')"></div>
             </div>
         </div>
     </div>
@@ -1199,7 +1267,6 @@
         const m = document.getElementById('navRideInfoModal99');
         if (!m) return;
         if (show && _activeRide99) {
-            document.getElementById('info99Tag').textContent = _activeRide99.tag || '🔥 Corrida longa';
             document.getElementById('info99Pay').textContent = _activeRide99.pay;
             document.getElementById('info99Price').textContent = _activeRide99.priceStr;
             document.getElementById('info99PassRating').textContent = `${_activeRide99.rating} • ${_activeRide99.rides} corridas`;
@@ -1207,8 +1274,23 @@
             document.getElementById('info99PickAddr').textContent = _activeRide99.pickAddr;
             document.getElementById('info99DropMeta').textContent = `${_activeRide99.dropMin}min (${_activeRide99.dropKmStr})`;
             document.getElementById('info99DropAddr').textContent = _activeRide99.dropAddr;
+            const btns = ['Cheguei no embarque', 'Iniciar corrida', `Finalizar corrida (+${_activeRide99.priceStr})`];
+            const b = document.getElementById('btnInfoAdvance99');
+            if (b) b.textContent = btns[_activeStep99] || btns[0];
         }
         m.style.display = show ? 'flex' : 'none';
+    }
+
+    function cancelActiveRide99() {
+        _activeRide99 = null;
+        _activeStep99 = 0;
+        toggleRideInfo99(false);
+        document.getElementById('navOverlay99').style.display = 'none';
+        const ui = document.getElementById('uiOverlay99');
+        if (ui) ui.style.display = 'flex';
+        if (_map99) _map99.easeTo({ pitch: 0, bearing: 0, offset: [0, 0], zoom: 15.6, duration: 700 });
+        drawRoute99(false);
+        if (_online99) scheduleRide99(3500);
     }
 
     function chooseRide99(idx) {
@@ -1307,6 +1389,16 @@
     function closeConfig99() {
         const c = document.getElementById('screenConfig99');
         if (c) c.style.display = 'none';
+    }
+
+    function openConfigSol99() {
+        const s = document.getElementById('screenConfigSol99');
+        if (s) s.style.display = 'flex';
+    }
+
+    function closeConfigSol99() {
+        const s = document.getElementById('screenConfigSol99');
+        if (s) s.style.display = 'none';
     }
 
     function applyData99(d) {
