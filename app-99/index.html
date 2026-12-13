@@ -201,9 +201,17 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.6);
         }
         .offer-card-top-99 {
-            padding: 10px 16px 12px; text-align: center;
-            border-bottom: 3px solid #ffd500;
-            background: linear-gradient(180deg, rgba(255,213,0,0.08) 0%, rgba(34,37,43,1) 100%);
+            padding: 16px 16px 14px; text-align: center; position: relative;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            background: linear-gradient(180deg, #2a2d34 0%, #22252b 100%);
+        }
+        .offer-count-circle-99 {
+            position: absolute; top: 12px; right: 12px;
+            width: 24px; height: 24px; border-radius: 50%;
+            background: #ffffff; color: #111827;
+            font-size: 13px; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
         }
         .offer-tag-99 {
             font-size: 12.5px; font-weight: 700; color: #fde68a; margin-bottom: 6px;
@@ -358,7 +366,7 @@
 
         <div class="offer-card-99" onclick="openSolicitacoes99()">
             <div class="offer-card-top-99">
-                <div class="offer-tag-99" id="off99Tag">🔥 Corrida longa</div>
+                <div class="offer-count-circle-99" id="off99Count">1</div>
                 <div class="offer-pay-99" id="off99Pay">Dinheiro</div>
                 <div class="offer-price-99" id="off99Price">R$13,50</div>
             </div>
@@ -370,7 +378,7 @@
                 <div class="offer-addr-row">
                     <span class="dot-green-99"></span>
                     <div>
-                        <div style="font-weight:800; color:#ffffff;" id="off99PickMeta">7min (1,6km)</div>
+                        <div style="font-weight:800; color:#ffffff;" id="off99PickMeta">6min (1,6km)</div>
                         <div style="color:#d1d5db;" id="off99PickAddr">Rua Orlando Viana, 345, Parque Valenca I</div>
                     </div>
                 </div>
@@ -381,7 +389,6 @@
                         <div style="color:#d1d5db;" id="off99DropAddr">Avenida Paulo Provenza Sobrinho, 1270</div>
                     </div>
                 </div>
-                <div style="text-align:center; font-size:11.5px; color:#9ca3af; padding-top:2px;">Toque no card para ver solicitações</div>
             </div>
         </div>
     </div>
@@ -719,14 +726,14 @@
                 type: 'line',
                 source: 'n99-route-src',
                 layout: { 'line-cap': 'round', 'line-join': 'round' },
-                paint: { 'line-color': '#ffffff', 'line-width': 8, 'line-opacity': 0.85 }
+                paint: { 'line-color': '#064e3b', 'line-width': 8.5, 'line-opacity': 0.9 }
             });
             _map99.addLayer({
                 id: 'n99-route-blue',
                 type: 'line',
                 source: 'n99-route-src',
                 layout: { 'line-cap': 'round', 'line-join': 'round' },
-                paint: { 'line-color': '#3b82f6', 'line-width': 4.8, 'line-opacity': 0.96 }
+                paint: { 'line-color': '#10b981', 'line-width': 5.2, 'line-opacity': 0.98 }
             });
         });
 
@@ -801,7 +808,7 @@
             if (src) src.setData({ type: 'FeatureCollection', features: [] });
             return;
         }
-        const lngLatPts = pts.map(p => [p[1], p[0]]);
+        const lngLatPts = [[_latLng99[1], _latLng99[0]], ...pts.map(p => [p[1], p[0]])];
         if (src) {
             src.setData({
                 type: 'FeatureCollection',
@@ -809,15 +816,14 @@
             });
         }
         const pEl = document.createElement('div');
-        pEl.innerHTML = '<div style="width:14px;height:14px;border-radius:50%;background:#34d399;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.5);"></div>';
-        _pickMarker99 = new maplibregl.Marker({ element: pEl, anchor: 'center' }).setLngLat(lngLatPts[0]).addTo(_map99);
+        pEl.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;"><div style="width:28px;height:28px;border-radius:50%;background:#10b981;color:#fff;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.45);margin-bottom:3px;">↑</div><div style="width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #10b981;"></div></div>';
+        _pickMarker99 = new maplibregl.Marker({ element: pEl, anchor: 'bottom' }).setLngLat(lngLatPts[1]).addTo(_map99);
 
         const dEl = document.createElement('div');
-        dEl.innerHTML = '<div style="width:14px;height:14px;border-radius:50%;background:#fb923c;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.5);"></div>';
-        _dropMarker99 = new maplibregl.Marker({ element: dEl, anchor: 'center' }).setLngLat(lngLatPts[lngLatPts.length - 1]).addTo(_map99);
+        dEl.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;"><div style="width:28px;height:28px;border-radius:50%;background:#f97316;color:#fff;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.45);margin-bottom:3px;">↓</div><div style="width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #f97316;"></div></div>';
+        _dropMarker99 = new maplibregl.Marker({ element: dEl, anchor: 'bottom' }).setLngLat(lngLatPts[lngLatPts.length - 1]).addTo(_map99);
 
         const b = new maplibregl.LngLatBounds();
-        b.extend([_latLng99[1], _latLng99[0]]);
         lngLatPts.forEach(c => b.extend(c));
         _map99.fitBounds(b, { padding: { top: 80, bottom: 320, left: 40, right: 40 }, maxZoom: 15.2, duration: 800 });
     }
@@ -886,7 +892,8 @@
         _offersPool99 = Array.from({ length: count }, (_, i) => makeRide99(i));
         const first = _offersPool99[0];
 
-        document.getElementById('off99Tag').textContent = first.tag;
+        const cntEl = document.getElementById('off99Count');
+        if (cntEl) cntEl.textContent = String(_offersPool99.length);
         document.getElementById('off99Pay').textContent = first.pay;
         document.getElementById('off99Price').textContent = first.priceStr;
         document.getElementById('off99PassRating').textContent = `${first.rating} • ${first.rides} corridas`;
