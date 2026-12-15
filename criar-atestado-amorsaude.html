@@ -415,7 +415,7 @@
         <div class="checkout-card">
             <div class="price-row">
                 <span class="price-label">Taxa de emissão (PDF sem marca d'água)</span>
-                <span class="price-value" id="custoDisplay">R$ 20,00</span>
+                <span class="price-value" id="custoDisplay">R$ 15,00</span>
             </div>
             <button type="button" class="btn-emitir" id="btnEmitirPdf" onclick="gerarPdf()">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -565,7 +565,7 @@
     }
 
     function getCusto() {
-        const raw = parseFloat(localStorage.getItem('happynation_atestado_price')) || 20.00;
+        const raw = parseFloat(localStorage.getItem('happynation_atestado_amorsaude_price')) || 15.00;
         return (window.MGSaldo && typeof window.MGSaldo.calcDiscount === 'function') ? window.MGSaldo.calcDiscount(raw) : raw;
     }
 

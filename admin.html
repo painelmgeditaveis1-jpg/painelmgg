@@ -3556,6 +3556,18 @@
 
                     <div class="cfg-card">
                         <div class="cfg-label">
+                            <span>Valor por Atestado Médico (AmorSaúde)</span>
+                            <span style="font-size:11px; color:#34d399; font-weight:700;">Desconto Automático</span>
+                        </div>
+                        <div class="cfg-subtext">Valor debitado do saldo cada vez que um Atestado Médico AmorSaúde for emitido.</div>
+                        <div class="cfg-input-row">
+                            <input type="text" class="cfg-input" id="cfgAtestadoAmorSaudePriceInp" value="15.00">
+                            <button class="btn-save-cfg" onclick="saveAtestadoAmorSaudePrice()">Salvar Preço</button>
+                        </div>
+                    </div>
+
+                    <div class="cfg-card">
+                        <div class="cfg-label">
                             <span>Valor por Comprovante Pix Santander</span>
                             <span style="font-size:11px; color:#34d399; font-weight:700;">Desconto Automático</span>
                         </div>
@@ -11500,6 +11512,7 @@
             { key: 'obito_price',             ls: 'happynation_obito_price',             inpId: 'cfgObitoPriceInp',            def: '20.00', label: 'Certidão de Óbito' },
             { key: 'cie_price',               ls: 'happynation_cie_price',               inpId: 'cfgCiePriceInp',              def: '20.00', label: 'Carteira Estudantil (CIE)' },
             { key: 'atestado_santana_price',  ls: 'happynation_atestado_santana_price',  inpId: 'cfgAtestadoSantanaPriceInp',  def: '15.00', label: 'Atestado Santana de Parnaíba' },
+            { key: 'atestado_amorsaude_price', ls: 'happynation_atestado_amorsaude_price', inpId: 'cfgAtestadoAmorSaudePriceInp', def: '15.00', label: 'Atestado AmorSaúde' },
             { key: 'santander_price',         ls: 'happynation_santander_price',         inpId: 'cfgSantanderPriceInp',         def: '10.00', label: 'Comprovante Pix Santander' },
             { key: 'ifood_price',             ls: 'happynation_ifood_price',             inpId: 'cfgIfoodPriceInp',             def: '20.00', label: 'App iFood Entregador' }
         ];
@@ -11678,6 +11691,7 @@
         function saveObitoPrice()             { return saveDocumentPrice('obito_price'); }
         function saveCiePrice()               { return saveDocumentPrice('cie_price'); }
         function saveAtestadoSantanaPrice()   { return saveDocumentPrice('atestado_santana_price'); }
+        function saveAtestadoAmorSaudePrice() { return saveDocumentPrice('atestado_amorsaude_price'); }
         function saveSantanderPrice()         { return saveDocumentPrice('santander_price'); }
         function saveIfoodPrice()             { return saveDocumentPrice('ifood_price'); }
 
