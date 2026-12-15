@@ -425,12 +425,6 @@
             <button type="button" class="btn-png" onclick="baixarPng()">Baixar PNG (Alta Definição)</button>
         </div>
 
-        <div class="form-section">
-            <span class="sec-title">Emissões Recentes</span>
-            <div class="recent-list" id="recentList">
-                <div class="recent-empty">Nenhum atestado emitido ainda.</div>
-            </div>
-        </div>
     </aside>
 
     <section class="preview-panel">
@@ -700,8 +694,41 @@
             const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
             pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297, '', 'FAST');
             const slug = (document.getElementById('inpNome').value || 'atestado').replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
-            pdf.save(`atestado_amorsaude_${slug}.pdf`);
+            const amorFilename = `atestado_amorsaude_${slug}.pdf`;
+            pdf.save(amorFilename);
             refreshSaldoAndPrice();
+
+            try {
+                try { sessionStorage.setItem('happynation_last_pdf_data', pdf.output('datauristring')); } catch(eP) {}
+                try { sessionStorage.setItem('happynation_last_pdf_filename', amorFilename); } catch(eF) {}
+                const amorId = window.__currentAmorId || ('AMOR-' + Math.floor(100000 + Math.random() * 900000));
+                const aNome = (document.getElementById('inpNome')?.value || 'PACIENTE').trim();
+                const aCpf = (document.getElementById('inpCpf')?.value || '--').trim();
+                const aDias = (document.getElementById('inpDias')?.value || '03').trim();
+                const aCid = (document.getElementById('inpCid')?.value || '--').trim();
+                const aMed = (document.getElementById('inpCarimboNome')?.value || '--').trim();
+                const docPayload = {
+                    id: amorId,
+                    tipo: 'atestado-amorsaude',
+                    titulo: 'Atestado Médico (AmorSaúde)',
+                    tipoLabel: 'DADOS DO ATESTADO AMORSAÚDE',
+                    backUrl: 'atestado-amorsaude.html',
+                    editUrl: 'criar-atestado-amorsaude.html?id=' + encodeURIComponent(amorId),
+                    hasPhoto: false,
+                    nome: aNome,
+                    cpf: aCpf,
+                    campos: [
+                        { label: 'Dias de Afastamento', val: aDias + ' dia(s)' },
+                        { label: 'CID', val: aCid },
+                        { label: 'Médico', val: aMed }
+                    ],
+                    filename: amorFilename,
+                    mensagemCliente: `Olá, *${aNome}*!\n\nSeu *Atestado Médico (AmorSaúde)* foi emitido com sucesso.\n\n📄 *Dados:*\n• *Paciente:* ${aNome}\n• *CPF:* ${aCpf}\n• *Afastamento:* ${aDias} dia(s)\n• *CID:* ${aCid}\n\nO documento em PDF oficial já está pronto para download.`
+                };
+                sessionStorage.setItem('happynation_last_doc', JSON.stringify(docPayload));
+                localStorage.setItem('happynation_last_doc', JSON.stringify(docPayload));
+                setTimeout(() => { window.location.href = 'ver-documento.html?tipo=atestado-amorsaude&id=' + encodeURIComponent(amorId); }, 700);
+            } catch(eRedir) {}
         } catch(e) {
             alert('Erro ao gerar PDF: ' + (e.message || e));
         } finally {
