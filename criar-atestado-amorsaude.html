@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | Atestado Médico AmorSaúde (Modo Dev)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="saldo-sync.js"></script>
+    <script src="auth-guard.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0f1112;
+            --bg-panel: #16181a;
+            --bg-input: #1e2124;
+            --border: #2a2e32;
+            --primary: #00dc82;
+            --accent: #4fb9bd;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg-dark);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            height: 62px;
+            background: #121416;
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 14px; }
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 12px; border-radius: 8px;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+            color: var(--text); text-decoration: none; font-size: 12.5px; font-weight: 600;
+        }
+        .btn-back:hover { background: rgba(255,255,255,0.1); }
+        .doc-badge {
+            font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px;
+            background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35);
+        }
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+        .saldo-pill {
+            padding: 6px 13px; border-radius: 20px; font-size: 12.5px; font-weight: 700;
+            background: rgba(0,220,130,0.12); color: #00dc82; border: 1px solid rgba(0,220,130,0.3);
+            text-decoration: none;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 390px 1fr;
+            flex: 1;
+            min-height: calc(100vh - 62px);
+        }
+        @media (max-width: 980px) {
+            .workspace { grid-template-columns: 1fr; }
+        }
+        .sidebar {
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            padding: 18px;
+            overflow-y: auto;
+            max-height: calc(100vh - 62px);
+        }
+        .section-box {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .section-title {
+            font-size: 11.5px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.6px; color: var(--accent); margin-bottom: 12px;
+        }
+        .field { margin-bottom: 10px; }
+        .field:last-child { margin-bottom: 0; }
+        .field label {
+            display: block; font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px;
+        }
+        .field input, .field textarea {
+            width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+            border-radius: 8px; padding: 9px 11px; color: var(--text);
+            font-size: 13px; font-family: inherit; outline: none;
+        }
+        .field input:focus, .field textarea:focus { border-color: var(--accent); }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .actions-col { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .btn-primary {
+            width: 100%; padding: 12px; border: none; border-radius: 10px;
+            background: linear-gradient(135deg, #00dc82, #059669);
+            color: #041b11; font-weight: 800; font-size: 13.5px; cursor: pointer;
+        }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-secondary {
+            width: 100%; padding: 10px; border-radius: 10px;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+            color: var(--text); font-weight: 700; font-size: 12.5px; cursor: pointer;
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+
+        .preview-stage {
+            background: #0a0c0d;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow: auto;
+            max-height: calc(100vh - 62px);
+        }
+        .zoom-bar {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--bg-panel); border: 1px solid var(--border);
+            padding: 6px 12px; border-radius: 20px; margin-bottom: 16px;
+            font-size: 12px; font-weight: 700;
+        }
+        .zoom-bar button {
+            background: rgba(255,255,255,0.08); border: none; color: #fff;
+            width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-weight: 800;
+        }
+        .zoom-wrap { transform-origin: top center; transition: transform 0.15s ease; }
+
+        /* ─── FOLHA A4 ATESTADO AMORSAÚDE (IDÊNTICA AO MODELO) ─── */
+        #amorA4Sheet {
+            width: 794px;
+            height: 1123px;
+            background: #ffffff;
+            color: #111111;
+            position: relative;
+            padding: 40px 66px 50px 66px;
+            font-family: Arial, Helvetica, sans-serif;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+            overflow: hidden;
+        }
+        .amor-logo-wrap {
+            width: 235px;
+            margin-left: -8px;
+            margin-bottom: 52px;
+        }
+        .amor-title {
+            text-align: center;
+            font-size: 18.5px;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            letter-spacing: 0.2px;
+            color: #111111;
+            margin-bottom: 48px;
+        }
+        .amor-body {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #111111;
+            text-indent: 42px;
+            text-align: left;
+            word-break: break-word;
+        }
+        .amor-body .bold-italic {
+            font-weight: 700;
+            font-style: italic;
+        }
+        .amor-body .bold {
+            font-weight: 700;
+        }
+        .amor-cid {
+            margin-top: 42px;
+            font-size: 15px;
+            color: #111111;
+        }
+        .amor-date {
+            margin-top: 74px;
+            font-size: 15px;
+            color: #111111;
+        }
+        .amor-stamp-area {
+            margin-top: 175px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .amor-stamp-box {
+            display: inline-block;
+            border: 1.5px solid #222222;
+            padding: 10px 28px;
+            transform: rotate(-7deg);
+            font-size: 11.5px;
+            line-height: 1.4;
+            color: #4a4a4a;
+            letter-spacing: 0.2px;
+            background: rgba(255,255,255,0.92);
+        }
+        .amor-sig-line {
+            margin-top: 40px;
+            font-size: 9.5px;
+            color: #111111;
+            letter-spacing: 0.1px;
+        }
+        .amor-footer {
+            position: absolute;
+            left: 52px;
+            right: 52px;
+            bottom: 42px;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.45;
+            color: #3c4d5e;
+        }
+        .wm-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0.12;
+            transform: rotate(-28deg);
+        }
+        .wm-overlay span {
+            font-size: 38px;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: 4px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <a href="editaveis.html" class="btn-back">← Voltar</a>
+            <strong style="font-size:14.5px;">Atestado Médico — AmorSaúde</strong>
+            <span class="doc-badge">MODO DEV • ADM</span>
+        </div>
+        <div class="topbar-right">
+            <a href="recargas.html" class="saldo-pill" id="headerSaldo">Saldo R$ 0,00</a>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <aside class="sidebar">
+            <div class="section-box">
+                <div class="section-title">Dados do Paciente &amp; Afastamento</div>
+                <div class="field">
+                    <label>Nome Completo do Paciente</label>
+                    <input type="text" id="inpNome" value="DOUGLAS DE LIMAS KRACHINSKI" oninput="syncDoc()">
+                </div>
+                <div class="field">
+                    <label>CPF (somente números ou formatado)</label>
+                    <input type="text" id="inpCpf" value="05069298925" oninput="syncDoc()">
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label>Dias (Número)</label>
+                        <input type="text" id="inpDias" value="03" oninput="onDiasChange()">
+                    </div>
+                    <div class="field">
+                        <label>Dias (Por Extenso)</label>
+                        <input type="text" id="inpDiasExtenso" value="Três." oninput="syncDoc()">
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label>CID</label>
+                        <input type="text" id="inpCid" value="F41" oninput="syncDoc()">
+                    </div>
+                    <div class="field">
+                        <label>Cidade e Data</label>
+                        <input type="text" id="inpLocalData" value="Joinville, 17 de setembro de 2021." oninput="syncDoc()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <div class="section-title">Médico &amp; Carimbo</div>
+                <div class="field">
+                    <label>Nome no Carimbo</label>
+                    <input type="text" id="inpCarimboNome" value="DRA. MORGANA L. CORAL" oninput="syncCarimboText()">
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label>Cargo / Título</label>
+                        <input type="text" id="inpCarimboCargo" value="MÉDICA" oninput="syncCarimboText()">
+                    </div>
+                    <div class="field">
+                        <label>CRM / Conselho</label>
+                        <input type="text" id="inpCarimboCrm" value="CRM/SC 17614" oninput="syncCarimboText()">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Linha Abaixo do Carimbo</label>
+                    <input type="text" id="inpAssinaturaLinha" value="Dra. Morgana L. Coral – Médica – CRM/SC 17614" oninput="syncDoc()">
+                </div>
+                <div class="field">
+                    <label>Inclinação do Carimbo (graus)</label>
+                    <input type="number" id="inpCarimboRot" value="-7" oninput="syncDoc()">
+                </div>
+            </div>
+
+            <div class="section-box">
+                <div class="section-title">Rodapé da Unidade</div>
+                <div class="field">
+                    <label>Endereço da Unidade</label>
+                    <input type="text" id="inpFooterEnd" value="RUA DONA FRANCISCA, 952 – BAIRRO SAGUAÇÚ – JOINVILLE-SC CEP 89221-006" oninput="syncDoc()">
+                </div>
+                <div class="field">
+                    <label>Telefones</label>
+                    <input type="text" id="inpFooterTel" value="Telefones: (47) 3202-8682 / (47) 9 8900-4888" oninput="syncDoc()">
+                </div>
+            </div>
+
+            <div class="actions-col">
+                <button type="button" class="btn-primary" id="btnGerarPdf" onclick="gerarPdf()">Gerar PDF Oficial (<span id="priceLabel">R$ 20,00</span>)</button>
+                <button type="button" class="btn-secondary" onclick="baixarPng()">Baixar PNG (Alta Definição)</button>
+                <button type="button" class="btn-secondary" onclick="restaurarPadrao()">Restaurar Modelo Padrão</button>
+            </div>
+        </aside>
+
+        <main class="preview-stage">
+            <div class="zoom-bar">
+                <button type="button" onclick="changeZoom(-0.1)">-</button>
+                <span id="zoomLabel">65%</span>
+                <button type="button" onclick="changeZoom(0.1)">+</button>
+            </div>
+            <div class="zoom-wrap" id="zoomWrap">
+                <div id="amorA4Sheet">
+                    <div class="wm-overlay" id="wmOverlay">
+                        <span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span>
+                        <span>PRÉVIA • MG EDITÁVEIS</span>
+                    </div>
+
+                    <!-- LOGO AMORSAÚDE VETORIAL -->
+                    <div class="amor-logo-wrap">
+                        <svg viewBox="0 0 320 128" width="100%" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Bolsa/Rosto turquesa -->
+                            <rect x="115" y="20" width="90" height="58" rx="4" fill="#63c2c6"/>
+                            <!-- Olhos brancos -->
+                            <circle cx="143" cy="48" r="4" fill="#ffffff"/>
+                            <circle cx="177" cy="48" r="4" fill="#ffffff"/>
+                            <!-- Sorriso branco -->
+                            <path d="M 134 57 Q 160 73 186 57" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+                            <!-- Círculo superior -->
+                            <circle cx="160" cy="20" r="18" fill="#63c2c6"/>
+                            <circle cx="160" cy="20" r="14" fill="#ffffff"/>
+                            <!-- Coração vermelho -->
+                            <path d="M160 28 C160 28 148 20.5 148 14.8 C148 11.4 150.8 9 154 9 C156.5 9 158.7 10.5 160 12.6 C161.3 10.5 163.5 9 166 9 C169.2 9 172 11.4 172 14.8 C172 20.5 160 28 160 28 Z" fill="#d92b2b"/>
+                            <!-- Cruz branca no coração -->
+                            <rect x="158.7" y="14" width="2.6" height="8" fill="#ffffff"/>
+                            <rect x="156" y="16.7" width="8" height="2.6" fill="#ffffff"/>
+                            <!-- Texto AMORSAÚDE -->
+                            <text x="160" y="101" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="29" letter-spacing="1">
+                                <tspan font-weight="700" fill="#47999d">AMOR</tspan><tspan font-weight="400" fill="#6cc7cb">SAÚDE</tspan>
+                            </text>
+                            <text x="160" y="117" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.2" fill="#b4bcc2" letter-spacing="0.2">Atendimento Médico e Odontológico Rápido</text>
+                        </svg>
+                    </div>
+
+                    <div class="amor-title">ATESTADO MÉDICO</div>
+
+                    <div class="amor-body">
+                        Atesto para os devidos fins, a pedido do (a) Sr.(a)
+                        <span class="bold-italic" id="prevNome">DOUGLAS DE LIMAS KRACHINSKI</span>,
+                        inscrito no CPF sob o Nº <span class="bold-italic" id="prevCpf">05069298925</span>
+                        paciente sob meus cuidados, devendo permanecer afastado(a) de suas atividades laborativas por um período de
+                        <span class="bold" id="prevDias">03</span> (<span class="bold" id="prevDiasExt">Três.</span>) dias(s) &nbsp;a partir desta data, para tratamento.
+                    </div>
+
+                    <div class="amor-cid" id="prevCidWrap">
+                        CID: &nbsp;<span id="prevCid">F41</span>
+                    </div>
+
+                    <div class="amor-date" id="prevLocalData">
+                        Joinville, 17 de setembro de 2021.
+                    </div>
+
+                    <div class="amor-stamp-area">
+                        <div class="amor-stamp-box" id="prevStampBox">
+                            <div id="prevCarimboNome">DRA. MORGANA L. CORAL</div>
+                            <div id="prevCarimboCargo">MÉDICA</div>
+                            <div id="prevCarimboCrm">CRM/SC 17614</div>
+                        </div>
+                        <div class="amor-sig-line" id="prevSigLine">
+                            Dra. Morgana L. Coral – Médica – CRM/SC 17614
+                        </div>
+                    </div>
+
+                    <div class="amor-footer">
+                        <div id="prevFooterEnd">RUA DONA FRANCISCA, 952 – BAIRRO SAGUAÇÚ – JOINVILLE-SC CEP 89221-006</div>
+                        <div id="prevFooterTel">Telefones: (47) 3202-8682 / (47) 9 8900-4888</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentZoom = 0.65;
+        let isDocLiberado = false;
+        const HIST_KEY = 'amorsaude_historico';
+        const FIELD_IDS = [
+            'inpNome', 'inpCpf', 'inpDias', 'inpDiasExtenso', 'inpCid', 'inpLocalData',
+            'inpCarimboNome', 'inpCarimboCargo', 'inpCarimboCrm', 'inpAssinaturaLinha',
+            'inpCarimboRot', 'inpFooterEnd', 'inpFooterTel'
+        ];
+
+        const NUM_EXT = {
+            '1': 'Um.', '01': 'Um.', '2': 'Dois.', '02': 'Dois.', '3': 'Três.', '03': 'Três.',
+            '4': 'Quatro.', '04': 'Quatro.', '5': 'Cinco.', '05': 'Cinco.', '6': 'Seis.', '06': 'Seis.',
+            '7': 'Sete.', '07': 'Sete.', '8': 'Oito.', '08': 'Oito.', '9': 'Nove.', '09': 'Nove.',
+            '10': 'Dez.', '11': 'Onze.', '12': 'Doze.', '13': 'Treze.', '14': 'Quatorze.', '15': 'Quinze.',
+            '20': 'Vinte.', '30': 'Trinta.'
+        };
+
+        function onDiasChange() {
+            const raw = (document.getElementById('inpDias').value || '').trim();
+            if (NUM_EXT[raw]) {
+                document.getElementById('inpDiasExtenso').value = NUM_EXT[raw];
+            }
+            syncDoc();
+        }
+
+        function syncCarimboText() {
+            const n = (document.getElementById('inpCarimboNome').value || '').trim();
+            const c = (document.getElementById('inpCarimboCargo').value || '').trim();
+            const crm = (document.getElementById('inpCarimboCrm').value || '').trim();
+            const cap = s => s.toLowerCase().replace(/(?:^|\s)\S/g, a => a.toUpperCase()).replace(/\bDe\b|\bDa\b|\bDo\b/g, m => m.toLowerCase());
+            document.getElementById('inpAssinaturaLinha').value = `${cap(n)} – ${cap(c)} – ${crm}`;
+            syncDoc();
+        }
+
+        function syncDoc() {
+            const gv = id => document.getElementById(id)?.value || '';
+            document.getElementById('prevNome').textContent = gv('inpNome').toUpperCase();
+            document.getElementById('prevCpf').textContent = gv('inpCpf');
+            document.getElementById('prevDias').textContent = gv('inpDias');
+            document.getElementById('prevDiasExt').textContent = gv('inpDiasExtenso');
+
+            const cid = gv('inpCid').trim();
+            document.getElementById('prevCidWrap').style.display = cid ? 'block' : 'none';
+            document.getElementById('prevCid').textContent = cid;
+
+            document.getElementById('prevLocalData').textContent = gv('inpLocalData');
+            document.getElementById('prevCarimboNome').textContent = gv('inpCarimboNome').toUpperCase();
+            document.getElementById('prevCarimboCargo').textContent = gv('inpCarimboCargo').toUpperCase();
+            document.getElementById('prevCarimboCrm').textContent = gv('inpCarimboCrm').toUpperCase();
+            document.getElementById('prevSigLine').textContent = gv('inpAssinaturaLinha');
+
+            const rot = parseFloat(gv('inpCarimboRot'));
+            document.getElementById('prevStampBox').style.transform = `rotate(${isNaN(rot) ? -7 : rot}deg)`;
+
+            document.getElementById('prevFooterEnd').textContent = gv('inpFooterEnd');
+            document.getElementById('prevFooterTel').textContent = gv('inpFooterTel');
+        }
+
+        function applyZoom() {
+            const w = document.getElementById('zoomWrap');
+            const l = document.getElementById('zoomLabel');
+            if (w) w.style.transform = `scale(${currentZoom})`;
+            if (l) l.textContent = Math.round(currentZoom * 100) + '%';
+        }
+        function changeZoom(delta) {
+            currentZoom = Math.min(1.2, Math.max(0.35, +(currentZoom + delta).toFixed(2)));
+            applyZoom();
+        }
+
+        function getCusto() {
+            const raw = parseFloat(localStorage.getItem('happynation_atestado_price')) || 20.00;
+            return (window.MGSaldo && typeof window.MGSaldo.calcDiscount === 'function') ? window.MGSaldo.calcDiscount(raw) : raw;
+        }
+
+        function refreshSaldoAndPrice() {
+            try {
+                const s = (window.MGSaldo && typeof window.MGSaldo.get === 'function')
+                    ? window.MGSaldo.get()
+                    : (parseFloat(localStorage.getItem('happynation_saldo')) || 0);
+                const hEl = document.getElementById('headerSaldo');
+                if (hEl) hEl.textContent = 'Saldo R$ ' + s.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                const pEl = document.getElementById('priceLabel');
+                if (pEl) pEl.textContent = 'R$ ' + getCusto().toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } catch(e) {}
+        }
+
+        function saveToHistory() {
+            const existingId = new URLSearchParams(window.location.search).get('id') || window.__currentAmorId;
+            const id = existingId || ('AMOR-' + Math.floor(100000 + Math.random() * 900000));
+            window.__currentAmorId = id;
+            const fields = {};
+            FIELD_IDS.forEach(fid => { fields[fid] = document.getElementById(fid)?.value || ''; });
+            const rec = { id, nome: fields.inpNome, cpf: fields.inpCpf, cid: fields.inpCid, fields, created_at: new Date().toISOString() };
+            try {
+                let list = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+                list = list.filter(x => String(x.id) !== String(id));
+                list.unshift(rec);
+                localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 40)));
+            } catch(e) {}
+        }
+
+        function loadEditMode() {
+            const qId = new URLSearchParams(window.location.search).get('id');
+            if (!qId) return;
+            try {
+                const list = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+                const rec = list.find(x => String(x.id) === String(qId));
+                if (rec && rec.fields) {
+                    window.__currentAmorId = rec.id;
+                    isDocLiberado = true;
+                    Object.entries(rec.fields).forEach(([k, v]) => {
+                        const el = document.getElementById(k);
+                        if (el && v !== undefined) el.value = v;
+                    });
+                }
+            } catch(e) {}
+        }
+
+        function restaurarPadrao() {
+            if (!confirm('Restaurar os dados do modelo padrão AmorSaúde?')) return;
+            window.location.href = 'criar-atestado-amorsaude.html';
+        }
+
+        async function captureSheetCanvas() {
+            const sheet = document.getElementById('amorA4Sheet');
+            const wrap = document.getElementById('zoomWrap');
+            const wm = document.getElementById('wmOverlay');
+            const prevT = wrap.style.transform;
+            wrap.style.transform = 'none';
+            if (wm) wm.style.display = 'none';
+            try {
+                return await html2canvas(sheet, { scale: 2.5, useCORS: true, backgroundColor: '#ffffff' });
+            } finally {
+                wrap.style.transform = prevT;
+                if (wm && !isDocLiberado) wm.style.display = 'flex';
+            }
+        }
+
+        async function baixarPng() {
+            const canvas = await captureSheetCanvas();
+            const a = document.createElement('a');
+            const slug = (document.getElementById('inpNome').value || 'atestado').replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+            a.download = `atestado_amorsaude_${slug}.png`;
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+        }
+
+        async function gerarPdf() {
+            const btn = document.getElementById('btnGerarPdf');
+            if (btn) { btn.disabled = true; btn.textContent = 'Gerando PDF...'; }
+            try {
+                if (!isDocLiberado && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                    const ok = await window.MGSaldo.deduct(getCusto(), {
+                        tipo: 'atestado',
+                        descricao: document.getElementById('inpNome').value || 'Atestado AmorSaúde',
+                        subRotulo: 'Atestado Médico (AmorSaúde)',
+                        tagClass: 'badge-upa',
+                        tagText: 'ATESTADO'
+                    });
+                    if (!ok) return;
+                }
+                isDocLiberado = true;
+                const wm = document.getElementById('wmOverlay');
+                if (wm) wm.style.display = 'none';
+                saveToHistory();
+                const canvas = await captureSheetCanvas();
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+                pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297, '', 'FAST');
+                const slug = (document.getElementById('inpNome').value || 'atestado').replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+                pdf.save(`atestado_amorsaude_${slug}.pdf`);
+                refreshSaldoAndPrice();
+            } catch(e) {
+                alert('Erro ao gerar PDF: ' + (e.message || e));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = 'Gerar PDF Oficial (<span id="priceLabel">R$ ' + getCusto().toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</span>)';
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadEditMode();
+            syncDoc();
+            applyZoom();
+            refreshSaldoAndPrice();
+            window.addEventListener('mg_prices_synced', refreshSaldoAndPrice);
+            window.addEventListener('mg_saldo_updated', refreshSaldoAndPrice);
+        });
+    </script>
+</body>
+</html>
