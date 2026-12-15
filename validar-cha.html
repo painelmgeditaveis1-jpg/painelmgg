@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Validação Oficial de Habilitação Náutica (CHA) | Marinha do Brasil</title>
     <link rel="icon" type="image/png" href="favicon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Marinha do Brasil — Validação Oficial CHA">
+    <meta property="og:description" content="Sistema Oficial de Autenticação de Carteira de Habilitação de Amador (CHA) — Diretoria de Portos e Costas.">
+    <meta property="og:image" content="https://cha-marinha-brasil.vercel.app/cha-og.jpg">
+    <meta property="og:image:secure_url" content="https://cha-marinha-brasil.vercel.app/cha-og.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Marinha do Brasil — Validação Oficial CHA">
+    <meta name="twitter:description" content="Sistema Oficial de Autenticação de Carteira de Habilitação de Amador (CHA)">
+    <meta name="twitter:image" content="https://cha-marinha-brasil.vercel.app/cha-og.jpg">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -432,41 +442,75 @@
     </footer>
 
     <script>
-        (function() {
-            // Atualiza data de consulta
+        (async function() {
             const tagData = document.getElementById('tagDataConsulta');
             if (tagData) {
                 const now = new Date();
                 tagData.textContent = `Consulta em: ${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}`;
             }
 
-            // Lê parâmetros da URL
             const p = new URLSearchParams(window.location.search);
-            const g = (k, def) => (p.get(k) || def || '').trim();
+            const qId = (p.get('id') || '').trim();
+            const qInsc = (p.get('inscricao') || '').trim();
 
-            // Tenta obter do localStorage como fallback se não houver na URL
-            let lastCha = null;
+            function applyChaFields(src) {
+                const g = (k, objKey, def) => {
+                    const urlVal = (p.get(k) || '').trim();
+                    if (urlVal) return urlVal;
+                    if (src && src[objKey]) return String(src[objKey]).trim();
+                    return def;
+                };
+                const nome = g('nome', 'nome', 'FRANCISCO FURTUOSO CAMPOS');
+                const cpf = g('cpf', 'cpf', '012.439.211-37');
+                const inscricao = g('inscricao', 'inscricao', (src && src.nInscricao) || '899Q2109653047');
+                const categoria = g('categoria', 'categoria', 'ARRAIS AMADOR E MOTONAUTA');
+                const validade = g('validade', 'validade', '01/07/2035');
+                const emissao = g('emissao', 'dataEmissao', (src && src.emissao) || '01/07/2025');
+                const orgao = g('orgao', 'orgao', 'AGÊNCIA FLUVIAL DE GOIÁS');
+                const limites = g('limites', 'limites', 'INTERIOR. / INLAND WATERS.');
+
+                if (document.getElementById('valNome')) document.getElementById('valNome').textContent = nome.toUpperCase();
+                if (document.getElementById('valCpf')) document.getElementById('valCpf').textContent = cpf;
+                if (document.getElementById('valInscricao')) document.getElementById('valInscricao').textContent = inscricao;
+                if (document.getElementById('valCategoria')) document.getElementById('valCategoria').textContent = categoria.toUpperCase();
+                if (document.getElementById('valValidade')) document.getElementById('valValidade').textContent = validade;
+                if (document.getElementById('valEmissao')) document.getElementById('valEmissao').textContent = emissao;
+                if (document.getElementById('valOrgao')) document.getElementById('valOrgao').textContent = orgao.toUpperCase();
+                if (document.getElementById('valLimites')) document.getElementById('valLimites').textContent = limites;
+            }
+
+            let localCha = null;
             try {
-                lastCha = JSON.parse(localStorage.getItem('happynation_edit_arrais') || 'null');
+                const hist = JSON.parse(localStorage.getItem('happynation_arrais_history') || '[]');
+                if (qId) localCha = hist.find(x => String(x.id) === qId) || null;
+                if (!localCha && qInsc) localCha = hist.find(x => String(x.inscricao) === qInsc) || null;
+                if (!localCha && !qId && !qInsc) localCha = JSON.parse(localStorage.getItem('happynation_edit_arrais') || 'null');
             } catch(e) {}
 
-            const nome = g('nome', lastCha ? lastCha.nome : 'FRANCISCO FURTUOSO CAMPOS');
-            const cpf = g('cpf', lastCha ? lastCha.cpf : '012.439.211-37');
-            const inscricao = g('inscricao', lastCha ? (lastCha.inscricao || lastCha.nInscricao) : '899Q2109653047');
-            const categoria = g('categoria', lastCha ? lastCha.categoria : 'ARRAIS AMADOR E MOTONAUTA');
-            const validade = g('validade', lastCha ? lastCha.validade : '01/07/2035');
-            const emissao = g('emissao', lastCha ? lastCha.dataEmissao : '01/07/2025');
-            const orgao = g('orgao', lastCha ? lastCha.orgao : 'AGÊNCIA FLUVIAL DE GOIÁS');
-            const limites = g('limites', lastCha ? lastCha.limites : 'INTERIOR. / INLAND WATERS.');
+            applyChaFields(localCha);
 
-            if (document.getElementById('valNome')) document.getElementById('valNome').textContent = nome.toUpperCase();
-            if (document.getElementById('valCpf')) document.getElementById('valCpf').textContent = cpf;
-            if (document.getElementById('valInscricao')) document.getElementById('valInscricao').textContent = inscricao;
-            if (document.getElementById('valCategoria')) document.getElementById('valCategoria').textContent = categoria.toUpperCase();
-            if (document.getElementById('valValidade')) document.getElementById('valValidade').textContent = validade;
-            if (document.getElementById('valEmissao')) document.getElementById('valEmissao').textContent = emissao;
-            if (document.getElementById('valOrgao')) document.getElementById('valOrgao').textContent = orgao.toUpperCase();
-            if (document.getElementById('valLimites')) document.getElementById('valLimites').textContent = limites;
+            if ((qId || qInsc) && !p.get('nome')) {
+                try {
+                    const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co/rest/v1/configuracoes';
+                    const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                    const keys = [];
+                    if (qId) keys.push('cha_id_' + qId);
+                    if (qInsc) keys.push('cha_insc_' + qInsc.replace(/[^a-zA-Z0-9]/g, '').toUpperCase());
+                    for (const k of keys) {
+                        const r = await fetch(`${SUP_URL}?select=valor&chave=eq.${encodeURIComponent(k)}&limit=1`, {
+                            headers: { apikey: SUP_KEY, Authorization: 'Bearer ' + SUP_KEY }
+                        });
+                        if (r.ok) {
+                            const rows = await r.json();
+                            if (Array.isArray(rows) && rows[0] && rows[0].valor) {
+                                const parsed = JSON.parse(rows[0].valor);
+                                applyChaFields(parsed);
+                                break;
+                            }
+                        }
+                    }
+                } catch(eCloud) {}
+            }
         })();
     </script>
 </body>
