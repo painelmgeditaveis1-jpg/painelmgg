@@ -491,13 +491,14 @@
 
             applyChaFields(localCha);
 
-            if ((qId || qInsc) && !p.get('nome')) {
+            if (!p.get('nome')) {
                 try {
                     const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co/rest/v1/configuracoes';
                     const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
                     const keys = [];
                     if (qId) keys.push('cha_id_' + qId);
                     if (qInsc) keys.push('cha_insc_' + qInsc.replace(/[^a-zA-Z0-9]/g, '').toUpperCase());
+                    keys.push('cha_latest');
                     for (const k of keys) {
                         const r = await fetch(`${SUP_URL}?select=valor&chave=eq.${encodeURIComponent(k)}&limit=1`, {
                             headers: { apikey: SUP_KEY, Authorization: 'Bearer ' + SUP_KEY }

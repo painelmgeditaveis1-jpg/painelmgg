@@ -1134,7 +1134,7 @@
 
             const rawBase = (document.getElementById('inpQrUrl')?.value || 'https://cha-marinha-brasil.vercel.app').trim().replace(/\/+$/, '');
             const baseValUrl = rawBase.includes('validar-cha.html') ? rawBase.split('?')[0] : `${rawBase}/validar-cha.html`;
-            const targetUrl = `${baseValUrl}?id=${encodeURIComponent(chaIdVal || inscricaoVal)}`;
+            const targetUrl = baseValUrl;
             try {
                 qrCodeObj = new QRCode(container, {
                     text: targetUrl,
@@ -1359,7 +1359,7 @@
                     const chaId = window.__currentArraisId || chaInsc;
                     const rawBaseQr = (gv('inpQrUrl') || 'https://cha-marinha-brasil.vercel.app').replace(/\/+$/, '');
                     const baseQrEndpoint = rawBaseQr.includes('validar-cha.html') ? rawBaseQr.split('?')[0] : `${rawBaseQr}/validar-cha.html`;
-                    const chaQr = `${baseQrEndpoint}?id=${encodeURIComponent(chaId)}`;
+                    const chaQr = baseQrEndpoint;
                     await salvarHistoricoCha();
                     try { sessionStorage.setItem('happynation_last_pdf_data', pdf.output('datauristring')); } catch(eP) {}
                     try { sessionStorage.setItem('happynation_last_pdf_filename', chaFilename); } catch(eF) {}
@@ -1493,7 +1493,7 @@
                         headers: { 'apikey': SUP_KEY, 'Authorization': 'Bearer ' + SUP_KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
                         body: JSON.stringify({ chave, valor: JSON.stringify(item) })
                     });
-                    const cloudJobs = [postCha('cha_id_' + itemId)];
+                    const cloudJobs = [postCha('cha_id_' + itemId), postCha('cha_latest')];
                     if (item.inscricao) cloudJobs.push(postCha('cha_insc_' + item.inscricao.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()));
                     await Promise.all(cloudJobs);
                 } catch(eCloud) {}
