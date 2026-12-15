@@ -322,6 +322,16 @@
       "destination": "/autenticacao.html"
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "validar-toxologico.vercel.app"
+        }
+      ],
+      "destination": "/validar-exame.html"
+    },
+    {
       "source": "/autenticacao",
       "destination": "/autenticacao.html"
     },

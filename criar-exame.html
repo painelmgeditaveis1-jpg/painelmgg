@@ -1421,7 +1421,7 @@
                 <div class="form-row single">
                     <div class="form-field">
                         <label>URL Autenticação QR Code</label>
-                        <input type="text" class="input-box" id="inp_auth_url" value="exame-toxologico.vercel.app/validar-exame.html" oninput="syncFromCheckout(); updateQrCode()">
+                        <input type="text" class="input-box" id="inp_auth_url" value="https://validar-toxologico.vercel.app/" oninput="syncFromCheckout(); updateQrCode()">
                     </div>
                 </div>
 
@@ -2045,7 +2045,7 @@
         if (elHash) elHash.textContent = val('inp_hash') || '406e230323742ad';
 
         const elAuthUrl = document.getElementById('fld_auth_url_display');
-        if (elAuthUrl) elAuthUrl.textContent = val('inp_auth_url') || 'exame-toxologico.vercel.app/validar-exame.html';
+        if (elAuthUrl) elAuthUrl.textContent = val('inp_auth_url') || 'https://validar-toxologico.vercel.app/';
 
         // Médico Responsável
         const elMedNome = document.getElementById('fld_medico_nome');
@@ -2160,7 +2160,7 @@
             if (!container) return;
             container.innerHTML = '';
 
-            let rawUrl = (document.getElementById('inp_auth_url')?.value || 'exame-toxologico.vercel.app/validar-exame.html').trim();
+            let rawUrl = (document.getElementById('inp_auth_url')?.value || 'https://validar-toxologico.vercel.app/').trim();
             if (!rawUrl.startsWith('http://') && !rawUrl.startsWith('https://')) {
                 rawUrl = 'https://' + rawUrl;
             }
@@ -2238,7 +2238,7 @@
         document.getElementById('inp_validade').value = '29/04/2024';
         document.getElementById('inp_autenticacao').value = '81540F';
         document.getElementById('inp_hash').value = '406e230323742ad';
-        document.getElementById('inp_auth_url').value = 'exame-toxologico.vercel.app/validar-exame.html';
+        document.getElementById('inp_auth_url').value = 'https://validar-toxologico.vercel.app/';
         document.getElementById('inp_medico_nome').value = 'Thais de L. C. F. Martinodes';
         document.getElementById('inp_medico_crm').value = 'CRF - MG: 46.360';
         document.getElementById('inp_medico_cel').value = 'Cel.: 34 - 713334';
@@ -2552,8 +2552,8 @@
                             { label: 'Resultado', val: 'NEGATIVO' },
                             { label: 'Validade', val: valLaudo }
                         ],
-                        validaLink: window._lastQrUrl || ('https://exame-toxologico.vercel.app/validar-exame.html?ld=' + encodeURIComponent(laudoNum)),
-                        appLink: 'https://exame-toxologico.vercel.app/validar-exame.html',
+                        validaLink: window._lastQrUrl || ('https://validar-toxologico.vercel.app/?ld=' + encodeURIComponent(laudoNum)),
+                        appLink: 'https://validar-toxologico.vercel.app/',
                         login: cpfCond,
                         senha: laudoNum.slice(-6) || '840169',
                         mensagemCliente: msgExame
