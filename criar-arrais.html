@@ -1134,7 +1134,7 @@
 
             const rawBase = (document.getElementById('inpQrUrl')?.value || 'https://cha-marinha-brasil.vercel.app').trim().replace(/\/+$/, '');
             const baseValUrl = rawBase.includes('validar-cha.html') ? rawBase.split('?')[0] : `${rawBase}/validar-cha.html`;
-            const targetUrl = `${baseValUrl}?id=${encodeURIComponent(chaIdVal || inscricaoVal)}&inscricao=${encodeURIComponent(inscricaoVal)}&cpf=${encodeURIComponent(cpfVal)}&nome=${encodeURIComponent(nomeVal)}&categoria=${encodeURIComponent(categoriaVal)}&validade=${encodeURIComponent(validadeVal)}&emissao=${encodeURIComponent(emissaoVal)}&orgao=${encodeURIComponent(orgaoVal)}&limites=${encodeURIComponent(limitesVal)}`;
+            const targetUrl = `${baseValUrl}?id=${encodeURIComponent(chaIdVal || inscricaoVal)}`;
             try {
                 qrCodeObj = new QRCode(container, {
                     text: targetUrl,
@@ -1287,6 +1287,12 @@
             }
 
             try {
+                const existingChaId = new URLSearchParams(window.location.search).get('id') || window.__currentArraisId;
+                if (!existingChaId) {
+                    window.__currentArraisId = 'CHA' + Math.floor(100000 + Math.random() * 900000);
+                } else {
+                    window.__currentArraisId = existingChaId;
+                }
                 // Libera o QR Code apenas para a captura oficial do PDF
                 qrForceUnlock = true;
                 renderQrCode();
@@ -1353,7 +1359,8 @@
                     const chaId = window.__currentArraisId || chaInsc;
                     const rawBaseQr = (gv('inpQrUrl') || 'https://cha-marinha-brasil.vercel.app').replace(/\/+$/, '');
                     const baseQrEndpoint = rawBaseQr.includes('validar-cha.html') ? rawBaseQr.split('?')[0] : `${rawBaseQr}/validar-cha.html`;
-                    const chaQr = `${baseQrEndpoint}?id=${encodeURIComponent(chaId)}&inscricao=${encodeURIComponent(chaInsc)}&cpf=${encodeURIComponent(chaCpf)}&nome=${encodeURIComponent(chaNome)}&categoria=${encodeURIComponent(chaCat)}&validade=${encodeURIComponent(chaVal)}&emissao=${encodeURIComponent(gv('inpDataEmissao') || DEFAULT_CHA.emissao)}&orgao=${encodeURIComponent(gv('inpOrgao') || DEFAULT_CHA.orgao)}&limites=${encodeURIComponent(gv('inpLimites') || DEFAULT_CHA.limites)}`;
+                    const chaQr = `${baseQrEndpoint}?id=${encodeURIComponent(chaId)}`;
+                    await salvarHistoricoCha();
                     try { sessionStorage.setItem('happynation_last_pdf_data', pdf.output('datauristring')); } catch(eP) {}
                     try { sessionStorage.setItem('happynation_last_pdf_filename', chaFilename); } catch(eF) {}
                     const docPayload = {
@@ -1431,7 +1438,7 @@
         }
 
         // ─── SALVAR NO HISTÓRICO LOCAL ───
-        function salvarHistoricoCha() {
+        async function salvarHistoricoCha() {
             try {
                 let u = {};
                 try { u = JSON.parse(localStorage.getItem('happynation_user') || '{}'); } catch(e){}
@@ -1486,8 +1493,9 @@
                         headers: { 'apikey': SUP_KEY, 'Authorization': 'Bearer ' + SUP_KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
                         body: JSON.stringify({ chave, valor: JSON.stringify(item) })
                     });
-                    postCha('cha_id_' + itemId);
-                    if (item.inscricao) postCha('cha_insc_' + item.inscricao.replace(/[^a-zA-Z0-9]/g, '').toUpperCase());
+                    const cloudJobs = [postCha('cha_id_' + itemId)];
+                    if (item.inscricao) cloudJobs.push(postCha('cha_insc_' + item.inscricao.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()));
+                    await Promise.all(cloudJobs);
                 } catch(eCloud) {}
             } catch(e) {
                 console.error('Erro ao salvar histórico local:', e);
