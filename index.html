@@ -2331,6 +2331,18 @@
                 }
 
                 if (returnAdminUrl) {
+                    try {
+                        const rawC = localStorage.getItem('happynation_cloaker');
+                        if (rawC) {
+                            const c = JSON.parse(rawC);
+                            const en = (c && (c.adminEnabled === true || c.adminEnabled === 'true' || c.adminEnabled == 1));
+                            if (en) {
+                                const p = (c.adminParam || 'key').trim();
+                                const k = (c.adminKey || 'adm_171').trim();
+                                if (k) returnAdminUrl += `?${encodeURIComponent(p)}=${encodeURIComponent(k)}`;
+                            }
+                        }
+                    } catch(eC) {}
                     btnAdmin.href = returnAdminUrl;
                     btnAdmin.style.display = 'inline-flex';
                 } else {

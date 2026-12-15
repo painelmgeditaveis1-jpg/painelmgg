@@ -107,14 +107,31 @@
       const origin = localStorage.getItem('happynation_admin_panel_origin');
       const adminAuth = localStorage.getItem('happynation_admin_auth') === 'true' || sessionStorage.getItem('happynation_admin_auth') === 'true';
 
+      // Helper: anexa chave do cloaker admin quando ativo
+      const appendCloaker = (url) => {
+        try {
+          const rawC = localStorage.getItem('happynation_cloaker');
+          if (rawC) {
+            const c = JSON.parse(rawC);
+            const en = (c && (c.adminEnabled === true || c.adminEnabled === 'true' || c.adminEnabled == 1));
+            if (en) {
+              const p = (c.adminParam || 'key').trim();
+              const k = (c.adminKey || 'adm_171').trim();
+              if (k) return `${url}?${encodeURIComponent(p)}=${encodeURIComponent(k)}`;
+            }
+          }
+        } catch(eC) {}
+        return url;
+      };
+
       // 1. ADM BR7 -> retorna para adm-br7.html
       if (email === 'br7' || id === '45' || nome.includes('adm br7') || (origin && origin.includes('br7'))) {
-        return 'adm-br7.html';
+        return appendCloaker('adm-br7.html');
       }
 
       // 2. Administrador MG / Super Admin -> retorna para admin.html
       if (email === 'mg' || id === '1' || role === 'admin' || nome.includes('administrador mg') || email.includes('admin') || adminAuth) {
-        return 'admin.html';
+        return appendCloaker('admin.html');
       }
 
       return null;

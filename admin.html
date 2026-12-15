@@ -49,13 +49,14 @@
             var provided = getProvided(cfg);
             if (provided === expected) {
                 sessionStorage.setItem('happynation_admin_cloaker_passed', expected);
+                try { localStorage.setItem('happynation_admin_cloaker_passed', expected); } catch(e) {}
                 reveal();
             } else {
                 show404();
             }
         }
 
-        // 1. Checar sesssionStorage (ja autenticado nesta sessao)
+        // 1. Checar sesssionStorage/localStorage (ja autenticado)
         try {
             var raw = localStorage.getItem('happynation_cloaker');
             if (raw) {
@@ -63,8 +64,9 @@
                 var enabled = (cfg && (cfg.adminEnabled === true || cfg.adminEnabled === 'true' || cfg.adminEnabled == 1));
                 if (enabled) {
                     var expected = String(cfg.adminKey || 'adm_171').trim();
-                    var passed = sessionStorage.getItem('happynation_admin_cloaker_passed');
-                    if (passed === expected) { reveal(); return; }
+                    var passed = sessionStorage.getItem('happynation_admin_cloaker_passed') || localStorage.getItem('happynation_admin_cloaker_passed');
+                    var isAdminLogged = localStorage.getItem('happynation_admin_auth') === 'true' || sessionStorage.getItem('happynation_admin_auth') === 'true';
+                    if (passed === expected || isAdminLogged) { reveal(); return; }
                     // Nao passou ainda - validar agora
                     validate(cfg);
                     return; // nao precisa buscar API
