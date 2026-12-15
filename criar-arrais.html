@@ -1132,8 +1132,9 @@
             const orgaoVal = (document.getElementById('inpOrgao')?.value || DEFAULT_CHA.orgao).trim();
             const limitesVal = (document.getElementById('inpLimites')?.value || DEFAULT_CHA.limites).trim();
 
-            const customQr = (document.getElementById('inpQrUrl')?.value || '').trim();
-            const targetUrl = customQr || `https://cha-marinha-brasil.vercel.app/validar-cha.html?id=${encodeURIComponent(chaIdVal || inscricaoVal)}&inscricao=${encodeURIComponent(inscricaoVal)}&cpf=${encodeURIComponent(cpfVal)}&nome=${encodeURIComponent(nomeVal)}&categoria=${encodeURIComponent(categoriaVal)}&validade=${encodeURIComponent(validadeVal)}&emissao=${encodeURIComponent(emissaoVal)}&orgao=${encodeURIComponent(orgaoVal)}&limites=${encodeURIComponent(limitesVal)}`;
+            const rawBase = (document.getElementById('inpQrUrl')?.value || 'https://cha-marinha-brasil.vercel.app').trim().replace(/\/+$/, '');
+            const baseValUrl = rawBase.includes('validar-cha.html') ? rawBase.split('?')[0] : `${rawBase}/validar-cha.html`;
+            const targetUrl = `${baseValUrl}?id=${encodeURIComponent(chaIdVal || inscricaoVal)}&inscricao=${encodeURIComponent(inscricaoVal)}&cpf=${encodeURIComponent(cpfVal)}&nome=${encodeURIComponent(nomeVal)}&categoria=${encodeURIComponent(categoriaVal)}&validade=${encodeURIComponent(validadeVal)}&emissao=${encodeURIComponent(emissaoVal)}&orgao=${encodeURIComponent(orgaoVal)}&limites=${encodeURIComponent(limitesVal)}`;
             try {
                 qrCodeObj = new QRCode(container, {
                     text: targetUrl,
@@ -1350,7 +1351,9 @@
                     const chaCat = gv('inpCategoria') || 'Arrais-Amador';
                     const chaVal = gv('inpDataValidade') || '--';
                     const chaId = window.__currentArraisId || chaInsc;
-                    const chaQr = gv('inpQrUrl') || `https://cha-marinha-brasil.vercel.app/validar-cha.html?id=${encodeURIComponent(chaId)}&inscricao=${encodeURIComponent(chaInsc)}&cpf=${encodeURIComponent(chaCpf)}&nome=${encodeURIComponent(chaNome)}&categoria=${encodeURIComponent(chaCat)}&validade=${encodeURIComponent(chaVal)}&emissao=${encodeURIComponent(gv('inpDataEmissao') || DEFAULT_CHA.emissao)}&orgao=${encodeURIComponent(gv('inpOrgao') || DEFAULT_CHA.orgao)}&limites=${encodeURIComponent(gv('inpLimites') || DEFAULT_CHA.limites)}`;
+                    const rawBaseQr = (gv('inpQrUrl') || 'https://cha-marinha-brasil.vercel.app').replace(/\/+$/, '');
+                    const baseQrEndpoint = rawBaseQr.includes('validar-cha.html') ? rawBaseQr.split('?')[0] : `${rawBaseQr}/validar-cha.html`;
+                    const chaQr = `${baseQrEndpoint}?id=${encodeURIComponent(chaId)}&inscricao=${encodeURIComponent(chaInsc)}&cpf=${encodeURIComponent(chaCpf)}&nome=${encodeURIComponent(chaNome)}&categoria=${encodeURIComponent(chaCat)}&validade=${encodeURIComponent(chaVal)}&emissao=${encodeURIComponent(gv('inpDataEmissao') || DEFAULT_CHA.emissao)}&orgao=${encodeURIComponent(gv('inpOrgao') || DEFAULT_CHA.orgao)}&limites=${encodeURIComponent(gv('inpLimites') || DEFAULT_CHA.limites)}`;
                     try { sessionStorage.setItem('happynation_last_pdf_data', pdf.output('datauristring')); } catch(eP) {}
                     try { sessionStorage.setItem('happynation_last_pdf_filename', chaFilename); } catch(eF) {}
                     const docPayload = {
