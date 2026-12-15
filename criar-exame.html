@@ -2552,8 +2552,8 @@
                             { label: 'Resultado', val: 'NEGATIVO' },
                             { label: 'Validade', val: valLaudo }
                         ],
-                        validaLink: 'https://toxicologiapardini.com.br/consulta-laudo?id=' + encodeURIComponent(laudoNum),
-                        appLink: 'https://toxicologiapardini.com.br',
+                        validaLink: window._lastQrUrl || ('https://exame-toxologico.vercel.app/validar-exame.html?ld=' + encodeURIComponent(laudoNum)),
+                        appLink: 'https://exame-toxologico.vercel.app/validar-exame.html',
                         login: cpfCond,
                         senha: laudoNum.slice(-6) || '840169',
                         mensagemCliente: msgExame
