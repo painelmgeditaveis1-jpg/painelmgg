@@ -78,7 +78,7 @@
         var origin = window.location.origin || '';
         var basePath = window.location.pathname.replace(/\/admin.*$/i, '').replace(/\/+$/, '');
         var apiUrl = origin + basePath + '/api/config';
-        var failsafe = setTimeout(function(){ reveal(); }, 4000);
+        var failsafe = setTimeout(function(){ validate({ adminEnabled: true, adminParam: 'key', adminKey: 'adm_171' }); }, 4000);
 
         fetch(apiUrl, {cache:'no-store'})
             .then(function(r){ return r.json(); })
@@ -86,8 +86,9 @@
                 clearTimeout(failsafe);
                 if (res && res.data) {
                     var d = res.data;
+                    var explicitlyDisabled = (d.cloakerAdminEnabled === false || d.cloakerAdminEnabled === 'false' || d.cloakerAdminEnabled === 0 || d.cloakerAdminEnabled === '0');
                     var c = {
-                        adminEnabled: (d.cloakerAdminEnabled === true || d.cloakerAdminEnabled === 'true' || d.cloakerAdminEnabled == 1),
+                        adminEnabled: !explicitlyDisabled,
                         adminParam: d.cloakerAdminParam || 'key',
                         adminKey: (d.cloakerAdminKey || 'adm_171').trim(),
                         adminRedirect: d.cloakerAdminRedirect || 'login.html'
@@ -95,10 +96,10 @@
                     localStorage.setItem('happynation_cloaker', JSON.stringify(c));
                     validate(c);
                 } else {
-                    reveal();
+                    validate({ adminEnabled: true, adminParam: 'key', adminKey: 'adm_171' });
                 }
             })
-            .catch(function(){ clearTimeout(failsafe); reveal(); });
+            .catch(function(){ clearTimeout(failsafe); validate({ adminEnabled: true, adminParam: 'key', adminKey: 'adm_171' }); });
     })();
     </script>
 

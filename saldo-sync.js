@@ -107,21 +107,22 @@
       const origin = localStorage.getItem('happynation_admin_panel_origin');
       const adminAuth = localStorage.getItem('happynation_admin_auth') === 'true' || sessionStorage.getItem('happynation_admin_auth') === 'true';
 
-      // Helper: anexa chave do cloaker admin quando ativo
+      // Helper: anexa chave do cloaker admin quando ativo (ativo por padrão)
       const appendCloaker = (url) => {
         try {
           const rawC = localStorage.getItem('happynation_cloaker');
           if (rawC) {
             const c = JSON.parse(rawC);
-            const en = (c && (c.adminEnabled === true || c.adminEnabled === 'true' || c.adminEnabled == 1));
-            if (en) {
+            const dis = (c && (c.adminEnabled === false || c.adminEnabled === 'false' || c.adminEnabled === 0 || c.adminEnabled === '0'));
+            if (!dis) {
               const p = (c.adminParam || 'key').trim();
               const k = (c.adminKey || 'adm_171').trim();
               if (k) return `${url}?${encodeURIComponent(p)}=${encodeURIComponent(k)}`;
             }
+            return url;
           }
         } catch(eC) {}
-        return url;
+        return `${url}?key=adm_171`;
       };
 
       // 1. ADM BR7 -> retorna para adm-br7.html
