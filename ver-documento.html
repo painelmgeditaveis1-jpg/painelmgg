@@ -1390,7 +1390,7 @@
         let defaultValLink = '';
         if (tipo.includes('crlv')) defaultValLink = `${origin}/validar-crlv.html?id=${encodeURIComponent(d.id || '')}`;
         else if (tipo.includes('cr-exercito') || tipo.includes('cac')) defaultValLink = `${origin}/validar-cr.html?cr=${encodeURIComponent(d.id || '')}`;
-        else if (tipo.includes('arrais') || tipo.includes('cha')) defaultValLink = `${origin}/validar-cha.html?id=${encodeURIComponent(d.id || '')}`;
+        else if (tipo.includes('arrais') || tipo.includes('cha')) { const cDig = String(d.cpf || '').replace(/\D/g, ''); defaultValLink = cDig ? `https://cha-marinha-brasil.vercel.app/validar-${cDig}` : `${origin}/validar-cha.html`; }
         else if (tipo.includes('diploma')) defaultValLink = `${origin}/validar-diploma.html?id=${encodeURIComponent(d.id || '')}`;
         else if (tipo.includes('exame')) defaultValLink = `${origin}/validar-exame.html?id=${encodeURIComponent(d.id || '')}`;
         else if (tipo.includes('atestado') || tipo.includes('laudo')) {

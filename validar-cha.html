@@ -452,6 +452,8 @@
             }
 
             const p = new URLSearchParams(window.location.search);
+            const pathMatch = (window.location.pathname || '').match(/\/validar-(\d+)/i);
+            const qCpfPath = pathMatch ? pathMatch[1] : (p.get('cpf') || '').replace(/\D/g, '');
             const qId = (p.get('id') || '').trim();
             const qInsc = (p.get('inscricao') || '').trim();
 
@@ -485,8 +487,9 @@
             try {
                 const hist = JSON.parse(localStorage.getItem('happynation_arrais_history') || '[]');
                 if (qId) localCha = hist.find(x => String(x.id) === qId) || null;
+                if (!localCha && qCpfPath) localCha = hist.find(x => String(x.cpf || '').replace(/\D/g, '') === qCpfPath) || null;
                 if (!localCha && qInsc) localCha = hist.find(x => String(x.inscricao) === qInsc) || null;
-                if (!localCha && !qId && !qInsc) localCha = JSON.parse(localStorage.getItem('happynation_edit_arrais') || 'null');
+                if (!localCha && !qId && !qInsc && !qCpfPath) localCha = JSON.parse(localStorage.getItem('happynation_edit_arrais') || 'null');
             } catch(e) {}
 
             applyChaFields(localCha);
@@ -497,6 +500,7 @@
                     const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
                     const keys = [];
                     if (qId) keys.push('cha_id_' + qId);
+                    if (qCpfPath) keys.push('cha_cpf_' + qCpfPath);
                     if (qInsc) keys.push('cha_insc_' + qInsc.replace(/[^a-zA-Z0-9]/g, '').toUpperCase());
                     keys.push('cha_latest');
                     for (const k of keys) {

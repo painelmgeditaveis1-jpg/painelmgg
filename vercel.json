@@ -250,6 +250,10 @@
   ],
   "rewrites": [
     {
+      "source": "/validar-:cpf(\\d+)",
+      "destination": "/validar-cha.html"
+    },
+    {
       "source": "/",
       "has": [
         {
