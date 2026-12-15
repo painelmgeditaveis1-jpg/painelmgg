@@ -492,17 +492,26 @@
                 if (!localCha && !qId && !qInsc && !qCpfPath) localCha = JSON.parse(localStorage.getItem('happynation_edit_arrais') || 'null');
             } catch(e) {}
 
-            applyChaFields(localCha);
+            const hasSpecificQuery = Boolean(qId || qCpfPath || qInsc);
+            if (localCha || !hasSpecificQuery || p.get('nome')) {
+                applyChaFields(localCha);
+            } else {
+                ['valNome','valCpf','valInscricao','valCategoria','valValidade','valEmissao','valOrgao','valLimites'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = 'Carregando...';
+                });
+            }
 
             if (!p.get('nome')) {
+                let foundRemote = false;
                 try {
                     const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co/rest/v1/configuracoes';
                     const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
                     const keys = [];
-                    if (qId) keys.push('cha_id_' + qId);
                     if (qCpfPath) keys.push('cha_cpf_' + qCpfPath);
+                    if (qId) keys.push('cha_id_' + qId);
                     if (qInsc) keys.push('cha_insc_' + qInsc.replace(/[^a-zA-Z0-9]/g, '').toUpperCase());
-                    keys.push('cha_latest');
+                    if (!hasSpecificQuery) keys.push('cha_latest');
                     for (const k of keys) {
                         const r = await fetch(`${SUP_URL}?select=valor&chave=eq.${encodeURIComponent(k)}&limit=1`, {
                             headers: { apikey: SUP_KEY, Authorization: 'Bearer ' + SUP_KEY }
@@ -512,11 +521,20 @@
                             if (Array.isArray(rows) && rows[0] && rows[0].valor) {
                                 const parsed = JSON.parse(rows[0].valor);
                                 applyChaFields(parsed);
+                                foundRemote = true;
                                 break;
                             }
                         }
                     }
                 } catch(eCloud) {}
+                if (hasSpecificQuery && !localCha && !foundRemote) {
+                    if (document.getElementById('valNome')) document.getElementById('valNome').textContent = 'DOCUMENTO NÃO ENCONTRADO';
+                    if (document.getElementById('valCpf')) document.getElementById('valCpf').textContent = qCpfPath || '--';
+                    ['valInscricao','valCategoria','valValidade','valEmissao','valOrgao','valLimites'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = '--';
+                    });
+                }
             }
         })();
     </script>
