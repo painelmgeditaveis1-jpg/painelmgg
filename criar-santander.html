@@ -317,7 +317,10 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label">Data e Hora</label>
-                    <input type="text" class="form-input" id="inp_data_hora" value="04/12/2026 - 10:17:27">
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <input type="text" class="form-input" id="inp_data_hora" value="04/12/2026 - 10:17:27" style="flex:1;">
+                        <button type="button" class="btn-reset" onclick="setSantanderNow()" title="Puxar data e hora atual" style="white-space:nowrap; padding:8px 10px;">🕒 Agora</button>
+                    </div>
                 </div>
             </div>
             <div class="form-group">
@@ -549,6 +552,15 @@
         const chars = '0123456789ABCDEF';
         const code = Array.from({ length: 23 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
         document.getElementById('inp_auth').value = code;
+        syncFields();
+    }
+
+    function setSantanderNow() {
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const formatted = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} - ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        const el = document.getElementById('inp_data_hora');
+        if (el) el.value = formatted;
         syncFields();
     }
 
