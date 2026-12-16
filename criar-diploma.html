@@ -1208,7 +1208,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 // Dedução de Saldo com registro de atividade
                 const precoDiploma = parseFloat(localStorage.getItem('happynation_diploma_price')) || 35.00;
-                if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                if (!(new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('edit') === 'true') && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
                     await window.MGSaldo.deduct(precoDiploma, {
                         tipo: 'diploma',
                         descricao: document.getElementById('inpNome')?.value || 'FERNANDO CEZAR DA SILVA',

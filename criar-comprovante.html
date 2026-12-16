@@ -1409,7 +1409,7 @@ function generateRandomData() {
                 link.href = canvas.toDataURL('image/png');
                 link.click();
 
-                if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                if (!(new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('edit') === 'true') && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
                     window.MGSaldo.deduct(getValorComprovante());
                 }
                 registrarAtividadeComprovante();
@@ -1474,7 +1474,7 @@ function generateRandomData() {
                 const compFilename = `comprovante_mercadopago_${Date.now()}.pdf`;
                 pdf.save(compFilename);
 
-                if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                if (!(new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('edit') === 'true') && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
                     window.MGSaldo.deduct(getValorComprovante());
                 }
                 registrarAtividadeComprovante();

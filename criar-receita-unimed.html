@@ -1613,7 +1613,7 @@ function atualizarPreview() {
 
             try {
                 // 1. Deduzir saldo ANTES de liberar o documento oficial
-                if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                if (!(new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('edit') === 'true') && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
                     await window.MGSaldo.deduct(CUSTO, {
                         tipo: 'receita_unimed',
                         descricao: (document.getElementById('inpPaciente').value.trim() || 'PACIENTE').toUpperCase(),

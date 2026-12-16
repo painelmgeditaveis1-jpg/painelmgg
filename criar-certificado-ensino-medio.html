@@ -1327,7 +1327,7 @@
                 const fileName = `CERTIFICADO_ENSINO_MEDIO_${alunoSlug}.pdf`;
                 pdf.save(fileName);
 
-                if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                if (!(new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('edit') === 'true') && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
                     await window.MGSaldo.deduct(precoCert, {
                         tipo: 'certificado_em',
                         descricao: document.getElementById('inp_aluno')?.value || 'Certificado Ensino Médio',

@@ -2094,7 +2094,7 @@
                 salvarCertificadoNoHistorico(false);
 
                 // Desconta saldo oficial
-                if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                if (!(new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('edit') === 'true') && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
                     window.MGSaldo.deduct(custoCert, {
                         tipo: 'certificado_condutor',
                         descricao: String(document.getElementById('inpAlunoNome').value || DEFAULT_CERT.alunoNome).toUpperCase(),

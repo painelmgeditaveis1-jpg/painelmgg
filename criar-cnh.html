@@ -4756,44 +4756,18 @@ function initParamsSync() {
                 }
             };
 
-            lockField('nome_completo', 'Nome');
-            lockField('cpf', 'CPF');
-
-            const pNome = document.getElementById('pillNome');
-            if (pNome) {
-                pNome.classList.add('pill-locked');
-                pNome.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:-1.5px; margin-right:4px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Nome';
-                pNome.title = 'Nome bloqueado para edição nesta CNH';
-                pNome.onclick = (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    showToast('O Nome está bloqueado para edição nesta CNH já gerada.');
-                };
-            }
-            const pCPF = document.getElementById('pillCPF');
-            if (pCPF) {
-                pCPF.classList.add('pill-locked');
-                pCPF.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:-1.5px; margin-right:4px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>CPF';
-                pCPF.title = 'CPF bloqueado para edição nesta CNH';
-                pCPF.onclick = (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    showToast('O CPF está bloqueado para edição nesta CNH já gerada.');
-                };
-            }
-
             const pageTitle = document.querySelector('.page-title');
             if (pageTitle) pageTitle.textContent = 'Editar CNH';
 
             const bannerSpan = document.querySelector('.warning-banner span');
             if (bannerSpan) {
-                bannerSpan.innerHTML = '<strong>Atenção:</strong> Esta CNH já foi gerada — os campos <strong>Nome</strong> e <strong>CPF</strong> estão bloqueados para edição. Para alterá-los será necessário criar uma nova CNH.';
+                bannerSpan.innerHTML = '<strong>Modo Edição:</strong> Você pode editar livremente todos os dados desta CNH (incluindo <strong>Nome</strong> e <strong>CPF</strong>) sem cobrança adicional.';
             }
 
             const sideNome = document.getElementById('side_nome');
-            if (sideNome) { sideNome.readOnly = true; sideNome.style.opacity = '0.7'; sideNome.title = 'Bloqueado para edição'; }
+            if (sideNome) { sideNome.readOnly = false; sideNome.style.opacity = '1'; sideNome.title = ''; }
             const sideCpf = document.getElementById('side_cpf');
-            if (sideCpf) { sideCpf.readOnly = true; sideCpf.style.opacity = '0.7'; sideCpf.title = 'Bloqueado para edição'; }
+            if (sideCpf) { sideCpf.readOnly = false; sideCpf.style.opacity = '1'; sideCpf.title = ''; }
         } catch(eLock) {
             console.warn('Erro ao bloquear campos de edição:', eLock);
         }
@@ -5745,7 +5719,7 @@ async function generateNow() {
     // 0) Verificação de saldo do cliente
     // Em modo edição (id na URL), não descontar saldo novamente
     const urlParams = new URLSearchParams(window.location.search);
-    const isEditMode = !!urlParams.get('id');
+    const isEditMode = Boolean(urlParams.get('id') || urlParams.get('edit') === 'true');
 
     let currentUser = null;
     try {
@@ -5835,21 +5809,10 @@ async function generateNow() {
 
     const nowIso = new Date().toISOString();
 
-    // Se estiver em modo de edição, garantir que Nome e CPF originais permaneçam inalterados (somente do usuário logado)
+    // Edição livre de Nome e CPF permitida
     let safeNome = nomeVal;
     let safeCpf = cpfVal;
     const editId = urlParams.get("id");
-    if (editId && userEmail) {
-        try {
-            let uEmail = userEmail;
-            let existingList = JSON.parse(localStorage.getItem("happynation_cnhs_" + uEmail) || "[]");
-            let existRec = existingList.find(x => String(x.id) === String(editId) || (safeCpf && (x.cpf||'').replace(/\D/g, '') === (safeCpf||'').replace(/\D/g, '')));
-            if (existRec) {
-                if (existRec.nome) safeNome = existRec.nome;
-                if (existRec.cpf) safeCpf = existRec.cpf;
-            }
-        } catch(e) {}
-    }
 
     const btnGen = document.querySelector('.btn-generate');
     const originalBtnText = btnGen ? btnGen.textContent : 'Gerar PDF';
@@ -6656,7 +6619,7 @@ async function generateNow() {
         }
 
         // 2a. Descontar saldo IMEDIATAMENTE no localStorage (apenas se for nova CNH, não em edição)
-        if (!editId) {
+        if (!isEditMode) {
             try {
                 // Usar sistema centralizado de saldo para propagar em todas as tabelas (desconta CNH + adicionais do combo)
                 if (window.MGSaldo) {

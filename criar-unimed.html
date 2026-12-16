@@ -2073,7 +2073,7 @@ async function gerarPdf() {
             }
 
             // Desconta saldo visual se disponível
-            if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+            if (!(new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('edit') === 'true') && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
                 window.MGSaldo.deduct((parseFloat(localStorage.getItem('happynation_unimed_price')) || 15.00), {
                     tipo: 'atestado_unimed',
                     descricao: String(nomePac || 'PACIENTE').toUpperCase(),

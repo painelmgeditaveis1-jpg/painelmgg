@@ -1856,7 +1856,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 pdf.save(filename);
 
                 // Dedução de Saldo com registro de atividade
-                if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                if (!(new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('edit') === 'true') && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
                     await window.MGSaldo.deduct(getValorDocumento(), {
                         tipo: 'reservista',
                         descricao: document.getElementById('inpNome').value.trim(),

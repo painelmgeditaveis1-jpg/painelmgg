@@ -1101,7 +1101,7 @@ JD SOUZA CEP: 04917-130</div>
                     localStorage.setItem('happynation_edit_dut', JSON.stringify(savedDutRec));
                 } catch (eHist) {}
 
-                if (window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
+                if (!(new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('edit') === 'true') && window.MGSaldo && typeof window.MGSaldo.deduct === 'function') {
                     await window.MGSaldo.deduct(precoDut, {
                         tipo: 'dut',
                         descricao: document.getElementById('inp_placa')?.value || 'Transferência Veicular',
