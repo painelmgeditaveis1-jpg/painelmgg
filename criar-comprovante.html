@@ -1186,10 +1186,27 @@
             const valor = g('inpValor') || '1000,00';
             const beneficiario = g('inpBeneficiario') || 'RV TECNOLOGIA E SISTEMAS S.A.';
             const operacao = g('inpOperacao') || '180903117144';
-            const cnpjBeneficiario = g('inpCnpjBeneficiario') || '05022353000106';
+            const formatCpfCnpjComp = (val) => {
+                const raw = String(val || '');
+                if (raw.includes('*') || raw.includes('..')) return raw;
+                const d = raw.replace(/\D/g, '').slice(0, 14);
+                if (!d) return raw;
+                if (d.length <= 11) {
+                    return d
+                        .replace(/(\d{3})(\d)/, '$1.$2')
+                        .replace(/(\d{3})(\d)/, '$1.$2')
+                        .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                }
+                return d
+                    .replace(/^(\d{2})(\d)/, '$1.$2')
+                    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+                    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+                    .replace(/(\d{4})(\d)/, '$1-$2');
+            };
+            const cnpjBeneficiario = formatCpfCnpjComp(g('inpCnpjBeneficiario') || '05022353000106');
             const banco = g('inpBanco') || 'Caixa Econômica Federal';
             const titular = g('inpTitular') || 'Marco Antonio Scarpelini';
-            const cpfTitular = g('inpCpfTitular') || '535.612.109-10';
+            const cpfTitular = formatCpfCnpjComp(g('inpCpfTitular') || '535.612.109-10');
             const vencimento = document.getElementById('inpVencimento').value;
             const codigoBarras = document.getElementById('inpCodigoBarras').value;
             const nsu = document.getElementById('inpNsu').value;

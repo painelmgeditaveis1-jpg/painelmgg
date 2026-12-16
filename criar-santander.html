@@ -564,6 +564,24 @@
         syncFields();
     }
 
+    function formatCpfCnpjDoc(val) {
+        const raw = String(val || '');
+        if (raw.includes('*') || raw.includes('..')) return raw;
+        const d = raw.replace(/\D/g, '').slice(0, 14);
+        if (!d) return raw;
+        if (d.length <= 11) {
+            return d
+                .replace(/(\d{3})(\d)/, '$1.$2')
+                .replace(/(\d{3})(\d)/, '$1.$2')
+                .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        }
+        return d
+            .replace(/^(\d{2})(\d)/, '$1.$2')
+            .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+            .replace(/\.(\d{3})(\d)/, '.$1/$2')
+            .replace(/(\d{4})(\d)/, '$1-$2');
+    }
+
     function syncFields() {
         const map = [
             ['inp_data_hora', 'prev_data_hora_top'],
@@ -584,7 +602,15 @@
         map.forEach(([i, p]) => {
             const inp = document.getElementById(i);
             const prev = document.getElementById(p);
-            if (inp && prev) prev.textContent = inp.value;
+            if (inp && prev) {
+                if (i === 'inp_rec_doc' || i === 'inp_pag_cpf') {
+                    const formatted = formatCpfCnpjDoc(inp.value);
+                    if (formatted !== inp.value) inp.value = formatted;
+                    prev.textContent = formatted;
+                } else {
+                    prev.textContent = inp.value;
+                }
+            }
         });
     }
 
