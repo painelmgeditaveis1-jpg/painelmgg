@@ -364,7 +364,14 @@
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">CPF / CNPJ Pagador</label>
-                    <input type="text" class="form-input" id="inp_pag_cpf" value="***.898.986-**">
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <select class="form-input" id="selPagDocTipo" onchange="syncFields()" style="width:92px; flex-shrink:0;">
+                            <option value="auto">Auto</option>
+                            <option value="cpf">CPF</option>
+                            <option value="cnpj">CNPJ</option>
+                        </select>
+                        <input type="text" class="form-input" id="inp_pag_cpf" value="***.898.986-**" placeholder="CPF ou CNPJ" style="flex:1;">
+                    </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Instituição Pagadora</label>
@@ -564,17 +571,22 @@
         syncFields();
     }
 
-    function formatCpfCnpjDoc(val) {
+    function formatCpfCnpjDoc(val, forceMode) {
         const raw = String(val || '');
         if (raw.includes('*') || raw.includes('..')) return raw;
         const d = raw.replace(/\D/g, '').slice(0, 14);
         if (!d) return raw;
-        if (d.length <= 11) {
-            if (d.length <= 3) return d;
-            if (d.length <= 6) return d.slice(0, 3) + '.' + d.slice(3);
-            if (d.length <= 9) return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6);
-            return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6, 9) + '-' + d.slice(9);
+        const isCnpj = forceMode === 'cnpj' || (forceMode !== 'cpf' && d.length > 11);
+        if (!isCnpj) {
+            const c = d.slice(0, 11);
+            if (c.length <= 3) return c;
+            if (c.length <= 6) return c.slice(0, 3) + '.' + c.slice(3);
+            if (c.length <= 9) return c.slice(0, 3) + '.' + c.slice(3, 6) + '.' + c.slice(6);
+            return c.slice(0, 3) + '.' + c.slice(3, 6) + '.' + c.slice(6, 9) + '-' + c.slice(9);
         }
+        if (d.length <= 2) return d;
+        if (d.length <= 5) return d.slice(0, 2) + '.' + d.slice(2);
+        if (d.length <= 8) return d.slice(0, 2) + '.' + d.slice(2, 5) + '.' + d.slice(5);
         if (d.length <= 12) return d.slice(0, 2) + '.' + d.slice(2, 5) + '.' + d.slice(5, 8) + '/' + d.slice(8);
         return d.slice(0, 2) + '.' + d.slice(2, 5) + '.' + d.slice(5, 8) + '/' + d.slice(8, 12) + '-' + d.slice(12);
     }
@@ -601,7 +613,15 @@
             const prev = document.getElementById(p);
             if (inp && prev) {
                 if (i === 'inp_rec_doc' || i === 'inp_pag_cpf') {
-                    const formatted = formatCpfCnpjDoc(inp.value);
+                    let mode = 'auto';
+                    if (i === 'inp_pag_cpf') {
+                        mode = document.getElementById('selPagDocTipo')?.value || 'auto';
+                    } else if (i === 'inp_rec_doc') {
+                        const lbl = (document.getElementById('inp_rec_doc_lbl')?.value || '').toUpperCase();
+                        if (lbl.includes('CNPJ') && !lbl.includes('CPF')) mode = 'cnpj';
+                        else if (lbl.includes('CPF') && !lbl.includes('CNPJ')) mode = 'cpf';
+                    }
+                    const formatted = formatCpfCnpjDoc(inp.value, mode);
                     if (formatted !== inp.value) inp.value = formatted;
                     prev.textContent = formatted;
                 } else {
