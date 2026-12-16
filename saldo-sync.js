@@ -629,20 +629,22 @@
 
   function isCpfField(el) {
     if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return false;
+    if (el.dataset && el.dataset.noCpfMask === 'true') return false;
     const id = (el.id || '').toLowerCase();
     const name = (el.name || '').toLowerCase();
     const cls = (el.className || '').toLowerCase();
     const pl = (el.placeholder || '').toLowerCase();
 
+    if (id.includes('cnpj') || name.includes('cnpj') || cls.includes('cnpj') || pl.includes('cnpj')) return false;
+    const parent = el.closest('.form-group, .form-field, .cnh-form-field, .input-group, tr, div');
+    const lbl = parent ? parent.querySelector('label, th, .label') : null;
+    if (lbl && /\bcnpj\b/i.test(lbl.textContent)) return false;
+
     if (id.includes('cpf') || name.includes('cpf') || cls.includes('cpf')) return true;
     if (id === 'inp_cns') return true; // CPF no criar-atestado.html
     if (pl.includes('000.000.000-00') || pl.includes('cpf')) return true;
 
-    const parent = el.closest('.form-group, .form-field, .cnh-form-field, .input-group, tr, div');
-    if (parent) {
-      const lbl = parent.querySelector('label, th, .label');
-      if (lbl && /\bcpf\b/i.test(lbl.textContent)) return true;
-    }
+    if (lbl && /\bcpf\b/i.test(lbl.textContent)) return true;
     return false;
   }
 
