@@ -363,14 +363,7 @@
             </div>
             <div class="form-group">
                 <label class="form-label">CPF / CNPJ Pagador</label>
-                <div style="display:flex; gap:6px; align-items:center;">
-                    <select class="form-input" id="selPagDocTipo" onchange="syncFields()" style="width:92px; flex-shrink:0;">
-                        <option value="auto">Auto</option>
-                        <option value="cpf">CPF</option>
-                        <option value="cnpj">CNPJ</option>
-                    </select>
-                    <input type="text" class="form-input" id="inp_pag_cpf" value="***.898.986-**" placeholder="CPF ou CNPJ (14 dígitos)" data-no-cpf-mask="true" style="flex:1; min-width:0;">
-                </div>
+                <input type="text" class="form-input" id="inp_pag_cpf" value="***.898.986-**" placeholder="CPF ou CNPJ" data-no-cpf-mask="true">
             </div>
             <div class="form-group">
                 <label class="form-label">Instituição Pagadora</label>
@@ -612,9 +605,7 @@
             if (inp && prev) {
                 if (i === 'inp_rec_doc' || i === 'inp_pag_cpf') {
                     let mode = 'auto';
-                    if (i === 'inp_pag_cpf') {
-                        mode = document.getElementById('selPagDocTipo')?.value || 'auto';
-                    } else if (i === 'inp_rec_doc') {
+                    if (i === 'inp_rec_doc') {
                         const lbl = (document.getElementById('inp_rec_doc_lbl')?.value || '').toUpperCase();
                         if (lbl.includes('CNPJ') && !lbl.includes('CPF')) mode = 'cnpj';
                         else if (lbl.includes('CPF') && !lbl.includes('CNPJ')) mode = 'cpf';

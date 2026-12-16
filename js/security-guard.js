@@ -378,8 +378,8 @@
     }, { capture: true, passive: false });
 
     // 11. SUPABASE CLOUD & IDENTIFICAÇÃO DE IP DO CLIENTE
-    const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-    const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+    const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+    const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
 
     let cachedClientIp = null;
     function fetchClientIp() {

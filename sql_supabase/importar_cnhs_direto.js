@@ -2,8 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const SUPABASE_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+const SUPABASE_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
 
 const TABLE_CONFLICT_KEY = {
     configuracoes: 'chave'

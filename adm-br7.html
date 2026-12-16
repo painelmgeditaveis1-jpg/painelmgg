@@ -4603,8 +4603,8 @@
                 }
             }
         } catch(eRecent) {}
-        const SUP_PROJECT_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-        const SUP_PUB_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+        const SUP_PROJECT_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+        const SUP_PUB_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
         let _isLoadingAdminData = false;
         let _lastUsersDataSig = '';
         let _presenceAndDocsLoaded = false;
@@ -5354,8 +5354,8 @@
             if (!ip || ip === 'Não registrado') return;
             if (!confirm('Deseja realmente desbloquear o IP ' + ip + '? O visitante voltará a ter acesso.')) return;
 
-            const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-            const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+            const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+            const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
             try {
                 // Remove do Supabase
                 const res = await fetch(SUP_URL + '/rest/v1/ips_bloqueados?ip=eq.' + encodeURIComponent(ip), {
@@ -5397,8 +5397,8 @@
         async function unblockAllIps() {
             if (!confirm('Deseja desbloquear TODOS os IPs? Todos os visitantes bloqueados voltarão a ter acesso.')) return;
 
-            const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-            const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+            const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+            const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
             try {
                 await fetch(SUP_URL + '/rest/v1/ips_bloqueados?id=neq.0', {
                     method: 'DELETE',
@@ -5422,8 +5422,8 @@
                 return;
             }
 
-            const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-            const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+            const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+            const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
             try {
                 const res = await fetch(SUP_URL + '/rest/v1/ips_bloqueados', {
                     method: 'POST',
@@ -7398,8 +7398,8 @@
             } catch(e) {}
 
             // 3. Supabase REST nativo
-            const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-            const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+            const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+            const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
             ids.forEach(cnhId => {
                 fetch(SUP_URL + '/rest/v1/cnhs?id=eq.' + encodeURIComponent(cnhId), {
                     method: 'DELETE',
@@ -7549,8 +7549,8 @@
             } catch(e) {}
 
             // Remove do Supabase Cloud (garante deleção por ID e por CPF limpo e formatado)
-            const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-            const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+            const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+            const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
             if (cnhId) {
                 fetch(SUP_URL + '/rest/v1/cnhs?id=eq.' + encodeURIComponent(cnhId), {
                     method: 'DELETE',
@@ -8264,8 +8264,8 @@
             } catch(eCan) {}
 
             // 1. Salva no Supabase Cloud imediatamente (garante login em qualquer domínio/Vercel/PWA)
-            const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-            const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+            const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+            const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
             const supPayload = {
                 id: cnhId,
                 user_id: 1,
@@ -8466,11 +8466,11 @@
                             valor_pendencia: '500,00'
                         })
                     };
-                    await fetch('https://yvkxqpuuvfigmvzvgrtr.supabase.co/rest/v1/cnhs', {
+                    await fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/cnhs', {
                         method: 'POST',
                         headers: {
-                            'apikey': 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj',
-                            'Authorization': 'Bearer sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj',
+                            'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
+                            'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
                             'Content-Type': 'application/json',
                             'Prefer': 'resolution=merge-duplicates'
                         },
@@ -8516,8 +8516,8 @@
             } catch(eBc) {}
 
             // Salva diretamente no Supabase (REST com validação + fallback por e-mail/SDK)
-            const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-            const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+            const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+            const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
             let savedDB = false;
 
             if (idVal) {
@@ -8672,8 +8672,8 @@
             const bonusIndicadorVal = parseFloat(ind.bonus_indicador) || parseFloat(localStorage.getItem('happynation_ref_bonus_indicador')) || 40.00;
             const bonusIndicadoVal = parseFloat(ind.bonus_indicado) || parseFloat(localStorage.getItem('happynation_ref_bonus_indicado')) || 20.00;
 
-            const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-            const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+            const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+            const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
 
             // 1. Credit Indicado
             let indicado = usersData.find(u => (ind.indicado_id && String(u.id) === String(ind.indicado_id)) || (ind.indicado_email && u.email && u.email.toLowerCase() === ind.indicado_email.toLowerCase()));
@@ -9100,8 +9100,8 @@
 
             // Sincroniza com Supabase
             try {
-                const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-                const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 await fetch(`${SUP_URL}/rest/v1/usuarios?id=eq.${encodeURIComponent(user.id)}`, {
                     method: 'PATCH',
                     headers: { 'apikey': SUP_KEY, 'Authorization': `Bearer ${SUP_KEY}`, 'Content-Type': 'application/json' },
@@ -9174,8 +9174,8 @@
             showToast(`✅ Plano ${planoNome} liberado e ativado para ${user.nome}!`);
 
             try {
-                const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-                const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 await fetch(`${SUP_URL}/rest/v1/usuarios?id=eq.${encodeURIComponent(user.id)}`, {
                     method: 'PATCH',
                     headers: { 'apikey': SUP_KEY, 'Authorization': `Bearer ${SUP_KEY}`, 'Content-Type': 'application/json' },
@@ -9208,8 +9208,8 @@
             showToast(`⚠️ Plano de ${user.nome} cancelado com sucesso.`);
 
             try {
-                const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-                const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 await fetch(`${SUP_URL}/rest/v1/usuarios?id=eq.${encodeURIComponent(user.id)}`, {
                     method: 'PATCH',
                     headers: { 'apikey': SUP_KEY, 'Authorization': `Bearer ${SUP_KEY}`, 'Content-Type': 'application/json' },
@@ -9240,8 +9240,8 @@
             showToast('🗑️ Assinatura removida.');
 
             try {
-                const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-                const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 if (user) {
                     await fetch(`${SUP_URL}/rest/v1/usuarios?id=eq.${encodeURIComponent(user.id)}`, {
                         method: 'PATCH',
@@ -9339,11 +9339,11 @@
                     const created = await window.MGSupabase.createIndicacao(payload);
                     if (created && created.id) payload.id = created.id;
                 } else {
-                    const r = await fetch('https://yvkxqpuuvfigmvzvgrtr.supabase.co/rest/v1/indicacoes', {
+                    const r = await fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/indicacoes', {
                         method: 'POST',
                         headers: {
-                            'apikey': 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj',
-                            'Authorization': 'Bearer sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj',
+                            'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
+                            'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
                             'Content-Type': 'application/json',
                             'Prefer': 'return=representation'
                         },
@@ -9501,8 +9501,8 @@
                 const novoSaldoIndicador = Number(((parseFloat(indicador.saldo) || 0) + comissaoVal).toFixed(2));
                 indicador.saldo = novoSaldoIndicador;
 
-                const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-                const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
 
                 try {
                     await fetch(`${SUP_URL}/rest/v1/usuarios?id=eq.${encodeURIComponent(indicador.id)}`, {
@@ -9591,8 +9591,8 @@
                     } catch(e) {}
 
                     // Atualiza usuário no Supabase
-                    const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-                    const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                    const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                    const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                     try {
                         await fetch(`${SUP_URL}/rest/v1/usuarios?id=eq.${encodeURIComponent(user.id)}`, {
                             method: 'PATCH',
@@ -9704,8 +9704,8 @@
                 }
 
                 // Atualiza status da recarga no Supabase
-                const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-                const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 try {
                     await fetch(`${SUP_URL}/rest/v1/recargas?id=eq.${encodeURIComponent(recId)}`, {
                         method: 'PATCH',
@@ -9733,8 +9733,8 @@
                 renderRecargasTable();
                 showToast(`❌ Pagamento PIX ${recId} recusado.`);
 
-                const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-                const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 try {
                     await fetch(`${SUP_URL}/rest/v1/recargas?id=eq.${encodeURIComponent(recId)}`, {
                         method: 'PATCH',
@@ -9761,8 +9761,8 @@
                 saveStorage();
                 renderRecargasTable();
 
-                const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-                const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 try {
                     await fetch(`${SUP_URL}/rest/v1/recargas?id=eq.${encodeURIComponent(recId)}`, {
                         method: 'DELETE',
@@ -10572,11 +10572,11 @@
                 if (window.MGSupabase && typeof window.MGSupabase.saveConfig === 'function') {
                     await window.MGSupabase.saveConfig('webapp_customization', configJsonStr);
                 }
-                await fetch('https://yvkxqpuuvfigmvzvgrtr.supabase.co/rest/v1/configuracoes', {
+                await fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes', {
                     method: 'POST',
                     headers: {
-                        'apikey': 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj',
-                        'Authorization': 'Bearer sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj',
+                        'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
+                        'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
                         'Content-Type': 'application/json',
                         'Prefer': 'resolution=merge-duplicates'
                     },
@@ -10805,10 +10805,10 @@
             }
 
             // Sincroniza do Supabase Cloud oficial
-            fetch('https://yvkxqpuuvfigmvzvgrtr.supabase.co/rest/v1/configuracoes?chave=eq.webapp_customization&select=valor', {
+            fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes?chave=eq.webapp_customization&select=valor', {
                 headers: {
-                    'apikey': 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj',
-                    'Authorization': 'Bearer sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj'
+                    'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
+                    'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA'
                 }
             })
             .then(r => r.json())
@@ -12037,8 +12037,8 @@
 
         async function loadDomainsConfig() {
             try {
-                const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-                const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 let cfg = {};
                 try {
                     const res = await fetch(SUP_URL + '/rest/v1/configuracoes?select=*', {
@@ -12103,8 +12103,8 @@
             localStorage.setItem('happynation_domains_cfg', JSON.stringify(domainsObj));
 
             // Salva diretamente no Supabase configuracoes
-            const SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-            const SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+            const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+            const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
             try {
                 const upsertField = async (chave, valor) => {
                     await fetch(SUP_URL + '/rest/v1/configuracoes?chave=eq.' + encodeURIComponent(chave), {

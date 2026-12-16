@@ -8,8 +8,8 @@
 (function (global) {
     'use strict';
 
-    var SUP_URL = 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-    var SUP_KEY = 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+    var SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+    var SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
     var SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000; // 604.800.000 ms (exatos 7 dias / 168 horas)
     var ONLINE_WINDOW_MS = 3 * 60 * 1000;         // Online se ativo nos últimos 3 minutos
 

@@ -4,8 +4,8 @@
  * Base URL: https://vexapay.site/api/v1
  */
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://yvkxqpuuvfigmvzvgrtr.supabase.co';
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_smaQYEmS2FJJRfNPuZT6pA_IGmsFAXj';
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://xidxdvweugbiihburrdt.supabase.co';
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
 const VEXAPAY_BASE = 'https://vexapay.site/api/v1';
 
 async function getVexaPayConfig() {
