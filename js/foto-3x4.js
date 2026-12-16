@@ -356,44 +356,84 @@
                 ctx.imageSmoothingQuality = 'high';
                 ctx.drawImage(img, 0, 0, w, h);
 
-                if (imageHasTransparency(ctx, w, h)) {
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const d = imgData.data;
+
+                // Só pula remoção se a imagem já for majoritariamente transparente (> 25%)
+                let transCount = 0;
+                const totalPx = w * h;
+                for (let i = 3; i < d.length; i += 4) {
+                    if (d[i] < 15) transCount++;
+                }
+                if (totalPx > 0 && (transCount / totalPx) > 0.25) {
                     const trimmed = trimSignatureCanvas(canvas);
                     callback(trimmed.toDataURL('image/png'));
                     return;
                 }
 
-                const imgData = ctx.getImageData(0, 0, w, h);
-                const d = imgData.data;
-
-                let bgSum = 0, bgCnt = 0;
-                for (let x = 0; x < w; x++) {
-                    for (const y of [0, 1, h - 2, h - 1]) {
-                        if (y < 0 || y >= h) continue;
-                        const idx = (y * w + x) * 4;
-                        bgSum += 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
-                        bgCnt++;
+                // Estima iluminação local do papel em grade (elimina sombras e fundo irregular 100%)
+                const cell = 24;
+                const gw = Math.max(1, Math.ceil(w / cell));
+                const gh = Math.max(1, Math.ceil(h / cell));
+                const grid = new Float32Array(gw * gh);
+                for (let gy = 0; gy < gh; gy++) {
+                    const y0 = gy * cell;
+                    const y1 = Math.min(h, y0 + cell);
+                    for (let gx = 0; gx < gw; gx++) {
+                        const x0 = gx * cell;
+                        const x1 = Math.min(w, x0 + cell);
+                        const lums = [];
+                        for (let y = y0; y < y1; y += 2) {
+                            for (let x = x0; x < x1; x += 2) {
+                                const idx = (y * w + x) * 4;
+                                if (d[idx + 3] < 20) continue;
+                                lums.push(0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2]);
+                            }
+                        }
+                        if (lums.length > 0) {
+                            lums.sort((a, b) => a - b);
+                            grid[gy * gw + gx] = lums[Math.floor(lums.length * 0.85)];
+                        } else {
+                            grid[gy * gw + gx] = 245;
+                        }
                     }
                 }
-                const bgLum = bgCnt ? (bgSum / bgCnt) : 235;
-                const cutHigh = Math.max(170, bgLum - 22);
-                const cutLow = Math.max(105, cutHigh - 65);
 
-                for (let i = 0; i < d.length; i += 4) {
-                    const r = d[i], g = d[i + 1], b = d[i + 2];
-                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                    const sat = Math.max(r, g, b) - Math.min(r, g, b);
-                    const effLum = lum + (sat > 45 ? -28 : 0);
+                const sampleLocalBg = (x, y) => {
+                    const fx = Math.max(0, Math.min(gw - 1, (x + 0.5) / cell - 0.5));
+                    const fy = Math.max(0, Math.min(gh - 1, (y + 0.5) / cell - 0.5));
+                    const x0 = Math.floor(fx), y0 = Math.floor(fy);
+                    const x1 = Math.min(gw - 1, x0 + 1), y1 = Math.min(gh - 1, y0 + 1);
+                    const tx = fx - x0, ty = fy - y0;
+                    const v00 = grid[y0 * gw + x0], v10 = grid[y0 * gw + x1];
+                    const v01 = grid[y1 * gw + x0], v11 = grid[y1 * gw + x1];
+                    return (v00 * (1 - tx) + v10 * tx) * (1 - ty) + (v01 * (1 - tx) + v11 * tx) * ty;
+                };
 
-                    if (effLum >= cutHigh) {
-                        d[i + 3] = 0;
-                    } else if (effLum > cutLow) {
-                        const t = (cutHigh - effLum) / (cutHigh - cutLow);
-                        d[i + 3] = Math.round(Math.pow(t, 1.35) * 255);
-                    } else {
-                        d[i + 3] = 255;
-                        d[i] = Math.max(0, Math.round(r * 0.82));
-                        d[i + 1] = Math.max(0, Math.round(g * 0.82));
-                        d[i + 2] = Math.max(0, Math.round(b * 0.82));
+                for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) {
+                        const i = (y * w + x) * 4;
+                        if (d[i + 3] < 20) { d[i + 3] = 0; continue; }
+                        const r = d[i], g = d[i + 1], b = d[i + 2];
+                        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                        const sat = Math.max(r, g, b) - Math.min(r, g, b);
+                        const localBg = sampleLocalBg(x, y);
+                        const diff = (localBg - lum) + (sat > 38 ? 16 : 0);
+
+                        if ((sat < 26 && lum > 115 && diff < 34) || diff <= 24) {
+                            d[i + 3] = 0;
+                        } else if (diff < 60) {
+                            const t = (diff - 24) / (60 - 24);
+                            d[i + 3] = Math.round(Math.pow(t, 1.45) * 255);
+                            d[i] = Math.max(0, Math.round(r * 0.78));
+                            d[i + 1] = Math.max(0, Math.round(g * 0.78));
+                            d[i + 2] = Math.max(0, Math.round(b * 0.78));
+                        } else {
+                            d[i + 3] = 255;
+                            d[i] = Math.max(0, Math.round(r * 0.8));
+                            d[i + 1] = Math.max(0, Math.round(g * 0.8));
+                            d[i + 2] = Math.max(0, Math.round(b * 0.8));
+                        }
                     }
                 }
 
