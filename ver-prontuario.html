@@ -307,48 +307,49 @@
 
         <!-- 1. DADOS DO RG DIGITAL -->
         <div class="card">
-            <div class="card-header-title">DADOS DO RG DIGITAL MÉDICO</div>
+            <div class="card-header-title">DADOS DO PRONTUÁRIO DETRAN</div>
 
             <div class="grid-2">
                 <div class="info-group">
-                    <span class="info-label">Paciente</span>
-                    <span class="info-value" id="viewNome">TATIANI RODRIGUES MOR</span>
+                    <span class="info-label">Nome do Condutor</span>
+                    <span class="info-value" id="viewNome">--</span>
+
                 </div>
 
                 <div class="info-group">
-                    <span class="info-label">Cartão SUS (CNS)</span>
-                    <span class="info-value" id="viewCns">801440458570767</span>
+                    <span class="info-label">CPF</span>
+                    <span class="info-value" id="viewCpf">--</span>
                 </div>
             </div>
 
             <div class="grid-2">
                 <div class="info-group">
-                    <span class="info-label">CID-10 (Diagnóstico)</span>
-                    <span class="info-value" id="viewCid" style="color:var(--primary);">J02.</span>
+                    <span class="info-label">Nº Registro CNH</span>
+                    <span class="info-value" id="viewRegistro" style="color:var(--primary);">--</span>
                 </div>
 
                 <div class="info-group">
-                    <span class="info-label">Dias de Repouso</span>
-                    <span class="info-value" id="viewDias">3 (três) dias</span>
-                </div>
-            </div>
-
-            <div class="grid-2">
-                <div class="info-group">
-                    <span class="info-label">Unidade de Saúde</span>
-                    <span class="info-value" id="viewUnidade">UPA 24h Itaquera - Consultórios</span>
-                </div>
-
-                <div class="info-group">
-                    <span class="info-label">Médico Responsável</span>
-                    <span class="info-value" id="viewMedico">Dra. Flávia Nunes Maruyama</span>
+                    <span class="info-label">Categoria</span>
+                    <span class="info-value" id="viewCategoria">--</span>
                 </div>
             </div>
 
             <div class="grid-2">
                 <div class="info-group">
-                    <span class="info-label">CRM do Médico</span>
-                    <span class="info-value" id="viewCrm">CRM 216997</span>
+                    <span class="info-label">Validade da CNH</span>
+                    <span class="info-value" id="viewValidade">--</span>
+                </div>
+
+                <div class="info-group">
+                    <span class="info-label">Situação / Protocolo</span>
+                    <span class="info-value" id="viewSituacao">--</span>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="info-group">
+                    <span class="info-label">Município / UF</span>
+                    <span class="info-value" id="viewMunicipio">--</span>
                 </div>
 
                 <div class="info-group">
@@ -382,16 +383,16 @@
                 </button>
             </div>
 
-            <div class="message-box" id="clientMsgPreview">Olá, <strong id="msgNome">TATIANI RODRIGUES MOR</strong>!
+            <div class="message-box" id="clientMsgPreview">Olá, <strong id="msgNome">CONDUTOR</strong>!
 
-Seu *Prontuário DETRAN Oficial* foi emitido com sucesso na *<span id="msgUnidade">UPA 24h Itaquera</span>*.
+Seu *Prontuário de Condutor (DETRAN / SENATRAN)* foi emitido com sucesso.
 
-📋 *Dados do Atendimento:*
-• *Paciente:* <span id="msgNome2">TATIANI RODRIGUES MOR</span>
-• *Cartão SUS:* <span id="msgCns">801440458570767</span>
-• *CID-10:* <span id="msgCid">J02.</span>
-• *Afastamento:* <span id="msgDias">3 (três) dias</span>
-• *Médico:* <span id="msgMed">Dra. Flávia Nunes Maruyama (CRM 216997)</span>
+📋 *Dados do Prontuário:*
+• *Condutor:* <span id="msgNome2">--</span>
+• *CPF:* <span id="msgCpf">--</span>
+• *Registro CNH:* <span id="msgRegistro">--</span>
+• *Categoria:* <span id="msgCategoria">--</span>
+• *Validade:* <span id="msgValidade">--</span> | *Situação:* <span id="msgSituacao">--</span>
 
 O documento digital em PDF com assinatura eletrônica e QR Code de autenticidade já está pronto. Qualquer dúvida, estamos à disposição!</div>
         </div>
@@ -448,25 +449,68 @@ O documento digital em PDF com assinatura eletrônica e QR Code de autenticidade
             crm: dObj.crm || 'CRM 216997'
         };
 
-        document.getElementById('viewNome').textContent = currentRecord.paciente.toUpperCase();
-        document.getElementById('viewCns').textContent = currentRecord.cns;
-        document.getElementById('viewCid').textContent = currentRecord.cid;
-        document.getElementById('viewDias').textContent = `${currentRecord.dias} dias`;
-        document.getElementById('viewUnidade').textContent = currentRecord.unidade;
-        document.getElementById('viewMedico').textContent = currentRecord.medico;
-        document.getElementById('viewCrm').textContent = currentRecord.crm;
+        document.getElementById('viewNome_unused')?.remove();
+        // removed old atestado mappings
 
-        document.getElementById('msgNome').textContent = currentRecord.paciente.toUpperCase();
-        document.getElementById('msgNome2').textContent = currentRecord.paciente.toUpperCase();
-        document.getElementById('msgCns').textContent = currentRecord.cns;
-        document.getElementById('msgCid').textContent = currentRecord.cid;
-        document.getElementById('msgDias').textContent = `${currentRecord.dias} dias`;
-        document.getElementById('msgUnidade').textContent = currentRecord.unidade.split('-')[0].trim();
-        document.getElementById('msgMed').textContent = `${currentRecord.medico} (${currentRecord.crm})`;
+
+
+
+
+
+
+
+
+
+
+
+
 
         const btnEdit = document.getElementById('btnEditProntuarioTop');
+        const safeAtList = (() => {
+            try {
+                const u = JSON.parse(localStorage.getItem('happynation_user') || '{}');
+                const uEmail = (u && u.email) ? u.email.toLowerCase().trim() : '';
+                return JSON.parse(localStorage.getItem('happynation_prontuarios_' + uEmail) || '[]');
+            } catch(e) { return []; }
+        })();
+        const realFound = safeAtList.find(x => x.id === atId) || safeAtList[0] || {};
+        const dReal = Object.assign({}, realFound);
+        if (params.get('nome')) dReal.nome = params.get('nome');
+        if (params.get('cpf')) dReal.cpf = params.get('cpf');
+        if (params.get('registro')) dReal.registro = params.get('registro');
+        if (params.get('categoria')) dReal.categoria = params.get('categoria');
+        if (params.get('validade')) dReal.validade = params.get('validade');
+        if (params.get('situacao')) dReal.situacao = params.get('situacao');
+
+        currentRecord = Object.assign({}, dReal, {
+            id: atId || dReal.id || 'PRON-1001',
+            nome: dReal.nome || 'CONDUTOR',
+            cpf: dReal.cpf || '--',
+            registro: dReal.registro || dReal.cnh_registro || '--',
+            categoria: dReal.categoria || dReal.cnh_cat || '--',
+            validade: dReal.validade || dReal.cnh_validade || '--',
+            situacao: dReal.situacao || 'ATIVA',
+            protocolo: dReal.protocolo || '',
+            municipio_uf: dReal.municipio_uf || dReal.local || '--'
+        });
+
+        document.getElementById('viewNome').textContent = String(currentRecord.nome).toUpperCase();
+        document.getElementById('viewCpf').textContent = currentRecord.cpf;
+        document.getElementById('viewRegistro').textContent = currentRecord.registro;
+        document.getElementById('viewCategoria').textContent = String(currentRecord.categoria).toUpperCase();
+        document.getElementById('viewValidade').textContent = currentRecord.validade;
+        document.getElementById('viewSituacao').textContent = currentRecord.protocolo ? `${currentRecord.situacao} • Prot: ${currentRecord.protocolo}` : currentRecord.situacao;
+        document.getElementById('viewMunicipio').textContent = String(currentRecord.municipio_uf).toUpperCase();
+
+        document.getElementById('msgNome').textContent = String(currentRecord.nome).toUpperCase();
+        document.getElementById('msgNome2').textContent = String(currentRecord.nome).toUpperCase();
+        document.getElementById('msgCpf').textContent = currentRecord.cpf;
+        document.getElementById('msgRegistro').textContent = currentRecord.registro;
+        document.getElementById('msgCategoria').textContent = String(currentRecord.categoria).toUpperCase();
+        document.getElementById('msgValidade').textContent = currentRecord.validade;
+        document.getElementById('msgSituacao').textContent = currentRecord.situacao;
         if (btnEdit) {
-            btnEdit.onclick = function(e) {
+            btnEdit.onclick = function() {
                 if (currentRecord) {
                     try {
                         localStorage.setItem('happynation_edit_prontuario', JSON.stringify(currentRecord));
@@ -474,22 +518,19 @@ O documento digital em PDF com assinatura eletrônica e QR Code de autenticidade
                     } catch(err) {}
                 }
             };
-            const q = new URLSearchParams();
-            q.set('id', currentRecord.id);
-            if (currentRecord.nome || currentRecord.paciente) q.set('nome', currentRecord.nome || currentRecord.paciente);
-            if (currentRecord.cpf || currentRecord.cns) q.set('cpf', currentRecord.cpf || currentRecord.cns);
-            btnEdit.href = 'criar-prontuario.html?' + q.toString() + '&edit=true';
+            btnEdit.href = 'criar-prontuario.html?id=' + encodeURIComponent(currentRecord.id) + '&edit=true';
         }
     }
 
     function reDownloadPdf() {
         if (!currentRecord) return;
+        try {
+            localStorage.setItem('happynation_edit_prontuario', JSON.stringify(currentRecord));
+            sessionStorage.setItem('happynation_edit_prontuario', JSON.stringify(currentRecord));
+        } catch(err) {}
         const q = new URLSearchParams();
         q.set('id', currentRecord.id);
-        q.set('nome', currentRecord.paciente);
-        q.set('cns', currentRecord.cns);
-        q.set('cid', currentRecord.cid);
-        q.set('dias', currentRecord.dias);
+        q.set('edit', 'true');
         q.set('autoDownload', 'true');
         window.location.href = 'criar-prontuario.html?' + q.toString();
     }

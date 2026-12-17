@@ -5673,19 +5673,42 @@ function generateComboProntuarioBlob(data) {
                                             try { sessionStorage.setItem('happynation_prontuario_foto_' + pronId, fotoAlvo); } catch(eSf) {}
                                             try { localStorage.setItem('happynation_prontuario_foto_' + pronId, fotoAlvo); } catch(eLf) {}
                                         }
+                                        const getIfrVal = (elId, fb) => {
+                                            const el = iWin.document.getElementById(elId);
+                                            return el ? el.value : (fb !== undefined && fb !== null ? fb : '');
+                                        };
                                         list.unshift({
                                             id: pronId,
                                             user_email: uEmail,
                                             user_id: uId || uEmail,
-                                            nome: data.nome,
-                                            cpf: data.cpf,
-                                            registro: data.registro,
-                                            categoria: data.categoria,
-                                            validade: data.validade,
-                                            emissao: data.emissao || null,
-                                            pai: data.pai || '',
-                                            mae: data.mae || '',
-                                            municipio_uf: data.municipio_uf || null,
+                                            protocolo: getIfrVal('inp_protocolo'),
+                                            situacao: getIfrVal('inp_situacao', 'ATIVA'),
+                                            nome: getIfrVal('inp_nome', data.nome),
+                                            cpf: getIfrVal('inp_cpf', data.cpf),
+                                            registro: getIfrVal('inp_registro', data.registro),
+                                            categoria: getIfrVal('inp_categoria', data.categoria),
+                                            validade: getIfrVal('inp_validade', data.validade),
+                                            primeira_hab: getIfrVal('inp_primeira_hab', data.primeira_hab),
+                                            nascimento: getIfrVal('inp_nascimento', data.nascimento),
+                                            nacionalidade: getIfrVal('inp_nacionalidade'),
+                                            doc_identidade: getIfrVal('inp_doc_identidade', data.doc_identidade),
+                                            municipio_uf: getIfrVal('inp_municipio_uf', data.municipio_uf),
+                                            doc_consultado: getIfrVal('inp_doc_consultado'),
+                                            pai: getIfrVal('inp_pai', data.pai || ''),
+                                            mae: getIfrVal('inp_mae', data.mae || ''),
+                                            cnh_registro: getIfrVal('inp_cnh_registro', data.registro),
+                                            renach: getIfrVal('inp_renach'),
+                                            espelho: getIfrVal('inp_espelho'),
+                                            cnh_cat: getIfrVal('inp_cnh_cat', data.categoria),
+                                            emissao: getIfrVal('inp_emissao', data.emissao),
+                                            cnh_validade: getIfrVal('inp_cnh_validade', data.validade),
+                                            observacoes: getIfrVal('inp_observacoes', data.observacoes),
+                                            situacao_doc: getIfrVal('inp_situacao_doc'),
+                                            pend_title: getIfrVal('inp_pend_title'),
+                                            pend_texto: getIfrVal('inp_pend_texto'),
+                                            pend_valor: getIfrVal('inp_pend_valor', data.valor_pendencia),
+                                            auth_code: getIfrVal('inp_auth_code'),
+                                            obs_p2: getIfrVal('inp_obs_p2'),
                                             created_at: new Date().toISOString()
                                         });
                                         localStorage.setItem(key, JSON.stringify(list));

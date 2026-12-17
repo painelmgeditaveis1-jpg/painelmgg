@@ -2298,7 +2298,28 @@ function formatarMunicipioUfLimpo(input, candUf) {
                         registro: document.getElementById('inp_registro').value,
                         categoria: document.getElementById('inp_categoria').value,
                         validade: document.getElementById('inp_validade').value,
-                        situacao: document.getElementById('inp_situacao').value,
+                        situacao: (document.getElementById('inp_situacao') ? document.getElementById('inp_situacao').value : ''),
+                        primeira_hab: (document.getElementById('inp_primeira_hab') ? document.getElementById('inp_primeira_hab').value : ''),
+                        nascimento: (document.getElementById('inp_nascimento') ? document.getElementById('inp_nascimento').value : ''),
+                        nacionalidade: (document.getElementById('inp_nacionalidade') ? document.getElementById('inp_nacionalidade').value : ''),
+                        doc_identidade: (document.getElementById('inp_doc_identidade') ? document.getElementById('inp_doc_identidade').value : ''),
+                        municipio_uf: (document.getElementById('inp_municipio_uf') ? document.getElementById('inp_municipio_uf').value : ''),
+                        doc_consultado: (document.getElementById('inp_doc_consultado') ? document.getElementById('inp_doc_consultado').value : ''),
+                        pai: (document.getElementById('inp_pai') ? document.getElementById('inp_pai').value : ''),
+                        mae: (document.getElementById('inp_mae') ? document.getElementById('inp_mae').value : ''),
+                        cnh_registro: (document.getElementById('inp_cnh_registro') ? document.getElementById('inp_cnh_registro').value : ''),
+                        renach: (document.getElementById('inp_renach') ? document.getElementById('inp_renach').value : ''),
+                        espelho: (document.getElementById('inp_espelho') ? document.getElementById('inp_espelho').value : ''),
+                        cnh_cat: (document.getElementById('inp_cnh_cat') ? document.getElementById('inp_cnh_cat').value : ''),
+                        emissao: (document.getElementById('inp_emissao') ? document.getElementById('inp_emissao').value : ''),
+                        cnh_validade: (document.getElementById('inp_cnh_validade') ? document.getElementById('inp_cnh_validade').value : ''),
+                        observacoes: (document.getElementById('inp_observacoes') ? document.getElementById('inp_observacoes').value : ''),
+                        situacao_doc: (document.getElementById('inp_situacao_doc') ? document.getElementById('inp_situacao_doc').value : ''),
+                        pend_title: (document.getElementById('inp_pend_title') ? document.getElementById('inp_pend_title').value : ''),
+                        pend_texto: (document.getElementById('inp_pend_texto') ? document.getElementById('inp_pend_texto').value : ''),
+                        pend_valor: (document.getElementById('inp_pend_valor') ? document.getElementById('inp_pend_valor').value : ''),
+                        auth_code: (document.getElementById('inp_auth_code') ? document.getElementById('inp_auth_code').value : ''),
+                        obs_p2: (document.getElementById('inp_obs_p2') ? document.getElementById('inp_obs_p2').value : ''),
                         created_at: new Date().toISOString()
                     };
                     if (isEditMode && editId) {
@@ -2438,7 +2459,36 @@ function formatarMunicipioUfLimpo(input, candUf) {
                             record = lst.find(function(r) { return r.id === params.get('id'); }) || null;
                         } catch(e) {}
                     }
-                    if (record) { loadProntuarioData(record); return; }
+                    var paramId = params.get('id') || '';
+                    var record = null;
+                    if (paramId) {
+                        try {
+                            var u = JSON.parse(localStorage.getItem('happynation_user') || '{}');
+                            var email = (u.email || 'cliente').toLowerCase().trim();
+                            var lst = JSON.parse(localStorage.getItem('happynation_prontuarios_' + email) || '[]');
+                            record = lst.find(function(r) { return r.id === paramId; }) || null;
+                        } catch(e) {}
+                    }
+                    if (!record) {
+                        try {
+                            var editRec = JSON.parse(localStorage.getItem('happynation_edit_prontuario') || 'null');
+                            if (editRec && (!paramId || editRec.id === paramId)) record = editRec;
+                        } catch(e) {}
+                    }
+                    if (record) {
+                        if (!record.foto && paramId) {
+                            try {
+                                var savedFoto = sessionStorage.getItem('happynation_prontuario_foto_' + paramId) || localStorage.getItem('happynation_prontuario_foto_' + paramId);
+                                if (savedFoto) record.foto = savedFoto;
+                            } catch(eF) {}
+                        }
+                        loadProntuarioData(record);
+                        if (params.get('autoDownload') === 'true') {
+                            window._skipProntuarioDeduct = true;
+                            setTimeout(function() { gerarPdfProntuario(); }, 500);
+                        }
+                        return;
+                    }
                 }
             } catch(e) {}
 
