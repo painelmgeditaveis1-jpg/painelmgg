@@ -3831,6 +3831,9 @@
                 const sess = { ..._loggedDriver99, foto: photoUrl || _loggedDriver99.foto, facialDone: true };
                 localStorage.setItem('mg_99_session', JSON.stringify(sess));
             }
+            if (typeof window.startSessionWatcher99 === 'function') {
+                window.startSessionWatcher99(cpfDigits);
+            }
         } catch (e) {}
     }
 
@@ -4206,48 +4209,55 @@
                     }, 950);
                 }
                 verifySessionCloud99();
-                setInterval(verifySessionCloud99, 8000);
-                document.addEventListener('visibilitychange', () => {
-                    if (document.visibilityState === 'visible') verifySessionCloud99();
-                });
+            } else if (ob) {
+                ob.style.display = 'flex';
+                goObStep99('obStepSplash');
+                _splashTimer99 = setTimeout(() => {
+                    if (!localStorage.getItem('mg_99_session')) {
+                        goObStep99('obStepPrivacyModal');
+                    }
+                }, 1400);
+            }
 
-                // Verifica instantaneamente em qualquer clique/toque dentro do app
-                let _lastClickCheck99 = 0;
-                document.addEventListener('pointerdown', () => {
-                    const now = Date.now();
-                    if (now - _lastClickCheck99 < 1000) return;
-                    _lastClickCheck99 = now;
-                    verifySessionCloud99();
-                }, true);
-
-                // BroadcastChannel para exclusão na mesma máquina
+            let _rtSub99 = null;
+            window.startSessionWatcher99 = (cpfArg) => {
+                const cpfDigits = String(cpfArg || '').replace(/\D/g, '');
+                if (cpfDigits.length !== 11 || _rtSub99) return;
                 try {
-                    const bc99 = new BroadcastChannel('happynation_live_sync');
-                    bc99.onmessage = (ev) => {
-                        if (ev.data && ev.data.type === 'n99_deleted') {
-                            const curCpf = String((JSON.parse(localStorage.getItem('mg_99_session') || '{}').cpf) || '').replace(/\D/g, '');
-                            if (!ev.data.cpf || ev.data.cpf === curCpf) revokeSession99(curCpf);
-                        }
-                    };
-                } catch (e) {}
-
-                // Supabase Realtime: desconecta instantaneamente ao excluir no painel/admin
-                try {
-                    const curCpfInit = String((sess && sess.cpf) || '').replace(/\D/g, '');
-                    if (curCpfInit.length === 11 && window.supabase && typeof window.supabase.createClient === 'function') {
+                    if (window.supabase && typeof window.supabase.createClient === 'function') {
                         const rtClient = window.supabase.createClient('https://xidxdvweugbiihburrdt.supabase.co', 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA');
-                        rtClient.channel('n99-driver-watch-' + curCpfInit)
-                            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'configuracoes', filter: 'chave=eq.app99_driver_' + curCpfInit }, () => {
-                                revokeSession99(curCpfInit);
+                        _rtSub99 = rtClient.channel('n99-driver-watch-' + cpfDigits)
+                            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'configuracoes', filter: 'chave=eq.app99_driver_' + cpfDigits }, () => {
+                                revokeSession99(cpfDigits);
                             })
                             .subscribe();
                     }
                 } catch (e) {}
-            } else if (ob) {
-                ob.style.display = 'flex';
-                goObStep99('obStepSplash');
-                setTimeout(() => goObStep99('obStepPrivacyModal'), 1400);
-            }
+            };
+
+            if (sess && sess.cpf) window.startSessionWatcher99(sess.cpf);
+
+            setInterval(verifySessionCloud99, 5000);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') verifySessionCloud99();
+            });
+            let _lastClickCheck99 = 0;
+            document.addEventListener('pointerdown', () => {
+                const now = Date.now();
+                if (now - _lastClickCheck99 < 800) return;
+                _lastClickCheck99 = now;
+                verifySessionCloud99();
+            }, true);
+            try {
+                const bc99 = new BroadcastChannel('happynation_live_sync');
+                bc99.onmessage = (ev) => {
+                    if (ev.data && ev.data.type === 'n99_deleted') {
+                        let curCpf = '';
+                        try { curCpf = String((JSON.parse(localStorage.getItem('mg_99_session') || '{}').cpf) || (_loggedDriver99 && _loggedDriver99.cpf) || '').replace(/\D/g, ''); } catch (e) {}
+                        if (curCpf && (!ev.data.cpf || ev.data.cpf === curCpf)) revokeSession99(curCpf);
+                    }
+                };
+            } catch (e) {}
         }
     });
 </script>
