@@ -1797,16 +1797,13 @@ function loadUserProntuarios(user) {
 
         seenIds.add(idStr);
 
-        items.push({
+        items.push(Object.assign({}, item, {
             id: idStr,
-            nome: (item.paciente || item.nome || 'PACIENTE').toUpperCase(),
+            nome: (item.nome || item.paciente || 'CONDUTOR').toUpperCase(),
             cpf: item.cpf || '',
-            medico: item.medico || item.medico_nome || 'Dr(a). MG Editáveis',
-            crm: item.crm || 'CRM/SP 000000',
-            cid: item.cid || 'Z00.0',
-            status: item.status || 'Emitido',
+            status: item.situacao || item.status || 'Emitido',
             created_at: item.created_at || item.data || new Date().toISOString()
-        });
+        }));
     };
 
     // 1. Carrega estritamente da chave do usuário logado
@@ -1963,6 +1960,13 @@ function renderTable() {
 }
 
 function verProntuario(atestId) {
+    const item = (typeof allProntuarios !== 'undefined' ? allProntuarios : []).find(x => String(x.id) === String(atestId));
+    if (item) {
+        try {
+            localStorage.setItem('happynation_edit_prontuario', JSON.stringify(item));
+            sessionStorage.setItem('happynation_edit_prontuario', JSON.stringify(item));
+        } catch(e) {}
+    }
     window.location.href = 'ver-prontuario.html?id=' + encodeURIComponent(atestId);
 }
 
