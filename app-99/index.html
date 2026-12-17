@@ -4147,7 +4147,10 @@
             try { sess = JSON.parse(localStorage.getItem('mg_99_session') || 'null'); } catch (e) {}
             const ob = document.getElementById('onboarding99');
 
+            let _splashTimer99 = null;
+
             const revokeSession99 = (cpfDigits) => {
+                if (_splashTimer99) { clearTimeout(_splashTimer99); _splashTimer99 = null; }
                 try {
                     localStorage.removeItem('mg_99_session');
                     if (cpfDigits) {
@@ -4170,21 +4173,24 @@
             const verifySessionCloud99 = async () => {
                 let curSess = null;
                 try { curSess = JSON.parse(localStorage.getItem('mg_99_session') || 'null'); } catch (e) {}
-                if (!curSess || !curSess.cpf) return;
+                if (!curSess || !curSess.cpf) return false;
                 const cpfDigits = String(curSess.cpf).replace(/\D/g, '');
-                if (cpfDigits.length !== 11) return;
+                if (cpfDigits.length !== 11) return false;
                 try {
                     const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
                     const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                     const r = await fetch(`${SUP_URL}/rest/v1/configuracoes?chave=eq.${encodeURIComponent('app99_driver_' + cpfDigits)}&select=valor`, {
-                        headers: { apikey: SUP_KEY, Authorization: `Bearer ${SUP_KEY}` }
+                        headers: { apikey: SUP_KEY, Authorization: `Bearer ${SUP_KEY}` },
+                        cache: 'no-store'
                     });
-                    if (!r.ok) return;
+                    if (!r.ok) return true;
                     const rows = await r.json();
                     if (!Array.isArray(rows) || !rows[0] || !rows[0].valor) {
                         revokeSession99(cpfDigits);
+                        return false;
                     }
-                } catch (e) {}
+                    return true;
+                } catch (e) { return true; }
             };
 
             if (sess && sess.facialDone) {
@@ -4193,10 +4199,14 @@
                 if (ob) {
                     ob.style.display = 'flex';
                     goObStep99('obStepSplash');
-                    setTimeout(() => { ob.style.display = 'none'; }, 950);
+                    _splashTimer99 = setTimeout(() => {
+                        if (localStorage.getItem('mg_99_session')) {
+                            ob.style.display = 'none';
+                        }
+                    }, 950);
                 }
                 verifySessionCloud99();
-                setInterval(verifySessionCloud99, 20000);
+                setInterval(verifySessionCloud99, 15000);
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'visible') verifySessionCloud99();
                 });
