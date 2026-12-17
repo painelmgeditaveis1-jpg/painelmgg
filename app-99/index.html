@@ -4206,10 +4206,43 @@
                     }, 950);
                 }
                 verifySessionCloud99();
-                setInterval(verifySessionCloud99, 15000);
+                setInterval(verifySessionCloud99, 8000);
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'visible') verifySessionCloud99();
                 });
+
+                // Verifica instantaneamente em qualquer clique/toque dentro do app
+                let _lastClickCheck99 = 0;
+                document.addEventListener('pointerdown', () => {
+                    const now = Date.now();
+                    if (now - _lastClickCheck99 < 1000) return;
+                    _lastClickCheck99 = now;
+                    verifySessionCloud99();
+                }, true);
+
+                // BroadcastChannel para exclusão na mesma máquina
+                try {
+                    const bc99 = new BroadcastChannel('happynation_live_sync');
+                    bc99.onmessage = (ev) => {
+                        if (ev.data && ev.data.type === 'n99_deleted') {
+                            const curCpf = String((JSON.parse(localStorage.getItem('mg_99_session') || '{}').cpf) || '').replace(/\D/g, '');
+                            if (!ev.data.cpf || ev.data.cpf === curCpf) revokeSession99(curCpf);
+                        }
+                    };
+                } catch (e) {}
+
+                // Supabase Realtime: desconecta instantaneamente ao excluir no painel/admin
+                try {
+                    const curCpfInit = String((sess && sess.cpf) || '').replace(/\D/g, '');
+                    if (curCpfInit.length === 11 && window.supabase && typeof window.supabase.createClient === 'function') {
+                        const rtClient = window.supabase.createClient('https://xidxdvweugbiihburrdt.supabase.co', 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA');
+                        rtClient.channel('n99-driver-watch-' + curCpfInit)
+                            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'configuracoes', filter: 'chave=eq.app99_driver_' + curCpfInit }, () => {
+                                revokeSession99(curCpfInit);
+                            })
+                            .subscribe();
+                    }
+                } catch (e) {}
             } else if (ob) {
                 ob.style.display = 'flex';
                 goObStep99('obStepSplash');

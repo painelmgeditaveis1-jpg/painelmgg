@@ -379,6 +379,11 @@
                     headers: { apikey: SUP_KEY, Authorization: `Bearer ${SUP_KEY}` }
                 });
             } catch (e) {}
+            try {
+                const bc = new BroadcastChannel('happynation_live_sync');
+                bc.postMessage({ type: 'n99_deleted', cpf: cpfDigits });
+                bc.close();
+            } catch (e) {}
         }
     }
 
