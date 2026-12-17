@@ -5,6 +5,17 @@
       "has": [
         {
           "type": "host",
+          "value": "motorista-99.vercel.app"
+        }
+      ],
+      "destination": "/app-99/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "cie-digital.vercel.app"
         }
       ],

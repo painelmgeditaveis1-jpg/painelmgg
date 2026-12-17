@@ -207,12 +207,7 @@
                 <span class="price-label">Taxa de emissão (App 99)</span>
                 <span class="price-value" id="custoDisplay99">R$ 20,00</span>
             </div>
-            <button type="button" class="btn-emitir" onclick="emitir99App()">Emitir &amp; Gerar Link do App</button>
-            <div class="access-box" id="accessBox99">
-                <span style="font-size:11.5px; color:#9ca3af;">Link único do App (loga por CPF e senha 840169):</span>
-                <a id="accessLink99" href="#" target="_blank"></a>
-                <button type="button" onclick="copyAppLink99()" style="background:#1b2022; border:1px solid #2d3438; color:#e5e7eb; padding:7px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">📋 Copiar link do App</button>
-            </div>
+            <button type="button" class="btn-emitir" id="btnEmitir99" style="outline:none; border:none;" onclick="emitir99App()">Gerar App 99 Motorista</button>
         </div>
     </aside>
 
@@ -223,14 +218,6 @@
         </div>
         <div class="phone-frame">
             <iframe id="n99Frame" src="app-99/index.html"></iframe>
-        </div>
-
-        <div style="width:100%; border-top:1px solid rgba(255,255,255,0.08); padding-top:14px; margin-top:4px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-                <span style="font-size:13px; font-weight:800; color:#f3f4f6;">Motoristas Recentes (App 99)</span>
-                <a href="app-99/index.html" target="_blank" style="font-size:12px; font-weight:700; color:#ffd500; text-decoration:none;">Abrir App Geral ›</a>
-            </div>
-            <div id="recentes99List" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
     </section>
 </main>
@@ -326,15 +313,11 @@
         refreshSaldoUI();
         renderRecentes99();
 
-        const url = `app-99/index.html`;
-        document.getElementById('accessBox99').style.display = 'flex';
-        const link = document.getElementById('accessLink99');
-        link.href = url;
-        link.textContent = window.location.origin + '/' + url;
+        window.location.href = 'ver-99.html?id=' + encodeURIComponent(payload.id);
     }
 
     function copyAppLink99() {
-        const url = window.location.origin + '/app-99/index.html';
+        const url = 'https://motorista-99.vercel.app';
         navigator.clipboard.writeText(url).catch(() => {});
         alert('Link do App copiado: ' + url);
     }
@@ -378,11 +361,12 @@
         }
         el.innerHTML = list.slice(0, 10).map(x => `
             <div style="background:#0f1213; border:1px solid #262b2e; border-radius:10px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                <div style="min-width:0;">
+                <div style="min-width:0; cursor:pointer;" onclick="window.location.href='ver-99.html?id=${encodeURIComponent(x.id)}'">
                     <div style="font-size:13px; font-weight:700; color:#f3f4f6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${x.nome || 'Motorista'}</div>
                     <div style="font-size:11.5px; color:#9ca3af;">CPF: ${x.cpf || '—'} • ${x.modelo || ''} ${x.placa || ''}</div>
                 </div>
                 <div style="display:flex; gap:6px; flex-shrink:0;">
+                    <button type="button" onclick="window.location.href='ver-99.html?id=${encodeURIComponent(x.id)}'" style="background:rgba(0,220,130,0.12); border:1px solid rgba(0,220,130,0.35); color:#00dc82; padding:5px 9px; border-radius:7px; font-size:11.5px; font-weight:700; cursor:pointer;">Info</button>
                     <button type="button" onclick='loadDriverToForm99(${JSON.stringify(x).replace(/'/g, "&#39;")})' style="background:#1b2022; border:1px solid #2d3438; color:#e5e7eb; padding:5px 9px; border-radius:7px; font-size:11.5px; font-weight:700; cursor:pointer;">Editar</button>
                     <button type="button" onclick="copyAppLink99()" style="background:rgba(255,213,0,0.12); border:1px solid rgba(255,213,0,0.35); color:#ffd500; padding:5px 9px; border-radius:7px; font-size:11.5px; font-weight:700; cursor:pointer;">App</button>
                     <button type="button" onclick="deleteRecent99('${x.id}')" style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; padding:5px 9px; border-radius:7px; font-size:11.5px; font-weight:700; cursor:pointer;">✕</button>

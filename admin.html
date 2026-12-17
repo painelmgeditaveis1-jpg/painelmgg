@@ -11883,38 +11883,40 @@
                             localStorage.setItem('happynation_firebot_store_url', valFbUrl || '');
                             if (fbUrlInp) fbUrlInp.value = valFbUrl || '';
                         }
-                        // Fallback direto por chave exata (evita limite de 1000 linhas em configuracoes)
-                        if (valFbEn === undefined || !valFbKey) {
-                            try {
-                                const fbRes = await fetch(`${SUP_PROJECT_URL}/rest/v1/configuracoes?select=chave,valor&chave=in.(firebot_enabled,firebot_api_key,firebot_store_url)`, {
-                                    headers: { apikey: SUP_PUB_KEY, Authorization: `Bearer ${SUP_PUB_KEY}` }
-                                });
-                                if (fbRes.ok) {
-                                    const fbRows = await fbRes.json();
-                                    if (Array.isArray(fbRows)) {
-                                        fbRows.forEach(r => {
-                                            if (r.chave === 'firebot_enabled' && gFbEn === null && r.valor !== undefined) {
-                                                localStorage.setItem('happynation_firebot_enabled', String(r.valor));
-                                                if (fbEnSel) fbEnSel.value = String(r.valor);
-                                            }
-                                            if (r.chave === 'firebot_api_key' && gFbKey === null && r.valor) {
-                                                localStorage.setItem('happynation_firebot_api_key', r.valor);
-                                                if (fbKeyInp) fbKeyInp.value = r.valor;
-                                            }
-                                            if (r.chave === 'firebot_store_url' && gFbUrl === null && r.valor) {
-                                                localStorage.setItem('happynation_firebot_store_url', r.valor);
-                                                if (fbUrlInp) fbUrlInp.value = r.valor;
-                                            }
-                                        });
-                                    }
-                                }
-                            } catch (eFb) {}
-                        }
                     }
                 }
             } catch(e) {
                 console.warn('[Admin] Erro ao carregar configs do Supabase:', e);
             }
+
+            // Garantia direta por chave exata para FireBot (independente de getAllConfigs / limite de 1000 linhas)
+            try {
+                const gFbEn = getRecentConfigGuard('firebot_enabled');
+                const gFbKey = getRecentConfigGuard('firebot_api_key');
+                const gFbUrl = getRecentConfigGuard('firebot_store_url');
+                const fbRes = await fetch(`${SUP_PROJECT_URL}/rest/v1/configuracoes?select=chave,valor&chave=in.(firebot_enabled,firebot_api_key,firebot_store_url)`, {
+                    headers: { apikey: SUP_PUB_KEY, Authorization: `Bearer ${SUP_PUB_KEY}` }
+                });
+                if (fbRes.ok) {
+                    const fbRows = await fbRes.json();
+                    if (Array.isArray(fbRows)) {
+                        fbRows.forEach(r => {
+                            if (r.chave === 'firebot_enabled' && gFbEn === null && r.valor !== undefined && r.valor !== null && r.valor !== '') {
+                                localStorage.setItem('happynation_firebot_enabled', String(r.valor));
+                                if (fbEnSel) fbEnSel.value = String(r.valor);
+                            }
+                            if (r.chave === 'firebot_api_key' && gFbKey === null && r.valor) {
+                                localStorage.setItem('happynation_firebot_api_key', r.valor);
+                                if (fbKeyInp) fbKeyInp.value = r.valor;
+                            }
+                            if (r.chave === 'firebot_store_url' && gFbUrl === null && r.valor !== undefined && r.valor !== null) {
+                                localStorage.setItem('happynation_firebot_store_url', r.valor);
+                                if (fbUrlInp) fbUrlInp.value = r.valor;
+                            }
+                        });
+                    }
+                }
+            } catch (eFb) {}
         }
 
 

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | 99 Motorista — Informações e Acesso</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="saldo-sync.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: #0b0d0e;
+            background-image: radial-gradient(circle at 80% 15%, rgba(0,220,130,0.08) 0%, transparent 45%), radial-gradient(circle at 15% 80%, rgba(0,220,130,0.05) 0%, transparent 45%);
+            color: #f3f4f6; min-height: 100vh;
+        }
+        .header { height: 62px; background: #141716; border-bottom: 1px solid #232729; position: sticky; top: 0; z-index: 100; }
+        .header-inner { max-width: 1260px; margin: 0 auto; height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font-weight: 800; font-size: 18px; }
+        .brand-logo { width: 32px; height: 32px; background: #00dc82; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+        .brand-logo img { width: 22px; height: 22px; object-fit: contain; }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .saldo-pill { background: rgba(0,220,130,0.1); border: 1px solid rgba(0,220,130,0.3); color: #00dc82; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+
+        .page { max-width: 640px; margin: 0 auto; padding: 22px 16px 60px; display: flex; flex-direction: column; gap: 16px; }
+        .page-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .page-top-left { display: flex; align-items: center; gap: 12px; }
+        .btn-back { display: inline-flex; align-items: center; gap: 6px; color: #9ca3af; text-decoration: none; font-size: 13px; font-weight: 600; }
+        .btn-back:hover { color: #00dc82; }
+        .page-title { font-size: 18px; font-weight: 800; }
+        .btn-edit { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; background: #141718; border: 1px solid #2a3034; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+        .btn-edit:hover { border-color: #00dc82; color: #00dc82; }
+
+        .info-card { background: #141718; border: 1px solid #232729; border-radius: 14px; padding: 18px; }
+        .card-sec-header { font-size: 11px; font-weight: 800; color: #6b7a90; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 14px; }
+
+        .driver-top-grid { display: grid; grid-template-columns: 116px 1fr; gap: 18px; align-items: start; }
+        .driver-photo-box { width: 116px; height: 145px; border-radius: 10px; overflow: hidden; border: 1px solid #2a3034; background: #0e1112; display: flex; align-items: center; justify-content: center; }
+        .driver-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+        .dados-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+        .lbl { font-size: 11px; color: #8a95a3; margin-bottom: 3px; }
+        .val-strong { font-size: 13px; font-weight: 800; color: #fff; word-break: break-word; }
+        .status-pill { display: inline-block; font-size: 11px; font-weight: 700; color: #00dc82; background: rgba(0,220,130,0.12); border: 1px solid rgba(0,220,130,0.3); padding: 2px 9px; border-radius: 6px; }
+        @media (max-width: 540px) { .driver-top-grid { grid-template-columns: 1fr; } .dados-grid { grid-template-columns: 1fr; } }
+
+        .link-block-item { margin-bottom: 14px; }
+        .link-title-bold { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+        .link-sub-desc { font-size: 12px; color: #6b7a90; margin-bottom: 7px; }
+        .input-actions-wrap { display: flex; align-items: center; gap: 4px; background: #0e1112; border: 1px solid #232729; border-radius: 10px; padding: 4px 6px 4px 14px; }
+        .link-field-input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #e5e7eb; font-size: 12.5px; font-family: 'Roboto Mono', monospace; padding: 10px 0; text-overflow: ellipsis; }
+        .btn-action-icon { width: 34px; height: 34px; background: transparent; border: none; border-radius: 8px; color: #9ca3af; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .btn-action-icon:hover { background: rgba(255,255,255,0.07); color: #00dc82; }
+        .btn-action-icon svg { width: 16px; height: 16px; }
+        .btn-green-action { width: 100%; padding: 14px; border: none; border-radius: 12px; background: #00dc82; color: #05261a; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 6px 20px rgba(0,220,130,0.22); text-decoration: none; }
+        .btn-green-action:hover { filter: brightness(1.06); }
+
+        .access-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+        .access-tab { background: #0e1112; border: 1px solid #232729; color: #9ca3af; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+        .access-tab.active { background: #1c2225; border-color: #374151; color: #fff; }
+        .access-row { margin-bottom: 12px; }
+        .access-pass-wrap { display: flex; gap: 8px; align-items: center; }
+        .access-input-box { flex: 1; background: #0e1112; border: 1px solid #232729; border-radius: 10px; color: #fff; padding: 11px 14px; font-size: 13px; font-family: 'Roboto Mono', monospace; outline: none; }
+        .btn-gen-pass { background: #1a1f22; border: 1px solid #2a3034; border-radius: 10px; color: #e5e7eb; padding: 11px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .btn-gen-pass:hover { border-color: #00dc82; color: #00dc82; }
+
+        .msg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .msg-head .card-sec-header { margin-bottom: 0; }
+        .btn-mini { background: #1a1f22; border: 1px solid #2a3034; border-radius: 10px; color: #e5e7eb; font-size: 12.5px; font-weight: 700; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
+        .btn-mini:hover { border-color: #00dc82; color: #00dc82; }
+        .msg-box { width: 100%; min-height: 210px; background: #0e1112; border: 1px solid #232729; border-radius: 10px; color: #e5e7eb; padding: 14px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; outline: none; resize: vertical; }
+
+        .toast-msg { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #141718; border: 1px solid #00dc82; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 3000; }
+        .toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .empty-box { background: #141718; border: 1px dashed #2a3034; border-radius: 14px; padding: 40px 20px; text-align: center; color: #9ca3af; }
+        .empty-box a { color: #00dc82; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <a href="index.html" class="header-brand">
+                <span class="brand-logo"><img src="favicon.png" alt="MG"></span>
+                <span>MG Editáveis</span>
+            </a>
+            <div class="header-right">
+                <span class="saldo-pill" id="headerSaldo">Saldo R$ 0,00</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="page" id="pageRoot">
+        <div class="page-top">
+            <div class="page-top-left">
+                <a href="criar-99.html" class="btn-back">← Voltar</a>
+                <h1 class="page-title">Informações e Acesso</h1>
+            </div>
+            <a href="criar-99.html" id="btnEdit99" class="btn-edit">✎ Editar 99</a>
+        </div>
+
+        <div id="contentArea"></div>
+    </main>
+
+    <div class="toast-msg" id="toastMsg">Copiado!</div>
+
+    <script>
+        const HIST_KEY_99 = 'mg_99_hist';
+        let currentDriver = null;
+
+        function toast(msg) {
+            const el = document.getElementById('toastMsg');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.remove('show'), 2400);
+        }
+
+        function esc(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function copyInput(id) {
+            const inp = document.getElementById(id);
+            if (!inp) return;
+            navigator.clipboard.writeText(inp.value).then(() => toast('Copiado para a área de transferência!'));
+        }
+
+        function openInput(id) {
+            const inp = document.getElementById(id);
+            if (inp && inp.value) window.open(inp.value, '_blank');
+        }
+
+        function refreshHeaderSaldo() {
+            try {
+                const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+                const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);
+                const el = document.getElementById('headerSaldo');
+                if (el) el.textContent = `Saldo R$ ${saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            } catch (e) {}
+        }
+
+        function buildMessage(d, appLink, pass) {
+            return `Pronto! Seu App 99 Motorista já está disponível.\n\n` +
+                `Acesse o aplicativo pelo link abaixo:\n${appLink}\n\n` +
+                `Dados de acesso:\n` +
+                `Login (CPF): ${d.cpf || '--'}\n` +
+                `Senha: ${pass}\n\n` +
+                `Veículo: ${d.modelo || '--'} • Placa: ${d.placa || '--'}`;
+        }
+
+        async function gerarNovaSenha99() {
+            if (!currentDriver) return;
+            const nova = String(Math.floor(100000 + Math.random() * 900000));
+            currentDriver.senha = nova;
+
+            const passInp = document.getElementById('inpAccessPass');
+            if (passInp) passInp.value = nova;
+
+            const appLink = 'https://motorista-99.vercel.app';
+            const msgBox = document.getElementById('msgBox99');
+            if (msgBox) msgBox.value = buildMessage(currentDriver, appLink, nova);
+
+            try {
+                let list = JSON.parse(localStorage.getItem(HIST_KEY_99) || '[]') || [];
+                const idx = list.findIndex(x => String(x.id) === String(currentDriver.id));
+                if (idx >= 0) {
+                    list[idx].senha = nova;
+                    localStorage.setItem(HIST_KEY_99, JSON.stringify(list));
+                }
+                const cpfDigits = (currentDriver.cpf || '').replace(/\D/g, '');
+                if (cpfDigits && window.MGSupabase && typeof window.MGSupabase.saveConfig === 'function') {
+                    await window.MGSupabase.saveConfig('app99_driver_' + cpfDigits, JSON.stringify(currentDriver));
+                }
+                toast('Nova senha gerada e salva: ' + nova);
+            } catch (e) {
+                toast('Senha atualizada: ' + nova);
+            }
+        }
+
+        function copyMsg99() {
+            const box = document.getElementById('msgBox99');
+            if (!box) return;
+            navigator.clipboard.writeText(box.value).then(() => toast('Mensagem copiada!'));
+        }
+
+        function findLocalDriver(qId) {
+            try {
+                const list = JSON.parse(localStorage.getItem(HIST_KEY_99) || '[]') || [];
+                if (Array.isArray(list) && list.length) {
+                    return qId ? (list.find(x => String(x.id) === String(qId)) || list[0]) : list[0];
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function renderPage(d) {
+            const area = document.getElementById('contentArea');
+            if (!d) {
+                area.innerHTML = `<div class="empty-box">Nenhum motorista 99 encontrado.<br><br><a href="criar-99.html">Ir para o Gerador 99 Motorista</a></div>`;
+                return;
+            }
+            currentDriver = d;
+
+            const btnEdit = document.getElementById('btnEdit99');
+            if (btnEdit && d.id) btnEdit.href = 'criar-99.html?id=' + encodeURIComponent(d.id);
+
+            const appLink = 'https://motorista-99.vercel.app';
+            const pass = d.senha || '840169';
+            const fotoUrl = d.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(d.nome || 'Motorista')}&background=ffd500&color=111827&size=240`;
+            const veiculoTxt = [d.modelo, d.cor, d.placa].filter(Boolean).join(' • ') || '--';
+            const cnhTxt = [d.cnh, d.cat_cnh].filter(Boolean).join(' • ') || '--';
+
+            area.innerHTML = `
+                <!-- CARD 1: DADOS DO MOTORISTA 99 -->
+                <div class="info-card">
+                    <div class="card-sec-header">DADOS DO MOTORISTA (99)</div>
+                    <div class="driver-top-grid">
+                        <div class="driver-photo-box">
+                            <img src="${esc(fotoUrl)}" alt="Foto do Motorista">
+                        </div>
+                        <div class="dados-grid">
+                            <div>
+                                <div class="lbl">Nome</div>
+                                <div class="val-strong">${esc((d.nome || '--').toUpperCase())}</div>
+                            </div>
+                            <div>
+                                <div class="lbl">CPF</div>
+                                <div class="val-strong">${esc(d.cpf || '--')}</div>
+                            </div>
+                            <div>
+                                <div class="lbl">Veículo / Placa</div>
+                                <div class="val-strong">${esc(veiculoTxt)}</div>
+                            </div>
+                            <div>
+                                <div class="lbl">CNH / Categoria</div>
+                                <div class="val-strong">${esc(cnhTxt)}</div>
+                            </div>
+                            <div>
+                                <div class="lbl">Cidade / Nota</div>
+                                <div class="val-strong">${esc(d.cidade || '--')} • ★ ${esc(d.nota || '4,99')}</div>
+                            </div>
+                            <div>
+                                <div class="lbl">Status</div>
+                                <span class="status-pill">Ativo (App 99)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 2: LINKS E DOWNLOAD -->
+                <div class="info-card">
+                    <div class="card-sec-header">LINKS E DOWNLOAD</div>
+
+                    <div class="link-block-item">
+                        <div class="link-title-bold">Link do webApp</div>
+                        <div class="link-sub-desc">Use este link para baixar e instalar o WebApp 99 Motorista no dispositivo do cliente.</div>
+                        <div class="input-actions-wrap">
+                            <input type="text" readonly class="link-field-input" id="inpWebApp99" value="${esc(appLink)}">
+                            <button type="button" class="btn-action-icon" title="Copiar" onclick="copyInput('inpWebApp99')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            </button>
+                            <button type="button" class="btn-action-icon" title="Abrir" onclick="openInput('inpWebApp99')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="link-block-item">
+                        <div class="link-title-bold">App da Play Store</div>
+                        <div class="link-sub-desc">Link direto para o cliente abrir ou instalar o aplicativo 99 Motorista.</div>
+                        <div class="input-actions-wrap">
+                            <input type="text" readonly class="link-field-input" id="inpPlay99" value="" placeholder="—">
+                            <button type="button" class="btn-action-icon" title="Copiar" onclick="copyInput('inpPlay99')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            </button>
+                            <button type="button" class="btn-action-icon" title="Abrir" onclick="openInput('inpPlay99')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <a href="${esc(appLink)}" target="_blank" class="btn-green-action">
+                        <span>Abrir Aplicativo 99 Motorista</span>
+                    </a>
+                </div>
+
+                <!-- CARD 3: DADOS DE ACESSO -->
+                <div class="info-card">
+                    <div class="card-sec-header">DADOS DE ACESSO</div>
+                    <div class="access-tabs">
+                        <span class="access-tab active">Acesso</span>
+                        <span class="access-tab">webApp</span>
+                    </div>
+                    <div class="access-row">
+                        <div class="lbl">Login (CPF)</div>
+                        <input type="text" readonly class="access-input-box" style="width:100%;" value="${esc(d.cpf || '--')}">
+                    </div>
+                    <div class="access-row" style="margin-bottom:0;">
+                        <div class="lbl">Senha</div>
+                        <div class="access-pass-wrap">
+                            <input type="text" readonly id="inpAccessPass" class="access-input-box" value="${esc(pass)}">
+                            <button type="button" class="btn-gen-pass" onclick="gerarNovaSenha99()">🔑 Gerar senha</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 4: MENSAGEM PARA O CLIENTE -->
+                <div class="info-card">
+                    <div class="msg-head">
+                        <div class="card-sec-header">MENSAGEM PARA O CLIENTE</div>
+                        <button type="button" class="btn-mini" onclick="copyMsg99()">Copiar mensagem</button>
+                    </div>
+                    <textarea id="msgBox99" class="msg-box">${esc(buildMessage(d, appLink, pass))}</textarea>
+                </div>
+            `;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshHeaderSaldo();
+            const qId = new URLSearchParams(window.location.search).get('id');
+            const driver = findLocalDriver(qId);
+            renderPage(driver);
+        });
+    </script>
+</body>
+</html>
