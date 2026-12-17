@@ -397,8 +397,8 @@
             return false;
         }
 
-        // PRINT SCREEN É 100% LIBERADO
-        if (key === 'PRINTSCREEN' || keyCode === 44) {
+        // PRINT SCREEN E ATALHOS DE CAPTURA NATIVOS (Win+Shift+S / Cmd+Shift+3/4/5) SÃO 100% LIBERADOS
+        if (key === 'PRINTSCREEN' || keyCode === 44 || (e.shiftKey && (key === 'S' || key === '3' || key === '4' || key === '5') && (e.metaKey || isCtrlOrMeta))) {
             return true;
         }
 
@@ -606,9 +606,6 @@
                     </svg>
                     Falar com o Suporte no WhatsApp
                 </a>
-                <button type="button" class="mg-btn-admin-unlock" onclick="window.mgUnlockAdmin()">
-                    Sou o Administrador (Desbloquear Acesso)
-                </button>
             </div>
         `;
 
@@ -639,8 +636,8 @@
                 if (m) m.remove();
                 if (document.body) document.body.classList.remove('mg-locked-down');
 
-                alert('Acesso desbloqueado com sucesso! Redirecionando...');
-                window.location.href = window.location.pathname.includes('/app/') ? '../admin.html' : 'admin.html';
+                alert('Acesso desbloqueado com sucesso!');
+                window.location.reload();
             }
 
             const apiUrl = (window.location.pathname.includes('/app/') ? '../api/index.php' : 'api/index.php') + '?action=desbloquear_meu_ip';

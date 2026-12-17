@@ -2529,7 +2529,7 @@
                 <button type="submit" id="btnAdminGateSubmit" class="admin-gate-btn">Acessar Painel Administrativo</button>
             </form>
 
-            <a href="login.html" class="admin-gate-back-link">← Ir para Área do Cliente (Login)</a>
+
         </div>
     </div>
 
@@ -3654,38 +3654,38 @@
                 <div class="section-header">
                     <div class="sec-title-group">
                         <div class="sec-title">Gateway de Pagamento PIX</div>
-                        <div class="sec-subtitle">Configure e gerencie a integração automática de cobranças PIX (VexaPay) usada nas recargas do painel.</div>
+                        <div class="sec-subtitle">Configure e gerencie a integração automática de cobranças PIX (FireBot) usada nas recargas e planos do painel.</div>
                     </div>
                 </div>
 
                 <div class="config-grid">
-                    <div class="cfg-card" style="grid-column: 1 / -1; border-color: rgba(139, 92, 246, 0.35); background: rgba(139, 92, 246, 0.05);">
+                    <div class="cfg-card" style="grid-column: 1 / -1; border-color: rgba(249, 115, 22, 0.38); background: rgba(249, 115, 22, 0.05);">
                         <div class="cfg-label">
-                            <span>Gateway PIX Automático — VexaPay (vexapay.site)</span>
-                            <span style="font-size:11px; color:#a78bfa; font-weight:700;">API v1 • QR Code Automático</span>
+                            <span>Gateway PIX Automático — FireBot (firebotbr.com)</span>
+                            <span style="font-size:11px; color:#fb923c; font-weight:700;">API v1 • QR Code Automático</span>
                         </div>
-                        <div class="cfg-subtext">Configure seu <strong>Client ID</strong> (<code>X-Client-Id</code>) e <strong>Client Secret</strong> (<code>Bearer</code>) da VexaPay para gerar QR Code PIX e aprovar recargas automaticamente via <code>/api/vexapay</code>.</div>
+                        <div class="cfg-subtext">Configure sua <strong>Chave Privada</strong> (<code>X-API-Key</code>) da FireBot para gerar QR Code PIX e aprovar recargas/planos automaticamente via <code>/api/firebot</code>.</div>
                         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 10px;">
                             <div>
                                 <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Status da Integração</label>
-                                <select class="cfg-input" id="cfgVexaEnabledSel">
+                                <select class="cfg-input" id="cfgFirebotEnabledSel">
                                     <option value="false">🔴 Desativado (Usar WhatsApp)</option>
-                                    <option value="true">🟢 Ativo (PIX Automático VexaPay)</option>
+                                    <option value="true">🟢 Ativo (PIX Automático FireBot)</option>
                                 </select>
                             </div>
                             <div>
-                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Client ID (X-Client-Id)</label>
-                                <input type="text" class="cfg-input" id="cfgVexaClientIdInp" placeholder="ci_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
+                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Chave Privada (X-API-Key)</label>
+                                <input type="password" class="cfg-input" id="cfgFirebotApiKeyInp" placeholder="fire_sk_live_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
                             </div>
                             <div>
-                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Client Secret (Bearer Token)</label>
-                                <input type="password" class="cfg-input" id="cfgVexaClientSecretInp" placeholder="cs_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
+                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">URL da Loja (storeUrl HTTPS)</label>
+                                <input type="text" class="cfg-input" id="cfgFirebotStoreUrlInp" placeholder="https://seudominio.com/recargas.html" style="font-family:monospace;">
                             </div>
                         </div>
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                            <button class="btn-save-cfg" onclick="saveVexaPayConfig()">Salvar VexaPay</button>
-                            <button class="btn-save-cfg" style="background:rgba(139,92,246,0.18); color:#c4b5fd; border:1px solid rgba(139,92,246,0.4);" onclick="testVexaPayConnection()">Testar Conexão &amp; Saldo</button>
-                            <span id="vexaStatusTxt" style="font-size:12px; color:var(--text-secondary);"></span>
+                            <button class="btn-save-cfg" onclick="saveFirebotConfig()">Salvar FireBot</button>
+                            <button class="btn-save-cfg" style="background:rgba(249,115,22,0.18); color:#fdba74; border:1px solid rgba(249,115,22,0.4);" onclick="testFirebotConnection()">Testar Conexão</button>
+                            <span id="firebotStatusTxt" style="font-size:12px; color:var(--text-secondary);"></span>
                         </div>
                     </div>
                 </div>
@@ -11720,46 +11720,44 @@
             showToast(`✅ Chave PIX atualizada para: ${val}`);
         }
 
-        function saveVexaPayConfig() {
-            const enabled = document.getElementById('cfgVexaEnabledSel')?.value || 'false';
-            const clientId = (document.getElementById('cfgVexaClientIdInp')?.value || '').trim();
-            const clientSecret = (document.getElementById('cfgVexaClientSecretInp')?.value || '').trim();
-            localStorage.setItem('happynation_vexapay_enabled', enabled);
-            localStorage.setItem('happynation_vexapay_client_id', clientId);
-            localStorage.setItem('happynation_vexapay_client_secret', clientSecret);
-            syncPriceToServer('vexapay_enabled', enabled);
-            syncPriceToServer('vexapay_client_id', clientId);
-            syncPriceToServer('vexapay_client_secret', clientSecret);
-            const st = document.getElementById('vexaStatusTxt');
-            if (st) st.textContent = enabled === 'true' ? '✅ Salvo e ativo na página de Recargas.' : '✅ Salvo (desativado).';
-            showToast('✅ Credenciais VexaPay salvas e sincronizadas com o servidor!');
+        function saveFirebotConfig() {
+            const enabled = document.getElementById('cfgFirebotEnabledSel')?.value || 'false';
+            const apiKey = (document.getElementById('cfgFirebotApiKeyInp')?.value || '').trim();
+            const storeUrl = (document.getElementById('cfgFirebotStoreUrlInp')?.value || '').trim();
+            localStorage.setItem('happynation_firebot_enabled', enabled);
+            localStorage.setItem('happynation_firebot_api_key', apiKey);
+            localStorage.setItem('happynation_firebot_store_url', storeUrl);
+            syncPriceToServer('firebot_enabled', enabled);
+            syncPriceToServer('firebot_api_key', apiKey);
+            syncPriceToServer('firebot_store_url', storeUrl);
+            const st = document.getElementById('firebotStatusTxt');
+            if (st) st.textContent = enabled === 'true' ? '✅ Salvo e ativo na página de Recargas e Planos.' : '✅ Salvo (desativado).';
+            showToast('✅ Credenciais FireBot salvas e sincronizadas com o servidor!');
         }
 
-        async function testVexaPayConnection() {
-            const st = document.getElementById('vexaStatusTxt');
-            const clientId = (document.getElementById('cfgVexaClientIdInp')?.value || '').trim();
-            const clientSecret = (document.getElementById('cfgVexaClientSecretInp')?.value || '').trim();
-            if (!clientId || !clientSecret) {
-                if (st) st.textContent = '⚠️ Preencha Client ID e Client Secret para testar.';
+        async function testFirebotConnection() {
+            const st = document.getElementById('firebotStatusTxt');
+            const apiKey = (document.getElementById('cfgFirebotApiKeyInp')?.value || '').trim();
+            if (!apiKey) {
+                if (st) st.textContent = '⚠️ Preencha a Chave Privada (X-API-Key) para testar.';
                 return;
             }
-            if (st) st.textContent = '⏳ Consultando saldo na VexaPay...';
+            if (st) st.textContent = '⏳ Testando conexão com a FireBot...';
             try {
-                const res = await fetch('/api/vexapay', {
+                const res = await fetch('/api/firebot', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'balance', client_id: clientId, client_secret: clientSecret })
+                    body: JSON.stringify({ action: 'test_connection', api_key: apiKey })
                 });
                 const data = await res.json();
-                if (!res.ok || !data.ok) {
-                    if (st) st.textContent = '❌ ' + (data.error || 'Falha ao conectar na VexaPay.');
+                if (!res.ok || !data.ok || !data.connected) {
+                    if (st) st.textContent = '❌ ' + (data.error || 'Falha ao conectar na FireBot.');
                     return;
                 }
-                const avail = Number(data.balance?.available || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-                if (st) st.textContent = `✅ Conectado! Saldo disponível VexaPay: ${avail}`;
-                showToast(`✅ VexaPay conectada! Saldo: ${avail}`);
+                if (st) st.textContent = '✅ Chave FireBot validada com sucesso!';
+                showToast('✅ FireBot conectada!');
             } catch (err) {
-                if (st) st.textContent = '❌ Erro de rede ao chamar /api/vexapay (teste no deploy Vercel).';
+                if (st) st.textContent = '❌ Erro de rede ao chamar /api/firebot (teste no deploy Vercel).';
             }
         }
 
@@ -11804,15 +11802,15 @@
             const minInp = document.getElementById('cfgMinRecInp');
             if (minInp && minRec) minInp.value = minRec;
 
-            const vxEn = localStorage.getItem('happynation_vexapay_enabled');
-            const vxEnSel = document.getElementById('cfgVexaEnabledSel');
-            if (vxEnSel && vxEn) vxEnSel.value = vxEn;
-            const vxId = localStorage.getItem('happynation_vexapay_client_id');
-            const vxIdInp = document.getElementById('cfgVexaClientIdInp');
-            if (vxIdInp && vxId) vxIdInp.value = vxId;
-            const vxSec = localStorage.getItem('happynation_vexapay_client_secret');
-            const vxSecInp = document.getElementById('cfgVexaClientSecretInp');
-            if (vxSecInp && vxSec) vxSecInp.value = vxSec;
+            const fbEn = localStorage.getItem('happynation_firebot_enabled');
+            const fbEnSel = document.getElementById('cfgFirebotEnabledSel');
+            if (fbEnSel && fbEn) fbEnSel.value = fbEn;
+            const fbKey = localStorage.getItem('happynation_firebot_api_key');
+            const fbKeyInp = document.getElementById('cfgFirebotApiKeyInp');
+            if (fbKeyInp && fbKey) fbKeyInp.value = fbKey;
+            const fbUrl = localStorage.getItem('happynation_firebot_store_url');
+            const fbUrlInp = document.getElementById('cfgFirebotStoreUrlInp');
+            if (fbUrlInp && fbUrl) fbUrlInp.value = fbUrl;
 
             ADMIN_PRICE_FIELDS.forEach(field => {
                 const guarded = getRecentConfigGuard(field.key);
@@ -11854,17 +11852,17 @@
                             localStorage.setItem('happynation_senha_suporte', cfg.senha_suporte);
                             if (supInp) supInp.value = cfg.senha_suporte;
                         }
-                        if (cfg.vexapay_enabled !== undefined) {
-                            localStorage.setItem('happynation_vexapay_enabled', String(cfg.vexapay_enabled));
-                            if (vxEnSel) vxEnSel.value = String(cfg.vexapay_enabled);
+                        if (cfg.firebot_enabled !== undefined) {
+                            localStorage.setItem('happynation_firebot_enabled', String(cfg.firebot_enabled));
+                            if (fbEnSel) fbEnSel.value = String(cfg.firebot_enabled);
                         }
-                        if (cfg.vexapay_client_id) {
-                            localStorage.setItem('happynation_vexapay_client_id', cfg.vexapay_client_id);
-                            if (vxIdInp) vxIdInp.value = cfg.vexapay_client_id;
+                        if (cfg.firebot_api_key) {
+                            localStorage.setItem('happynation_firebot_api_key', cfg.firebot_api_key);
+                            if (fbKeyInp) fbKeyInp.value = cfg.firebot_api_key;
                         }
-                        if (cfg.vexapay_client_secret) {
-                            localStorage.setItem('happynation_vexapay_client_secret', cfg.vexapay_client_secret);
-                            if (vxSecInp) vxSecInp.value = cfg.vexapay_client_secret;
+                        if (cfg.firebot_store_url) {
+                            localStorage.setItem('happynation_firebot_store_url', cfg.firebot_store_url);
+                            if (fbUrlInp) fbUrlInp.value = cfg.firebot_store_url;
                         }
                     }
                 }

@@ -1237,7 +1237,7 @@
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                     <span>Voltar</span>
                 </button>
-                <button type="button" class="btn-pm-whatsapp" onclick="abrirFormPlanoVexa()">
+                <button type="button" class="btn-pm-whatsapp" onclick="abrirFormPlanoFirebot()">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                     <span>Adquirir Plano</span>
                 </button>
@@ -1247,7 +1247,7 @@
             </div>
             </div>
 
-            <!-- STEP 2: DADOS DO PAGADOR (NOME E CPF) -->
+            <!-- STEP 2: DADOS DO PAGADOR (NOME, CPF, E-MAIL, TELEFONE) -->
             <div id="pmStepForm" style="display:none; flex-direction:column; gap:12px; margin-top:6px;">
                 <div style="background:rgba(0,220,130,0.08); border:1px solid rgba(0,220,130,0.25); border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
                     <span style="font-size:12.5px; color:#cbd5e1; font-weight:600;">Total a pagar via PIX</span>
@@ -1255,17 +1255,27 @@
                 </div>
                 <div style="display:flex; flex-direction:column; gap:4px;">
                     <label style="font-size:11.5px; color:#94a3b8; font-weight:600;">Nome Completo</label>
-                    <input type="text" id="pmVexaName" placeholder="Ex: Maria da Silva" style="width:100%; background:#0f1213; border:1px solid #262b2e; color:#fff; padding:10px 12px; border-radius:9px; font-size:13px;">
+                    <input type="text" id="pmFirebotName" placeholder="Ex: Maria da Silva" style="width:100%; background:#0f1213; border:1px solid #262b2e; color:#fff; padding:10px 12px; border-radius:9px; font-size:13px;">
                 </div>
                 <div style="display:flex; flex-direction:column; gap:4px;">
                     <label style="font-size:11.5px; color:#94a3b8; font-weight:600;">CPF do Pagador (obrigatório para PIX)</label>
-                    <input type="text" id="pmVexaCpf" maxlength="14" placeholder="000.000.000-00" style="width:100%; background:#0f1213; border:1px solid #262b2e; color:#fff; padding:10px 12px; border-radius:9px; font-size:13px;">
+                    <input type="text" id="pmFirebotCpf" maxlength="14" placeholder="000.000.000-00" style="width:100%; background:#0f1213; border:1px solid #262b2e; color:#fff; padding:10px 12px; border-radius:9px; font-size:13px;">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                        <label style="font-size:11.5px; color:#94a3b8; font-weight:600;">E-mail</label>
+                        <input type="email" id="pmFirebotEmail" placeholder="email@exemplo.com" style="width:100%; background:#0f1213; border:1px solid #262b2e; color:#fff; padding:10px 12px; border-radius:9px; font-size:13px;">
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                        <label style="font-size:11.5px; color:#94a3b8; font-weight:600;">WhatsApp (com DDD)</label>
+                        <input type="text" id="pmFirebotPhone" maxlength="15" placeholder="11999999999" style="width:100%; background:#0f1213; border:1px solid #262b2e; color:#fff; padding:10px 12px; border-radius:9px; font-size:13px;">
+                    </div>
                 </div>
                 <div class="pm-actions-row">
                     <button type="button" class="btn-pm-voltar" onclick="voltarStepInfoPlano()">
                         <span>← Voltar</span>
                     </button>
-                    <button type="button" id="btnGerarPixPlano" class="btn-pm-whatsapp" onclick="gerarPixPlanoVexaPay()">
+                    <button type="button" id="btnGerarPixPlano" class="btn-pm-whatsapp" onclick="gerarPixPlanoFirebot()">
                         <span>Gerar PIX Agora</span>
                     </button>
                 </div>
@@ -1274,14 +1284,14 @@
             <!-- STEP 3: QR CODE PIX & CONFIRMAÇÃO AUTOMÁTICA -->
             <div id="pmStepQr" style="display:none; flex-direction:column; align-items:center; gap:14px; margin-top:6px;">
                 <div style="background:#ffffff; padding:14px; border-radius:16px; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,0.35);">
-                    <img id="pmVexaQrImg" src="" alt="QR Code PIX" style="width:196px; height:196px; display:none; object-fit:contain;">
-                    <div id="pmVexaQrFallback" style="display:none;"></div>
+                    <img id="pmFirebotQrImg" src="" alt="QR Code PIX" style="width:196px; height:196px; display:none; object-fit:contain;">
+                    <div id="pmFirebotQrFallback" style="display:none;"></div>
                 </div>
                 <div style="width:100%;">
                     <label style="font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:5px;">PIX Copia e Cola</label>
-                    <textarea id="pmVexaCopyPaste" readonly rows="3" style="width:100%; background:#0b0e0f; border:1px solid #262b2e; color:#e5e7eb; padding:10px 12px; border-radius:10px; font-size:11.5px; font-family:monospace; resize:none; line-height:1.45;"></textarea>
+                    <textarea id="pmFirebotCopyPaste" readonly rows="3" style="width:100%; background:#0b0e0f; border:1px solid #262b2e; color:#e5e7eb; padding:10px 12px; border-radius:10px; font-size:11.5px; font-family:monospace; resize:none; line-height:1.45;"></textarea>
                 </div>
-                <button type="button" onclick="copiarPixPlanoVexa()" style="width:100%; background:#00dc82; border:none; color:#052315; padding:12px 16px; border-radius:10px; font-size:13.5px; font-weight:800; cursor:pointer;">
+                <button type="button" onclick="copiarPixPlanoFirebot()" style="width:100%; background:#00dc82; border:none; color:#052315; padding:12px 16px; border-radius:10px; font-size:13.5px; font-weight:800; cursor:pointer;">
                     Copiar Código PIX
                 </button>
                 <div style="width:100%; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.24); border-radius:10px; padding:10px 12px; font-size:12px; color:#fbbf24; font-weight:600; text-align:center; line-height:1.45;">
@@ -1406,12 +1416,12 @@
         };
 
         let currentSelectedPlanoKey = 'starter';
-        let _pmVexaChargeId = null;
-        let _pmVexaPollTimer = null;
+        let _pmFirebotChargeId = null;
+        let _pmFirebotPollTimer = null;
 
         function resetPlanoModalSteps() {
-            if (_pmVexaPollTimer) { clearInterval(_pmVexaPollTimer); _pmVexaPollTimer = null; }
-            _pmVexaChargeId = null;
+            if (_pmFirebotPollTimer) { clearInterval(_pmFirebotPollTimer); _pmFirebotPollTimer = null; }
+            _pmFirebotChargeId = null;
             document.getElementById('pmStepInfo').style.display = 'block';
             document.getElementById('pmStepForm').style.display = 'none';
             document.getElementById('pmStepQr').style.display = 'none';
@@ -1455,7 +1465,7 @@
         }
 
         function closePlanoModal() {
-            if (_pmVexaPollTimer) { clearInterval(_pmVexaPollTimer); _pmVexaPollTimer = null; }
+            if (_pmFirebotPollTimer) { clearInterval(_pmFirebotPollTimer); _pmFirebotPollTimer = null; }
             const modal = document.getElementById('planoModal');
             if (modal) modal.classList.remove('active');
             document.body.style.overflow = '';
@@ -1465,10 +1475,10 @@
             resetPlanoModalSteps();
         }
 
-        async function abrirFormPlanoVexa() {
+        async function abrirFormPlanoFirebot() {
             const p = PLANOS_INFO[currentSelectedPlanoKey] || PLANOS_INFO.starter;
             try {
-                const stRes = await fetch('/api/vexapay', {
+                const stRes = await fetch('/api/firebot', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ action: 'status' })
@@ -1485,8 +1495,12 @@
 
             try {
                 const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
-                const nmEl = document.getElementById('pmVexaName');
+                const nmEl = document.getElementById('pmFirebotName');
+                const emEl = document.getElementById('pmFirebotEmail');
+                const phEl = document.getElementById('pmFirebotPhone');
                 if (nmEl && !nmEl.value && u.nome) nmEl.value = u.nome;
+                if (emEl && !emEl.value && u.email) emEl.value = u.email;
+                if (phEl && !phEl.value && (u.whatsapp || u.telefone)) phEl.value = u.whatsapp || u.telefone;
             } catch (e) {}
 
             document.getElementById('pmFormValor').textContent = `R$ ${p.valorNum.toFixed(2).replace('.', ',')}`;
@@ -1494,12 +1508,16 @@
             document.getElementById('pmStepForm').style.display = 'flex';
         }
 
-        async function gerarPixPlanoVexaPay() {
+        async function gerarPixPlanoFirebot() {
             const p = PLANOS_INFO[currentSelectedPlanoKey] || PLANOS_INFO.starter;
-            const name = (document.getElementById('pmVexaName')?.value || '').trim();
-            const cpf = (document.getElementById('pmVexaCpf')?.value || '').replace(/\D/g, '');
+            const name = (document.getElementById('pmFirebotName')?.value || '').trim();
+            const cpf = (document.getElementById('pmFirebotCpf')?.value || '').replace(/\D/g, '');
+            const email = (document.getElementById('pmFirebotEmail')?.value || '').trim();
+            const phone = (document.getElementById('pmFirebotPhone')?.value || '').replace(/\D/g, '');
             if (!name) { alert('Digite seu nome completo.'); return; }
             if (cpf.length !== 11) { alert('Digite um CPF válido com 11 dígitos.'); return; }
+            if (!email || !email.includes('@')) { alert('Digite um e-mail válido.'); return; }
+            if (phone.length < 10) { alert('Digite um WhatsApp/telefone válido com DDD.'); return; }
 
             const btn = document.getElementById('btnGerarPixPlano');
             const orig = btn.innerHTML;
@@ -1510,7 +1528,7 @@
                 let user = {};
                 try { user = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}'); } catch (e) {}
                 const extId = `plano-${p.id}-${user.id || 'u'}-${Date.now()}`;
-                const res = await fetch('/api/vexapay', {
+                const res = await fetch('/api/firebot', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -1518,9 +1536,12 @@
                         amount: p.valorNum,
                         payer_name: name,
                         payer_document: cpf,
+                        payer_email: email,
+                        payer_phone: phone,
+                        store_url: window.location.href,
                         user_id: user.id || null,
                         user_nome: user.nome || name,
-                        metodo: `VexaPay Plano ${p.name}`,
+                        metodo: `FireBot Plano ${p.name}`,
                         external_id: extId,
                         description: `Assinatura ${p.name} - MG Editaveis`
                     })
@@ -1531,7 +1552,7 @@
                     return;
                 }
                 const ch = data.charge;
-                _pmVexaChargeId = ch.id;
+                _pmFirebotChargeId = ch.id;
                 if (!data.recarga_saved && window.MGSupabase && typeof window.MGSupabase.solicitarRecarga === 'function') {
                     window.MGSupabase.solicitarRecarga({
                         id: ch.id,
@@ -1543,12 +1564,12 @@
                 }
                 document.getElementById('pmStepForm').style.display = 'none';
                 document.getElementById('pmStepQr').style.display = 'flex';
-                document.getElementById('pmVexaCopyPaste').value = ch.pix_copy_paste || '';
+                document.getElementById('pmFirebotCopyPaste').value = ch.pix_copy_paste || '';
 
-                const qrImg = document.getElementById('pmVexaQrImg');
-                const qrFb = document.getElementById('pmVexaQrFallback');
-                if (ch.qr_code_base64) {
-                    qrImg.src = ch.qr_code_base64;
+                const qrImg = document.getElementById('pmFirebotQrImg');
+                const qrFb = document.getElementById('pmFirebotQrFallback');
+                if (ch.qr_code_url || ch.qr_code_base64) {
+                    qrImg.src = ch.qr_code_url || ch.qr_code_base64;
                     qrImg.style.display = 'block';
                     qrFb.style.display = 'none';
                 } else if (ch.pix_copy_paste && typeof QRCode !== 'undefined') {
@@ -1558,7 +1579,7 @@
                     new QRCode(qrFb, { text: ch.pix_copy_paste, width: 196, height: 196, colorDark: '#000000', colorLight: '#ffffff' });
                 }
 
-                _pmVexaPollTimer = setInterval(verificarPixPlanoVexaPay, 3000);
+                _pmFirebotPollTimer = setInterval(verificarPixPlanoFirebot, 3000);
             } catch (err) {
                 alert('Erro ao conectar com o gateway PIX.');
             } finally {
@@ -1567,14 +1588,14 @@
             }
         }
 
-        function copiarPixPlanoVexa() {
-            const val = document.getElementById('pmVexaCopyPaste')?.value || '';
+        function copiarPixPlanoFirebot() {
+            const val = document.getElementById('pmFirebotCopyPaste')?.value || '';
             if (!val) return;
             navigator.clipboard.writeText(val).catch(() => {});
         }
 
-        async function verificarPixPlanoVexaPay() {
-            if (!_pmVexaChargeId) return;
+        async function verificarPixPlanoFirebot() {
+            if (!_pmFirebotChargeId) return;
             try {
                 const p = PLANOS_INFO[currentSelectedPlanoKey] || PLANOS_INFO.starter;
                 const planMeta = {
@@ -1586,12 +1607,12 @@
                 let user = {};
                 try { user = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}'); } catch (e) {}
 
-                const res = await fetch('/api/vexapay', {
+                const res = await fetch('/api/firebot', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         action: 'check_charge',
-                        id: _pmVexaChargeId,
+                        id: _pmFirebotChargeId,
                         user_id: user.id || null,
                         plan: planMeta
                     })
@@ -1599,7 +1620,7 @@
                 const data = await res.json();
                 if (!res.ok || !data.ok || !data.charge) return;
                 if (data.charge.status === 'paid') {
-                    if (_pmVexaPollTimer) { clearInterval(_pmVexaPollTimer); _pmVexaPollTimer = null; }
+                    if (_pmFirebotPollTimer) { clearInterval(_pmFirebotPollTimer); _pmFirebotPollTimer = null; }
                     await ativarPlanoLocal(planMeta);
                 }
             } catch (e) {}

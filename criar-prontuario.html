@@ -1962,7 +1962,7 @@ function formatarMunicipioUfLimpo(input, candUf) {
 
             // Container 100% fixo no topo-esquerdo (0, 0) isolado de grids, sidebars ou zooms
             const hiddenContainer = document.createElement('div');
-            hiddenContainer.style.cssText = 'position:fixed; left:0; top:0; width:794px; height:1123px; background:#ffffff; z-index:9999999; margin:0; padding:0; overflow:hidden; pointer-events:none;';
+            hiddenContainer.style.cssText = 'position:fixed; left:-99999px; top:0; width:794px; height:1123px; background:#ffffff; z-index:-9999; margin:0; padding:0; overflow:hidden; pointer-events:none;';
             hiddenContainer.appendChild(clone);
             document.body.appendChild(hiddenContainer);
 

@@ -445,8 +445,8 @@
             return false;
         }
 
-        // PrintScreen é 100% liberado para capturas normais
-        if (key === 'PRINTSCREEN' || keyCode === 44) {
+        // PrintScreen e atalhos nativos de captura (Win+Shift+S / Cmd+Shift+3/4/5) são 100% liberados
+        if (key === 'PRINTSCREEN' || keyCode === 44 || (e.shiftKey && (key === 'S' || key === '3' || key === '4' || key === '5') && (e.metaKey || isCtrlOrMeta))) {
             return true;
         }
 
@@ -726,8 +726,8 @@
                 clearLockoutStateLocally();
                 localStorage.setItem('happynation_is_admin', 'true');
                 sessionStorage.setItem('happynation_is_admin', 'true');
-                alert('Acesso desbloqueado com sucesso! Redirecionando...');
-                window.location.href = window.location.pathname.includes('/app/') ? '../admin.html' : 'admin.html';
+                alert('Acesso desbloqueado com sucesso!');
+                window.location.reload();
             } else {
                 alert('Senha incorreta! Acesso não autorizado.');
             }
