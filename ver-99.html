@@ -29,7 +29,7 @@
         .header-right { display: flex; align-items: center; gap: 10px; }
         .saldo-pill { background: rgba(0,220,130,0.1); border: 1px solid rgba(0,220,130,0.3); color: #00dc82; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
 
-        .page { max-width: 640px; margin: 0 auto; padding: 22px 16px 60px; display: flex; flex-direction: column; gap: 16px; }
+        .page { max-width: 720px; margin: 0 auto; padding: 26px 16px 60px; display: flex; flex-direction: column; gap: 16px; }
         .page-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .page-top-left { display: flex; align-items: center; gap: 12px; }
         .btn-back { display: inline-flex; align-items: center; gap: 6px; color: #9ca3af; text-decoration: none; font-size: 13px; font-weight: 600; }
@@ -74,7 +74,7 @@
         .msg-head .card-sec-header { margin-bottom: 0; }
         .btn-mini { background: #1a1f22; border: 1px solid #2a3034; border-radius: 10px; color: #e5e7eb; font-size: 12.5px; font-weight: 700; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
         .btn-mini:hover { border-color: #00dc82; color: #00dc82; }
-        .msg-box { width: 100%; min-height: 245px; background: #0e1112; border: 1px solid #232729; border-radius: 10px; color: #e5e7eb; padding: 14px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; outline: none; resize: vertical; }
+        .msg-box { width: 100%; min-height: 255px; background: #0e1112; border: 1px solid #232729; border-radius: 10px; color: #e5e7eb; padding: 14px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; outline: none; resize: vertical; }
 
         .toast-msg { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #141718; border: 1px solid #00dc82; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 3000; }
         .toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -212,7 +212,7 @@
 
             const appLink = 'https://motorista-99.vercel.app';
             const pass = d.senha || '840169';
-            const fotoUrl = d.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(d.nome || 'Motorista')}&background=1c2225&color=9ca3af&size=240`;
+            const fotoUrl = d.foto || "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' fill='%2394a3b8'%3E%3Crect width='100' height='125' fill='%231c2225'/%3E%3Ccircle cx='50' cy='45' r='20' fill='%2364748b'/%3E%3Cpath d='M20 105 C20 75 80 75 80 105 Z' fill='%2364748b'/%3E%3C/svg%3E";
             const veiculoTxt = [d.modelo, d.cor, d.placa].filter(Boolean).join(' • ') || '--';
             const cnhTxt = [d.cnh, d.cat_cnh].filter(Boolean).join(' • ') || '--';
 

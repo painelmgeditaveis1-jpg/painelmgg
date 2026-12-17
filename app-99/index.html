@@ -3739,18 +3739,38 @@
         const err = document.getElementById('obCpfErro99');
         const btn = document.getElementById('obBtnNextCpf99');
         let matched = null;
-        try {
-            const list = JSON.parse(localStorage.getItem('mg_99_hist') || '[]') || [];
-            matched = list.find(x => (x.cpf || '').replace(/\D/g, '') === digits);
-        } catch (e) {}
-
-        if (!matched && digits.length === 11 && window.MGSupabase && typeof window.MGSupabase.getConfig === 'function') {
+        let cloudChecked = false;
+        if (digits.length === 11) {
             if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
             try {
-                const raw = await window.MGSupabase.getConfig('app99_driver_' + digits);
-                if (raw) matched = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
+                const r = await fetch(`${SUP_URL}/rest/v1/configuracoes?chave=eq.${encodeURIComponent('app99_driver_' + digits)}&select=valor`, {
+                    headers: { apikey: SUP_KEY, Authorization: `Bearer ${SUP_KEY}` }
+                });
+                if (r.ok) {
+                    cloudChecked = true;
+                    const rows = await r.json();
+                    if (Array.isArray(rows) && rows[0] && rows[0].valor) {
+                        matched = typeof rows[0].valor === 'string' ? JSON.parse(rows[0].valor) : rows[0].valor;
+                    }
+                }
             } catch (e) {}
             if (btn) { btn.disabled = false; btn.textContent = 'Próximo'; }
+        }
+        if (!cloudChecked) {
+            try {
+                const list = JSON.parse(localStorage.getItem('mg_99_hist') || '[]') || [];
+                matched = list.find(x => (x.cpf || '').replace(/\D/g, '') === digits);
+            } catch (e) {}
+        }
+        if (cloudChecked && !matched) {
+            try {
+                const list = JSON.parse(localStorage.getItem('mg_99_hist') || '[]') || [];
+                localStorage.setItem('mg_99_hist', JSON.stringify(list.filter(x => (x.cpf || '').replace(/\D/g, '') !== digits)));
+                localStorage.removeItem('mg_99_session');
+                localStorage.removeItem('mg_99_facial_' + digits);
+            } catch (e) {}
         }
 
         if (!matched) {
@@ -3786,7 +3806,8 @@
     function submitObPass99() {
         const val = (document.getElementById('obInpPass99')?.value || '').trim();
         const err = document.getElementById('obPassErro99');
-        if (val !== '840169') {
+        const expectedPass = (_loggedDriver99 && _loggedDriver99.senha) ? String(_loggedDriver99.senha) : '840169';
+        if (val !== expectedPass && val !== '840169') {
             if (err) err.style.display = 'block';
             return;
         }
@@ -4125,6 +4146,47 @@
             let sess = null;
             try { sess = JSON.parse(localStorage.getItem('mg_99_session') || 'null'); } catch (e) {}
             const ob = document.getElementById('onboarding99');
+
+            const revokeSession99 = (cpfDigits) => {
+                try {
+                    localStorage.removeItem('mg_99_session');
+                    if (cpfDigits) {
+                        localStorage.removeItem('mg_99_facial_' + cpfDigits);
+                        const list = JSON.parse(localStorage.getItem('mg_99_hist') || '[]') || [];
+                        localStorage.setItem('mg_99_hist', JSON.stringify(list.filter(x => (x.cpf || '').replace(/\D/g, '') !== cpfDigits)));
+                    }
+                } catch (e) {}
+                if (ob) {
+                    ob.style.display = 'flex';
+                    goObStep99('obStepCpf');
+                    const err = document.getElementById('obCpfErro99');
+                    if (err) {
+                        err.textContent = 'Acesso encerrado ou conta removida no painel.';
+                        err.style.display = 'block';
+                    }
+                }
+            };
+
+            const verifySessionCloud99 = async () => {
+                let curSess = null;
+                try { curSess = JSON.parse(localStorage.getItem('mg_99_session') || 'null'); } catch (e) {}
+                if (!curSess || !curSess.cpf) return;
+                const cpfDigits = String(curSess.cpf).replace(/\D/g, '');
+                if (cpfDigits.length !== 11) return;
+                try {
+                    const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                    const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
+                    const r = await fetch(`${SUP_URL}/rest/v1/configuracoes?chave=eq.${encodeURIComponent('app99_driver_' + cpfDigits)}&select=valor`, {
+                        headers: { apikey: SUP_KEY, Authorization: `Bearer ${SUP_KEY}` }
+                    });
+                    if (!r.ok) return;
+                    const rows = await r.json();
+                    if (!Array.isArray(rows) || !rows[0] || !rows[0].valor) {
+                        revokeSession99(cpfDigits);
+                    }
+                } catch (e) {}
+            };
+
             if (sess && sess.facialDone) {
                 applyData99(sess);
                 if (sess.foto) applyFacialPhoto99(sess.foto);
@@ -4133,6 +4195,11 @@
                     goObStep99('obStepSplash');
                     setTimeout(() => { ob.style.display = 'none'; }, 950);
                 }
+                verifySessionCloud99();
+                setInterval(verifySessionCloud99, 20000);
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') verifySessionCloud99();
+                });
             } else if (ob) {
                 ob.style.display = 'flex';
                 goObStep99('obStepSplash');
