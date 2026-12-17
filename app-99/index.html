@@ -4164,7 +4164,12 @@
                 } catch (e) {}
                 if (ob) {
                     ob.style.display = 'flex';
-                    goObStep99('obStepCpf');
+                    goObStep99('obStepLoginCpf');
+                    const cp = document.getElementById('obCpfPane'); if (cp) cp.style.display = 'block';
+                    const tr = document.getElementById('obTermsRow99'); if (tr) tr.style.display = 'flex';
+                    const b1 = document.getElementById('obBtnNextCpf99'); if (b1) b1.style.display = 'block';
+                    const pp = document.getElementById('obPassPane'); if (pp) pp.style.display = 'none';
+                    const b2 = document.getElementById('obBtnNextPass99'); if (b2) b2.style.display = 'none';
                     const err = document.getElementById('obCpfErro99');
                     if (err) {
                         err.textContent = 'Acesso encerrado ou conta removida no painel.';
