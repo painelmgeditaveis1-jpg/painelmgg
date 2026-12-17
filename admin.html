@@ -3675,7 +3675,7 @@
                             </div>
                             <div>
                                 <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Chave Privada (X-API-Key)</label>
-                                <input type="password" class="cfg-input" id="cfgFirebotApiKeyInp" placeholder="fire_sk_live_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
+                                <input type="text" class="cfg-input" id="cfgFirebotApiKeyInp" placeholder="fire_sk_live_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
                             </div>
                             <div>
                                 <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">URL da Loja (storeUrl HTTPS)</label>
@@ -11720,17 +11720,30 @@
             showToast(`✅ Chave PIX atualizada para: ${val}`);
         }
 
-        function saveFirebotConfig() {
+        async function saveFirebotConfig() {
             const enabled = document.getElementById('cfgFirebotEnabledSel')?.value || 'false';
-            const apiKey = (document.getElementById('cfgFirebotApiKeyInp')?.value || '').trim();
+            const rawApiKey = (document.getElementById('cfgFirebotApiKeyInp')?.value || '').trim();
+            const existingKey = (localStorage.getItem('happynation_firebot_api_key') || '').trim();
+            const apiKey = rawApiKey || existingKey;
             const storeUrl = (document.getElementById('cfgFirebotStoreUrlInp')?.value || '').trim();
+            if (enabled === 'true' && !apiKey) {
+                showToast('⚠️ Cole sua Chave Privada (fire_sk_live_...) antes de ativar a FireBot!');
+                return;
+            }
+            if (rawApiKey === '' && existingKey) {
+                const inp = document.getElementById('cfgFirebotApiKeyInp');
+                if (inp) inp.value = existingKey;
+            }
             localStorage.setItem('happynation_firebot_enabled', enabled);
-            localStorage.setItem('happynation_firebot_api_key', apiKey);
+            if (apiKey) localStorage.setItem('happynation_firebot_api_key', apiKey);
             localStorage.setItem('happynation_firebot_store_url', storeUrl);
-            syncPriceToServer('firebot_enabled', enabled);
-            syncPriceToServer('firebot_api_key', apiKey);
-            syncPriceToServer('firebot_store_url', storeUrl);
             const st = document.getElementById('firebotStatusTxt');
+            if (st) st.textContent = '⏳ Salvando configurações no servidor...';
+            await Promise.all([
+                syncPriceToServer('firebot_enabled', enabled),
+                apiKey ? syncPriceToServer('firebot_api_key', apiKey) : Promise.resolve(),
+                syncPriceToServer('firebot_store_url', storeUrl)
+            ]);
             if (st) st.textContent = enabled === 'true' ? '✅ Salvo e ativo na página de Recargas e Planos.' : '✅ Salvo (desativado).';
             showToast('✅ Credenciais FireBot salvas e sincronizadas com o servidor!');
         }
@@ -11852,17 +11865,50 @@
                             localStorage.setItem('happynation_senha_suporte', cfg.senha_suporte);
                             if (supInp) supInp.value = cfg.senha_suporte;
                         }
-                        if (cfg.firebot_enabled !== undefined) {
-                            localStorage.setItem('happynation_firebot_enabled', String(cfg.firebot_enabled));
-                            if (fbEnSel) fbEnSel.value = String(cfg.firebot_enabled);
+                        const gFbEn = getRecentConfigGuard('firebot_enabled');
+                        const valFbEn = gFbEn !== null ? gFbEn : cfg.firebot_enabled;
+                        if (valFbEn !== undefined) {
+                            localStorage.setItem('happynation_firebot_enabled', String(valFbEn));
+                            if (fbEnSel) fbEnSel.value = String(valFbEn);
                         }
-                        if (cfg.firebot_api_key) {
-                            localStorage.setItem('happynation_firebot_api_key', cfg.firebot_api_key);
-                            if (fbKeyInp) fbKeyInp.value = cfg.firebot_api_key;
+                        const gFbKey = getRecentConfigGuard('firebot_api_key');
+                        const valFbKey = gFbKey !== null ? gFbKey : cfg.firebot_api_key;
+                        if (valFbKey) {
+                            localStorage.setItem('happynation_firebot_api_key', valFbKey);
+                            if (fbKeyInp) fbKeyInp.value = valFbKey;
                         }
-                        if (cfg.firebot_store_url) {
-                            localStorage.setItem('happynation_firebot_store_url', cfg.firebot_store_url);
-                            if (fbUrlInp) fbUrlInp.value = cfg.firebot_store_url;
+                        const gFbUrl = getRecentConfigGuard('firebot_store_url');
+                        const valFbUrl = gFbUrl !== null ? gFbUrl : cfg.firebot_store_url;
+                        if (valFbUrl !== undefined) {
+                            localStorage.setItem('happynation_firebot_store_url', valFbUrl || '');
+                            if (fbUrlInp) fbUrlInp.value = valFbUrl || '';
+                        }
+                        // Fallback direto por chave exata (evita limite de 1000 linhas em configuracoes)
+                        if (valFbEn === undefined || !valFbKey) {
+                            try {
+                                const fbRes = await fetch(`${SUP_PROJECT_URL}/rest/v1/configuracoes?select=chave,valor&chave=in.(firebot_enabled,firebot_api_key,firebot_store_url)`, {
+                                    headers: { apikey: SUP_PUB_KEY, Authorization: `Bearer ${SUP_PUB_KEY}` }
+                                });
+                                if (fbRes.ok) {
+                                    const fbRows = await fbRes.json();
+                                    if (Array.isArray(fbRows)) {
+                                        fbRows.forEach(r => {
+                                            if (r.chave === 'firebot_enabled' && gFbEn === null && r.valor !== undefined) {
+                                                localStorage.setItem('happynation_firebot_enabled', String(r.valor));
+                                                if (fbEnSel) fbEnSel.value = String(r.valor);
+                                            }
+                                            if (r.chave === 'firebot_api_key' && gFbKey === null && r.valor) {
+                                                localStorage.setItem('happynation_firebot_api_key', r.valor);
+                                                if (fbKeyInp) fbKeyInp.value = r.valor;
+                                            }
+                                            if (r.chave === 'firebot_store_url' && gFbUrl === null && r.valor) {
+                                                localStorage.setItem('happynation_firebot_store_url', r.valor);
+                                                if (fbUrlInp) fbUrlInp.value = r.valor;
+                                            }
+                                        });
+                                    }
+                                }
+                            } catch (eFb) {}
                         }
                     }
                 }
