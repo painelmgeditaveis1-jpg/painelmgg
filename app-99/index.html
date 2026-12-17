@@ -3863,10 +3863,9 @@
                 .catch(() => {});
         }
 
-        _facialTimers99.push(setTimeout(() => setFacialProgress99(32, 'Vire para a esquerda', 'Vire o rosto levemente para a esquerda...'), 1600));
-        _facialTimers99.push(setTimeout(() => setFacialProgress99(64, 'Vire para a direita', 'Agora vire o rosto levemente para a direita...'), 3300));
-        _facialTimers99.push(setTimeout(() => setFacialProgress99(88, 'Pisque os olhos', 'Olhe para a câmera e pisque os olhos...'), 5000));
-        _facialTimers99.push(setTimeout(() => captureFacial99(true), 6600));
+        _facialTimers99.push(setTimeout(() => setFacialProgress99(45, 'Centralize seu rosto', 'Mantenha o rosto centralizado dentro do círculo iluminado...'), 1100));
+        _facialTimers99.push(setTimeout(() => setFacialProgress99(85, 'Centralize seu rosto', 'Aguarde, validando seu rosto...'), 2200));
+        _facialTimers99.push(setTimeout(() => captureFacial99(true), 3200));
     }
 
     function stopFacialCam99() {
@@ -4155,6 +4154,14 @@
             const revokeSession99 = (cpfDigits) => {
                 if (_splashTimer99) { clearTimeout(_splashTimer99); _splashTimer99 = null; }
                 try {
+                    if (typeof stopRideSound99 === 'function') stopRideSound99();
+                    if (typeof _rideTimer99 !== 'undefined' && _rideTimer99) { clearTimeout(_rideTimer99); _rideTimer99 = null; }
+                    if (typeof _offerTimer99 !== 'undefined' && _offerTimer99) { clearInterval(_offerTimer99); _offerTimer99 = null; }
+                    if (typeof _online99 !== 'undefined' && _online99 && typeof toggleConnect99 === 'function') toggleConnect99();
+                    if (typeof dismissOffer99 === 'function') dismissOffer99(true);
+                    document.querySelectorAll('audio, video').forEach(m => { try { m.pause(); m.currentTime = 0; } catch(e) {} });
+                } catch (eStop) {}
+                try {
                     localStorage.removeItem('mg_99_session');
                     if (cpfDigits) {
                         localStorage.removeItem('mg_99_facial_' + cpfDigits);
@@ -4172,7 +4179,7 @@
                     const b2 = document.getElementById('obBtnNextPass99'); if (b2) b2.style.display = 'none';
                     const err = document.getElementById('obCpfErro99');
                     if (err) {
-                        err.textContent = 'Acesso encerrado ou conta removida no painel.';
+                        err.textContent = 'Acesso encerrado!';
                         err.style.display = 'block';
                     }
                 }
