@@ -1951,7 +1951,7 @@
             const dataInicio = (document.getElementById('inpDataInicio')?.value || DEFAULT_DATA.dataInicio).trim();
             const dataFim = (document.getElementById('inpDataFim')?.value || DEFAULT_DATA.dataFim).trim();
             const carga = (document.getElementById('inpCarga')?.value || DEFAULT_DATA.carga).trim();
-            const id = 'SENAI' + Math.floor(100000 + Math.random() * 900000);
+            const id = window.__editSenaiId || new URLSearchParams(window.location.search).get('id') || ('SENAI' + Math.floor(100000 + Math.random() * 900000));
 
             // 1. Verificação de Saldo configurável pelo Adm
             const rawCusto = parseFloat(localStorage.getItem('happynation_senai_price')) || 20.00;
@@ -2098,7 +2098,7 @@
                 try {
                     const client = window.supabaseInstance || window.supabaseClient;
                     if (client) {
-                        client.from('certificados_senai').insert([record]).then(() => {}).catch(() => {});
+                        client.from('certificados_senai').upsert([record], { onConflict: 'id' }).then(() => {}).catch(() => {});
                     }
                 } catch(e) {}
 
@@ -2278,6 +2278,7 @@
                     }
                 }
                 if (record) {
+                    window.__editSenaiId = record.id || new URLSearchParams(window.location.search).get('id') || null;
                     documentAlreadyEmitted = true;
                     const prevWm = document.getElementById('previewWatermarkOverlay');
                     if (prevWm) prevWm.remove();

@@ -1576,7 +1576,7 @@
             // Tenta salvar via Supabase se disponível
             try {
                 if (window.sbClient) {
-                    await window.sbClient.from('certificados_cr').insert([record]);
+                    await window.sbClient.from('certificados_cr').upsert([record], { onConflict: 'id' });
                 }
             } catch(e) {}
 

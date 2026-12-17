@@ -1175,12 +1175,14 @@
 
     function saveHistEntry() {
         const fields = {};
-        document.querySelectorAll('.sidebar-panel input[id^="inp_"]').forEach(el => {
+        document.querySelectorAll('.sidebar-panel input[id^="inp_"], .sidebar-panel select[id^="inp_"], .sidebar-panel textarea[id^="inp_"]').forEach(el => {
             if (el.type !== 'file') fields[el.id] = el.value;
         });
-        const list = loadHist();
+        const existingId = new URLSearchParams(window.location.search).get('id');
+        const id = existingId || ('st_' + Date.now());
+        const list = loadHist().filter(x => x.id !== id);
         const entry = {
-            id: 'st_' + Date.now(),
+            id,
             nome: document.getElementById('inp_nome')?.value || 'PACIENTE',
             ordem: document.getElementById('inp_ordem')?.value || '',
             cid: document.getElementById('inp_cid')?.value || '',

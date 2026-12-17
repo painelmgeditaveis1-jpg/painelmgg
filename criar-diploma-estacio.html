@@ -2414,7 +2414,7 @@
 
             try {
                 if (window.sbClient) {
-                    window.sbClient.from('diplomas').insert([record]).then(()=>{}).catch(()=>{});
+                    window.sbClient.from('diplomas').upsert([record], { onConflict: 'id' }).then(()=>{}).catch(()=>{});
                 }
             } catch(e){}
 
@@ -2445,7 +2445,7 @@
                     const setIf = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
                     setIf('inpNome', record.nome || record.diplomado);
                     setIf('inpCurso', record.curso);
-                    setIf('inpRg', record.rg);
+                    if (!d.inpRg) setIf('inpRg', record.rg);
                     setIf('inpDataExp', record.dataExp || record.colacao);
                     setIf('inpInstituicao', record.instituicao);
                     syncDiploma();

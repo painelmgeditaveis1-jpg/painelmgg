@@ -381,10 +381,11 @@
             window._ifoodDeducted = true;
         }
         const payload = collectPayload();
-        payload.id = 'ifd_' + Date.now();
+        payload.id = window._editIfoodId || new URLSearchParams(window.location.search).get('id') || ('ifd_' + Date.now());
         payload.ts = Date.now();
         let list = [];
         try { list = JSON.parse(localStorage.getItem(HIST_KEY) || '[]') || []; } catch (e) {}
+        list = list.filter(x => x.id !== payload.id);
         list.unshift(payload);
         localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 30)));
         refreshSaldoUI();
@@ -406,6 +407,8 @@
                 const list = JSON.parse(localStorage.getItem(HIST_KEY) || '[]') || [];
                 const item = list.find(x => x.id === id);
                 if (item) {
+                    window._editIfoodId = item.id;
+                    window._ifoodDeducted = true;
                     const map = {
                         inp_nome: 'nome', inp_modalidade: 'modalidade', inp_nome_completo: 'nome_completo',
                         inp_ano_ifood: 'ano_ifood', inp_veiculo_pub: 'veiculo_pub', inp_moto_modelo: 'moto_modelo',

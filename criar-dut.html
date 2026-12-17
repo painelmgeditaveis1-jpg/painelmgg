@@ -891,10 +891,20 @@ JD SOUZA CEP: 04917-130</div>
                 if (!queryId) return;
 
                 let editData = null;
-                let uEmail = 'cliente';
-                try { uEmail = (JSON.parse(localStorage.getItem('happynation_user') || '{}').email || 'cliente').toLowerCase().trim(); } catch (e) {}
-                const duts = JSON.parse(localStorage.getItem('happynation_duts_' + uEmail) || localStorage.getItem('happynation_dut_history') || '[]');
-                editData = duts.find(d => d.id === queryId || d.placa === queryId);
+                try {
+                    const rawEdit = localStorage.getItem('happynation_edit_dut') || sessionStorage.getItem('happynation_edit_dut');
+                    if (rawEdit) {
+                        editData = JSON.parse(rawEdit);
+                        localStorage.removeItem('happynation_edit_dut');
+                        sessionStorage.removeItem('happynation_edit_dut');
+                    }
+                } catch (e) {}
+                if (!editData) {
+                    let uEmail = 'cliente';
+                    try { uEmail = (JSON.parse(localStorage.getItem('happynation_user') || '{}').email || 'cliente').toLowerCase().trim(); } catch (e) {}
+                    const duts = JSON.parse(localStorage.getItem('happynation_duts_' + uEmail) || localStorage.getItem('happynation_dut_history') || '[]');
+                    editData = duts.find(d => d.id === queryId || d.placa === queryId);
+                }
 
                 if (editData) {
                     editDutId = editData.id || queryId || ('DUT-' + Math.floor(1000 + Math.random() * 9000));

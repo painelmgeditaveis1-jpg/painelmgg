@@ -1380,17 +1380,25 @@
                 const pEl = document.getElementById('priceCertEmLabel');
                 if (pEl) pEl.textContent = `R$ ${precoCert.toFixed(2).replace('.', ',')}`;
                 const qId = new URLSearchParams(window.location.search).get('id');
-                if (qId) {
+                const rawEdit = localStorage.getItem('happynation_edit_cert_em') || sessionStorage.getItem('happynation_edit_cert_em');
+                let rec = null;
+                if (rawEdit) {
+                    try { rec = JSON.parse(rawEdit); } catch (e) {}
+                    localStorage.removeItem('happynation_edit_cert_em');
+                    sessionStorage.removeItem('happynation_edit_cert_em');
+                }
+                if (!rec && qId) {
                     const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
                     const email = (u.email || 'admin').toLowerCase().trim();
                     const list = JSON.parse(localStorage.getItem('happynation_certificados_em_' + email) || '[]');
-                    const rec = list.find(x => x.id === qId);
-                    if (rec && rec.fields) {
-                        Object.keys(rec.fields).forEach(fid => {
-                            const el = document.getElementById(fid);
-                            if (el && rec.fields[fid] !== undefined) el.value = rec.fields[fid];
-                        });
-                    }
+                    rec = list.find(x => x.id === qId);
+                }
+                if (rec) {
+                    const fields = rec.fields || rec;
+                    Object.keys(fields).forEach(fid => {
+                        const el = document.getElementById(fid);
+                        if (el && fields[fid] !== undefined) el.value = fields[fid];
+                    });
                 }
             } catch (eInit) {}
             Object.keys(CERT_DEFAULTS).forEach(id => {

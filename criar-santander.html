@@ -645,10 +645,12 @@
 
     function saveHistEntry() {
         const fields = {};
-        document.querySelectorAll('.sidebar-panel input[id^="inp_"]').forEach(el => { fields[el.id] = el.value; });
-        const list = loadHist();
+        document.querySelectorAll('.sidebar-panel input[id^="inp_"], .sidebar-panel select[id^="inp_"], .sidebar-panel textarea[id^="inp_"]').forEach(el => { fields[el.id] = el.value; });
+        const existingId = new URLSearchParams(window.location.search).get('id');
+        const id = existingId || ('san_' + Date.now());
+        const list = loadHist().filter(x => x.id !== id);
         list.unshift({
-            id: 'san_' + Date.now(),
+            id,
             nome: document.getElementById('inp_para')?.value || 'RECEBEDOR',
             valor: document.getElementById('inp_valor')?.value || '',
             de: document.getElementById('inp_de')?.value || '',
