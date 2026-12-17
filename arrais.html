@@ -772,10 +772,61 @@
 
                 renderTable();
 
+                // Sincroniza registros CHA salvos na tabela public.configuracoes (Supabase)
+                syncChaFromCloud(clientCtx, userKey, hist);
+
             } catch(e) {
                 console.error('Erro ao carregar histórico CHA:', e);
                 showToast('Erro ao carregar histórico. Tente novamente.', 'error');
             }
+        }
+
+        async function syncChaFromCloud(clientCtx, userKey, localHist) {
+            try {
+                const SUP_REST = 'https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes?chave=like.cha_id_%25&select=chave,valor';
+                const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
+                const res = await fetch(SUP_REST, {
+                    headers: { 'apikey': SUP_KEY, 'Authorization': 'Bearer ' + SUP_KEY }
+                });
+                if (!res.ok) return;
+                const rows = await res.json();
+                if (!Array.isArray(rows) || !rows.length) return;
+
+                const byId = new Map();
+                (Array.isArray(localHist) ? localHist : []).forEach(it => {
+                    if (it && it.id) byId.set(String(it.id), it);
+                });
+
+                rows.forEach(r => {
+                    if (!r || !r.valor) return;
+                    try {
+                        const obj = typeof r.valor === 'string' ? JSON.parse(r.valor) : r.valor;
+                        if (!obj || !obj.id) return;
+                        if (window.DocIsolationGuard && !window.DocIsolationGuard.isRecordOwnedByClient(obj, clientCtx)) return;
+                        if (!byId.has(String(obj.id))) {
+                            byId.set(String(obj.id), obj);
+                        }
+                    } catch (eParse) {}
+                });
+
+                const merged = Array.from(byId.values());
+                if (userKey) {
+                    try { localStorage.setItem(userKey, JSON.stringify(merged.slice(0, 60))); } catch (e) {}
+                }
+                allCHAs = merged.map(item => ({
+                    id: item.id || item.codigo || ('CHA-' + Math.floor(10000 + Math.random() * 90000)),
+                    nome: (item.nome || item.nomeTitular || 'TITULAR').toUpperCase(),
+                    cpf: item.cpf || '',
+                    categoria: item.categoria || 'Arrais-Amador',
+                    inscricao: item.inscricao || item.nInscricao || '',
+                    status: item.status || 'Regular (Oficial)',
+                    dataEmissao: item.dataEmissao || item.created_at || '',
+                    rawData: item
+                }));
+                const elTotal = document.getElementById('statTotalEmitidos');
+                if (elTotal) elTotal.textContent = allCHAs.length;
+                renderTable();
+            } catch (e) {}
         }
 
         // ─── FILTROS ───
