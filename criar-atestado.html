@@ -3452,6 +3452,170 @@
         const wm = clone.querySelector('#previewWatermarkOverlay');
         if (wm) wm.remove();
 
+        // Rasteriza #carimboSvg em Canvas 3x no documento principal (mantendo Google Fonts carregadas sem cortes)
+        const cloneCarimboSvg = clone.querySelector('#carimboSvg');
+        if (cloneCarimboSvg) {
+            try {
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+                const scale = 3;
+                const padX = 24;
+                const padY = 8;
+                const svgW = 235;
+                const svgH = 120;
+                const canvas = document.createElement('canvas');
+                canvas.width = (svgW + padX * 2) * scale;
+                canvas.height = (svgH + padY * 2) * scale;
+                const ctx = canvas.getContext('2d');
+                ctx.scale(scale, scale);
+                ctx.translate(padX, padY);
+
+                const applySvgTransform = (tr) => {
+                    if (!tr) return;
+                    const ops = tr.match(/[a-zA-Z]+\([^)]*\)/g) || [];
+                    for (const op of ops) {
+                        const m = op.match(/^([a-zA-Z]+)\(([^)]*)\)$/);
+                        if (!m) continue;
+                        const fn = m[1];
+                        const nums = m[2].split(/[\s,]+/).filter(Boolean).map(Number);
+                        if (fn === 'translate') {
+                            ctx.translate(nums[0] || 0, nums[1] || 0);
+                        } else if (fn === 'rotate') {
+                            const rad = ((nums[0] || 0) * Math.PI) / 180;
+                            if (nums.length >= 3) {
+                                ctx.translate(nums[1], nums[2]);
+                                ctx.rotate(rad);
+                                ctx.translate(-nums[1], -nums[2]);
+                            } else {
+                                ctx.rotate(rad);
+                            }
+                        } else if (fn === 'scale') {
+                            ctx.scale(nums[0] ?? 1, nums[1] ?? nums[0] ?? 1);
+                        }
+                    }
+                };
+
+                const drawNode = async (el) => {
+                    if (!el || el.nodeType !== 1) return;
+                    const tag = el.tagName.toLowerCase();
+                    ctx.save();
+                    applySvgTransform(el.getAttribute('transform'));
+                    const opAttr = el.getAttribute('opacity');
+                    if (opAttr !== null) ctx.globalAlpha *= parseFloat(opAttr);
+
+                    if (tag === 'g' || tag === 'svg') {
+                        for (const child of el.children) {
+                            await drawNode(child);
+                        }
+                    } else if (tag === 'line') {
+                        const x1 = parseFloat(el.getAttribute('x1') || 0);
+                        const y1 = parseFloat(el.getAttribute('y1') || 0);
+                        const x2 = parseFloat(el.getAttribute('x2') || 0);
+                        const y2 = parseFloat(el.getAttribute('y2') || 0);
+                        const stroke = el.getAttribute('stroke');
+                        if (stroke && stroke !== 'none') {
+                            ctx.beginPath();
+                            ctx.moveTo(x1, y1);
+                            ctx.lineTo(x2, y2);
+                            ctx.strokeStyle = stroke;
+                            ctx.lineWidth = parseFloat(el.getAttribute('stroke-width') || 1);
+                            ctx.lineCap = el.getAttribute('stroke-linecap') || 'butt';
+                            ctx.stroke();
+                        }
+                    } else if (tag === 'path') {
+                        const d = el.getAttribute('d');
+                        if (d) {
+                            const p = new Path2D(d);
+                            const fill = el.getAttribute('fill');
+                            if (fill && fill !== 'none') {
+                                ctx.fillStyle = fill;
+                                ctx.fill(p);
+                            }
+                            const stroke = el.getAttribute('stroke');
+                            if (stroke && stroke !== 'none') {
+                                ctx.strokeStyle = stroke;
+                                ctx.lineWidth = parseFloat(el.getAttribute('stroke-width') || 1);
+                                ctx.lineCap = el.getAttribute('stroke-linecap') || 'butt';
+                                ctx.lineJoin = el.getAttribute('stroke-linejoin') || 'miter';
+                                ctx.stroke(p);
+                            }
+                        }
+                    } else if (tag === 'circle') {
+                        const cx = parseFloat(el.getAttribute('cx') || 0);
+                        const cy = parseFloat(el.getAttribute('cy') || 0);
+                        const r = parseFloat(el.getAttribute('r') || 0);
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                        const fill = el.getAttribute('fill');
+                        if (fill && fill !== 'none') {
+                            ctx.fillStyle = fill;
+                            ctx.fill();
+                        }
+                        const stroke = el.getAttribute('stroke');
+                        if (stroke && stroke !== 'none') {
+                            ctx.strokeStyle = stroke;
+                            ctx.lineWidth = parseFloat(el.getAttribute('stroke-width') || 1);
+                            ctx.stroke();
+                        }
+                    } else if (tag === 'text') {
+                        const x = parseFloat(el.getAttribute('x') || 0);
+                        const y = parseFloat(el.getAttribute('y') || 0);
+                        const anchor = el.getAttribute('text-anchor') || 'start';
+                        ctx.textAlign = anchor === 'middle' ? 'center' : (anchor === 'end' ? 'right' : 'left');
+                        ctx.textBaseline = 'alphabetic';
+                        const fStyle = el.getAttribute('font-style') || 'normal';
+                        const fWeight = el.getAttribute('font-weight') || '400';
+                        const fSize = parseFloat(el.getAttribute('font-size') || 14);
+                        const fFamily = el.getAttribute('font-family') || 'serif';
+                        ctx.font = `${fStyle} ${fWeight} ${fSize}px ${fFamily}`;
+                        const ls = el.getAttribute('letter-spacing');
+                        if (ls && 'letterSpacing' in ctx) {
+                            ctx.letterSpacing = `${parseFloat(ls)}px`;
+                        }
+                        const fill = el.getAttribute('fill');
+                        if (fill && fill !== 'none') {
+                            ctx.fillStyle = fill;
+                            ctx.fillText(el.textContent || '', x, y);
+                        }
+                    } else if (tag === 'image') {
+                        const href = el.getAttribute('href') || el.getAttribute('xlink:href');
+                        if (href) {
+                            const x = parseFloat(el.getAttribute('x') || 0);
+                            const y = parseFloat(el.getAttribute('y') || 0);
+                            const w = parseFloat(el.getAttribute('width') || 190);
+                            const h = parseFloat(el.getAttribute('height') || 80);
+                            await new Promise((resolve) => {
+                                const imgObj = new Image();
+                                imgObj.crossOrigin = 'anonymous';
+                                imgObj.onload = () => {
+                                    ctx.drawImage(imgObj, x, y, w, h);
+                                    resolve();
+                                };
+                                imgObj.onerror = () => resolve();
+                                imgObj.src = href;
+                            });
+                        }
+                    }
+                    ctx.restore();
+                };
+
+                await drawNode(cloneCarimboSvg);
+
+                const sigImg = document.createElement('img');
+                sigImg.src = canvas.toDataURL('image/png');
+                sigImg.alt = 'Assinatura e Carimbo';
+                sigImg.style.width = `${svgW + padX * 2}px`;
+                sigImg.style.height = `${svgH + padY * 2}px`;
+                sigImg.style.margin = `-${padY}px 0 -${padY}px -${padX}px`;
+                sigImg.style.display = 'block';
+                sigImg.style.maxWidth = 'none';
+                cloneCarimboSvg.replaceWith(sigImg);
+            } catch (sigErr) {
+                console.warn('Falha ao rasterizar #carimboSvg:', sigErr);
+            }
+        }
+
         // Renderiza os QR Codes oficiais e reais apontando para validar-atestado.html
         const valData = getAtestadoValidationUrl(window.currentAtestadoIdToGen, window.currentAtestadoAuthToGen);
         const qrUrl = valData.url;
