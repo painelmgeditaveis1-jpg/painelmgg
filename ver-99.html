@@ -17,11 +17,10 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
         body {
-            background: #0b0d0e;
-            background-image: radial-gradient(circle at 80% 15%, rgba(0,220,130,0.08) 0%, transparent 45%), radial-gradient(circle at 15% 80%, rgba(0,220,130,0.05) 0%, transparent 45%);
-            color: #f3f4f6; min-height: 100vh;
+            background: #121414;
+            color: #ffffff; min-height: 100vh;
         }
-        .header { height: 62px; background: #141716; border-bottom: 1px solid #232729; position: sticky; top: 0; z-index: 100; }
+        .header { height: 60px; background: #151718; border-bottom: 1px solid #232729; position: sticky; top: 0; z-index: 100; }
         .header-inner { max-width: 1260px; margin: 0 auto; height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
         .header-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font-weight: 800; font-size: 18px; }
         .brand-logo { width: 32px; height: 32px; background: #00dc82; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
@@ -38,7 +37,7 @@
         .btn-edit { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; background: #141718; border: 1px solid #2a3034; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
         .btn-edit:hover { border-color: #00dc82; color: #00dc82; }
 
-        .info-card { background: #141718; border: 1px solid #232729; border-radius: 14px; padding: 18px; }
+        .info-card { background: #191c1d; border: 1px solid #232729; border-radius: 14px; padding: 20px; }
         .card-sec-header { font-size: 11px; font-weight: 800; color: #6b7a90; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 14px; }
 
         .driver-top-grid { display: grid; grid-template-columns: 116px 1fr; gap: 18px; align-items: start; }
@@ -53,7 +52,7 @@
         .link-block-item { margin-bottom: 14px; }
         .link-title-bold { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 2px; }
         .link-sub-desc { font-size: 12px; color: #6b7a90; margin-bottom: 7px; }
-        .input-actions-wrap { display: flex; align-items: center; gap: 4px; background: #0e1112; border: 1px solid #232729; border-radius: 10px; padding: 4px 6px 4px 14px; }
+        .input-actions-wrap { display: flex; align-items: center; gap: 4px; background: #121414; border: 1px solid #232729; border-radius: 10px; padding: 4px 6px 4px 14px; }
         .link-field-input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #e5e7eb; font-size: 12.5px; font-family: 'Roboto Mono', monospace; padding: 10px 0; text-overflow: ellipsis; }
         .btn-action-icon { width: 34px; height: 34px; background: transparent; border: none; border-radius: 8px; color: #9ca3af; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .btn-action-icon:hover { background: rgba(255,255,255,0.07); color: #00dc82; }
@@ -66,7 +65,7 @@
         .access-tab.active { background: #1c2225; border-color: #374151; color: #fff; }
         .access-row { margin-bottom: 12px; }
         .access-pass-wrap { display: flex; gap: 8px; align-items: center; }
-        .access-input-box { flex: 1; background: #0e1112; border: 1px solid #232729; border-radius: 10px; color: #fff; padding: 11px 14px; font-size: 13px; font-family: 'Roboto Mono', monospace; outline: none; }
+        .access-input-box { flex: 1; background: #121414; border: 1px solid #232729; border-radius: 10px; color: #fff; padding: 11px 14px; font-size: 13px; font-family: 'Roboto Mono', monospace; outline: none; }
         .btn-gen-pass { background: #1a1f22; border: 1px solid #2a3034; border-radius: 10px; color: #e5e7eb; padding: 11px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
         .btn-gen-pass:hover { border-color: #00dc82; color: #00dc82; }
 
@@ -74,7 +73,7 @@
         .msg-head .card-sec-header { margin-bottom: 0; }
         .btn-mini { background: #1a1f22; border: 1px solid #2a3034; border-radius: 10px; color: #e5e7eb; font-size: 12.5px; font-weight: 700; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
         .btn-mini:hover { border-color: #00dc82; color: #00dc82; }
-        .msg-box { width: 100%; min-height: 255px; background: #0e1112; border: 1px solid #232729; border-radius: 10px; color: #e5e7eb; padding: 14px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; outline: none; resize: vertical; }
+        .msg-box { width: 100%; min-height: 255px; background: #121414; border: 1px solid #232729; border-radius: 10px; color: #e5e7eb; padding: 14px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; outline: none; resize: vertical; }
 
         .toast-msg { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #141718; border: 1px solid #00dc82; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 3000; }
         .toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -266,20 +265,6 @@
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                             </button>
                             <button type="button" class="btn-action-icon" title="Abrir" onclick="openInput('inpWebApp99')">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="link-block-item">
-                        <div class="link-title-bold">App da Play Store</div>
-                        <div class="link-sub-desc">Link direto para o cliente abrir ou instalar o aplicativo 99 Motorista.</div>
-                        <div class="input-actions-wrap">
-                            <input type="text" readonly class="link-field-input" id="inpPlay99" value="" placeholder="">
-                            <button type="button" class="btn-action-icon" title="Copiar" onclick="copyInput('inpPlay99')">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                            </button>
-                            <button type="button" class="btn-action-icon" title="Abrir" onclick="openInput('inpPlay99')">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                             </button>
                         </div>
