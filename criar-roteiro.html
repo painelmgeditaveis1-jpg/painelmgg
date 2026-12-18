@@ -222,6 +222,24 @@
             </div>
         </div>
 
+        <div class="form-section">
+            <div class="sec-label">5. Pix para Copiar no Final (Opcional)</div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Título do Bloco Pix</label>
+                    <input type="text" id="rt_pixTitulo" class="form-input" value="Pagamento via Pix" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Valor (opcional)</label>
+                    <input type="text" id="rt_pixValor" class="form-input" placeholder="Ex: R$ 450,00" oninput="syncPreview()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Chave Pix ou Código Copia e Cola</label>
+                <input type="text" id="rt_pixChave" class="form-input" placeholder="Cole aqui a chave Pix ou código Copia e Cola" oninput="syncPreview()">
+            </div>
+        </div>
+
         <div class="checkout-card">
             <button type="button" class="btn-emitir" onclick="salvarGerarLinkRoteiro()">Salvar &amp; Gerar Link do Roteiro</button>
             <div class="link-result" id="roteiroLinkBox">
@@ -420,6 +438,9 @@
             climaCidade: g('rt_climaCidade'),
             climaTemp: g('rt_climaTemp'),
             climaCondicao: g('rt_climaCondicao'),
+            pixTitulo: g('rt_pixTitulo'),
+            pixValor: g('rt_pixValor'),
+            pixChave: g('rt_pixChave'),
             viajantes: paxState.map(x => ({ ...x }))
         };
     }

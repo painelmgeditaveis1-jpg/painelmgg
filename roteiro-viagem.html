@@ -892,6 +892,27 @@
         </div>
     </section>
 
+    <section id="viewPixSection" style="display:none; padding: 0 16px 14px;">
+        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:16px; box-shadow:0 4px 14px rgba(15,23,42,0.05);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="width:30px; height:30px; border-radius:8px; background:#e6f7f4; color:#00897b; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 12l10 10 10-10L12 2z"/><path d="M8 12h8"/></svg>
+                    </span>
+                    <span id="viewPixTitulo" style="font-size:15px; font-weight:700; color:#1e293b;">Pagamento via Pix</span>
+                </div>
+                <span id="viewPixValor" style="display:none; font-size:14px; font-weight:800; color:#00796b; background:#e6f7f4; padding:4px 10px; border-radius:999px;"></span>
+            </div>
+
+            <div id="viewPixChaveBox" style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:10px 12px; font-size:12.5px; color:#334155; word-break:break-all; line-height:1.45; margin-bottom:12px;"></div>
+
+            <button type="button" id="btnCopiarPixRoteiro" onclick="copiarPixRoteiro()" style="width:100%; border:none; border-radius:11px; background:#00897b; color:#ffffff; font-size:14px; font-weight:700; padding:12px 14px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="btnCopiarPixLabel">Copiar Pix</span>
+            </button>
+        </div>
+    </section>
+
     <div class="disclaimer-foot">
         Roteiro informativo de planejamento de viagem • Não constitui bilhete oficial de transporte ou cobrança.
     </div>
@@ -1294,6 +1315,60 @@
                     <div class="w-day-temp">${baseTemp + deltas[idx]}°</div>
                 </div>
             `).join('');
+        }
+
+        const pixSec = document.getElementById('viewPixSection');
+        const pixChave = String(d.pixChave || '').trim();
+        if (pixSec) {
+            if (pixChave) {
+                pixSec.style.display = 'block';
+                setTxt('viewPixTitulo', d.pixTitulo || 'Pagamento via Pix');
+                const valEl = document.getElementById('viewPixValor');
+                const valTxt = String(d.pixValor || '').trim();
+                if (valEl) {
+                    valEl.style.display = valTxt ? 'inline-block' : 'none';
+                    valEl.textContent = valTxt;
+                }
+                setTxt('viewPixChaveBox', pixChave);
+                window._roteiroPixCopia = pixChave;
+            } else {
+                pixSec.style.display = 'none';
+                window._roteiroPixCopia = '';
+            }
+        }
+    }
+
+    function copiarPixRoteiro() {
+        const chave = window._roteiroPixCopia || document.getElementById('viewPixChaveBox')?.textContent || '';
+        if (!chave) return;
+        const lbl = document.getElementById('btnCopiarPixLabel');
+        const btn = document.getElementById('btnCopiarPixRoteiro');
+        const markCopied = () => {
+            if (lbl) lbl.textContent = '✓ Pix copiado!';
+            if (btn) btn.style.background = '#059669';
+            setTimeout(() => {
+                if (lbl) lbl.textContent = 'Copiar Pix';
+                if (btn) btn.style.background = '#00897b';
+            }, 2500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(chave).then(markCopied).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = chave;
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch (e) {}
+                ta.remove();
+                markCopied();
+            });
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = chave;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            ta.remove();
+            markCopied();
         }
     }
 
