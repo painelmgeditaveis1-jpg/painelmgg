@@ -117,47 +117,39 @@
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">Cidade de Origem</label>
-                    <select id="sel_origem" class="form-input" onchange="onRouteSelectChange()">
-                        <option value="Florianópolis|FLN" selected>Florianópolis (FLN)</option>
-                        <option value="São Paulo|GRU">São Paulo - Guarulhos (GRU)</option>
-                        <option value="São Paulo|CGH">São Paulo - Congonhas (CGH)</option>
-                        <option value="Rio de Janeiro|GIG">Rio de Janeiro - Galeão (GIG)</option>
-                        <option value="Rio de Janeiro|SDU">Rio de Janeiro - Santos Dumont (SDU)</option>
-                        <option value="Brasília|BSB">Brasília (BSB)</option>
-                        <option value="Belo Horizonte|CNF">Belo Horizonte (CNF)</option>
-                        <option value="Curitiba|CWB">Curitiba (CWB)</option>
-                        <option value="Porto Alegre|POA">Porto Alegre (POA)</option>
-                        <option value="Salvador|SSA">Salvador (SSA)</option>
-                        <option value="Recife|REC">Recife (REC)</option>
-                        <option value="Fortaleza|FOR">Fortaleza (FOR)</option>
-                        <option value="Foz do Iguaçu|IGU">Foz do Iguaçu (IGU)</option>
-                        <option value="Goiânia|GYN">Goiânia (GYN)</option>
-                        <option value="Manaus|MAO">Manaus (MAO)</option>
-                        <option value="CUSTOM">Outro (digitar abaixo)</option>
-                    </select>
+                    <input type="text" id="sel_origem" class="form-input" list="cidadesAeroportosList" value="Florianópolis" placeholder="Digite a cidade..." oninput="onRouteSelectChange()">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Cidade de Destino</label>
-                    <select id="sel_destino" class="form-input" onchange="onRouteSelectChange()">
-                        <option value="São Paulo|GRU" selected>São Paulo - Guarulhos (GRU)</option>
-                        <option value="São Paulo|CGH">São Paulo - Congonhas (CGH)</option>
-                        <option value="Florianópolis|FLN">Florianópolis (FLN)</option>
-                        <option value="Rio de Janeiro|GIG">Rio de Janeiro - Galeão (GIG)</option>
-                        <option value="Rio de Janeiro|SDU">Rio de Janeiro - Santos Dumont (SDU)</option>
-                        <option value="Brasília|BSB">Brasília (BSB)</option>
-                        <option value="Belo Horizonte|CNF">Belo Horizonte (CNF)</option>
-                        <option value="Curitiba|CWB">Curitiba (CWB)</option>
-                        <option value="Porto Alegre|POA">Porto Alegre (POA)</option>
-                        <option value="Salvador|SSA">Salvador (SSA)</option>
-                        <option value="Recife|REC">Recife (REC)</option>
-                        <option value="Fortaleza|FOR">Fortaleza (FOR)</option>
-                        <option value="Foz do Iguaçu|IGU">Foz do Iguaçu (IGU)</option>
-                        <option value="Goiânia|GYN">Goiânia (GYN)</option>
-                        <option value="Manaus|MAO">Manaus (MAO)</option>
-                        <option value="CUSTOM">Outro (digitar abaixo)</option>
-                    </select>
+                    <input type="text" id="sel_destino" class="form-input" list="cidadesAeroportosList" value="São Paulo" placeholder="Digite a cidade..." oninput="onRouteSelectChange()">
                 </div>
             </div>
+            <datalist id="cidadesAeroportosList">
+                <option value="Florianópolis (FLN)">
+                <option value="São Paulo (GRU)">
+                <option value="São Paulo (CGH)">
+                <option value="Rio de Janeiro (GIG)">
+                <option value="Rio de Janeiro (SDU)">
+                <option value="Brasília (BSB)">
+                <option value="Belo Horizonte (CNF)">
+                <option value="Curitiba (CWB)">
+                <option value="Porto Alegre (POA)">
+                <option value="Salvador (SSA)">
+                <option value="Recife (REC)">
+                <option value="Fortaleza (FOR)">
+                <option value="Foz do Iguaçu (IGU)">
+                <option value="Goiânia (GYN)">
+                <option value="Manaus (MAO)">
+                <option value="Maceió (MCZ)">
+                <option value="Natal (NAT)">
+                <option value="Navegantes (NVT)">
+                <option value="Chapecó (XAP)">
+                <option value="Joinville (JOI)">
+                <option value="Vitória (VIX)">
+                <option value="Cuiabá (CGB)">
+                <option value="Belém (BEL)">
+                <option value="Campinas (VCP)">
+            </datalist>
 
             <div class="form-row-2">
                 <div class="form-group">
@@ -492,21 +484,50 @@
         if (!skipSync) syncPreview();
     }
 
+    const CITY_TO_IATA = {
+        'florianópolis': 'FLN', 'florianopolis': 'FLN',
+        'são paulo': 'GRU', 'sao paulo': 'GRU',
+        'rio de janeiro': 'GIG', 'brasília': 'BSB', 'brasilia': 'BSB',
+        'belo horizonte': 'CNF', 'curitiba': 'CWB', 'porto alegre': 'POA',
+        'salvador': 'SSA', 'recife': 'REC', 'fortaleza': 'FOR',
+        'foz do iguaçu': 'IGU', 'foz do iguacu': 'IGU',
+        'goiânia': 'GYN', 'goiania': 'GYN', 'manaus': 'MAO',
+        'maceió': 'MCZ', 'maceio': 'MCZ', 'natal': 'NAT',
+        'navegantes': 'NVT', 'chapecó': 'XAP', 'chapeco': 'XAP',
+        'joinville': 'JOI', 'vitória': 'VIX', 'vitoria': 'VIX',
+        'cuiabá': 'CGB', 'cuiaba': 'CGB', 'belém': 'BEL', 'belem': 'BEL',
+        'campinas': 'VCP'
+    };
+
+    function parseCityAndIata(raw) {
+        const txt = String(raw || '').trim();
+        const paren = txt.match(/\(([A-Za-z]{3})\)/);
+        const iataFromParen = paren ? paren[1].toUpperCase() : '';
+        const cleanCity = txt.replace(/\s*\([A-Za-z]{3}\)\s*/g, '').trim();
+        const iataFromCity = CITY_TO_IATA[cleanCity.toLowerCase()] || '';
+        return { city: cleanCity, iata: iataFromParen || iataFromCity };
+    }
+
     function onRouteSelectChange() {
-        const oVal = document.getElementById('sel_origem').value;
-        const dVal = document.getElementById('sel_destino').value;
-        if (oVal !== 'CUSTOM' && dVal !== 'CUSTOM') {
-            const [oCity, oIata] = oVal.split('|');
-            const [dCity, dIata] = dVal.split('|');
-            document.getElementById('voo_titulo').value = `${oCity} - ${dCity}`;
-            document.getElementById('voo_idaOrigem').value = oIata;
-            document.getElementById('voo_idaDestino').value = dIata;
-            document.getElementById('voo_voltaOrigem').value = dIata;
-            document.getElementById('voo_voltaDestino').value = oIata;
+        const oParsed = parseCityAndIata(document.getElementById('sel_origem').value);
+        const dParsed = parseCityAndIata(document.getElementById('sel_destino').value);
+
+        if (oParsed.city || dParsed.city) {
+            document.getElementById('voo_titulo').value = `${oParsed.city || 'Origem'} - ${dParsed.city || 'Destino'}`;
+        }
+        if (oParsed.iata) {
+            document.getElementById('voo_idaOrigem').value = oParsed.iata;
+            document.getElementById('voo_voltaDestino').value = oParsed.iata;
+        }
+        if (dParsed.iata) {
+            document.getElementById('voo_idaDestino').value = dParsed.iata;
+            document.getElementById('voo_voltaOrigem').value = dParsed.iata;
+        }
+        if (oParsed.iata && dParsed.iata) {
             randomizeLegTimes('ida', true);
             randomizeLegTimes('volta', true);
-            syncPreview();
         }
+        syncPreview();
     }
 
     function onIdaAirportEdit() {
