@@ -323,23 +323,24 @@
             gap: 8px;
         }
         .route-summary {
-            padding: 18px 16px;
+            padding: 20px 18px 18px;
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
             gap: 10px;
+            text-align: center;
         }
         .station-code {
-            font-size: 30px;
+            font-size: 32px;
             font-weight: 700;
-            color: #0c2340;
+            color: #001845;
             letter-spacing: 0.5px;
         }
         .station-time {
             font-size: 15px;
             font-weight: 600;
-            color: #0b63ce;
-            margin-top: 2px;
+            color: #0056d2;
+            margin-top: 3px;
         }
         .station-date {
             font-size: 12.5px;
@@ -353,38 +354,76 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: 6px;
         }
         .route-details {
             display: none;
-            padding: 0 16px 16px;
-            border-top: 1px dashed #d0d0d0;
+            padding: 16px;
+            border-top: 1px solid #eeeeee;
             font-size: 13px;
-            color: #374151;
+            color: #4b5563;
         }
         .route-details.open {
             display: block;
         }
-        .detail-row {
-            padding: 10px 0;
-            border-bottom: 1px dashed #e5e7eb;
+        .rd-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #001845;
+            margin-bottom: 10px;
+        }
+        .rd-endpoints {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .rd-city-blue {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0056d2;
+            line-height: 1.35;
+        }
+        .rd-sub {
+            font-size: 12.5px;
+            color: #555555;
+            margin-top: 2px;
+        }
+        .rd-divider-dashed {
+            border-top: 1px dashed #d5dce4;
+            margin: 12px 0;
+        }
+        .rd-divider-solid {
+            border-top: 1px solid #e5e7eb;
+            margin: 12px 0;
+        }
+        .rd-two-col {
             display: flex;
             justify-content: space-between;
-            gap: 8px;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13px;
+            color: #555555;
         }
-        .detail-row:last-child {
-            border-bottom: none;
+        .rd-strong-dark {
+            color: #001845;
+            font-weight: 700;
         }
         .toggle-details-btn {
             width: 100%;
             border: none;
-            border-top: 1px solid #eeeeee;
-            background: #fafbfc;
-            color: #0b63ce;
+            border-top: 1px solid #e5e7eb;
+            background: #ffffff;
+            color: #0056d2;
             font-size: 13.5px;
-            font-weight: 600;
-            padding: 12px;
+            font-weight: 500;
+            padding: 13px;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
         .weather-widget {
@@ -566,16 +605,19 @@
     <!-- TRECHOS DO ROTEIRO -->
     <section class="itinerary-section">
         <div class="itinerary-top">
-            <h3>Deslocamento</h3>
-            <span class="itinerary-sub" id="viewModalidadeBadge">Trecho Principal</span>
+            <h3>Trechos</h3>
+            <span class="itinerary-sub" id="viewModalidadeBadge">Roteiro Planejado</span>
         </div>
 
         <div class="route-card">
             <div class="route-card-head">
                 <div class="route-card-head-left">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00b4d8" stroke-width="2.2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                    <span>Trecho para <strong id="viewCardDestino">Gramado (POA)</strong></span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00b4d8" stroke-width="1.9"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <span>Seu trecho <strong id="viewCardDestino" style="color:#001845;">para Gramado (POA)</strong></span>
                 </div>
+                <span style="color:#0056d2; display:inline-flex;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </span>
             </div>
 
             <div class="route-summary">
@@ -585,10 +627,10 @@
                     <div class="station-date" id="viewDataSaida">17/12/2026</div>
                 </div>
                 <div class="route-mid">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0c2340" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#001845" stroke-width="1.9"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                     <span id="viewTipoTrecho">Direto</span>
                 </div>
-                <div style="text-align:right;">
+                <div>
                     <div class="station-code" id="viewDestinoSigla">POA</div>
                     <div class="station-time" id="viewHoraChegada">08:05</div>
                     <div class="station-date" id="viewDataChegada">17/12/2026</div>
@@ -596,29 +638,52 @@
             </div>
 
             <div class="route-details" id="routeDetailsBox">
-                <div class="detail-row">
-                    <span>Identificação do trecho</span>
-                    <strong id="viewTrechoId">Trecho #465</strong>
+                <div class="rd-title" id="viewTrechoId">Trecho 4657</div>
+                <div class="rd-endpoints">
+                    <div>
+                        <div class="rd-city-blue" id="viewOrigemNome">Florianópolis (FLN)<br>Terminal 1</div>
+                    </div>
+                    <div style="color:#0056d2; padding-top:4px;">→</div>
+                    <div style="text-align:right;">
+                        <div class="rd-city-blue" id="viewDestinoNome">Gramado (POA)</div>
+                        <div class="rd-sub">Chegada <span id="viewChegadaInline">08:05</span></div>
+                    </div>
                 </div>
-                <div class="detail-row">
-                    <span>Origem / Embarque</span>
-                    <strong id="viewOrigemNome">Florianópolis (FLN) • Portão 2</strong>
+                <div class="rd-sub" id="viewResumoHorarios" style="color:#333; margin-top:4px;">Partida 06:30 · Embarque 05:45 · Fim 08:05</div>
+
+                <div class="rd-divider-dashed"></div>
+
+                <div class="rd-two-col">
+                    <span>Embarque: <strong class="rd-strong-dark" id="viewEmbarqueHora">05:45</strong></span>
+                    <span>Fim previsto: <strong class="rd-strong-dark" id="viewFimHora">08:05</strong></span>
                 </div>
-                <div class="detail-row">
-                    <span>Destino / Chegada</span>
-                    <strong id="viewDestinoNome">Porto Alegre / Gramado (POA)</strong>
+                <div class="rd-sub" id="viewTerminalPortao" style="margin-top:6px;">Terminal 1 · Portão 2</div>
+
+                <div class="rd-divider-dashed"></div>
+
+                <div class="rd-two-col">
+                    <div>
+                        <div style="font-size:12px; color:#666;">Modalidade</div>
+                        <div class="rd-strong-dark" id="viewOperadora">Trecho Regular</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:12px; color:#666;">Equipamento</div>
+                        <div style="font-weight:700; color:#4b5563;" id="viewEquipamento">A320</div>
+                    </div>
                 </div>
-                <div class="detail-row">
-                    <span>Apresentação recomendada</span>
-                    <strong id="viewEmbarqueHora">05:45</strong>
-                </div>
-                <div class="detail-row">
-                    <span>Categoria / Observação</span>
-                    <strong id="viewClasseObs">Executivo • Assentos reservados</strong>
+
+                <div class="rd-divider-solid"></div>
+
+                <div class="rd-two-col">
+                    <span>Categoria <strong class="rd-strong-dark" id="viewClasseObs">Executivo</strong></span>
+                    <span id="viewClasseCodigo">Classe (A)</span>
                 </div>
             </div>
 
-            <button type="button" class="toggle-details-btn" id="btnToggleRoute" onclick="toggleRouteDetails()">Mostrar detalhes</button>
+            <button type="button" class="toggle-details-btn" id="btnToggleRoute" onclick="toggleRouteDetails()">
+                <span id="btnToggleRouteTxt">Mostrar detalhes</span>
+                <svg id="btnToggleRouteIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
         </div>
 
         <!-- PREVISÃO DO TEMPO -->
@@ -673,8 +738,12 @@
         dataChegada: '17/12/2026',
         embarqueHora: '05:45',
         tipoTrecho: 'Direto',
-        trechoId: 'Trecho #465',
-        classeObs: 'Executivo • Assentos reservados',
+        trechoId: 'Trecho 4657',
+        terminalPortao: 'Terminal 1 · Portão 2',
+        operadora: 'Trecho Regular',
+        equipamento: 'A320',
+        classeObs: 'Executivo',
+        classeCodigo: 'Classe (A)',
         climaCidade: 'Gramado',
         climaCondicao: 'Sol entre nuvens',
         climaTemp: '24',
@@ -727,11 +796,13 @@
 
     function toggleRouteDetails(forceOpen) {
         const box = document.getElementById('routeDetailsBox');
-        const btn = document.getElementById('btnToggleRoute');
+        const txt = document.getElementById('btnToggleRouteTxt');
+        const ico = document.getElementById('btnToggleRouteIcon');
         if (!box) return;
         const willOpen = forceOpen === true ? true : !box.classList.contains('open');
         box.classList.toggle('open', willOpen);
-        if (btn) btn.textContent = willOpen ? 'Ocultar detalhes' : 'Mostrar detalhes';
+        if (txt) txt.textContent = willOpen ? 'Ocultar detalhes' : 'Mostrar detalhes';
+        if (ico) ico.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
     }
 
     function applyRoteiro(raw) {
@@ -749,7 +820,7 @@
         setTxt('viewStatusTitle', d.statusTitle);
         setTxt('viewStatusNotes', d.statusNotes);
         setTxt('viewDestinoTitulo', d.destinoTitulo);
-        setTxt('viewCardDestino', d.destinoTitulo);
+        setTxt('viewCardDestino', 'para ' + (d.destinoTitulo || ''));
         setTxt('viewPeriodo', d.periodo);
         setTxt('viewCodigo', d.codigo);
         setTxt('viewOrigemSigla', (d.origemSigla || 'ORI').toUpperCase());
@@ -760,7 +831,14 @@
         setTxt('viewDataSaida', d.dataSaida);
         setTxt('viewHoraChegada', d.horaChegada);
         setTxt('viewDataChegada', d.dataChegada);
+        setTxt('viewChegadaInline', d.horaChegada);
+        setTxt('viewFimHora', d.horaChegada);
         setTxt('viewEmbarqueHora', d.embarqueHora);
+        setTxt('viewResumoHorarios', `Partida ${d.horaSaida || '--'} · Embarque ${d.embarqueHora || '--'} · Fim ${d.horaChegada || '--'}`);
+        setTxt('viewTerminalPortao', d.terminalPortao || 'Terminal 1 · Portão 2');
+        setTxt('viewOperadora', d.operadora || 'Trecho Regular');
+        setTxt('viewEquipamento', d.equipamento || 'A320');
+        setTxt('viewClasseCodigo', d.classeCodigo || 'Classe (A)');
         setTxt('viewTipoTrecho', d.tipoTrecho);
         setTxt('viewTrechoId', d.trechoId);
         setTxt('viewClasseObs', d.classeObs);
