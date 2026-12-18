@@ -173,10 +173,7 @@
             <div class="form-group">
                 <label class="form-label">Companhia Aérea</label>
                 <select id="voo_idaCiaKey" class="form-input" onchange="onAirlineChange('ida')">
-                    <option value="azul" selected>Azul</option>
-                    <option value="gol">GOL</option>
-                    <option value="latam">LATAM</option>
-                    <option value="outro">Outro</option>
+                    <option value="latam" selected>LATAM</option>
                 </select>
             </div>
 
@@ -259,13 +256,13 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label">Nome da Companhia</label>
-                            <input type="text" id="voo_idaCiaNome" class="form-input" value="Azul" oninput="syncPreview()">
+                            <input type="text" id="voo_idaCiaNome" class="form-input" value="LATAM" oninput="syncPreview()">
                         </div>
                     </div>
                     <div class="form-row-2">
                         <div class="form-group">
                             <label class="form-label">Nº do Voo (ícone i)</label>
-                            <input type="text" id="voo_idaVooNum" class="form-input" value="AD 4120" oninput="syncPreview()">
+                            <input type="text" id="voo_idaVooNum" class="form-input" value="LA 3410" oninput="syncPreview()">
                         </div>
                         <div class="form-group">
                             <label class="form-label">Obs. do Voo (ícone i)</label>
@@ -343,15 +340,12 @@
                     <div class="form-group">
                         <label class="form-label">Companhia</label>
                         <select id="voo_voltaCiaKey" class="form-input" onchange="onAirlineChange('volta')">
-                            <option value="azul" selected>Azul</option>
-                            <option value="gol">GOL</option>
-                            <option value="latam">LATAM</option>
-                            <option value="outro">Outro</option>
+                            <option value="latam" selected>LATAM</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Nome Cia</label>
-                        <input type="text" id="voo_voltaCiaNome" class="form-input" value="Azul" oninput="syncPreview()">
+                        <input type="text" id="voo_voltaCiaNome" class="form-input" value="LATAM" oninput="syncPreview()">
                     </div>
                 </div>
             </details>
