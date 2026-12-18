@@ -199,7 +199,7 @@
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">Categoria</label>
-                    <select id="rt_classeObs" class="form-input" onchange="syncPreview()">
+                    <select id="rt_classeObs" class="form-input" onchange="onCategoriaChange()">
                         <option value="Economy" selected>Economy</option>
                         <option value="Econômica">Econômica</option>
                         <option value="Economy Plus">Economy Plus</option>
@@ -214,7 +214,7 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label">Classe</label>
-                    <input type="text" id="rt_classeCodigo" class="form-input" value="Classe (A)" oninput="syncPreview()">
+                    <input type="text" id="rt_classeCodigo" class="form-input" value="Classe (Y)" oninput="syncPreview()">
                 </div>
             </div>
         </div>
@@ -665,6 +665,27 @@
         if (ifr && ifr.contentWindow) {
             ifr.contentWindow.postMessage({ type: 'roteiro_sync', payload: collectPayload() }, '*');
         }
+    }
+
+    function onCategoriaChange() {
+        const cat = document.getElementById('rt_classeObs')?.value || 'Economy';
+        const classeEl = document.getElementById('rt_classeCodigo');
+        const map = {
+            'Economy': 'Classe (Y)',
+            'Econômica': 'Classe (Y)',
+            'Light': 'Classe (G)',
+            'Plus': 'Classe (M)',
+            'Top': 'Classe (B)',
+            'Economy Plus': 'Classe (W)',
+            'Premium Economy': 'Classe (W)',
+            'Executivo': 'Classe (J)',
+            'Business': 'Classe (C)',
+            'First Class': 'Classe (F)'
+        };
+        if (classeEl && map[cat]) {
+            classeEl.value = map[cat];
+        }
+        syncPreview();
     }
 
     function syncPreview() {
