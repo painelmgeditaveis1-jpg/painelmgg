@@ -216,7 +216,7 @@
                         <span>Saída</span>
                         <button type="button" onclick="randomizeLegTimes('ida')" style="background:none;border:none;color:#38bdf8;font-size:10.5px;font-weight:700;cursor:pointer;" title="Sortear horário >= 09:45">🎲 Sortear</button>
                     </label>
-                    <input type="text" id="voo_idaSaida" class="form-input" value="09:45" oninput="autoCalcDuration('ida')">
+                    <input type="text" id="voo_idaSaida" class="form-input" value="09:45" oninput="onDepartureTimeEdit('ida')">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Chegada</label>
@@ -303,7 +303,7 @@
                         <span>Saída</span>
                         <button type="button" onclick="randomizeLegTimes('volta')" style="background:none;border:none;color:#38bdf8;font-size:10.5px;font-weight:700;cursor:pointer;" title="Sortear horário >= 09:45">🎲 Sortear</button>
                     </label>
-                    <input type="text" id="voo_voltaSaida" class="form-input" value="19:20" oninput="autoCalcDuration('volta')">
+                    <input type="text" id="voo_voltaSaida" class="form-input" value="19:20" oninput="onDepartureTimeEdit('volta')">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Chegada</label>
@@ -458,6 +458,20 @@
         const h = Math.floor(durMins / 60);
         const m = durMins % 60;
         return h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+    }
+
+    function onDepartureTimeEdit(leg) {
+        const s = document.getElementById(`voo_${leg}Saida`).value.trim();
+        const m = s.match(/^(\d{1,2}):(\d{2})$/);
+        if (m) {
+            const orig = document.getElementById(`voo_${leg}Origem`).value.trim().toUpperCase();
+            const dest = document.getElementById(`voo_${leg}Destino`).value.trim().toUpperCase();
+            const durMins = getRealFlightMinutes(orig, dest);
+            const depMins = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+            document.getElementById(`voo_${leg}Chegada`).value = formatMinsAsHhMm(depMins + durMins);
+            document.getElementById(`voo_${leg}Duracao`).value = formatDurationPt(durMins);
+        }
+        syncPreview();
     }
 
     function randomizeLegTimes(leg, skipSync) {
@@ -699,21 +713,13 @@
                 set('voo_voltaOrigem', dSig);
             }
             const mDepSync = String(s.horaSaida || '').trim().match(/^(\d{1,2}):(\d{2})$/);
-            if (mDepSync && parseInt(mDepSync[1], 10) >= 9) {
+            const depMinsSync = mDepSync ? (parseInt(mDepSync[1], 10) * 60 + parseInt(mDepSync[2], 10)) : 0;
+            if (mDepSync && depMinsSync >= (9 * 60 + 45)) {
                 set('voo_idaSaida', s.horaSaida);
-                if (s.horaChegada) set('voo_idaChegada', s.horaChegada);
-                if (s.horaSaida && s.horaChegada) {
-                    const m1 = s.horaSaida.match(/^(\d{1,2}):(\d{2})$/);
-                    const m2 = s.horaChegada.match(/^(\d{1,2}):(\d{2})$/);
-                    if (m1 && m2) {
-                        let min1 = parseInt(m1[1], 10) * 60 + parseInt(m1[2], 10);
-                        let min2 = parseInt(m2[1], 10) * 60 + parseInt(m2[2], 10);
-                        if (min2 < min1) min2 += 24 * 60;
-                        const diff = min2 - min1;
-                        const h = Math.floor(diff / 60), m = diff % 60;
-                        set('voo_idaDuracao', h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`);
-                    }
-                }
+                const durMins = getRealFlightMinutes(oSig, dSig);
+                const depTotal = parseInt(mDepSync[1], 10) * 60 + parseInt(mDepSync[2], 10);
+                set('voo_idaChegada', formatMinsAsHhMm(depTotal + durMins));
+                set('voo_idaDuracao', formatDurationPt(durMins));
             } else {
                 randomizeLegTimes('ida', true);
             }

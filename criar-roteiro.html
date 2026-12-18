@@ -138,17 +138,17 @@
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">Sigla Origem</label>
-                    <input type="text" id="rt_origemSigla" class="form-input" maxlength="5" value="FLN" oninput="syncPreview()">
+                    <input type="text" id="rt_origemSigla" class="form-input" maxlength="5" value="FLN" oninput="onRoteiroRouteOrTimeChange()">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Sigla Destino</label>
-                    <input type="text" id="rt_destinoSigla" class="form-input" maxlength="5" value="POA" oninput="syncPreview()">
+                    <input type="text" id="rt_destinoSigla" class="form-input" maxlength="5" value="POA" oninput="onRoteiroRouteOrTimeChange()">
                 </div>
             </div>
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">Saída (Data / Hora)</label>
-                    <input type="text" id="rt_horaSaida" class="form-input" value="09:45" oninput="syncPreview()">
+                    <input type="text" id="rt_horaSaida" class="form-input" value="09:45" oninput="onRoteiroRouteOrTimeChange()">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Chegada (Hora)</label>
@@ -455,6 +455,58 @@
         IGU: 'Foz do Iguaçu', GYN: 'Goiânia', MAO: 'Manaus', MCZ: 'Maceió', NAT: 'Natal'
     };
 
+    const REAL_FLIGHT_DURATIONS = {
+        'FLN-GRU': 75,  'FLN-CGH': 70,  'FLN-GIG': 95,  'FLN-SDU': 95,  'FLN-POA': 65,
+        'FLN-CWB': 55,  'FLN-BSB': 135, 'FLN-CNF': 115, 'FLN-SSA': 185, 'FLN-REC': 225,
+        'FLN-FOR': 240, 'FLN-IGU': 85,  'FLN-GYN': 125, 'FLN-MAO': 275,
+        'GRU-GIG': 65,  'GRU-SDU': 65,  'CGH-SDU': 60,  'CGH-GIG': 65,
+        'GRU-BSB': 105, 'CGH-BSB': 105, 'GRU-CNF': 80,  'CGH-CNF': 80,
+        'GRU-CWB': 65,  'CGH-CWB': 65,  'GRU-POA': 105, 'CGH-POA': 105,
+        'GRU-SSA': 150, 'CGH-SSA': 150, 'GRU-REC': 190, 'GRU-FOR': 205,
+        'GRU-IGU': 105, 'GRU-GYN': 95,  'GRU-MAO': 235, 'GRU-MCZ': 180, 'GRU-NAT': 205,
+        'GIG-BSB': 110, 'SDU-BSB': 110, 'GIG-CNF': 65,  'SDU-CNF': 65,
+        'GIG-CWB': 85,  'GIG-POA': 120, 'GIG-SSA': 130, 'GIG-REC': 175, 'GIG-FOR': 195,
+        'BSB-CNF': 80,  'BSB-CWB': 110, 'BSB-POA': 155, 'BSB-SSA': 120, 'BSB-REC': 155,
+        'BSB-FOR': 160, 'BSB-GYN': 45,  'BSB-MAO': 180,
+        'CNF-POA': 135, 'CNF-SSA': 115, 'CNF-REC': 155, 'CNF-FOR': 175,
+        'POA-CWB': 70,  'SSA-REC': 80,  'SSA-FOR': 105, 'REC-FOR': 75
+    };
+
+    function getRealFlightMinutes(orig, dest) {
+        const a = String(orig || '').trim().toUpperCase();
+        const b = String(dest || '').trim().toUpperCase();
+        if (!a || !b || a === b) return 75;
+        return REAL_FLIGHT_DURATIONS[`${a}-${b}`] || REAL_FLIGHT_DURATIONS[`${b}-${a}`] || 95;
+    }
+
+    function _addMinutes(hhmm, mins) {
+        const m = String(hhmm || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return '';
+        let total = (parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + mins) % 1440;
+        if (total < 0) total += 1440;
+        return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+    }
+
+    function onRoteiroRouteOrTimeChange() {
+        const origEl = document.getElementById('rt_origemSigla');
+        const destEl = document.getElementById('rt_destinoSigla');
+        const saidaEl = document.getElementById('rt_horaSaida');
+        const chegEl = document.getElementById('rt_horaChegada');
+        const embEl = document.getElementById('rt_embarqueHora');
+
+        if (saidaEl && chegEl) {
+            const m = saidaEl.value.trim().match(/^(\d{1,2}):(\d{2})$/);
+            if (m) {
+                const dur = getRealFlightMinutes(origEl?.value, destEl?.value);
+                const arr = _addMinutes(saidaEl.value, dur);
+                if (arr) chegEl.value = arr;
+                const emb = _minusMinutes(saidaEl.value, 45);
+                if (emb && embEl) embEl.value = emb;
+            }
+        }
+        syncPreview();
+    }
+
     function _brToIso(br) {
         const m = String(br || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
         return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
@@ -528,12 +580,17 @@
             if (oCity) set('rt_origemNome', oSig ? `${oCity} (${oSig})` : oCity);
             if (s.horaSaida) {
                 const mDep = String(s.horaSaida).trim().match(/^(\d{1,2}):(\d{2})$/);
-                const depVal = (mDep && parseInt(mDep[1], 10) < 9) ? '09:45' : s.horaSaida;
+                const depMins = mDep ? (parseInt(mDep[1], 10) * 60 + parseInt(mDep[2], 10)) : 0;
+                const depVal = (!mDep || depMins < (9 * 60 + 45)) ? '09:45' : s.horaSaida;
                 set('rt_horaSaida', depVal);
                 const emb = _minusMinutes(depVal, 45);
                 if (emb) set('rt_embarqueHora', emb);
+                const dur = getRealFlightMinutes(oSig, dSig);
+                const calcArr = _addMinutes(depVal, dur);
+                set('rt_horaChegada', calcArr || s.horaChegada || '11:00');
+            } else if (s.horaChegada) {
+                set('rt_horaChegada', s.horaChegada);
             }
-            if (s.horaChegada) set('rt_horaChegada', s.horaChegada);
             const brDate = s.dataBr || _isoToBr(s.dataIso);
             if (brDate) {
                 set('rt_dataSaida', brDate);
