@@ -1186,10 +1186,14 @@
         const d = Object.assign({}, DEFAULT_ROTEIRO, raw || {});
         const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || ''; };
 
-        if (d.coverUrl) {
+        let coverSrc = d.coverUrl || 'assets/capa-roteiro.jpg?v=2';
+        if (coverSrc.includes('photo-1483729558449') || coverSrc === 'assets/capa-roteiro.jpg') {
+            coverSrc = 'assets/capa-roteiro.jpg?v=2';
+        }
+        if (coverSrc) {
             const hero = document.getElementById('heroCover');
             if (hero) {
-                hero.style.backgroundImage = `linear-gradient(to bottom, rgba(12, 29, 64, 0.72), rgba(12, 29, 64, 0.42)), url('${d.coverUrl}')`;
+                hero.style.backgroundImage = `linear-gradient(to bottom, rgba(12, 29, 64, 0.72), rgba(12, 29, 64, 0.42)), url('${coverSrc}')`;
             }
         }
 
