@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | Resumo de Voo (Modo Dev)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="saldo-sync.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0b0d0e;
+            --surface: #141718;
+            --surface-2: #0f1213;
+            --border: #232729;
+            --border-light: #2b3034;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --primary: #00dc82;
+            --font-ui: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-ui); }
+        body { background: var(--bg-dark); color: var(--text); min-height: 100vh; }
+        .header { height: 60px; background: #141716; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .header-inner { max-width: 1460px; margin: 0 auto; height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 17px; }
+        .brand-logo { width: 32px; height: 32px; background: var(--primary); border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+        .brand-logo img { width: 20px; height: 20px; object-fit: contain; }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .dev-pill { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; letter-spacing: 0.4px; }
+        .saldo-pill { background: rgba(0,220,130,0.1); border: 1px solid rgba(0,220,130,0.3); color: #00dc82; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+        .btn-voltar { display: inline-flex; align-items: center; gap: 6px; background: #1b2022; border: 1px solid var(--border-light); color: #e5e7eb; padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+
+        .main-grid { max-width: 1460px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 460px 1fr; gap: 20px; align-items: start; }
+        @media (max-width: 1020px) { .main-grid { grid-template-columns: 1fr; } }
+
+        .sidebar-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .panel-title { font-size: 17px; font-weight: 800; color: #fff; }
+        .panel-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .form-section { background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 11px; padding: 13px; display: flex; flex-direction: column; gap: 10px; }
+        .sec-label { font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+        .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-label { font-size: 11.5px; color: #cbd5e1; font-weight: 600; }
+        .form-input { width: 100%; background: #161a1d; border: 1px solid #2a3034; border-radius: 8px; padding: 9px 11px; color: #fff; font-size: 12.5px; outline: none; }
+        .form-input:focus { border-color: #38bdf8; }
+
+        .checks-row { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
+        .check-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #e2e8f0; cursor: pointer; }
+        .check-item input { accent-color: #00dc82; width: 15px; height: 15px; cursor: pointer; }
+
+        .btn-small { background: #1e2428; border: 1px solid #323a40; color: #e5e7eb; padding: 6px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .btn-small:hover { border-color: #38bdf8; color: #38bdf8; }
+
+        .checkout-card { background: rgba(0,220,130,0.06); border: 1px solid rgba(0,220,130,0.25); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .btn-emitir { width: 100%; background: #00dc82; color: #05261a; border: none; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+        .link-result { display: none; flex-direction: column; gap: 7px; background: #0d1012; border: 1px solid #263036; border-radius: 9px; padding: 10px; }
+        .link-result a { color: #38bdf8; font-size: 12px; word-break: break-all; }
+
+        .preview-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .preview-toolbar { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+        .phone-frame { width: 412px; max-width: 100%; height: 680px; border-radius: 28px; overflow: hidden; border: 8px solid #1f2428; background: #ffffff; box-shadow: 0 20px 50px rgba(0,0,0,0.55); }
+        .phone-frame iframe { width: 100%; height: 100%; border: none; display: block; }
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="header-brand">
+            <span class="brand-logo"><img src="favicon.png" alt="MG"></span>
+            <span>MG Editáveis</span>
+        </a>
+        <div class="header-right">
+            <span class="dev-pill">MODO DEV • ADM</span>
+            <a href="recargas.html" class="saldo-pill" id="userHeaderSaldo">Saldo R$ 0,00</a>
+            <a href="editaveis.html" class="btn-voltar">‹ Voltar</a>
+        </div>
+    </div>
+</header>
+
+<main class="main-grid">
+    <aside class="sidebar-panel">
+        <div>
+            <h1 class="panel-title">Resumo de Voo (Passagem Aérea)</h1>
+            <p class="panel-sub">Editor em Modo Dev para gerar card de voo idêntico ao resumo de companhia aérea (sem cobrança PIX).</p>
+        </div>
+
+        <!-- 1. Cabeçalho -->
+        <div class="form-section">
+            <div class="sec-label">1. Cabeçalho da Viagem</div>
+            <div class="form-group">
+                <label class="form-label">Rota (Título principal)</label>
+                <input type="text" id="voo_titulo" class="form-input" value="Florianópolis - São Paulo" oninput="syncPreview()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Subtítulo (Tipo e passageiros)</label>
+                <input type="text" id="voo_subtitulo" class="form-input" value="Somente Ida, 2 adultos" oninput="syncPreview()">
+            </div>
+        </div>
+
+        <!-- 2. Trecho IDA -->
+        <div class="form-section">
+            <div class="sec-label">2. Trecho de Ida</div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Rótulo</label>
+                    <input type="text" id="voo_idaLabel" class="form-input" value="IDA" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Data do voo</label>
+                    <input type="text" id="voo_idaData" class="form-input" value="Qui. 17 dez. 2026" oninput="syncPreview()">
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Companhia (Ícone)</label>
+                    <select id="voo_idaCiaKey" class="form-input" onchange="onAirlineChange('ida')">
+                        <option value="azul" selected>Azul</option>
+                        <option value="gol">GOL</option>
+                        <option value="latam">LATAM</option>
+                        <option value="outro">Outro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nome exibido</label>
+                    <input type="text" id="voo_idaCiaNome" class="form-input" value="Azul" oninput="syncPreview()">
+                </div>
+            </div>
+
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">Origem (IATA)</label>
+                    <input type="text" id="voo_idaOrigem" class="form-input" value="FLN" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Saída</label>
+                    <input type="text" id="voo_idaSaida" class="form-input" value="05:45" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo</label>
+                    <input type="text" id="voo_idaTipo" class="form-input" value="Direto" oninput="syncPreview()">
+                </div>
+            </div>
+
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">Destino (IATA)</label>
+                    <input type="text" id="voo_idaDestino" class="form-input" value="GRU" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Chegada</label>
+                    <input type="text" id="voo_idaChegada" class="form-input" value="07:00" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Duração</label>
+                    <input type="text" id="voo_idaDuracao" class="form-input" value="1h 15m" oninput="syncPreview()">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Bagagens incluídas</label>
+                <div class="checks-row">
+                    <label class="check-item"><input type="checkbox" id="voo_idaBagMochila" checked onchange="syncPreview()"> Mochila</label>
+                    <label class="check-item"><input type="checkbox" id="voo_idaBagMao" checked onchange="syncPreview()"> Bagagem de mão</label>
+                    <label class="check-item"><input type="checkbox" id="voo_idaBagDespachada" onchange="syncPreview()"> Despachada</label>
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Nº do Voo (ícone i)</label>
+                    <input type="text" id="voo_idaVooNum" class="form-input" value="AD 4120" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Obs. do Voo (ícone i)</label>
+                    <input type="text" id="voo_idaObs" class="form-input" value="Inclui 1 item pessoal e 1 bagagem de mão até 10 kg." oninput="syncPreview()">
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Trecho VOLTA (Opcional) -->
+        <div class="form-section">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div class="sec-label">3. Trecho de Volta (Opcional)</div>
+                <label class="check-item">
+                    <input type="checkbox" id="voo_temVolta" onchange="toggleVoltaFields()"> Incluir Volta
+                </label>
+            </div>
+            <div id="voltaFieldsWrap" style="display:none; flex-direction:column; gap:10px; margin-top:4px;">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Rótulo</label>
+                        <input type="text" id="voo_voltaLabel" class="form-input" value="VOLTA" oninput="syncPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Data da volta</label>
+                        <input type="text" id="voo_voltaData" class="form-input" value="Dom. 20 dez. 2026" oninput="syncPreview()">
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Companhia (Ícone)</label>
+                        <select id="voo_voltaCiaKey" class="form-input" onchange="onAirlineChange('volta')">
+                            <option value="azul" selected>Azul</option>
+                            <option value="gol">GOL</option>
+                            <option value="latam">LATAM</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nome exibido</label>
+                        <input type="text" id="voo_voltaCiaNome" class="form-input" value="Azul" oninput="syncPreview()">
+                    </div>
+                </div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label class="form-label">Origem</label>
+                        <input type="text" id="voo_voltaOrigem" class="form-input" value="GRU" oninput="syncPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Saída</label>
+                        <input type="text" id="voo_voltaSaida" class="form-input" value="19:20" oninput="syncPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tipo</label>
+                        <input type="text" id="voo_voltaTipo" class="form-input" value="Direto" oninput="syncPreview()">
+                    </div>
+                </div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label class="form-label">Destino</label>
+                        <input type="text" id="voo_voltaDestino" class="form-input" value="FLN" oninput="syncPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Chegada</label>
+                        <input type="text" id="voo_voltaChegada" class="form-input" value="20:35" oninput="syncPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Duração</label>
+                        <input type="text" id="voo_voltaDuracao" class="form-input" value="1h 15m" oninput="syncPreview()">
+                    </div>
+                </div>
+                <div class="checks-row">
+                    <label class="check-item"><input type="checkbox" id="voo_voltaBagMochila" checked onchange="syncPreview()"> Mochila</label>
+                    <label class="check-item"><input type="checkbox" id="voo_voltaBagMao" checked onchange="syncPreview()"> Bagagem de mão</label>
+                    <label class="check-item"><input type="checkbox" id="voo_voltaBagDespachada" onchange="syncPreview()"> Despachada</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Gerar Link -->
+        <div class="checkout-card">
+            <button type="button" class="btn-emitir" onclick="salvarGerarLinkVoo()">✈️ Gerar Link Compartilhável (Modo Dev)</button>
+            <div class="link-result" id="vooLinkBox">
+                <a href="#" target="_blank" id="vooShareAnchor"></a>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-small" style="flex:1;" onclick="copiarLinkVoo()">Copiar Link</button>
+                    <button type="button" class="btn-small" style="flex:1;" onclick="abrirNovaAbaVoo()">Abrir Página</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <section class="preview-panel">
+        <div class="preview-toolbar">
+            <span style="font-size:13px; font-weight:700; color:#cbd5e1;">Pré-visualização em tempo real</span>
+            <button type="button" class="btn-small" onclick="syncPreview()">Atualizar Preview</button>
+        </div>
+        <div class="phone-frame">
+            <iframe id="vooFrame" src="passagem-voo.html"></iframe>
+        </div>
+    </section>
+</main>
+
+<script>
+    const HIST_VOO = 'mg_passagens_voo_list';
+    let currentVooId = '';
+
+    function checkAdminOnlyDev() {
+        try {
+            const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+            const email = (u.email || '').toLowerCase().trim();
+            const isAdm = u.role === 'admin' || u.isAdmin === true || u.is_admin === true || email.includes('admin') || email === 'mg' || email === 'br7'
+                || localStorage.getItem('happynation_admin_auth')
+                || sessionStorage.getItem('happynation_admin_auth')
+                || localStorage.getItem('happynation_is_admin') === 'true';
+            if (!isAdm) {
+                window.location.href = 'editaveis.html';
+            }
+        } catch (e) {}
+    }
+
+    function onAirlineChange(leg) {
+        const keyEl = document.getElementById(`voo_${leg}CiaKey`);
+        const nameEl = document.getElementById(`voo_${leg}CiaNome`);
+        if (keyEl && nameEl) {
+            const map = { azul: 'Azul', gol: 'GOL', latam: 'LATAM', outro: nameEl.value || 'Companhia' };
+            nameEl.value = map[keyEl.value] || 'Azul';
+        }
+        syncPreview();
+    }
+
+    function toggleVoltaFields() {
+        const on = document.getElementById('voo_temVolta').checked;
+        document.getElementById('voltaFieldsWrap').style.display = on ? 'flex' : 'none';
+        syncPreview();
+    }
+
+    function g(id) {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+    }
+    function c(id) {
+        const el = document.getElementById(id);
+        return !!(el && el.checked);
+    }
+
+    function collectPayload() {
+        return {
+            titulo: g('voo_titulo'),
+            subtitulo: g('voo_subtitulo'),
+            idaLabel: g('voo_idaLabel') || 'IDA',
+            idaData: g('voo_idaData'),
+            idaCiaKey: g('voo_idaCiaKey') || 'azul',
+            idaCiaNome: g('voo_idaCiaNome') || 'Azul',
+            idaOrigem: g('voo_idaOrigem').toUpperCase(),
+            idaSaida: g('voo_idaSaida'),
+            idaTipo: g('voo_idaTipo') || 'Direto',
+            idaDestino: g('voo_idaDestino').toUpperCase(),
+            idaChegada: g('voo_idaChegada'),
+            idaDuracao: g('voo_idaDuracao'),
+            idaBagMochila: c('voo_idaBagMochila'),
+            idaBagMao: c('voo_idaBagMao'),
+            idaBagDespachada: c('voo_idaBagDespachada'),
+            idaVooNum: g('voo_idaVooNum'),
+            idaObs: g('voo_idaObs'),
+            temVolta: c('voo_temVolta'),
+            voltaLabel: g('voo_voltaLabel') || 'VOLTA',
+            voltaData: g('voo_voltaData'),
+            voltaCiaKey: g('voo_voltaCiaKey') || 'azul',
+            voltaCiaNome: g('voo_voltaCiaNome') || 'Azul',
+            voltaOrigem: g('voo_voltaOrigem').toUpperCase(),
+            voltaSaida: g('voo_voltaSaida'),
+            voltaTipo: g('voo_voltaTipo') || 'Direto',
+            voltaDestino: g('voo_voltaDestino').toUpperCase(),
+            voltaChegada: g('voo_voltaChegada'),
+            voltaDuracao: g('voo_voltaDuracao'),
+            voltaBagMochila: c('voo_voltaBagMochila'),
+            voltaBagMao: c('voo_voltaBagMao'),
+            voltaBagDespachada: c('voo_voltaBagDespachada')
+        };
+    }
+
+    function syncPreview() {
+        const ifr = document.getElementById('vooFrame');
+        if (ifr && ifr.contentWindow) {
+            ifr.contentWindow.postMessage({ type: 'voo_sync', payload: collectPayload() }, '*');
+        }
+    }
+
+    async function salvarGerarLinkVoo() {
+        const payload = collectPayload();
+        const id = currentVooId || ('voo_' + Date.now().toString(36));
+        currentVooId = id;
+        payload.id = id;
+        payload.createdAt = new Date().toISOString();
+
+        try {
+            const list = JSON.parse(localStorage.getItem(HIST_VOO) || '[]') || [];
+            const filtered = list.filter(x => String(x.id) !== String(id));
+            filtered.unshift(payload);
+            localStorage.setItem(HIST_VOO, JSON.stringify(filtered.slice(0, 30)));
+        } catch (e) {}
+
+        try {
+            if (window.MGSupabase && typeof window.MGSupabase.saveConfig === 'function') {
+                await window.MGSupabase.saveConfig('passagem_voo_' + id, JSON.stringify(payload));
+            }
+        } catch (e) {}
+
+        const fullUrl = `${window.location.origin}/passagem-voo.html?id=${encodeURIComponent(id)}`;
+        const box = document.getElementById('vooLinkBox');
+        const a = document.getElementById('vooShareAnchor');
+        if (a) { a.href = fullUrl; a.textContent = fullUrl; }
+        if (box) box.style.display = 'flex';
+    }
+
+    function copiarLinkVoo() {
+        const a = document.getElementById('vooShareAnchor');
+        if (!a || !a.textContent) return;
+        navigator.clipboard.writeText(a.textContent).then(() => alert('Link copiado!')).catch(() => {});
+    }
+
+    function abrirNovaAbaVoo() {
+        const a = document.getElementById('vooShareAnchor');
+        if (a && a.href) window.open(a.href, '_blank');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        checkAdminOnlyDev();
+        try {
+            const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+            const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);
+            document.getElementById('userHeaderSaldo').textContent = `Saldo R$ ${saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        } catch (e) {}
+        const ifr = document.getElementById('vooFrame');
+        if (ifr) ifr.addEventListener('load', syncPreview);
+    });
+</script>
+</body>
+</html>

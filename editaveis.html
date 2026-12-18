@@ -3073,6 +3073,56 @@
                 </div>
             </article>
 
+            <!-- 19. RESUMO DE VOO / PASSAGEM AÉREA (MODO DEV ADMIN) -->
+            <article class="doc-card card-crlv-em-desenvolvimento" data-category="outros" data-name="voo passagem aerea azul gol latam embarque trecho" onclick="handlePassagemDev(event)" style="--card-accent:#00a896; --card-glow:rgba(0,168,150,0.18); --card-icon-bg:rgba(0,168,150,0.1); --card-icon-border:rgba(0,168,150,0.3); --card-pill-bg:rgba(0,168,150,0.12); --card-pill-border:rgba(0,168,150,0.3); --card-btn-bg:#00a896; --card-btn-glow:rgba(0,168,150,0.35); --card-border-hover:rgba(0,168,150,0.4);">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon-box" style="color:#00a896; background:rgba(0,168,150,0.1); border-color:rgba(0,168,150,0.25);">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h4l3-7h2.5l-1.5 7h5.5l2-3h2l-1 4.5 1 4.5h-2l-2-3H10l1.5 7H9l-3-7H2v-2z"/></svg>
+                        </div>
+                        <span class="card-badge-pill" style="color:#f59e0b; border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.1);">MODO DEV • ADM</span>
+                    </div>
+
+                    <div class="card-title-group">
+                        <div class="card-category-lbl">VIAGEM • RESUMO DE VOO</div>
+                        <h2 class="card-title">Resumo de Voo (Passagem)</h2>
+                    </div>
+
+                    <p class="card-desc">
+                        Card informativo de voo com companhia aérea (Azul, GOL, LATAM), aeroportos, horários, duração, bagagens incluídas e trecho opcional de volta.
+                    </p>
+
+                    <ul class="card-features">
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Layout limpo com ícones de bagagem (mochila, mão e despachada)</span>
+                        </li>
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Link compartilhável em Modo Dev (sem cobrança PIX)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-footer">
+                    <div class="price-row">
+                        <div class="price-info">
+                            <span class="price-sub">Modo Homologação</span>
+                            <div class="price-main"><span class="price-currency" style="color:#00a896;">DEV</span></div>
+                        </div>
+                        <div class="delivery-pill" style="color:#f59e0b; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.25);">
+                            <span>Modo Dev</span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions-group">
+                        <a href="javascript:void(0)" onclick="handlePassagemDev(event)" class="btn-card-emitir" style="background:#222629; color:#8d989e; border:1px solid #333a3d; box-shadow:none; cursor:pointer;">
+                            <span>Modo Dev (Adm)</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+
             </div>
 
             <div class="ver-mais-wrap" id="verMaisWrap" style="display: none;">
@@ -4559,6 +4609,19 @@
                 return true;
             }
             showToastDev('Roteiro de Viagem', 'Este módulo está em homologação (Modo Dev) restrito à administração.');
+            return false;
+        }
+
+        function handlePassagemDev(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (typeof isUserAdmin === 'function' && isUserAdmin()) {
+                window.location.href = 'criar-passagem.html';
+                return true;
+            }
+            showToastDev('Resumo de Voo (Passagem)', 'Este módulo está em homologação (Modo Dev) restrito à administração.');
             return false;
         }
 
