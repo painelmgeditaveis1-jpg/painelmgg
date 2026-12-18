@@ -147,7 +147,10 @@
             </div>
             <div class="form-row-2">
                 <div class="form-group">
-                    <label class="form-label">Saída (Data / Hora)</label>
+                    <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+                        <span>Saída (Data / Hora)</span>
+                        <button type="button" onclick="randomizeRoteiroTime()" style="background:none;border:none;color:#38bdf8;font-size:10.5px;font-weight:700;cursor:pointer;" title="Sortear horário >= 09:45">🎲 Sortear</button>
+                    </label>
                     <input type="text" id="rt_horaSaida" class="form-input" value="09:45" oninput="onRoteiroRouteOrTimeChange()">
                 </div>
                 <div class="form-group">
@@ -177,11 +180,11 @@
             </div>
             <div class="form-group">
                 <label class="form-label">Local de Origem Detalhado</label>
-                <input type="text" id="rt_origemNome" class="form-input" value="Florianópolis (FLN) • Portão 2" oninput="syncPreview()">
+                <input type="text" id="rt_origemNome" class="form-input" value="Florianópolis (FLN) • Portão 2" oninput="inferSiglaFromField('rt_origemNome', 'rt_origemSigla')">
             </div>
             <div class="form-group">
                 <label class="form-label">Local de Destino Detalhado</label>
-                <input type="text" id="rt_destinoNome" class="form-input" value="Porto Alegre / Gramado (POA)" oninput="syncPreview()">
+                <input type="text" id="rt_destinoNome" class="form-input" value="Porto Alegre / Gramado (POA)" oninput="inferSiglaFromField('rt_destinoNome', 'rt_destinoSigla')">
             </div>
             <div class="form-row-2">
                 <div class="form-group">
@@ -196,7 +199,18 @@
             <div class="form-row-2">
                 <div class="form-group">
                     <label class="form-label">Categoria</label>
-                    <input type="text" id="rt_classeObs" class="form-input" value="Executivo" oninput="syncPreview()">
+                    <select id="rt_classeObs" class="form-input" onchange="syncPreview()">
+                        <option value="Economy" selected>Economy</option>
+                        <option value="Econômica">Econômica</option>
+                        <option value="Economy Plus">Economy Plus</option>
+                        <option value="Premium Economy">Premium Economy</option>
+                        <option value="Light">Light</option>
+                        <option value="Plus">Plus</option>
+                        <option value="Top">Top</option>
+                        <option value="Executivo">Executivo</option>
+                        <option value="Business">Business</option>
+                        <option value="First Class">First Class</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Classe</label>
@@ -479,15 +493,53 @@
         return REAL_FLIGHT_DURATIONS[`${a}-${b}`] || REAL_FLIGHT_DURATIONS[`${b}-${a}`] || 95;
     }
 
+    function _extractHhMm(str) {
+        const m = String(str || '').trim().match(/(\d{1,2})[:h](\d{2})/);
+        if (!m) return null;
+        return { h: parseInt(m[1], 10), m: parseInt(m[2], 10) };
+    }
+
     function _addMinutes(hhmm, mins) {
-        const m = String(hhmm || '').trim().match(/^(\d{1,2}):(\d{2})$/);
-        if (!m) return '';
-        let total = (parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + mins) % 1440;
+        const t = _extractHhMm(hhmm);
+        if (!t) return '';
+        let total = (t.h * 60 + t.m + mins) % 1440;
         if (total < 0) total += 1440;
         return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
     }
 
-    function onRoteiroRouteOrTimeChange() {
+    function inferSiglaFromField(nameId, siglaId) {
+        const txt = (document.getElementById(nameId)?.value || '').trim();
+        const siglaEl = document.getElementById(siglaId);
+        if (siglaEl && txt) {
+            const paren = txt.match(/\(([A-Za-z]{3})\)/);
+            if (paren) {
+                siglaEl.value = paren[1].toUpperCase();
+            } else {
+                const lower = txt.toLowerCase();
+                for (const [sig, city] of Object.entries(AIRPORT_CITIES)) {
+                    if (lower.includes(city.toLowerCase())) {
+                        siglaEl.value = sig;
+                        break;
+                    }
+                }
+            }
+        }
+        onRoteiroRouteOrTimeChange();
+    }
+
+    function randomizeRoteiroTime(skipSync) {
+        const minStart = 9 * 60 + 45;
+        const maxStart = 18 * 60 + 30;
+        const steps = Math.floor((maxStart - minStart) / 5);
+        const depMins = minStart + Math.floor(Math.random() * (steps + 1)) * 5;
+        const saidaEl = document.getElementById('rt_horaSaida');
+        if (saidaEl) {
+            saidaEl.value = `${String(Math.floor(depMins / 60)).padStart(2, '0')}:${String(depMins % 60).padStart(2, '0')}`;
+        }
+        onRoteiroRouteOrTimeChange(skipSync);
+    }
+
+    function onRoteiroRouteOrTimeChange(skipSync) {
         const origEl = document.getElementById('rt_origemSigla');
         const destEl = document.getElementById('rt_destinoSigla');
         const saidaEl = document.getElementById('rt_horaSaida');
@@ -495,8 +547,8 @@
         const embEl = document.getElementById('rt_embarqueHora');
 
         if (saidaEl && chegEl) {
-            const m = saidaEl.value.trim().match(/^(\d{1,2}):(\d{2})$/);
-            if (m) {
+            const t = _extractHhMm(saidaEl.value);
+            if (t) {
                 const dur = getRealFlightMinutes(origEl?.value, destEl?.value);
                 const arr = _addMinutes(saidaEl.value, dur);
                 if (arr) chegEl.value = arr;
@@ -504,7 +556,7 @@
                 if (emb && embEl) embEl.value = emb;
             }
         }
-        syncPreview();
+        if (!skipSync) syncPreview();
     }
 
     function _brToIso(br) {
@@ -516,9 +568,9 @@
         return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
     }
     function _minusMinutes(hhmm, mins) {
-        const m = String(hhmm || '').trim().match(/^(\d{1,2}):(\d{2})$/);
-        if (!m) return '';
-        let total = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) - mins;
+        const t = _extractHhMm(hhmm);
+        if (!t) return '';
+        let total = t.h * 60 + t.m - mins;
         if (total < 0) total += 24 * 60;
         const h = Math.floor(total / 60);
         const mn = total % 60;
@@ -659,15 +711,20 @@
     document.addEventListener('DOMContentLoaded', () => {
         checkAdminOnlyDev();
         renderPaxEditor();
+        let loadedFromSync = false;
         try {
             const savedSync = localStorage.getItem(SHARED_SYNC_KEY);
             if (savedSync) {
                 const parsed = JSON.parse(savedSync);
                 if (parsed && parsed.source === 'passagem') {
                     applySharedSyncToRoteiro(parsed);
+                    loadedFromSync = true;
                 }
             }
         } catch (e) {}
+        if (!loadedFromSync) {
+            randomizeRoteiroTime(true);
+        }
         window.addEventListener('storage', (ev) => {
             if (ev.key === SHARED_SYNC_KEY && ev.newValue) {
                 applySharedSyncToRoteiro(ev.newValue);
