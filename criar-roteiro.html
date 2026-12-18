@@ -111,8 +111,14 @@
                 <input type="text" id="rt_statusNotes" class="form-input" value="Confira abaixo os horários planejados, bagagens por participante e a previsão do tempo no destino." oninput="syncPreview()">
             </div>
             <div class="form-group">
-                <label class="form-label">Foto de Capa (arquivo em <code>assets/capa-roteiro.jpg</code> ou URL)</label>
-                <input type="text" id="rt_coverUrl" class="form-input" value="assets/capa-roteiro.jpg?v=2" oninput="syncPreview()">
+                <label class="form-label">Foto de Capa</label>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <img id="rt_coverThumb" src="assets/capa-roteiro.jpg?v=2" alt="Capa" style="width:68px; height:40px; object-fit:cover; border-radius:7px; border:1px solid #2a3034; flex-shrink:0;">
+                    <input type="file" id="rt_coverFile" accept="image/*" style="display:none;" onchange="handleCoverUpload(this)">
+                    <button type="button" class="btn-small" style="flex:1;" onclick="document.getElementById('rt_coverFile').click()">📷 Enviar foto de capa</button>
+                    <button type="button" class="btn-small" onclick="resetDefaultCover()" title="Restaurar padrão">Padrão</button>
+                </div>
+                <input type="text" id="rt_coverUrl" class="form-input" placeholder="Ou cole uma URL HTTPS de imagem..." value="assets/capa-roteiro.jpg?v=2" oninput="onCoverUrlTyped()">
             </div>
         </div>
 
@@ -297,15 +303,66 @@
         syncPreview();
     }
 
+    let uploadedCoverDataUrl = '';
+
+    function handleCoverUpload(input) {
+        const file = input && input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+                const maxW = 960;
+                const scale = img.width > maxW ? (maxW / img.width) : 1;
+                const c = document.createElement('canvas');
+                c.width = Math.round(img.width * scale);
+                c.height = Math.round(img.height * scale);
+                const ctx = c.getContext('2d');
+                ctx.drawImage(img, 0, 0, c.width, c.height);
+                uploadedCoverDataUrl = c.toDataURL('image/jpeg', 0.85);
+                const th = document.getElementById('rt_coverThumb');
+                if (th) th.src = uploadedCoverDataUrl;
+                const urlInp = document.getElementById('rt_coverUrl');
+                if (urlInp) urlInp.value = '[Foto enviada do dispositivo]';
+                syncPreview();
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function onCoverUrlTyped() {
+        const v = document.getElementById('rt_coverUrl')?.value || '';
+        if (v !== '[Foto enviada do dispositivo]') {
+            uploadedCoverDataUrl = '';
+            const th = document.getElementById('rt_coverThumb');
+            if (th && v) th.src = v;
+        }
+        syncPreview();
+    }
+
+    function resetDefaultCover() {
+        uploadedCoverDataUrl = '';
+        const def = 'assets/capa-roteiro.jpg?v=2';
+        const urlInp = document.getElementById('rt_coverUrl');
+        const th = document.getElementById('rt_coverThumb');
+        const fi = document.getElementById('rt_coverFile');
+        if (urlInp) urlInp.value = def;
+        if (th) th.src = def;
+        if (fi) fi.value = '';
+        syncPreview();
+    }
+
     function collectPayload() {
         const g = (id) => document.getElementById(id)?.value || '';
+        const coverVal = uploadedCoverDataUrl || g('rt_coverUrl');
         return {
             destinoTitulo: g('rt_destinoTitulo'),
             codigo: g('rt_codigo'),
             periodo: g('rt_periodo'),
             statusTitle: g('rt_statusTitle'),
             statusNotes: g('rt_statusNotes'),
-            coverUrl: g('rt_coverUrl'),
+            coverUrl: coverVal,
             origemSigla: g('rt_origemSigla'),
             destinoSigla: g('rt_destinoSigla'),
             horaSaida: g('rt_horaSaida'),
