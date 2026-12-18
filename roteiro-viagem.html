@@ -514,9 +514,77 @@
             padding-bottom: 36px;
         }
         .guide-hero {
-            background: linear-gradient(135deg, #0c2340 0%, #163a66 100%);
+            background: linear-gradient(180deg, #0b1e3b 0%, #16365f 100%);
             color: #ffffff;
-            padding: 22px 18px 26px;
+            padding: 22px 18px 46px;
+        }
+        .guide-overlap-card {
+            margin: -28px 16px 8px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 6px 22px rgba(12, 35, 64, 0.12);
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+        }
+        .guide-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-bottom: 1px solid #e5e7eb;
+            background: #ffffff;
+        }
+        .guide-tab-btn {
+            border: none;
+            background: transparent;
+            padding: 12px 4px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            color: #64748b;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 2.5px solid transparent;
+        }
+        .guide-tab-btn.active {
+            color: #0b63ce;
+            border-bottom-color: #0b63ce;
+        }
+        .guide-checklist-body {
+            padding: 14px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .chk-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1e293b;
+            cursor: pointer;
+        }
+        .chk-item input {
+            width: 16px;
+            height: 16px;
+            accent-color: #0b63ce;
+            cursor: pointer;
+        }
+        .btn-green-roteiro {
+            width: 100%;
+            margin-top: 6px;
+            background: #0d8a6a;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 13px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
         }
         .guide-back-btn {
             display: inline-flex;
@@ -835,8 +903,38 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
                 <span>Voltar ao roteiro</span>
             </button>
-            <h2>Guia do seu <strong>roteiro</strong></h2>
-            <p>Dicas rápidas de organização e checklist para acompanhar o planejamento da sua viagem.</p>
+            <h2>Planeje seu <strong>roteiro</strong></h2>
+            <p>Acompanhe seu checklist pessoal de viagem por categoria.</p>
+        </div>
+
+        <div class="guide-overlap-card">
+            <div class="guide-tabs">
+                <button type="button" class="guide-tab-btn active" onclick="switchGuideTab('checklist', this)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    <span>Checklist</span>
+                </button>
+                <button type="button" class="guide-tab-btn" onclick="switchGuideTab('estadia', this)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7v11m18-7v7M3 14h18"/><rect x="6" y="9" width="5" height="3" rx="1"/></svg>
+                    <span>Estadia</span>
+                </button>
+                <button type="button" class="guide-tab-btn" onclick="switchGuideTab('passeios', this)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/></svg>
+                    <span>Passeios</span>
+                </button>
+                <button type="button" class="guide-tab-btn" onclick="switchGuideTab('traslado', this)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 17h14v-5l-2-4H7l-2 4v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
+                    <span>Traslado</span>
+                </button>
+            </div>
+            <div class="guide-checklist-body">
+                <div id="guideTabItems" style="display:flex; flex-direction:column; gap:8px;">
+                    <label class="chk-item"><input type="checkbox" checked> <span>Documentos pessoais separados</span></label>
+                    <label class="chk-item"><input type="checkbox" checked> <span>Bagagens de mão e volumes conferidos</span></label>
+                    <label class="chk-item"><input type="checkbox"> <span>Horário de saída e apresentação revisados</span></label>
+                    <label class="chk-item"><input type="checkbox"> <span>Clima do destino verificado</span></label>
+                </div>
+                <button type="button" class="btn-green-roteiro" onclick="openGuideView(false)">Abrir resumo do roteiro</button>
+            </div>
         </div>
 
         <div class="guide-cards">
@@ -1019,6 +1117,42 @@
             navigator.share({ title: document.title, url }).catch(() => {});
         } else {
             navigator.clipboard.writeText(url).then(() => showToast('Link do roteiro copiado!')).catch(() => {});
+        }
+    }
+
+    const GUIDE_TABS_DATA = {
+        checklist: [
+            'Documentos pessoais separados',
+            'Bagagens de mão e volumes conferidos',
+            'Horário de saída e apresentação revisados',
+            'Clima do destino verificado'
+        ],
+        estadia: [
+            'Endereço da hospedagem salvo no celular',
+            'Horário de check-in e check-out anotados',
+            'Contato da recepção / anfitrião salvo'
+        ],
+        passeios: [
+            'Pontos turísticos principais listados',
+            'Restaurantes e paradas planejados',
+            'Roupas adequadas para o clima do destino'
+        ],
+        traslado: [
+            'Trajeto até o ponto de partida conferido',
+            'Transporte local no destino planejado',
+            'Carregador portátil na bagagem de mão'
+        ]
+    };
+
+    function switchGuideTab(key, btn) {
+        document.querySelectorAll('.guide-tab-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        const box = document.getElementById('guideTabItems');
+        const items = GUIDE_TABS_DATA[key] || GUIDE_TABS_DATA.checklist;
+        if (box) {
+            box.innerHTML = items.map((txt, i) => `
+                <label class="chk-item"><input type="checkbox" ${i === 0 ? 'checked' : ''}> <span>${esc(txt)}</span></label>
+            `).join('');
         }
     }
 
