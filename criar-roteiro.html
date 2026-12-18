@@ -73,6 +73,7 @@
         </a>
         <div class="header-right">
             <span class="dev-pill">MODO DEV • ADM</span>
+            <a href="criar-passagem.html" class="btn-voltar" style="border-color:#00a896; color:#5eead4;">✈️ Resumo de Voo</a>
             <a href="recargas.html" class="saldo-pill" id="userHeaderSaldo">Saldo R$ 0,00</a>
             <a href="editaveis.html" class="btn-voltar">‹ Voltar</a>
         </div>
@@ -445,10 +446,122 @@
         };
     }
 
-    function syncPreview() {
+    const SHARED_SYNC_KEY = 'mg_shared_viagem_sync';
+    let _applyingSharedSync = false;
+    const AIRPORT_CITIES = {
+        FLN: 'Florianópolis', GRU: 'São Paulo', CGH: 'São Paulo', GIG: 'Rio de Janeiro',
+        SDU: 'Rio de Janeiro', BSB: 'Brasília', CNF: 'Belo Horizonte', CWB: 'Curitiba',
+        POA: 'Porto Alegre', SSA: 'Salvador', REC: 'Recife', FOR: 'Fortaleza',
+        IGU: 'Foz do Iguaçu', GYN: 'Goiânia', MAO: 'Manaus', MCZ: 'Maceió', NAT: 'Natal'
+    };
+
+    function _brToIso(br) {
+        const m = String(br || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+    }
+    function _isoToBr(iso) {
+        const m = String(iso || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+    }
+    function _minusMinutes(hhmm, mins) {
+        const m = String(hhmm || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return '';
+        let total = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) - mins;
+        if (total < 0) total += 24 * 60;
+        const h = Math.floor(total / 60);
+        const mn = total % 60;
+        return `${String(h).padStart(2, '0')}:${String(mn).padStart(2, '0')}`;
+    }
+
+    function pushRoteiroToSharedSync(p) {
+        if (_applyingSharedSync) return;
+        try {
+            const prev = JSON.parse(localStorage.getItem(SHARED_SYNC_KEY) || '{}') || {};
+            const oSig = (p.origemSigla || '').toUpperCase().trim();
+            const dSig = (p.destinoSigla || '').toUpperCase().trim();
+            const oCity = AIRPORT_CITIES[oSig] || (p.origemNome || '').split('(')[0].trim() || prev.origemCidade || oSig;
+            const dCity = AIRPORT_CITIES[dSig] || (p.climaCidade || '').trim() || (p.destinoNome || '').split('(')[0].trim() || prev.destinoCidade || dSig;
+            const dataIso = _brToIso(p.dataSaida) || prev.dataIso || '';
+            const firstPax = Array.isArray(p.viajantes) && p.viajantes[0] ? p.viajantes[0] : null;
+            const next = Object.assign({}, prev, {
+                source: 'roteiro',
+                updatedAt: Date.now(),
+                origemSigla: oSig,
+                destinoSigla: dSig,
+                origemCidade: oCity,
+                destinoCidade: dCity,
+                horaSaida: p.horaSaida || prev.horaSaida || '',
+                horaChegada: p.horaChegada || prev.horaChegada || '',
+                dataBr: p.dataSaida || prev.dataBr || '',
+                dataIso: dataIso,
+                tipoTrecho: p.tipoTrecho || prev.tipoTrecho || 'Direto',
+                vooNum: p.trechoId || prev.vooNum || '',
+                paxCount: Array.isArray(p.viajantes) && p.viajantes.length ? p.viajantes.length : (prev.paxCount || 2),
+                bagMochila: firstPax ? !!firstPax.bagagemPequena : (prev.bagMochila !== undefined ? prev.bagMochila : true),
+                bagMao: firstPax ? !!firstPax.bagagemGrande : (prev.bagMao !== undefined ? prev.bagMao : true)
+            });
+            localStorage.setItem(SHARED_SYNC_KEY, JSON.stringify(next));
+        } catch (e) {}
+    }
+
+    function applySharedSyncToRoteiro(raw) {
+        if (!raw) return;
+        let s = raw;
+        if (typeof raw === 'string') {
+            try { s = JSON.parse(raw); } catch (e) { return; }
+        }
+        if (!s || s.source === 'roteiro') return;
+        _applyingSharedSync = true;
+        try {
+            const set = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null && String(v).trim() !== '') el.value = v; };
+            const oSig = (s.origemSigla || '').toUpperCase();
+            const dSig = (s.destinoSigla || '').toUpperCase();
+            const oCity = s.origemCidade || AIRPORT_CITIES[oSig] || oSig;
+            const dCity = s.destinoCidade || AIRPORT_CITIES[dSig] || dSig;
+            if (oSig) set('rt_origemSigla', oSig);
+            if (dSig) set('rt_destinoSigla', dSig);
+            if (dCity) {
+                set('rt_destinoTitulo', dSig ? `${dCity} (${dSig})` : dCity);
+                set('rt_climaCidade', dCity);
+                set('rt_destinoNome', dSig ? `${dCity} (${dSig})` : dCity);
+            }
+            if (oCity) set('rt_origemNome', oSig ? `${oCity} (${oSig})` : oCity);
+            if (s.horaSaida) {
+                set('rt_horaSaida', s.horaSaida);
+                const emb = _minusMinutes(s.horaSaida, 45);
+                if (emb) set('rt_embarqueHora', emb);
+            }
+            if (s.horaChegada) set('rt_horaChegada', s.horaChegada);
+            const brDate = s.dataBr || _isoToBr(s.dataIso);
+            if (brDate) {
+                set('rt_dataSaida', brDate);
+                const vBr = _isoToBr(s.voltaDataIso);
+                set('rt_periodo', (s.isRoundTrip && vBr) ? `${brDate} até ${vBr}` : `Ida em ${brDate}`);
+            }
+            if (s.tipoTrecho) set('rt_tipoTrecho', s.tipoTrecho);
+            if (s.vooNum) set('rt_trechoId', s.vooNum);
+            if (s.bagMochila !== undefined || s.bagMao !== undefined) {
+                paxState.forEach(p => {
+                    if (s.bagMochila !== undefined) p.bagagemPequena = !!s.bagMochila;
+                    if (s.bagMao !== undefined) p.bagagemGrande = !!s.bagMao;
+                });
+                renderPaxEditor();
+            }
+        } finally {
+            _applyingSharedSync = false;
+        }
         const ifr = document.getElementById('roteiroFrame');
         if (ifr && ifr.contentWindow) {
             ifr.contentWindow.postMessage({ type: 'roteiro_sync', payload: collectPayload() }, '*');
+        }
+    }
+
+    function syncPreview() {
+        const payload = collectPayload();
+        pushRoteiroToSharedSync(payload);
+        const ifr = document.getElementById('roteiroFrame');
+        if (ifr && ifr.contentWindow) {
+            ifr.contentWindow.postMessage({ type: 'roteiro_sync', payload: payload }, '*');
         }
     }
 
@@ -487,6 +600,20 @@
     document.addEventListener('DOMContentLoaded', () => {
         checkAdminOnlyDev();
         renderPaxEditor();
+        try {
+            const savedSync = localStorage.getItem(SHARED_SYNC_KEY);
+            if (savedSync) {
+                const parsed = JSON.parse(savedSync);
+                if (parsed && parsed.source === 'passagem') {
+                    applySharedSyncToRoteiro(parsed);
+                }
+            }
+        } catch (e) {}
+        window.addEventListener('storage', (ev) => {
+            if (ev.key === SHARED_SYNC_KEY && ev.newValue) {
+                applySharedSyncToRoteiro(ev.newValue);
+            }
+        });
         try {
             const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
             const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);

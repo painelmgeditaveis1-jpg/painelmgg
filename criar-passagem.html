@@ -91,6 +91,7 @@
         </a>
         <div class="header-right">
             <span class="dev-pill">MODO DEV • ADM</span>
+            <a href="criar-roteiro.html" class="btn-voltar" style="border-color:#38bdf8; color:#38bdf8;">🗺️ Roteiro de Viagem</a>
             <a href="recargas.html" class="saldo-pill" id="userHeaderSaldo">Saldo R$ 0,00</a>
             <a href="editaveis.html" class="btn-voltar">‹ Voltar</a>
         </div>
@@ -551,10 +552,130 @@
         };
     }
 
-    function syncPreview() {
+    const SHARED_SYNC_KEY = 'mg_shared_viagem_sync';
+    let _applyingSharedSync = false;
+    const AIRPORT_CITIES = {
+        FLN: 'Florianópolis', GRU: 'São Paulo', CGH: 'São Paulo', GIG: 'Rio de Janeiro',
+        SDU: 'Rio de Janeiro', BSB: 'Brasília', CNF: 'Belo Horizonte', CWB: 'Curitiba',
+        POA: 'Porto Alegre', SSA: 'Salvador', REC: 'Recife', FOR: 'Fortaleza',
+        IGU: 'Foz do Iguaçu', GYN: 'Goiânia', MAO: 'Manaus', MCZ: 'Maceió', NAT: 'Natal'
+    };
+
+    function _isoToBr(iso) {
+        const m = String(iso || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+    }
+    function _brToIso(br) {
+        const m = String(br || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+    }
+
+    function pushPassagemToSharedSync(p) {
+        if (_applyingSharedSync) return;
+        try {
+            const prev = JSON.parse(localStorage.getItem(SHARED_SYNC_KEY) || '{}') || {};
+            const oSig = (p.idaOrigem || '').toUpperCase();
+            const dSig = (p.idaDestino || '').toUpperCase();
+            const parts = String(p.titulo || '').split(/\s*-\s*/);
+            const oCity = (parts[0] || '').trim() || AIRPORT_CITIES[oSig] || prev.origemCidade || oSig;
+            const dCity = (parts[1] || '').trim() || AIRPORT_CITIES[dSig] || prev.destinoCidade || dSig;
+            const idaIso = g('pick_idaData') || prev.dataIso || '';
+            const voltaIso = g('pick_voltaData') || prev.voltaDataIso || '';
+            const next = Object.assign({}, prev, {
+                source: 'passagem',
+                updatedAt: Date.now(),
+                origemSigla: oSig,
+                destinoSigla: dSig,
+                origemCidade: oCity,
+                destinoCidade: dCity,
+                horaSaida: p.idaSaida || '',
+                horaChegada: p.idaChegada || '',
+                dataIso: idaIso,
+                dataBr: _isoToBr(idaIso) || prev.dataBr || '',
+                dataExtenso: p.idaData || '',
+                tipoTrecho: p.idaTipo || 'Direto',
+                vooNum: p.idaVooNum || '',
+                ciaKey: p.idaCiaKey || 'azul',
+                ciaNome: p.idaCiaNome || 'Azul',
+                paxCount: paxCount,
+                isRoundTrip: !!p.temVolta,
+                voltaDataIso: voltaIso,
+                voltaDataExtenso: p.voltaData || '',
+                bagMochila: !!p.idaBagMochila,
+                bagMao: !!p.idaBagMao,
+                bagDespachada: !!p.idaBagDespachada
+            });
+            localStorage.setItem(SHARED_SYNC_KEY, JSON.stringify(next));
+        } catch (e) {}
+    }
+
+    function applySharedSyncToPassagem(raw) {
+        if (!raw) return;
+        let s = raw;
+        if (typeof raw === 'string') {
+            try { s = JSON.parse(raw); } catch (e) { return; }
+        }
+        if (!s || s.source === 'passagem') return;
+        _applyingSharedSync = true;
+        try {
+            const set = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null && String(v).trim() !== '') el.value = v; };
+            const oSig = (s.origemSigla || '').toUpperCase();
+            const dSig = (s.destinoSigla || '').toUpperCase();
+            const oCity = s.origemCidade || AIRPORT_CITIES[oSig] || oSig;
+            const dCity = s.destinoCidade || AIRPORT_CITIES[dSig] || dSig;
+            if (oCity && dCity) set('voo_titulo', `${oCity} - ${dCity}`);
+            if (oSig) {
+                set('voo_idaOrigem', oSig);
+                set('voo_voltaDestino', oSig);
+            }
+            if (dSig) {
+                set('voo_idaDestino', dSig);
+                set('voo_voltaOrigem', dSig);
+            }
+            if (s.horaSaida) set('voo_idaSaida', s.horaSaida);
+            if (s.horaChegada) set('voo_idaChegada', s.horaChegada);
+            if (s.horaSaida && s.horaChegada) {
+                const m1 = s.horaSaida.match(/^(\d{1,2}):(\d{2})$/);
+                const m2 = s.horaChegada.match(/^(\d{1,2}):(\d{2})$/);
+                if (m1 && m2) {
+                    let min1 = parseInt(m1[1], 10) * 60 + parseInt(m1[2], 10);
+                    let min2 = parseInt(m2[1], 10) * 60 + parseInt(m2[2], 10);
+                    if (min2 < min1) min2 += 24 * 60;
+                    const diff = min2 - min1;
+                    const h = Math.floor(diff / 60), m = diff % 60;
+                    set('voo_idaDuracao', h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`);
+                }
+            }
+            const iso = s.dataIso || _brToIso(s.dataBr);
+            if (iso) {
+                set('pick_idaData', iso);
+                const fmt = formatFlightDatePt(iso);
+                if (fmt) set('voo_idaData', fmt);
+            }
+            if (s.tipoTrecho) set('voo_idaTipo', s.tipoTrecho);
+            if (s.vooNum) set('voo_idaVooNum', s.vooNum);
+            if (s.paxCount && Number(s.paxCount) > 0) {
+                paxCount = Math.max(1, Math.min(9, Number(s.paxCount)));
+                updateSubtitle();
+            }
+            if (s.bagMochila !== undefined) document.getElementById('voo_idaBagMochila').checked = !!s.bagMochila;
+            if (s.bagMao !== undefined) document.getElementById('voo_idaBagMao').checked = !!s.bagMao;
+            syncBagToVolta();
+        } finally {
+            _applyingSharedSync = false;
+        }
         const ifr = document.getElementById('vooFrame');
         if (ifr && ifr.contentWindow) {
             ifr.contentWindow.postMessage({ type: 'voo_sync', payload: collectPayload() }, '*');
+        }
+    }
+
+    function syncPreview() {
+        const payload = collectPayload();
+        pushPassagemToSharedSync(payload);
+        const ifr = document.getElementById('vooFrame');
+        if (ifr && ifr.contentWindow) {
+            ifr.contentWindow.postMessage({ type: 'voo_sync', payload: payload }, '*');
         }
     }
 
@@ -598,6 +719,20 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         checkAdminOnlyDev();
+        try {
+            const savedSync = localStorage.getItem(SHARED_SYNC_KEY);
+            if (savedSync) {
+                const parsed = JSON.parse(savedSync);
+                if (parsed && parsed.source === 'roteiro') {
+                    applySharedSyncToPassagem(parsed);
+                }
+            }
+        } catch (e) {}
+        window.addEventListener('storage', (ev) => {
+            if (ev.key === SHARED_SYNC_KEY && ev.newValue) {
+                applySharedSyncToPassagem(ev.newValue);
+            }
+        });
         try {
             const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
             const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);
