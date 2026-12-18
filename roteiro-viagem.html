@@ -1283,10 +1283,39 @@
         }
     });
 
+    async function loadSavedDefaultCover(curCover) {
+        if (curCover && curCover !== 'assets/capa-roteiro.jpg?v=2' && curCover !== 'assets/capa-roteiro.jpg' && !curCover.includes('photo-1483729558449')) {
+            return;
+        }
+        let customCover = '';
+        try { customCover = localStorage.getItem('mg_roteiro_default_cover') || ''; } catch (e) {}
+        if (!customCover) {
+            try {
+                const rc = await fetch(`${SUP_URL}/rest/v1/configuracoes?chave=eq.roteiro_default_cover&select=valor`, {
+                    headers: { apikey: SUP_KEY, Authorization: `Bearer ${SUP_KEY}` },
+                    cache: 'no-store'
+                });
+                if (rc.ok) {
+                    const cRows = await rc.json();
+                    if (Array.isArray(cRows) && cRows[0] && cRows[0].valor) customCover = cRows[0].valor;
+                }
+            } catch (e) {}
+        }
+        if (customCover) {
+            const hero = document.getElementById('heroCover');
+            if (hero) {
+                hero.style.backgroundImage = `linear-gradient(to bottom, rgba(12, 29, 64, 0.72), rgba(12, 29, 64, 0.42)), url('${customCover}')`;
+            }
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
         applyRoteiro(DEFAULT_ROTEIRO);
         const qId = new URLSearchParams(window.location.search).get('id');
-        if (!qId) return;
+        if (!qId) {
+            await loadSavedDefaultCover('');
+            return;
+        }
 
         let loaded = null;
         try {
@@ -1310,6 +1339,26 @@
         }
 
         if (loaded) applyRoteiro(loaded);
+
+        // Se o roteiro estiver com a capa padrão estática, verifica se há capa padrão customizada salva no Supabase
+        const curCover = (loaded && loaded.coverUrl) || '';
+        if (!curCover || curCover === 'assets/capa-roteiro.jpg?v=2' || curCover === 'assets/capa-roteiro.jpg' || curCover.includes('photo-1483729558449')) {
+            try {
+                const rc = await fetch(`${SUP_URL}/rest/v1/configuracoes?chave=eq.roteiro_default_cover&select=valor`, {
+                    headers: { apikey: SUP_KEY, Authorization: `Bearer ${SUP_KEY}` },
+                    cache: 'no-store'
+                });
+                if (rc.ok) {
+                    const cRows = await rc.json();
+                    if (Array.isArray(cRows) && cRows[0] && cRows[0].valor) {
+                        const hero = document.getElementById('heroCover');
+                        if (hero) {
+                            hero.style.backgroundImage = `linear-gradient(to bottom, rgba(12, 29, 64, 0.72), rgba(12, 29, 64, 0.42)), url('${cRows[0].valor}')`;
+                        }
+                    }
+                }
+            } catch (e) {}
+        }
     });
 </script>
 </body>

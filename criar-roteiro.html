@@ -115,9 +115,11 @@
                 <div style="display:flex; align-items:center; gap:8px;">
                     <img id="rt_coverThumb" src="assets/capa-roteiro.jpg?v=2" alt="Capa" style="width:68px; height:40px; object-fit:cover; border-radius:7px; border:1px solid #2a3034; flex-shrink:0;">
                     <input type="file" id="rt_coverFile" accept="image/*" style="display:none;" onchange="handleCoverUpload(this)">
-                    <button type="button" class="btn-small" style="flex:1;" onclick="document.getElementById('rt_coverFile').click()">📷 Enviar foto de capa</button>
+                    <button type="button" class="btn-small" style="flex:1;" onclick="document.getElementById('rt_coverFile').click()">📷 Enviar foto</button>
+                    <button type="button" class="btn-small" style="background:rgba(0,220,130,0.16); border-color:rgba(0,220,130,0.45); color:#00dc82;" onclick="salvarCapaPadrao()">💾 Salvar Capa</button>
                     <button type="button" class="btn-small" onclick="resetDefaultCover()" title="Restaurar padrão">Padrão</button>
                 </div>
+                <span id="rt_coverSaveStatus" style="font-size:11px; color:#00dc82; display:none;"></span>
                 <input type="text" id="rt_coverUrl" class="form-input" placeholder="Ou cole uma URL HTTPS de imagem..." value="assets/capa-roteiro.jpg?v=2" oninput="onCoverUrlTyped()">
             </div>
         </div>
@@ -304,6 +306,35 @@
     }
 
     let uploadedCoverDataUrl = '';
+    let currentRoteiroId = new URLSearchParams(window.location.search).get('id') || '';
+
+    async function salvarCapaPadrao() {
+        const coverVal = uploadedCoverDataUrl || (document.getElementById('rt_coverUrl')?.value || '').trim();
+        const st = document.getElementById('rt_coverSaveStatus');
+        if (!coverVal || coverVal === '[Foto enviada do dispositivo]') {
+            alert('Envie uma foto ou cole uma URL antes de salvar.');
+            return;
+        }
+        if (st) { st.style.display = 'block'; st.textContent = '⏳ Salvando capa no servidor...'; }
+        try { localStorage.setItem('mg_roteiro_default_cover', coverVal); } catch (e) {}
+        try {
+            if (window.MGSupabase && typeof window.MGSupabase.saveConfig === 'function') {
+                await window.MGSupabase.saveConfig('roteiro_default_cover', coverVal);
+                if (currentRoteiroId) {
+                    const payload = collectPayload();
+                    payload.id = currentRoteiroId;
+                    payload.createdAt = new Date().toISOString();
+                    await window.MGSupabase.saveConfig('roteiro_viagem_' + currentRoteiroId, JSON.stringify(payload));
+                }
+            }
+        } catch (e) {}
+        if (st) {
+            st.style.display = 'block';
+            st.textContent = currentRoteiroId
+                ? '✅ Capa salva como padrão e atualizada no link atual!'
+                : '✅ Capa salva como padrão para os links!';
+        }
+    }
 
     function handleCoverUpload(input) {
         const file = input && input.files && input.files[0];
@@ -324,6 +355,10 @@
                 if (th) th.src = uploadedCoverDataUrl;
                 const urlInp = document.getElementById('rt_coverUrl');
                 if (urlInp) urlInp.value = '[Foto enviada do dispositivo]';
+                try { localStorage.setItem('mg_roteiro_default_cover', uploadedCoverDataUrl); } catch (e) {}
+                if (window.MGSupabase && typeof window.MGSupabase.saveConfig === 'function') {
+                    window.MGSupabase.saveConfig('roteiro_default_cover', uploadedCoverDataUrl).catch(() => {});
+                }
                 syncPreview();
             };
             img.src = ev.target.result;
@@ -343,6 +378,10 @@
 
     function resetDefaultCover() {
         uploadedCoverDataUrl = '';
+        try { localStorage.removeItem('mg_roteiro_default_cover'); } catch (e) {}
+        if (window.MGSupabase && typeof window.MGSupabase.saveConfig === 'function') {
+            window.MGSupabase.saveConfig('roteiro_default_cover', '').catch(() => {});
+        }
         const def = 'assets/capa-roteiro.jpg?v=2';
         const urlInp = document.getElementById('rt_coverUrl');
         const th = document.getElementById('rt_coverThumb');
@@ -394,7 +433,8 @@
 
     async function salvarGerarLinkRoteiro() {
         const payload = collectPayload();
-        const id = 'rtv_' + Date.now().toString(36);
+        const id = currentRoteiroId || ('rtv_' + Date.now().toString(36));
+        currentRoteiroId = id;
         payload.id = id;
         payload.createdAt = new Date().toISOString();
 
@@ -433,6 +473,28 @@
         } catch (e) {}
         const ifr = document.getElementById('roteiroFrame');
         if (ifr) ifr.addEventListener('load', syncPreview);
+
+        // Carrega capa padrão salva anteriormente no painel/Supabase
+        (async () => {
+            let savedCover = '';
+            try { savedCover = localStorage.getItem('mg_roteiro_default_cover') || ''; } catch (e) {}
+            if (!savedCover && window.MGSupabase && typeof window.MGSupabase.getConfig === 'function') {
+                try { savedCover = (await window.MGSupabase.getConfig('roteiro_default_cover')) || ''; } catch (e) {}
+            }
+            if (savedCover) {
+                if (savedCover.startsWith('data:')) {
+                    uploadedCoverDataUrl = savedCover;
+                    const inp = document.getElementById('rt_coverUrl');
+                    if (inp) inp.value = '[Foto enviada do dispositivo]';
+                } else {
+                    const inp = document.getElementById('rt_coverUrl');
+                    if (inp) inp.value = savedCover;
+                }
+                const th = document.getElementById('rt_coverThumb');
+                if (th) th.src = savedCover;
+                syncPreview();
+            }
+        })();
     });
 </script>
 </body>
