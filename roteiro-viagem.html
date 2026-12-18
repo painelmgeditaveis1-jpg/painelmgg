@@ -547,8 +547,9 @@
             border-bottom: 2.5px solid transparent;
         }
         .guide-tab-btn.active {
-            color: #0b63ce;
-            border-bottom-color: #0b63ce;
+            color: #0f2942;
+            font-weight: 700;
+            border-bottom-color: #3898ec;
         }
         .guide-checklist-body {
             padding: 14px 16px 16px;
@@ -909,21 +910,40 @@
 
         <div class="guide-overlap-card">
             <div class="guide-tabs">
-                <button type="button" class="guide-tab-btn active" onclick="switchGuideTab('checklist', this)">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                    <span>Checklist</span>
+                <button type="button" class="guide-tab-btn active" onclick="switchGuideTab('passagens', this)">
+                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+                        <path d="M7 11l7 2 5-6c1-1 2.6-1 3.4-.2.8.8.8 2.4-.2 3.4l-6 5 2 7-2.2 1.8-3.2-5.8-3.5 2.8.4 2.6-1.6 1.3-1.7-3.4-3.4-1.7 1.3-1.6 2.6.4 2.8-3.5-5.8-3.2L7 11z" fill="#5ab2f7" stroke="#1e6ec7" stroke-width="1.2" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Passagens</span>
                 </button>
-                <button type="button" class="guide-tab-btn" onclick="switchGuideTab('estadia', this)">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7v11m18-7v7M3 14h18"/><rect x="6" y="9" width="5" height="3" rx="1"/></svg>
-                    <span>Estadia</span>
+                <button type="button" class="guide-tab-btn" onclick="switchGuideTab('hoteis', this)">
+                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#5a76b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 8v13M23 8v13M5 17h18M5 20h18"/>
+                        <rect x="7.5" y="11.5" width="5.5" height="3" rx="1"/>
+                        <rect x="15" y="11.5" width="5.5" height="3" rx="1"/>
+                        <path d="M6 17v-2.5h16V17"/>
+                    </svg>
+                    <span>Hotéis</span>
                 </button>
-                <button type="button" class="guide-tab-btn" onclick="switchGuideTab('passeios', this)">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/></svg>
-                    <span>Passeios</span>
+                <button type="button" class="guide-tab-btn" onclick="switchGuideTab('ingressos', this)">
+                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#36999f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <g transform="rotate(-42 14 14)">
+                            <path d="M5 9h18v3a2.2 2.2 0 0 0 0 4v3H5v-3a2.2 2.2 0 0 0 0-4V9z"/>
+                            <polygon points="14,11.2 14.9,13 16.8,13.3 15.4,14.6 15.7,16.5 14,15.6 12.3,16.5 12.6,14.6 11.2,13.3 13.1,13"/>
+                        </g>
+                    </svg>
+                    <span>Ingressos</span>
                 </button>
-                <button type="button" class="guide-tab-btn" onclick="switchGuideTab('traslado', this)">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 17h14v-5l-2-4H7l-2 4v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
-                    <span>Traslado</span>
+                <button type="button" class="guide-tab-btn" onclick="switchGuideTab('carros', this)">
+                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#648dc9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 14l2-5.5h10L21 14"/>
+                        <rect x="5.5" y="14" width="17" height="6" rx="2"/>
+                        <circle cx="9" cy="17" r="1.2"/>
+                        <circle cx="19" cy="17" r="1.2"/>
+                        <line x1="12" y1="17" x2="16" y2="17"/>
+                        <path d="M7 20v2h2.5v-2M18.5 20v2H21v-2"/>
+                    </svg>
+                    <span>Carros</span>
                 </button>
             </div>
             <div class="guide-checklist-body">
@@ -1121,26 +1141,26 @@
     }
 
     const GUIDE_TABS_DATA = {
-        checklist: [
+        passagens: [
             'Documentos pessoais separados',
             'Bagagens de mão e volumes conferidos',
             'Horário de saída e apresentação revisados',
             'Clima do destino verificado'
         ],
-        estadia: [
+        hoteis: [
             'Endereço da hospedagem salvo no celular',
             'Horário de check-in e check-out anotados',
             'Contato da recepção / anfitrião salvo'
         ],
-        passeios: [
+        ingressos: [
+            'Ingressos e passeios salvos no celular',
             'Pontos turísticos principais listados',
-            'Restaurantes e paradas planejados',
-            'Roupas adequadas para o clima do destino'
+            'Horários das atrações conferidos'
         ],
-        traslado: [
+        carros: [
             'Trajeto até o ponto de partida conferido',
-            'Transporte local no destino planejado',
-            'Carregador portátil na bagagem de mão'
+            'Transporte ou locação no destino planejado',
+            'CNH e documentos em mãos'
         ]
     };
 
@@ -1148,7 +1168,7 @@
         document.querySelectorAll('.guide-tab-btn').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
         const box = document.getElementById('guideTabItems');
-        const items = GUIDE_TABS_DATA[key] || GUIDE_TABS_DATA.checklist;
+        const items = GUIDE_TABS_DATA[key] || GUIDE_TABS_DATA.passagens;
         if (box) {
             box.innerHTML = items.map((txt, i) => `
                 <label class="chk-item"><input type="checkbox" ${i === 0 ? 'checked' : ''}> <span>${esc(txt)}</span></label>
