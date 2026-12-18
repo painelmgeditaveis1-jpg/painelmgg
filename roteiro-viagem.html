@@ -18,6 +18,7 @@
     <meta name="twitter:image" content="https://painel-mg-editaveis.vercel.app/assets/og-roteiro-viagem.jpg">
     <link rel="image_src" href="https://painel-mg-editaveis.vercel.app/assets/og-roteiro-viagem.jpg">
     <link rel="icon" type="image/png" href="favicon.png">
+    <script src="js/qrcode.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body {
@@ -888,7 +889,6 @@
                     <div class="weather-temp" id="viewClimaTemp">24°</div>
                 </div>
             </div>
-            <div class="weather-strip" id="viewWeatherStrip"></div>
         </div>
     </section>
 
@@ -921,6 +921,12 @@
                 <div id="viewPixValorWrap" style="display:none; align-items:center; justify-content:space-between; padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; margin-bottom:12px;">
                     <span style="font-size:12px; font-weight:600; color:#64748b;">Valor total</span>
                     <span id="viewPixValor" style="font-size:18px; font-weight:800; color:#0f172a; letter-spacing:-0.3px;"></span>
+                </div>
+
+                <!-- QR Code Pix -->
+                <div id="viewPixQrWrap" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; margin-bottom:14px;">
+                    <div id="viewPixQrBox" style="width:172px; height:172px; display:flex; align-items:center; justify-content:center;"></div>
+                    <div style="font-size:11.5px; font-weight:600; color:#64748b; margin-top:8px;">Escaneie o QR Code com o app do seu banco</div>
                 </div>
 
                 <!-- Chave / Copia e Cola -->
@@ -1330,19 +1336,6 @@
             `).join('');
         }
 
-        const strip = document.getElementById('viewWeatherStrip');
-        if (strip) {
-            const dias = ['dia 1', 'dia 2', 'dia 3', 'dia 4', 'dia 5'];
-            const deltas = [0, 1, 2, 1, 3];
-            strip.innerHTML = dias.map((lbl, idx) => `
-                <div>
-                    <div class="w-day-lbl">${lbl}</div>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-                    <div class="w-day-temp">${baseTemp + deltas[idx]}°</div>
-                </div>
-            `).join('');
-        }
-
         const pixSec = document.getElementById('viewPixSection');
         const pixChave = String(d.pixChave || '').trim();
         if (pixSec) {
@@ -1364,12 +1357,117 @@
                 }
                 setTxt('viewPixChaveBox', pixChave);
                 window._roteiroPixCopia = pixChave;
+                renderPixQrCode(pixChave, d.pixValor);
                 startPixCountdown();
             } else {
                 pixSec.style.display = 'none';
                 window._roteiroPixCopia = '';
             }
         }
+    }
+
+    function _tlv(id, val) {
+        const s = String(val || '');
+        return id + String(s.length).padStart(2, '0') + s;
+    }
+
+    function _crc16Ccitt(payload) {
+        let crc = 0xFFFF;
+        for (let i = 0; i < payload.length; i++) {
+            crc ^= (payload.charCodeAt(i) << 8);
+            for (let j = 0; j < 8; j++) {
+                if ((crc & 0x8000) !== 0) {
+                    crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+                } else {
+                    crc = (crc << 1) & 0xFFFF;
+                }
+            }
+        }
+        return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function _isValidCpfDigits(digits) {
+        if (!/^\d{11}$/.test(digits) || /^(\d)\1{10}$/.test(digits)) return false;
+        let sum = 0;
+        for (let i = 0; i < 9; i++) sum += parseInt(digits[i], 10) * (10 - i);
+        let d1 = (sum * 10) % 11;
+        if (d1 === 10) d1 = 0;
+        if (d1 !== parseInt(digits[9], 10)) return false;
+        sum = 0;
+        for (let i = 0; i < 10; i++) sum += parseInt(digits[i], 10) * (11 - i);
+        let d2 = (sum * 10) % 11;
+        if (d2 === 10) d2 = 0;
+        return d2 === parseInt(digits[10], 10);
+    }
+
+    function _normalizePixKey(raw) {
+        const k = String(raw || '').trim();
+        if (!k) return '';
+        if (k.includes('@')) return k.toLowerCase();
+        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k)) return k.toLowerCase();
+        if (k.startsWith('+')) return '+' + k.slice(1).replace(/\D/g, '');
+        const digits = k.replace(/\D/g, '');
+        if (/^[\d.\-\/\(\)\s]+$/.test(k)) {
+            if (digits.length === 11) {
+                if (_isValidCpfDigits(digits)) return digits;
+                if (digits[2] === '9') return '+55' + digits;
+                return digits;
+            }
+            if (digits.length === 10) return '+55' + digits;
+            if (digits.length === 14) return digits;
+            if (digits.length === 12 || digits.length === 13) return '+' + digits;
+        }
+        return k;
+    }
+
+    function buildPixBrCode(rawKey, rawAmount) {
+        const trimmed = String(rawKey || '').trim();
+        if (!trimmed) return '';
+        if (trimmed.startsWith('000201')) return trimmed;
+
+        const pixKey = _normalizePixKey(trimmed);
+        const merchantAccount = _tlv('00', 'BR.GOV.BCB.PIX') + _tlv('01', pixKey);
+        let amountTag = '';
+        if (rawAmount) {
+            const cleaned = String(rawAmount).replace(/[^\d.,]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.');
+            const num = parseFloat(cleaned);
+            if (!isNaN(num) && num > 0) {
+                amountTag = _tlv('54', num.toFixed(2));
+            }
+        }
+        const payloadNoCrc =
+            _tlv('00', '01') +
+            _tlv('26', merchantAccount) +
+            _tlv('52', '0000') +
+            _tlv('53', '986') +
+            amountTag +
+            _tlv('58', 'BR') +
+            _tlv('59', 'PAGAMENTO') +
+            _tlv('60', 'BRASIL') +
+            _tlv('62', _tlv('05', '***')) +
+            '6304';
+        return payloadNoCrc + _crc16Ccitt(payloadNoCrc);
+    }
+
+    function renderPixQrCode(rawKey, rawAmount) {
+        const qrBox = document.getElementById('viewPixQrBox');
+        const qrWrap = document.getElementById('viewPixQrWrap');
+        if (!qrBox || !qrWrap) return;
+        const payload = buildPixBrCode(rawKey, rawAmount);
+        if (!payload || typeof QRCode === 'undefined') {
+            qrWrap.style.display = 'none';
+            return;
+        }
+        qrWrap.style.display = 'flex';
+        qrBox.innerHTML = '';
+        new QRCode(qrBox, {
+            text: payload,
+            width: 172,
+            height: 172,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+        });
     }
 
     let _pixTimerInterval = null;
