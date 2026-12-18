@@ -212,12 +212,15 @@
                     <input type="text" id="voo_idaOrigem" class="form-input" value="FLN" oninput="onIdaAirportEdit()">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Saída</label>
-                    <input type="text" id="voo_idaSaida" class="form-input" value="05:45" oninput="autoCalcDuration('ida')">
+                    <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+                        <span>Saída</span>
+                        <button type="button" onclick="randomizeLegTimes('ida')" style="background:none;border:none;color:#38bdf8;font-size:10.5px;font-weight:700;cursor:pointer;" title="Sortear horário >= 09:45">🎲 Sortear</button>
+                    </label>
+                    <input type="text" id="voo_idaSaida" class="form-input" value="09:45" oninput="autoCalcDuration('ida')">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Chegada</label>
-                    <input type="text" id="voo_idaChegada" class="form-input" value="07:00" oninput="autoCalcDuration('ida')">
+                    <input type="text" id="voo_idaChegada" class="form-input" value="11:00" oninput="autoCalcDuration('ida')">
                 </div>
             </div>
 
@@ -296,7 +299,10 @@
                     <input type="text" id="voo_voltaOrigem" class="form-input" value="GRU" oninput="syncPreview()">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Saída</label>
+                    <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+                        <span>Saída</span>
+                        <button type="button" onclick="randomizeLegTimes('volta')" style="background:none;border:none;color:#38bdf8;font-size:10.5px;font-weight:700;cursor:pointer;" title="Sortear horário >= 09:45">🎲 Sortear</button>
+                    </label>
                     <input type="text" id="voo_voltaSaida" class="form-input" value="19:20" oninput="autoCalcDuration('volta')">
                 </div>
                 <div class="form-group">
@@ -417,6 +423,61 @@
         syncPreview();
     }
 
+    const REAL_FLIGHT_DURATIONS = {
+        'FLN-GRU': 75,  'FLN-CGH': 70,  'FLN-GIG': 95,  'FLN-SDU': 95,  'FLN-POA': 65,
+        'FLN-CWB': 55,  'FLN-BSB': 135, 'FLN-CNF': 115, 'FLN-SSA': 185, 'FLN-REC': 225,
+        'FLN-FOR': 240, 'FLN-IGU': 85,  'FLN-GYN': 125, 'FLN-MAO': 275,
+        'GRU-GIG': 65,  'GRU-SDU': 65,  'CGH-SDU': 60,  'CGH-GIG': 65,
+        'GRU-BSB': 105, 'CGH-BSB': 105, 'GRU-CNF': 80,  'CGH-CNF': 80,
+        'GRU-CWB': 65,  'CGH-CWB': 65,  'GRU-POA': 105, 'CGH-POA': 105,
+        'GRU-SSA': 150, 'CGH-SSA': 150, 'GRU-REC': 190, 'GRU-FOR': 205,
+        'GRU-IGU': 105, 'GRU-GYN': 95,  'GRU-MAO': 235, 'GRU-MCZ': 180, 'GRU-NAT': 205,
+        'GIG-BSB': 110, 'SDU-BSB': 110, 'GIG-CNF': 65,  'SDU-CNF': 65,
+        'GIG-CWB': 85,  'GIG-POA': 120, 'GIG-SSA': 130, 'GIG-REC': 175, 'GIG-FOR': 195,
+        'BSB-CNF': 80,  'BSB-CWB': 110, 'BSB-POA': 155, 'BSB-SSA': 120, 'BSB-REC': 155,
+        'BSB-FOR': 160, 'BSB-GYN': 45,  'BSB-MAO': 180,
+        'CNF-POA': 135, 'CNF-SSA': 115, 'CNF-REC': 155, 'CNF-FOR': 175,
+        'POA-CWB': 70,  'SSA-REC': 80,  'SSA-FOR': 105, 'REC-FOR': 75
+    };
+
+    function getRealFlightMinutes(orig, dest) {
+        const a = String(orig || '').trim().toUpperCase();
+        const b = String(dest || '').trim().toUpperCase();
+        if (!a || !b || a === b) return 75;
+        return REAL_FLIGHT_DURATIONS[`${a}-${b}`] || REAL_FLIGHT_DURATIONS[`${b}-${a}`] || 95;
+    }
+
+    function formatMinsAsHhMm(totalMins) {
+        const mNorm = ((totalMins % 1440) + 1440) % 1440;
+        const h = Math.floor(mNorm / 60);
+        const m = mNorm % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatDurationPt(durMins) {
+        const h = Math.floor(durMins / 60);
+        const m = durMins % 60;
+        return h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+    }
+
+    function randomizeLegTimes(leg, skipSync) {
+        const orig = document.getElementById(`voo_${leg}Origem`).value.trim().toUpperCase();
+        const dest = document.getElementById(`voo_${leg}Destino`).value.trim().toUpperCase();
+        const durMins = getRealFlightMinutes(orig, dest);
+
+        // Sempre >= 09:45 (585 min). Ida: 09:45..18:30, Volta: 11:00..21:30
+        const minStart = (leg === 'volta') ? (11 * 60) : (9 * 60 + 45);
+        const maxStart = (leg === 'volta') ? (21 * 60 + 30) : (18 * 60 + 30);
+        const steps = Math.floor((maxStart - minStart) / 5);
+        const depMins = minStart + Math.floor(Math.random() * (steps + 1)) * 5;
+        const arrMins = depMins + durMins;
+
+        document.getElementById(`voo_${leg}Saida`).value = formatMinsAsHhMm(depMins);
+        document.getElementById(`voo_${leg}Chegada`).value = formatMinsAsHhMm(arrMins);
+        document.getElementById(`voo_${leg}Duracao`).value = formatDurationPt(durMins);
+        if (!skipSync) syncPreview();
+    }
+
     function onRouteSelectChange() {
         const oVal = document.getElementById('sel_origem').value;
         const dVal = document.getElementById('sel_destino').value;
@@ -428,6 +489,8 @@
             document.getElementById('voo_idaDestino').value = dIata;
             document.getElementById('voo_voltaOrigem').value = dIata;
             document.getElementById('voo_voltaDestino').value = oIata;
+            randomizeLegTimes('ida', true);
+            randomizeLegTimes('volta', true);
             syncPreview();
         }
     }
@@ -437,6 +500,8 @@
         const d = document.getElementById('voo_idaDestino').value.trim().toUpperCase();
         document.getElementById('voo_voltaOrigem').value = d;
         document.getElementById('voo_voltaDestino').value = o;
+        randomizeLegTimes('ida', true);
+        randomizeLegTimes('volta', true);
         syncPreview();
     }
 
@@ -503,6 +568,7 @@
         document.getElementById('voo_voltaCiaKey').value = document.getElementById('voo_idaCiaKey').value;
         document.getElementById('voo_voltaCiaNome').value = document.getElementById('voo_idaCiaNome').value;
         document.getElementById('voo_voltaTipo').value = document.getElementById('voo_idaTipo').value;
+        randomizeLegTimes('volta', true);
         syncBagToVolta();
         syncPreview();
     }
@@ -719,15 +785,22 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         checkAdminOnlyDev();
+        let loadedFromSync = false;
         try {
             const savedSync = localStorage.getItem(SHARED_SYNC_KEY);
             if (savedSync) {
                 const parsed = JSON.parse(savedSync);
                 if (parsed && parsed.source === 'roteiro') {
                     applySharedSyncToPassagem(parsed);
+                    loadedFromSync = true;
                 }
             }
         } catch (e) {}
+        if (!loadedFromSync) {
+            randomizeLegTimes('ida', true);
+            randomizeLegTimes('volta', true);
+            syncPreview();
+        }
         window.addEventListener('storage', (ev) => {
             if (ev.key === SHARED_SYNC_KEY && ev.newValue) {
                 applySharedSyncToPassagem(ev.newValue);
