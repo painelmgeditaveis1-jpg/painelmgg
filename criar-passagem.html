@@ -362,6 +362,17 @@
                 </div>
             </div>
         </div>
+
+        <!-- 5. Mensagem Pronta para Copiar e Colar -->
+        <div class="form-section">
+            <div class="sec-label">4. Mensagem p/ Cliente (WhatsApp)</div>
+            <div class="form-group">
+                <label class="form-label">Valor total da passagem</label>
+                <input type="text" id="voo_valorMsg" class="form-input" value="1.286,00" placeholder="Ex: 1.286,00" oninput="updateWhatsappMessage()">
+            </div>
+            <textarea id="voo_msgPreview" class="form-input" rows="11" style="font-size:12px; line-height:1.45; resize:vertical; background:#0d1012; color:#e2e8f0;" readonly></textarea>
+            <button type="button" id="btnCopiarMsgVoo" class="btn-small" style="width:100%; padding:10px; background:rgba(56,189,248,0.14); border-color:rgba(56,189,248,0.4); color:#38bdf8;" onclick="copiarMensagemCliente()">📋 Copiar Mensagem para Cliente</button>
+        </div>
     </aside>
 
     <section class="preview-panel">
@@ -782,9 +793,83 @@
         }
     }
 
+    function formatValorBrl(raw) {
+        let s = String(raw || '').trim();
+        if (!s) return 'R$ 0,00';
+        if (/^R\$/i.test(s)) return s;
+        if (/^\d+$/.test(s)) {
+            return 'R$ ' + parseFloat(s).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        return 'R$ ' + s;
+    }
+
+    function updateWhatsappMessage() {
+        const box = document.getElementById('voo_msgPreview');
+        if (!box) return;
+        const cia = (g('voo_idaCiaNome') || 'LATAM').toUpperCase();
+        const tituloParts = (g('voo_titulo') || 'Origem - Destino').split(/\s*-\s*/);
+        const origCity = (tituloParts[0] || '').trim() || g('voo_idaOrigem');
+        const destCity = (tituloParts[1] || '').trim() || g('voo_idaDestino');
+
+        const totalPax = paxCount + childCount;
+        const totalPad = String(totalPax).padStart(2, '0');
+        const paxLbl = totalPax === 1 ? 'Passageiro' : 'Passageiros';
+        const adultLbl = paxCount === 1 ? '1 adulto' : `${paxCount} adultos`;
+        const childLbl = childCount > 0 ? (childCount === 1 ? ' 1 criança' : ` ${childCount} crianças`) : '';
+
+        const valorFmt = formatValorBrl(g('voo_valorMsg'));
+        const trechoTipo = isRoundTrip ? 'ida e volta' : 'ida';
+
+        const hasDesp = c('voo_idaBagDespachada');
+        const hasMao = c('voo_idaBagMao');
+        const hasMochila = c('voo_idaBagMochila');
+        let bagTxt = '🧳 Bagagem para despache até 23kg';
+        if (!hasDesp) {
+            if (hasMao && hasMochila) bagTxt = '🧳 Bagagem de mão até 10kg + item pessoal';
+            else if (hasMao) bagTxt = '🧳 Bagagem de mão até 10kg';
+            else if (hasMochila) bagTxt = '🧳 Item pessoal (mochila/bolsa)';
+        }
+
+        box.value =
+`✈️ *${cia}  PASSAGENS*
+
+
+*${origCity}  →  ${destCity}*
+
+👤*${totalPad} ${paxLbl} (${adultLbl}${childLbl})*
+
+💰 Valor total *${valorFmt}* (${trechoTipo})
+
+${bagTxt}
+
+*Está pronto para garantir sua passagem aérea?* Responda:
+
+1 SIM – Quero garantir minha reserva!`;
+    }
+
+    function copiarMensagemCliente() {
+        const box = document.getElementById('voo_msgPreview');
+        const btn = document.getElementById('btnCopiarMsgVoo');
+        if (!box || !box.value) return;
+        const done = () => {
+            if (btn) {
+                btn.textContent = '✓ Mensagem copiada!';
+                setTimeout(() => { btn.textContent = '📋 Copiar Mensagem para Cliente'; }, 2200);
+            }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(box.value).then(done).catch(() => {});
+        } else {
+            box.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            done();
+        }
+    }
+
     function syncPreview() {
         const payload = collectPayload();
         pushPassagemToSharedSync(payload);
+        updateWhatsappMessage();
         const ifr = document.getElementById('vooFrame');
         if (ifr && ifr.contentWindow) {
             ifr.contentWindow.postMessage({ type: 'voo_sync', payload: payload }, '*');
