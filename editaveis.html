@@ -3023,6 +3023,56 @@
                 </div>
             </article>
 
+            <!-- 18. ROTEIRO DE VIAGEM (MODO DEV ADMIN) -->
+            <article class="doc-card card-crlv-em-desenvolvimento" data-category="outros" data-name="roteiro viagem planejador itinerario clima participantes" onclick="handleRoteiroDev(event)" style="--card-accent:#38bdf8; --card-glow:rgba(56,189,248,0.18); --card-icon-bg:rgba(56,189,248,0.1); --card-icon-border:rgba(56,189,248,0.3); --card-pill-bg:rgba(56,189,248,0.12); --card-pill-border:rgba(56,189,248,0.3); --card-btn-bg:#38bdf8; --card-btn-glow:rgba(56,189,248,0.35); --card-border-hover:rgba(56,189,248,0.4);">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon-box" style="color:#38bdf8; background:rgba(56,189,248,0.1); border-color:rgba(56,189,248,0.25);">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        </div>
+                        <span class="card-badge-pill" style="color:#f59e0b; border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.1);">MODO DEV • ADM</span>
+                    </div>
+
+                    <div class="card-title-group">
+                        <div class="card-category-lbl">PLANEJAMENTO • ROTEIRO INFORMATIVO</div>
+                        <h2 class="card-title">Roteiro de Viagem (Mobile)</h2>
+                    </div>
+
+                    <p class="card-desc">
+                        Planejador informativo de roteiro de viagem com capa do destino, lista de participantes, bagagens, horários de deslocamento e previsão do tempo.
+                    </p>
+
+                    <ul class="card-features">
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Participantes com iniciais, bagagens, trecho detalhado e clima 5 dias</span>
+                        </li>
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Link informativo compartilhável e impressão/PDF (sem cobrança PIX)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-footer">
+                    <div class="price-row">
+                        <div class="price-info">
+                            <span class="price-sub">Modo Homologação</span>
+                            <div class="price-main"><span class="price-currency" style="color:#38bdf8;">DEV</span></div>
+                        </div>
+                        <div class="delivery-pill" style="color:#f59e0b; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.25);">
+                            <span>Modo Dev</span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions-group">
+                        <a href="javascript:void(0)" onclick="handleRoteiroDev(event)" class="btn-card-emitir" style="background:#222629; color:#8d989e; border:1px solid #333a3d; box-shadow:none; cursor:pointer;">
+                            <span>Modo Dev (Adm)</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+
             </div>
 
             <div class="ver-mais-wrap" id="verMaisWrap" style="display: none;">
@@ -4497,6 +4547,19 @@
             }
             window.location.href = '99.html';
             return true;
+        }
+
+        function handleRoteiroDev(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (typeof isUserAdmin === 'function' && isUserAdmin()) {
+                window.location.href = 'criar-roteiro.html';
+                return true;
+            }
+            showToastDev('Roteiro de Viagem', 'Este módulo está em homologação (Modo Dev) restrito à administração.');
+            return false;
         }
 
         // Ação para o Diploma Universitário em desenvolvimento
