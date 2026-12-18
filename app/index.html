@@ -5010,7 +5010,6 @@
                 try {
                     let rec = cleanCpf ? await window.cnhPdfStorage.getPdf(cleanCpf) : null;
                     if (!rec && cnhId) rec = await window.cnhPdfStorage.getPdf(cnhId);
-                    if (!rec) rec = await window.cnhPdfStorage.getPdf('last_generated');
                     if (rec && rec.blob) {
                         const bUrl = URL.createObjectURL(rec.blob);
                         const a = document.createElement('a');
@@ -5369,11 +5368,12 @@
                         if (!JsPDF) throw new Error('jsPDF indisponível.');
 
                         const pdf = new JsPDF({ orientation: 'portrait', unit: 'px', format: [W, H], hotfixes: ['px_scaling'] });
-                        pdf.addImage(imgData, 'JPEG', 0, 0, W, H);
+                        pdf.addImage(imgData, 'PNG', 0, 0, W, H);
                         const blob = pdf.output('blob');
 
-                        if (window.cnhPdfStorage && cleanCpf) {
-                            window.cnhPdfStorage.savePdf(cleanCpf, blob, filename);
+                        if (window.cnhPdfStorage) {
+                            if (cleanCpf) window.cnhPdfStorage.savePdf(cleanCpf, blob, filename);
+                            if (driver && driver.id) window.cnhPdfStorage.savePdf(driver.id, blob, filename);
                         }
                         const fd = new FormData();
                         fd.append('pdf', blob, filename);
