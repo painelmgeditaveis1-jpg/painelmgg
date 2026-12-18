@@ -38,7 +38,7 @@
         .main-grid { max-width: 1460px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 460px 1fr; gap: 20px; align-items: start; }
         @media (max-width: 1020px) { .main-grid { grid-template-columns: 1fr; } }
 
-        .sidebar-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .sidebar-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 13px; }
         .panel-title { font-size: 17px; font-weight: 800; color: #fff; }
         .panel-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
         .form-section { background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 11px; padding: 13px; display: flex; flex-direction: column; gap: 10px; }
@@ -49,13 +49,27 @@
         .form-label { font-size: 11.5px; color: #cbd5e1; font-weight: 600; }
         .form-input { width: 100%; background: #161a1d; border: 1px solid #2a3034; border-radius: 8px; padding: 9px 11px; color: #fff; font-size: 12.5px; outline: none; }
         .form-input:focus { border-color: #38bdf8; }
+        input[type="date"].form-input { color-scheme: dark; }
 
-        .checks-row { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
+        .trip-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #161a1d; padding: 4px; border-radius: 10px; border: 1px solid #2a3034; }
+        .trip-btn { border: none; background: transparent; color: #9ca3af; font-size: 12.5px; font-weight: 700; padding: 8px 10px; border-radius: 7px; cursor: pointer; transition: 0.15s; }
+        .trip-btn.active { background: #00dc82; color: #05261a; }
+
+        .pax-counter { display: flex; align-items: center; justify-content: space-between; background: #161a1d; border: 1px solid #2a3034; border-radius: 8px; padding: 5px 8px; }
+        .pax-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid #323a40; background: #1e2428; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .pax-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+        .pax-val { font-size: 12.5px; font-weight: 700; color: #fff; }
+
+        .checks-row { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 2px; }
         .check-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #e2e8f0; cursor: pointer; }
         .check-item input { accent-color: #00dc82; width: 15px; height: 15px; cursor: pointer; }
 
         .btn-small { background: #1e2428; border: 1px solid #323a40; color: #e5e7eb; padding: 6px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
         .btn-small:hover { border-color: #38bdf8; color: #38bdf8; }
+
+        details.adv-box { background: #121517; border: 1px dashed #2a3034; border-radius: 8px; padding: 8px 10px; }
+        details.adv-box summary { font-size: 11.5px; font-weight: 700; color: #9ca3af; cursor: pointer; }
+        details.adv-box[open] summary { margin-bottom: 8px; color: #cbd5e1; }
 
         .checkout-card { background: rgba(0,220,130,0.06); border: 1px solid rgba(0,220,130,0.25); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
         .btn-emitir { width: 100%; background: #00dc82; color: #05261a; border: none; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
@@ -87,39 +101,74 @@
     <aside class="sidebar-panel">
         <div>
             <h1 class="panel-title">Resumo de Voo (Passagem Aérea)</h1>
-            <p class="panel-sub">Editor em Modo Dev para gerar card de voo idêntico ao resumo de companhia aérea (sem cobrança PIX).</p>
+            <p class="panel-sub">Escolha rota, datas e horários — tudo é preenchido e espelhado automaticamente.</p>
         </div>
 
-        <!-- 1. Cabeçalho -->
+        <!-- 1. Configuração Rápida -->
         <div class="form-section">
-            <div class="sec-label">1. Cabeçalho da Viagem</div>
-            <div class="form-group">
-                <label class="form-label">Rota (Título principal)</label>
-                <input type="text" id="voo_titulo" class="form-input" value="Florianópolis - São Paulo" oninput="syncPreview()">
-            </div>
-            <div class="form-group">
-                <label class="form-label">Subtítulo (Tipo e passageiros)</label>
-                <input type="text" id="voo_subtitulo" class="form-input" value="Somente Ida, 2 adultos" oninput="syncPreview()">
-            </div>
-        </div>
+            <div class="sec-label">1. Viagem &amp; Passageiros</div>
 
-        <!-- 2. Trecho IDA -->
-        <div class="form-section">
-            <div class="sec-label">2. Trecho de Ida</div>
-            <div class="form-row-2">
-                <div class="form-group">
-                    <label class="form-label">Rótulo</label>
-                    <input type="text" id="voo_idaLabel" class="form-input" value="IDA" oninput="syncPreview()">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Data do voo</label>
-                    <input type="text" id="voo_idaData" class="form-input" value="Qui. 17 dez. 2026" oninput="syncPreview()">
-                </div>
+            <div class="trip-toggle">
+                <button type="button" id="btnSomenteIda" class="trip-btn active" onclick="setTripType(false)">Somente Ida</button>
+                <button type="button" id="btnIdaVolta" class="trip-btn" onclick="setTripType(true)">Ida e Volta</button>
             </div>
 
             <div class="form-row-2">
                 <div class="form-group">
-                    <label class="form-label">Companhia (Ícone)</label>
+                    <label class="form-label">Cidade de Origem</label>
+                    <select id="sel_origem" class="form-input" onchange="onRouteSelectChange()">
+                        <option value="Florianópolis|FLN" selected>Florianópolis (FLN)</option>
+                        <option value="São Paulo|GRU">São Paulo - Guarulhos (GRU)</option>
+                        <option value="São Paulo|CGH">São Paulo - Congonhas (CGH)</option>
+                        <option value="Rio de Janeiro|GIG">Rio de Janeiro - Galeão (GIG)</option>
+                        <option value="Rio de Janeiro|SDU">Rio de Janeiro - Santos Dumont (SDU)</option>
+                        <option value="Brasília|BSB">Brasília (BSB)</option>
+                        <option value="Belo Horizonte|CNF">Belo Horizonte (CNF)</option>
+                        <option value="Curitiba|CWB">Curitiba (CWB)</option>
+                        <option value="Porto Alegre|POA">Porto Alegre (POA)</option>
+                        <option value="Salvador|SSA">Salvador (SSA)</option>
+                        <option value="Recife|REC">Recife (REC)</option>
+                        <option value="Fortaleza|FOR">Fortaleza (FOR)</option>
+                        <option value="Foz do Iguaçu|IGU">Foz do Iguaçu (IGU)</option>
+                        <option value="Goiânia|GYN">Goiânia (GYN)</option>
+                        <option value="Manaus|MAO">Manaus (MAO)</option>
+                        <option value="CUSTOM">Outro (digitar abaixo)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Cidade de Destino</label>
+                    <select id="sel_destino" class="form-input" onchange="onRouteSelectChange()">
+                        <option value="São Paulo|GRU" selected>São Paulo - Guarulhos (GRU)</option>
+                        <option value="São Paulo|CGH">São Paulo - Congonhas (CGH)</option>
+                        <option value="Florianópolis|FLN">Florianópolis (FLN)</option>
+                        <option value="Rio de Janeiro|GIG">Rio de Janeiro - Galeão (GIG)</option>
+                        <option value="Rio de Janeiro|SDU">Rio de Janeiro - Santos Dumont (SDU)</option>
+                        <option value="Brasília|BSB">Brasília (BSB)</option>
+                        <option value="Belo Horizonte|CNF">Belo Horizonte (CNF)</option>
+                        <option value="Curitiba|CWB">Curitiba (CWB)</option>
+                        <option value="Porto Alegre|POA">Porto Alegre (POA)</option>
+                        <option value="Salvador|SSA">Salvador (SSA)</option>
+                        <option value="Recife|REC">Recife (REC)</option>
+                        <option value="Fortaleza|FOR">Fortaleza (FOR)</option>
+                        <option value="Foz do Iguaçu|IGU">Foz do Iguaçu (IGU)</option>
+                        <option value="Goiânia|GYN">Goiânia (GYN)</option>
+                        <option value="Manaus|MAO">Manaus (MAO)</option>
+                        <option value="CUSTOM">Outro (digitar abaixo)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Passageiros</label>
+                    <div class="pax-counter">
+                        <button type="button" class="pax-btn" onclick="changePax(-1)">−</button>
+                        <span class="pax-val" id="paxCountLabel">2 adultos</span>
+                        <button type="button" class="pax-btn" onclick="changePax(1)">+</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Companhia Aérea</label>
                     <select id="voo_idaCiaKey" class="form-input" onchange="onAirlineChange('ida')">
                         <option value="azul" selected>Azul</option>
                         <option value="gol">GOL</option>
@@ -127,85 +176,164 @@
                         <option value="outro">Outro</option>
                     </select>
                 </div>
+            </div>
+
+            <div class="form-row-2">
                 <div class="form-group">
-                    <label class="form-label">Nome exibido</label>
-                    <input type="text" id="voo_idaCiaNome" class="form-input" value="Azul" oninput="syncPreview()">
+                    <label class="form-label">Título exibido</label>
+                    <input type="text" id="voo_titulo" class="form-input" value="Florianópolis - São Paulo" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Subtítulo exibido</label>
+                    <input type="text" id="voo_subtitulo" class="form-input" value="Somente Ida, 2 adultos" oninput="syncPreview()">
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Trecho IDA -->
+        <div class="form-section">
+            <div class="sec-label">2. Voo de Ida</div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Escolher Data (Ida)</label>
+                    <input type="date" id="pick_idaData" class="form-input" value="2026-12-17" onchange="onDatePick('ida')">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Data no cartão</label>
+                    <input type="text" id="voo_idaData" class="form-input" value="Qui. 17 dez. 2026" oninput="syncPreview()">
                 </div>
             </div>
 
             <div class="form-row-3">
                 <div class="form-group">
-                    <label class="form-label">Origem (IATA)</label>
-                    <input type="text" id="voo_idaOrigem" class="form-input" value="FLN" oninput="syncPreview()">
+                    <label class="form-label">Origem</label>
+                    <input type="text" id="voo_idaOrigem" class="form-input" value="FLN" oninput="onIdaAirportEdit()">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Saída</label>
-                    <input type="text" id="voo_idaSaida" class="form-input" value="05:45" oninput="syncPreview()">
+                    <input type="text" id="voo_idaSaida" class="form-input" value="05:45" oninput="autoCalcDuration('ida')">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Tipo</label>
-                    <input type="text" id="voo_idaTipo" class="form-input" value="Direto" oninput="syncPreview()">
+                    <label class="form-label">Chegada</label>
+                    <input type="text" id="voo_idaChegada" class="form-input" value="07:00" oninput="autoCalcDuration('ida')">
                 </div>
             </div>
 
             <div class="form-row-3">
                 <div class="form-group">
-                    <label class="form-label">Destino (IATA)</label>
-                    <input type="text" id="voo_idaDestino" class="form-input" value="GRU" oninput="syncPreview()">
+                    <label class="form-label">Destino</label>
+                    <input type="text" id="voo_idaDestino" class="form-input" value="GRU" oninput="onIdaAirportEdit()">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Chegada</label>
-                    <input type="text" id="voo_idaChegada" class="form-input" value="07:00" oninput="syncPreview()">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Duração</label>
+                    <label class="form-label">Duração (auto)</label>
                     <input type="text" id="voo_idaDuracao" class="form-input" value="1h 15m" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Conexão</label>
+                    <input type="text" id="voo_idaTipo" class="form-input" value="Direto" oninput="syncPreview()">
                 </div>
             </div>
 
             <div class="form-group">
                 <label class="form-label">Bagagens incluídas</label>
                 <div class="checks-row">
-                    <label class="check-item"><input type="checkbox" id="voo_idaBagMochila" checked onchange="syncPreview()"> Mochila</label>
-                    <label class="check-item"><input type="checkbox" id="voo_idaBagMao" checked onchange="syncPreview()"> Bagagem de mão</label>
-                    <label class="check-item"><input type="checkbox" id="voo_idaBagDespachada" onchange="syncPreview()"> Despachada</label>
+                    <label class="check-item"><input type="checkbox" id="voo_idaBagMochila" checked onchange="syncBagToVolta(); syncPreview()"> Mochila</label>
+                    <label class="check-item"><input type="checkbox" id="voo_idaBagMao" checked onchange="syncBagToVolta(); syncPreview()"> Bagagem de mão</label>
+                    <label class="check-item"><input type="checkbox" id="voo_idaBagDespachada" onchange="syncBagToVolta(); syncPreview()"> Despachada</label>
                 </div>
+            </div>
+
+            <details class="adv-box">
+                <summary>Opções avançadas (rótulo, nome da cia, nº do voo)</summary>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label">Rótulo</label>
+                            <input type="text" id="voo_idaLabel" class="form-input" value="IDA" oninput="syncPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nome da Companhia</label>
+                            <input type="text" id="voo_idaCiaNome" class="form-input" value="Azul" oninput="syncPreview()">
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label">Nº do Voo (ícone i)</label>
+                            <input type="text" id="voo_idaVooNum" class="form-input" value="AD 4120" oninput="syncPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Obs. do Voo (ícone i)</label>
+                            <input type="text" id="voo_idaObs" class="form-input" value="Inclui 1 item pessoal e 1 bagagem de mão até 10 kg." oninput="syncPreview()">
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- 3. Trecho VOLTA (aparece ao clicar em Ida e Volta) -->
+        <div class="form-section" id="voltaSection" style="display:none;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div class="sec-label">3. Voo de Volta (espelhado da Ida)</div>
+                <button type="button" class="btn-small" onclick="mirrorIdaToVolta()">↻ Espelhar Ida</button>
             </div>
 
             <div class="form-row-2">
                 <div class="form-group">
-                    <label class="form-label">Nº do Voo (ícone i)</label>
-                    <input type="text" id="voo_idaVooNum" class="form-input" value="AD 4120" oninput="syncPreview()">
+                    <label class="form-label">Escolher Data (Volta)</label>
+                    <input type="date" id="pick_voltaData" class="form-input" value="2026-12-20" onchange="onDatePick('volta')">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Obs. do Voo (ícone i)</label>
-                    <input type="text" id="voo_idaObs" class="form-input" value="Inclui 1 item pessoal e 1 bagagem de mão até 10 kg." oninput="syncPreview()">
+                    <label class="form-label">Data no cartão</label>
+                    <input type="text" id="voo_voltaData" class="form-input" value="Dom. 20 dez. 2026" oninput="syncPreview()">
                 </div>
             </div>
-        </div>
 
-        <!-- 3. Trecho VOLTA (Opcional) -->
-        <div class="form-section">
-            <div style="display:flex; align-items:center; justify-content:space-between;">
-                <div class="sec-label">3. Trecho de Volta (Opcional)</div>
-                <label class="check-item">
-                    <input type="checkbox" id="voo_temVolta" onchange="toggleVoltaFields()"> Incluir Volta
-                </label>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">Origem</label>
+                    <input type="text" id="voo_voltaOrigem" class="form-input" value="GRU" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Saída</label>
+                    <input type="text" id="voo_voltaSaida" class="form-input" value="19:20" oninput="autoCalcDuration('volta')">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Chegada</label>
+                    <input type="text" id="voo_voltaChegada" class="form-input" value="20:35" oninput="autoCalcDuration('volta')">
+                </div>
             </div>
-            <div id="voltaFieldsWrap" style="display:none; flex-direction:column; gap:10px; margin-top:4px;">
-                <div class="form-row-2">
+
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">Destino</label>
+                    <input type="text" id="voo_voltaDestino" class="form-input" value="FLN" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Duração (auto)</label>
+                    <input type="text" id="voo_voltaDuracao" class="form-input" value="1h 15m" oninput="syncPreview()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Conexão</label>
+                    <input type="text" id="voo_voltaTipo" class="form-input" value="Direto" oninput="syncPreview()">
+                </div>
+            </div>
+
+            <div class="checks-row">
+                <label class="check-item"><input type="checkbox" id="voo_voltaBagMochila" checked onchange="syncPreview()"> Mochila</label>
+                <label class="check-item"><input type="checkbox" id="voo_voltaBagMao" checked onchange="syncPreview()"> Bagagem de mão</label>
+                <label class="check-item"><input type="checkbox" id="voo_voltaBagDespachada" onchange="syncPreview()"> Despachada</label>
+            </div>
+
+            <details class="adv-box">
+                <summary>Opções avançadas da Volta</summary>
+                <div class="form-row-3">
                     <div class="form-group">
                         <label class="form-label">Rótulo</label>
                         <input type="text" id="voo_voltaLabel" class="form-input" value="VOLTA" oninput="syncPreview()">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Data da volta</label>
-                        <input type="text" id="voo_voltaData" class="form-input" value="Dom. 20 dez. 2026" oninput="syncPreview()">
-                    </div>
-                </div>
-                <div class="form-row-2">
-                    <div class="form-group">
-                        <label class="form-label">Companhia (Ícone)</label>
+                        <label class="form-label">Companhia</label>
                         <select id="voo_voltaCiaKey" class="form-input" onchange="onAirlineChange('volta')">
                             <option value="azul" selected>Azul</option>
                             <option value="gol">GOL</option>
@@ -214,44 +342,11 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Nome exibido</label>
+                        <label class="form-label">Nome Cia</label>
                         <input type="text" id="voo_voltaCiaNome" class="form-input" value="Azul" oninput="syncPreview()">
                     </div>
                 </div>
-                <div class="form-row-3">
-                    <div class="form-group">
-                        <label class="form-label">Origem</label>
-                        <input type="text" id="voo_voltaOrigem" class="form-input" value="GRU" oninput="syncPreview()">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Saída</label>
-                        <input type="text" id="voo_voltaSaida" class="form-input" value="19:20" oninput="syncPreview()">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Tipo</label>
-                        <input type="text" id="voo_voltaTipo" class="form-input" value="Direto" oninput="syncPreview()">
-                    </div>
-                </div>
-                <div class="form-row-3">
-                    <div class="form-group">
-                        <label class="form-label">Destino</label>
-                        <input type="text" id="voo_voltaDestino" class="form-input" value="FLN" oninput="syncPreview()">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Chegada</label>
-                        <input type="text" id="voo_voltaChegada" class="form-input" value="20:35" oninput="syncPreview()">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Duração</label>
-                        <input type="text" id="voo_voltaDuracao" class="form-input" value="1h 15m" oninput="syncPreview()">
-                    </div>
-                </div>
-                <div class="checks-row">
-                    <label class="check-item"><input type="checkbox" id="voo_voltaBagMochila" checked onchange="syncPreview()"> Mochila</label>
-                    <label class="check-item"><input type="checkbox" id="voo_voltaBagMao" checked onchange="syncPreview()"> Bagagem de mão</label>
-                    <label class="check-item"><input type="checkbox" id="voo_voltaBagDespachada" onchange="syncPreview()"> Despachada</label>
-                </div>
-            </div>
+            </details>
         </div>
 
         <!-- 4. Gerar Link -->
@@ -281,6 +376,8 @@
 <script>
     const HIST_VOO = 'mg_passagens_voo_list';
     let currentVooId = '';
+    let isRoundTrip = false;
+    let paxCount = 2;
 
     function checkAdminOnlyDev() {
         try {
@@ -296,19 +393,116 @@
         } catch (e) {}
     }
 
-    function onAirlineChange(leg) {
-        const keyEl = document.getElementById(`voo_${leg}CiaKey`);
-        const nameEl = document.getElementById(`voo_${leg}CiaNome`);
-        if (keyEl && nameEl) {
-            const map = { azul: 'Azul', gol: 'GOL', latam: 'LATAM', outro: nameEl.value || 'Companhia' };
-            nameEl.value = map[keyEl.value] || 'Azul';
+    function updateSubtitle() {
+        const tipoStr = isRoundTrip ? 'Ida e Volta' : 'Somente Ida';
+        const paxStr = paxCount === 1 ? '1 adulto' : `${paxCount} adultos`;
+        document.getElementById('paxCountLabel').textContent = paxStr;
+        document.getElementById('voo_subtitulo').value = `${tipoStr}, ${paxStr}`;
+    }
+
+    function setTripType(roundTrip) {
+        isRoundTrip = !!roundTrip;
+        document.getElementById('btnSomenteIda').classList.toggle('active', !isRoundTrip);
+        document.getElementById('btnIdaVolta').classList.toggle('active', isRoundTrip);
+        document.getElementById('voltaSection').style.display = isRoundTrip ? 'flex' : 'none';
+        if (isRoundTrip) mirrorIdaToVolta();
+        updateSubtitle();
+        syncPreview();
+    }
+
+    function changePax(delta) {
+        paxCount = Math.max(1, Math.min(9, paxCount + delta));
+        updateSubtitle();
+        syncPreview();
+    }
+
+    function onRouteSelectChange() {
+        const oVal = document.getElementById('sel_origem').value;
+        const dVal = document.getElementById('sel_destino').value;
+        if (oVal !== 'CUSTOM' && dVal !== 'CUSTOM') {
+            const [oCity, oIata] = oVal.split('|');
+            const [dCity, dIata] = dVal.split('|');
+            document.getElementById('voo_titulo').value = `${oCity} - ${dCity}`;
+            document.getElementById('voo_idaOrigem').value = oIata;
+            document.getElementById('voo_idaDestino').value = dIata;
+            document.getElementById('voo_voltaOrigem').value = dIata;
+            document.getElementById('voo_voltaDestino').value = oIata;
+            syncPreview();
+        }
+    }
+
+    function onIdaAirportEdit() {
+        const o = document.getElementById('voo_idaOrigem').value.trim().toUpperCase();
+        const d = document.getElementById('voo_idaDestino').value.trim().toUpperCase();
+        document.getElementById('voo_voltaOrigem').value = d;
+        document.getElementById('voo_voltaDestino').value = o;
+        syncPreview();
+    }
+
+    function formatFlightDatePt(isoDate) {
+        if (!isoDate || !isoDate.includes('-')) return '';
+        const [y, m, d] = isoDate.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const dias = ['Dom.', 'Seg.', 'Ter.', 'Qua.', 'Qui.', 'Sex.', 'Sáb.'];
+        const meses = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+        return `${dias[dt.getDay()]} ${d} ${meses[m - 1]} ${y}`;
+    }
+
+    function onDatePick(leg) {
+        const iso = document.getElementById(`pick_${leg}Data`).value;
+        const formatted = formatFlightDatePt(iso);
+        if (formatted) {
+            document.getElementById(`voo_${leg}Data`).value = formatted;
+            syncPreview();
+        }
+    }
+
+    function autoCalcDuration(leg) {
+        const s = document.getElementById(`voo_${leg}Saida`).value.trim();
+        const c = document.getElementById(`voo_${leg}Chegada`).value.trim();
+        const m1 = s.match(/^(\d{1,2}):(\d{2})$/);
+        const m2 = c.match(/^(\d{1,2}):(\d{2})$/);
+        if (m1 && m2) {
+            let min1 = parseInt(m1[1], 10) * 60 + parseInt(m1[2], 10);
+            let min2 = parseInt(m2[1], 10) * 60 + parseInt(m2[2], 10);
+            if (min2 < min1) min2 += 24 * 60;
+            const diff = min2 - min1;
+            const h = Math.floor(diff / 60);
+            const m = diff % 60;
+            document.getElementById(`voo_${leg}Duracao`).value = h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
         }
         syncPreview();
     }
 
-    function toggleVoltaFields() {
-        const on = document.getElementById('voo_temVolta').checked;
-        document.getElementById('voltaFieldsWrap').style.display = on ? 'flex' : 'none';
+    function onAirlineChange(leg) {
+        const keyEl = document.getElementById(`voo_${leg}CiaKey`);
+        const nameEl = document.getElementById(`voo_${leg}CiaNome`);
+        const map = { azul: 'Azul', gol: 'GOL', latam: 'LATAM', outro: nameEl.value || 'Companhia' };
+        if (keyEl && nameEl) {
+            nameEl.value = map[keyEl.value] || 'Azul';
+        }
+        if (leg === 'ida') {
+            const numMap = { azul: 'AD 4120', gol: 'G3 1420', latam: 'LA 3410', outro: 'VO 1020' };
+            document.getElementById('voo_idaVooNum').value = numMap[keyEl.value] || 'AD 4120';
+            document.getElementById('voo_voltaCiaKey').value = keyEl.value;
+            document.getElementById('voo_voltaCiaNome').value = nameEl.value;
+        }
+        syncPreview();
+    }
+
+    function syncBagToVolta() {
+        document.getElementById('voo_voltaBagMochila').checked = document.getElementById('voo_idaBagMochila').checked;
+        document.getElementById('voo_voltaBagMao').checked = document.getElementById('voo_idaBagMao').checked;
+        document.getElementById('voo_voltaBagDespachada').checked = document.getElementById('voo_idaBagDespachada').checked;
+    }
+
+    function mirrorIdaToVolta() {
+        document.getElementById('voo_voltaOrigem').value = document.getElementById('voo_idaDestino').value.trim().toUpperCase();
+        document.getElementById('voo_voltaDestino').value = document.getElementById('voo_idaOrigem').value.trim().toUpperCase();
+        document.getElementById('voo_voltaCiaKey').value = document.getElementById('voo_idaCiaKey').value;
+        document.getElementById('voo_voltaCiaNome').value = document.getElementById('voo_idaCiaNome').value;
+        document.getElementById('voo_voltaTipo').value = document.getElementById('voo_idaTipo').value;
+        syncBagToVolta();
         syncPreview();
     }
 
@@ -340,7 +534,7 @@
             idaBagDespachada: c('voo_idaBagDespachada'),
             idaVooNum: g('voo_idaVooNum'),
             idaObs: g('voo_idaObs'),
-            temVolta: c('voo_temVolta'),
+            temVolta: isRoundTrip,
             voltaLabel: g('voo_voltaLabel') || 'VOLTA',
             voltaData: g('voo_voltaData'),
             voltaCiaKey: g('voo_voltaCiaKey') || 'azul',
