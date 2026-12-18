@@ -153,7 +153,7 @@
 
             <div class="form-row-2">
                 <div class="form-group">
-                    <label class="form-label">Passageiros</label>
+                    <label class="form-label">Adultos</label>
                     <div class="pax-counter">
                         <button type="button" class="pax-btn" onclick="changePax(-1)">−</button>
                         <span class="pax-val" id="paxCountLabel">2 adultos</span>
@@ -161,14 +161,23 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Companhia Aérea</label>
-                    <select id="voo_idaCiaKey" class="form-input" onchange="onAirlineChange('ida')">
-                        <option value="azul" selected>Azul</option>
-                        <option value="gol">GOL</option>
-                        <option value="latam">LATAM</option>
-                        <option value="outro">Outro</option>
-                    </select>
+                    <label class="form-label">Crianças</label>
+                    <div class="pax-counter">
+                        <button type="button" class="pax-btn" onclick="changeChildPax(-1)">−</button>
+                        <span class="pax-val" id="childCountLabel">0 crianças</span>
+                        <button type="button" class="pax-btn" onclick="changeChildPax(1)">+</button>
+                    </div>
                 </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Companhia Aérea</label>
+                <select id="voo_idaCiaKey" class="form-input" onchange="onAirlineChange('ida')">
+                    <option value="azul" selected>Azul</option>
+                    <option value="gol">GOL</option>
+                    <option value="latam">LATAM</option>
+                    <option value="outro">Outro</option>
+                </select>
             </div>
 
             <div class="form-row-2">
@@ -377,6 +386,7 @@
     let currentVooId = '';
     let isRoundTrip = false;
     let paxCount = 2;
+    let childCount = 0;
 
     function checkAdminOnlyDev() {
         try {
@@ -394,9 +404,13 @@
 
     function updateSubtitle() {
         const tipoStr = isRoundTrip ? 'Ida e Volta' : 'Somente Ida';
-        const paxStr = paxCount === 1 ? '1 adulto' : `${paxCount} adultos`;
-        document.getElementById('paxCountLabel').textContent = paxStr;
-        document.getElementById('voo_subtitulo').value = `${tipoStr}, ${paxStr}`;
+        const adultStr = paxCount === 1 ? '1 adulto' : `${paxCount} adultos`;
+        const childStr = childCount === 0 ? '0 crianças' : (childCount === 1 ? '1 criança' : `${childCount} crianças`);
+        document.getElementById('paxCountLabel').textContent = adultStr;
+        const childEl = document.getElementById('childCountLabel');
+        if (childEl) childEl.textContent = childStr;
+        const fullPax = childCount > 0 ? `${adultStr}, ${childStr}` : adultStr;
+        document.getElementById('voo_subtitulo').value = `${tipoStr}, ${fullPax}`;
     }
 
     function setTripType(roundTrip) {
@@ -411,6 +425,12 @@
 
     function changePax(delta) {
         paxCount = Math.max(1, Math.min(9, paxCount + delta));
+        updateSubtitle();
+        syncPreview();
+    }
+
+    function changeChildPax(delta) {
+        childCount = Math.max(0, Math.min(9, childCount + delta));
         updateSubtitle();
         syncPreview();
     }
