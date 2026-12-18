@@ -698,19 +698,24 @@
                 set('voo_idaDestino', dSig);
                 set('voo_voltaOrigem', dSig);
             }
-            if (s.horaSaida) set('voo_idaSaida', s.horaSaida);
-            if (s.horaChegada) set('voo_idaChegada', s.horaChegada);
-            if (s.horaSaida && s.horaChegada) {
-                const m1 = s.horaSaida.match(/^(\d{1,2}):(\d{2})$/);
-                const m2 = s.horaChegada.match(/^(\d{1,2}):(\d{2})$/);
-                if (m1 && m2) {
-                    let min1 = parseInt(m1[1], 10) * 60 + parseInt(m1[2], 10);
-                    let min2 = parseInt(m2[1], 10) * 60 + parseInt(m2[2], 10);
-                    if (min2 < min1) min2 += 24 * 60;
-                    const diff = min2 - min1;
-                    const h = Math.floor(diff / 60), m = diff % 60;
-                    set('voo_idaDuracao', h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`);
+            const mDepSync = String(s.horaSaida || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+            if (mDepSync && parseInt(mDepSync[1], 10) >= 9) {
+                set('voo_idaSaida', s.horaSaida);
+                if (s.horaChegada) set('voo_idaChegada', s.horaChegada);
+                if (s.horaSaida && s.horaChegada) {
+                    const m1 = s.horaSaida.match(/^(\d{1,2}):(\d{2})$/);
+                    const m2 = s.horaChegada.match(/^(\d{1,2}):(\d{2})$/);
+                    if (m1 && m2) {
+                        let min1 = parseInt(m1[1], 10) * 60 + parseInt(m1[2], 10);
+                        let min2 = parseInt(m2[1], 10) * 60 + parseInt(m2[2], 10);
+                        if (min2 < min1) min2 += 24 * 60;
+                        const diff = min2 - min1;
+                        const h = Math.floor(diff / 60), m = diff % 60;
+                        set('voo_idaDuracao', h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`);
+                    }
                 }
+            } else {
+                randomizeLegTimes('ida', true);
             }
             const iso = s.dataIso || _brToIso(s.dataBr);
             if (iso) {
