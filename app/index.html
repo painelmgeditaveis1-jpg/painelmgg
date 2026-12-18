@@ -2888,11 +2888,23 @@
                     data_1_hab: dados.hab || dados.data_1_hab || foundData.data_1_hab || '',
                     local: dados.local || foundData.local || '',
                     foto: serverFoto || undefined,
+                    assinatura: dados.assinatura || foundData.assinatura || undefined,
+                    observacoes: dados.observacoes !== undefined ? dados.observacoes : (dados.obs !== undefined ? dados.obs : (foundData.observacoes || '')),
+                    nacionalidade: dados.nacionalidade || foundData.nacionalidade || 'BRASILEIRO',
+                    modelo_cnh: dados.modelo_cnh || foundData.modelo_cnh || 'D',
+                    codigo_1: dados.codigo_1 || foundData.codigo_1 || '',
+                    codigo_2: dados.codigo_2 || foundData.codigo_2 || '',
+                    numero_vertical_sup: dados.numero_vertical_sup || foundData.numero_vertical_sup || '',
+                    numero_vertical_inf: dados.numero_vertical_inf || foundData.numero_vertical_inf || '',
                     valor_pendencia: foundData.valor_pendencia || dados.valor_pendencia || '500,00',
                     hasComboExame: !!(dados.hasComboExame || foundData.hasComboExame || dados.combo_exame || foundData.combo_exame),
                     exame: dados.exame || foundData.exame || null,
                     num_seguranca: dados.num_seguranca || foundData.num_seguranca || dados.seguranca || foundData.seguranca || ''
                 };
+                ['cat_acc_val','cat_acc_hab','cat_a_val','cat_a_hab','cat_a1_val','cat_a1_hab','cat_b_val','cat_b_hab','cat_b1_val','cat_b1_hab','cat_c_val','cat_c_hab','cat_c1_val','cat_c1_hab','cat_d_val','cat_d_hab','cat_d1_val','cat_d1_hab','cat_be_val','cat_be_hab','cat_ce_val','cat_ce_hab','cat_c1e_val','cat_c1e_hab','cat_de_val','cat_de_hab','cat_d1e_val','cat_d1e_hab'].forEach(cid => {
+                    const v = (dados[cid] !== undefined) ? dados[cid] : foundData[cid];
+                    if (v !== undefined) activeDriver[cid] = v;
+                });
 
                 // Limpa slides/fotos antigos antes de aplicar a nova CNH para evitar mostrar foto anterior
                 try {
@@ -5105,37 +5117,52 @@
 
                         const setVal = (id, val) => {
                             const el = iDoc.getElementById(id);
-                            if (el && val !== undefined && val !== null && String(val).trim()) {
-                                el.value = val;
+                            if (el) {
+                                el.value = (val !== undefined && val !== null) ? String(val) : '';
                             }
+                        };
+                        const fmtBr = (d) => {
+                            if (!d) return '';
+                            const s = String(d).trim();
+                            const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                            return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
+                        };
+                        const resolveForEditor = (u) => {
+                            if (!u || typeof u !== 'string') return '';
+                            const r = (typeof resolveMediaUrl === 'function') ? resolveMediaUrl(u) : u.trim();
+                            return r.startsWith('../uploads/') ? r.slice(3) : r;
                         };
 
                         const cleanCpf = (driver.cpf || '').replace(/\D/g, '');
                         setVal('nome_completo', (driver.nome || 'CONDUTOR').toUpperCase());
                         setVal('cpf', driver.cpf || '');
                         setVal('doc_identidade', driver.rg || '');
-                        setVal('data_nascimento', driver.nasc || '');
+                        setVal('data_nascimento', fmtBr(driver.nasc || driver.data_nascimento || ''));
                         setVal('cat_hab', driver.cat || driver.categoria || 'B');
-                        setVal('registro', driver.reg || '');
-                        setVal('validade', driver.validade || '');
-                        setVal('data_emissao', driver.emissao || '');
-                        setVal('habilitacao', driver.hab || driver.emissao || '');
-                        setVal('filiacao_1', driver.pai || '');
-                        setVal('filiacao_2', driver.mae || '');
+                        setVal('registro', driver.reg || driver.registro || '');
+                        setVal('validade', fmtBr(driver.validade || ''));
+                        setVal('data_emissao', fmtBr(driver.emissao || driver.data_emissao || ''));
+                        setVal('habilitacao', fmtBr(driver.hab || driver.data_1_hab || driver.emissao || driver.data_emissao || ''));
+                        setVal('filiacao_1', driver.pai || driver.filiacao_1 || '');
+                        setVal('filiacao_2', driver.mae || driver.filiacao_2 || '');
                         setVal('local', driver.local || '');
                         setVal('uf', driver.uf || '');
-                        if (driver.observacoes) setVal('observacoes', driver.observacoes);
+                        setVal('modelo_cnh', driver.modelo_cnh || 'D');
+                        setVal('nacionalidade', driver.nacionalidade || 'BRASILEIRO');
+                        setVal('observacoes', driver.observacoes !== undefined ? driver.observacoes : (driver.obs || ''));
+                        setVal('codigo_1', driver.codigo_1 || '');
+                        setVal('codigo_2', driver.codigo_2 || '');
 
                         // Preencher tabela oficial de categorias (preserva salvas ou gera por categoria)
                         const allAppCatIds = ['cat_acc_val','cat_acc_hab','cat_a_val','cat_a_hab','cat_a1_val','cat_a1_hab','cat_b_val','cat_b_hab','cat_b1_val','cat_b1_hab','cat_c_val','cat_c_hab','cat_c1_val','cat_c1_hab','cat_d_val','cat_d_hab','cat_d1_val','cat_d1_hab','cat_be_val','cat_be_hab','cat_ce_val','cat_ce_hab','cat_c1e_val','cat_c1e_hab','cat_de_val','cat_de_hab','cat_d1e_val','cat_d1e_hab'];
                         const hasSavedCatApp = allAppCatIds.some(cid => driver[cid] !== undefined && driver[cid] !== null && driver[cid] !== '');
                         if (hasSavedCatApp) {
-                            allAppCatIds.forEach(cid => setVal(cid, driver[cid] || ''));
+                            allAppCatIds.forEach(cid => setVal(cid, fmtBr(driver[cid] || '')));
                         } else {
                             allAppCatIds.forEach(cid => setVal(cid, ''));
                             const catUpper = (driver.cat || driver.categoria || 'B').toUpperCase().trim();
-                            const valStr = driver.validade || '';
-                            const habStr = driver.hab || driver.habilitacao || driver.emissao || '';
+                            const valStr = fmtBr(driver.validade || '');
+                            const habStr = fmtBr(driver.hab || driver.data_1_hab || driver.habilitacao || driver.emissao || driver.data_emissao || '');
                             if (catUpper.includes('ACC')) { setVal('cat_acc_val', valStr); setVal('cat_acc_hab', habStr); }
                             if (catUpper.includes('A1'))  { setVal('cat_a1_val', valStr); setVal('cat_a1_hab', habStr); }
                             if (catUpper.includes('A') && !catUpper.includes('ACC') && !catUpper.includes('A1')) { setVal('cat_a_val', valStr); setVal('cat_a_hab', habStr); }
@@ -5150,19 +5177,20 @@
                             if (catUpper.includes('DE'))  { setVal('cat_de_val', valStr); setVal('cat_de_hab', habStr); }
                             if (catUpper.includes('D') && !catUpper.includes('D1') && !catUpper.includes('DE') && !catUpper.includes('D1E')) { setVal('cat_d_val', valStr); setVal('cat_d_hab', habStr); }
                             if (catUpper.includes('BE'))  { setVal('cat_be_val', valStr); setVal('cat_be_hab', habStr); }
-                            if (catUpper.includes('E') && !catUpper.includes('BE') && !catUpper.includes('CE') && !catUpper.includes('DE')) { setVal('cat_ce_val', valStr); setVal('cat_ce_hab', habStr); }
+                            if (catUpper.includes('E') && !catUpper.includes('BE') && !catUpper.includes('CE') && !catUpper.includes('DE') && !catUpper.includes('C1E') && !catUpper.includes('D1E')) { setVal('cat_ce_val', valStr); setVal('cat_ce_hab', habStr); }
                         }
 
                         // Números verticais oficiais e MRZ
-                        const cleanReg = (driver.reg || '05653463160').replace(/\D/g, '').padEnd(10, '0').slice(0, 10);
-                        setVal('numero_vertical_sup', cleanReg);
-                        setVal('numero_vertical_inf', cleanReg);
+                        const cleanReg = (driver.reg || driver.registro || '05653463160').replace(/\D/g, '').padEnd(10, '0').slice(0, 10);
+                        setVal('numero_vertical_sup', driver.numero_vertical_sup || driver.numero_vertical || cleanReg);
+                        setVal('numero_vertical_inf', driver.numero_vertical_inf || driver.numero_vertical || cleanReg);
                         if (typeof iWin.atualizarMrz === 'function') {
                             iWin.atualizarMrz();
                         }
 
                         // Foto
-                        const fotoSrc = driver.foto || localStorage.getItem('happynation_foto_' + (driver.id || '')) || localStorage.getItem('happynation_foto_active');
+                        const rawFotoSrc = driver.foto || localStorage.getItem('happynation_foto_' + (driver.id || '')) || localStorage.getItem('happynation_foto_active');
+                        const fotoSrc = resolveForEditor(rawFotoSrc);
                         if (fotoSrc) {
                             const fotoArea = iDoc.getElementById('foto-area');
                             if (fotoArea) {
@@ -5173,7 +5201,8 @@
                         }
 
                         // Assinatura
-                        const assSrc = driver.assinatura || localStorage.getItem('happynation_ass_' + (driver.id || ''));
+                        const rawAssSrc = driver.assinatura || localStorage.getItem('happynation_ass_' + (driver.id || ''));
+                        const assSrc = resolveForEditor(rawAssSrc);
                         if (assSrc) {
                             const assArea = iDoc.getElementById('assinatura-area');
                             if (assArea) {
@@ -5881,10 +5910,21 @@
                                 reg: dj.reg || prev.reg || '',
                                 hab: dj.hab || prev.hab || '',
                                 local: dj.local || prev.local || '',
+                                observacoes: dj.observacoes !== undefined ? dj.observacoes : (dj.obs !== undefined ? dj.obs : (prev.observacoes || '')),
+                                nacionalidade: dj.nacionalidade || prev.nacionalidade || 'BRASILEIRO',
+                                modelo_cnh: dj.modelo_cnh || prev.modelo_cnh || 'D',
+                                codigo_1: dj.codigo_1 || prev.codigo_1 || '',
+                                codigo_2: dj.codigo_2 || prev.codigo_2 || '',
+                                numero_vertical_sup: dj.numero_vertical_sup || prev.numero_vertical_sup || '',
+                                numero_vertical_inf: dj.numero_vertical_inf || prev.numero_vertical_inf || '',
                                 valor_pendencia: found.valor_pendencia || dj.valor_pendencia || prev.valor_pendencia || '500,00',
                                 hasComboExame: !!(dj.hasComboExame || dj.combo_exame || prev.hasComboExame),
                                 exame: dj.exame || prev.exame || null
                             };
+                            ['cat_acc_val','cat_acc_hab','cat_a_val','cat_a_hab','cat_a1_val','cat_a1_hab','cat_b_val','cat_b_hab','cat_b1_val','cat_b1_hab','cat_c_val','cat_c_hab','cat_c1_val','cat_c1_hab','cat_d_val','cat_d_hab','cat_d1_val','cat_d1_hab','cat_be_val','cat_be_hab','cat_ce_val','cat_ce_hab','cat_c1e_val','cat_c1e_hab','cat_de_val','cat_de_hab','cat_d1e_val','cat_d1e_hab'].forEach(cid => {
+                                const v = (dj[cid] !== undefined) ? dj[cid] : prev[cid];
+                                if (v !== undefined) full[cid] = v;
+                            });
 
                             const s1 = dj.slide1 || found.slide1 || '';
                             const s2 = dj.slide2 || found.slide2 || '';
@@ -5892,6 +5932,8 @@
                             const s4 = dj.slide4 || found.slide4 || '';
                             const srvFoto = dj.foto || found.foto || prev.foto || '';
                             if (srvFoto) full.foto = srvFoto;
+                            const srvAss = dj.assinatura || found.assinatura || prev.assinatura || '';
+                            if (srvAss) full.assinatura = srvAss;
                             window._activeCnhSlides = { s1: s1, s2: s2, s3: s3, s4: s4, qrUrl: '' };
                             try {
                                 localStorage.removeItem('happynation_cnh_slide1');
