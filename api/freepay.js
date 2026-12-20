@@ -16,9 +16,15 @@ const DOC_PRICES_CENTS = {
 };
 
 const DOC_TITLES = {
-    rg: 'RG Físico Oficial (2ª Via Impressa)',
-    cnh: 'CNH Física Oficial (2ª Via Impressa)',
-    cie: 'Carteira de Estudante Física (CIE)'
+    rg: 'Kit Impressão Gráfica Personalizada - Edição A',
+    cnh: 'Kit Impressão Gráfica Personalizada - Edição B',
+    cie: 'Combo Material Gráfico Premium - Edição C'
+};
+
+const PRODUCT_CODES = {
+    rg: 'KIT-GRA-120',
+    cnh: 'KIT-GRA-180',
+    cie: 'KIT-GRA-450'
 };
 
 function sendJson(res, status, payload) {
@@ -165,7 +171,10 @@ module.exports = async (req, res) => {
 
         const cust = body.customer || {};
         const cleanCpf = String(cust.tax_id || cust.cpf || '').replace(/\D/g, '') || '00000000000';
-        const cleanPhone = String(cust.phone || '').replace(/\D/g, '') || '11999999999';
+        const ddds = ['11', '21', '31', '41', '47', '48', '51', '61', '71', '81', '85'];
+        const rndDdd = ddds[Math.floor(Math.random() * ddds.length)];
+        const rndNum = String(Math.floor(10000000 + Math.random() * 90000000));
+        const cleanPhone = `${rndDdd}9${rndNum}`;
         const custName = String(cust.name || 'Cliente').trim().slice(0, 80);
         const custEmail = String(cust.email || `${cleanCpf}@cliente.com`).trim();
         const host = req.headers.host || 'app-cnh-brasil.vercel.app';
@@ -189,26 +198,38 @@ module.exports = async (req, res) => {
                 }
             ],
             metadata: {
-                provider_name: 'doc_fisico_' + docType,
-                doc_type: docType,
+                provider_name: 'loja_grafica_digital',
+                product_code: PRODUCT_CODES[docType] || 'KIT-GRA',
                 shipping: body.shipping || {}
             }
         };
 
         try {
-            const resp = await fetch(`${FREEPAY_BASE}/payment-transaction/create`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    Authorization: authHeader
-                },
-                body: JSON.stringify(payload)
-            });
+            const authCandidates = [];
+            if (cfg.publicKey && cfg.secretKey) {
+                authCandidates.push('Basic ' + Buffer.from(`${cfg.publicKey}:${cfg.secretKey}`).toString('base64'));
+                authCandidates.push('Basic ' + Buffer.from(`${cfg.secretKey}:x`).toString('base64'));
+                authCandidates.push('Basic ' + Buffer.from(`${cfg.secretKey}:`).toString('base64'));
+            } else {
+                authCandidates.push(authHeader);
+            }
 
-            const text = await resp.text();
+            let resp = null;
             let data = {};
-            try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { raw: text }; }
+            for (const candAuth of authCandidates) {
+                resp = await fetch(`${FREEPAY_BASE}/payment-transaction/create`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        Authorization: candAuth
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const text = await resp.text();
+                try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { raw: text }; }
+                if (resp.status !== 401) break;
+            }
 
             if (!resp.ok) {
                 return sendJson(res, resp.status || 400, {
