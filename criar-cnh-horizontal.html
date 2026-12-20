@@ -363,9 +363,11 @@
         // Direita:  370px x 516px (Topo Pêssego QR/Legenda 428px + Base Branca MRZ 88px)
         const cropX = 32, cropY = 58;
         const PW = 370, PH = 516, GAP = 2;
-        const W = PW * 2 + GAP; // 742
-        const H = PH;           // 516
-        const S = 3;            // Alta resolução (2226 x 1548)
+        const PAD_X = 36, PAD_Y = 48;
+        const CARD_W = PW * 2 + GAP; // 742
+        const W = CARD_W + PAD_X * 2; // 814
+        const H = PH + PAD_Y * 2;     // 612
+        const S = 3;                  // Alta resolução (2442 x 1836)
 
         canvas.width = W * S;
         canvas.height = H * S;
@@ -373,6 +375,9 @@
         ctx.scale(S, S);
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.translate(PAD_X, PAD_Y);
 
         const tplScaleX = tplImg.naturalWidth / 793;
         const tplScaleY = tplImg.naturalHeight / 1123;
@@ -413,32 +418,39 @@
             ctx.stroke();
         }
 
-        // Borda esquerda com triângulos/chevrons laranjas
-        for (let ty = 6; ty < peachH - 10; ty += 26) {
-            ctx.fillStyle = 'rgba(244, 140, 56, 0.45)';
+        // Borda esquerda e direita com silhuetas laranjas
+        for (let ty = 8; ty < peachH - 12; ty += 28) {
+            ctx.fillStyle = 'rgba(244, 140, 56, 0.48)';
             ctx.beginPath();
             ctx.moveTo(RX + 4, ty);
-            ctx.lineTo(RX + 18, ty + 9);
-            ctx.lineTo(RX + 4, ty + 18);
+            ctx.lineTo(RX + 16, ty + 4);
+            ctx.lineTo(RX + 19, ty + 12);
+            ctx.lineTo(RX + 10, ty + 20);
+            ctx.lineTo(RX + 4, ty + 15);
             ctx.closePath();
             ctx.fill();
         }
 
-        // Marca d'água repetida "CNH" inclinada no fundo laranja
+        // Selos circulares "CNH" inclinados no fundo laranja
         ctx.save();
-        ctx.fillStyle = 'rgba(210, 126, 58, 0.30)';
-        ctx.font = '800 13px Arial, sans-serif';
+        ctx.fillStyle = 'rgba(210, 126, 58, 0.34)';
+        ctx.strokeStyle = 'rgba(210, 126, 58, 0.28)';
+        ctx.lineWidth = 0.8;
+        ctx.font = '800 9.5px Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (let row = 0; row < 10; row++) {
             for (let col = 0; col < 6; col++) {
-                const cx = RX + 28 + col * 64 + (row % 2) * 32;
+                const cx = RX + 32 + col * 62 + (row % 2) * 30;
                 const cy = 22 + row * 42;
                 if (cy < peachH - 10) {
                     ctx.save();
                     ctx.translate(cx, cy);
-                    ctx.rotate(-0.32);
-                    ctx.fillText('CNH', 0, 0);
+                    ctx.rotate(-0.28);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 13, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fillText('CNH', 0, 0.5);
                     ctx.restore();
                 }
             }
@@ -596,12 +608,13 @@
         drawTxt(g('f_mrz2'), mrx, mry + 21, 14.5, '#1f2937', { font: "'Courier New', monospace", weight: '600' });
         drawTxt(g('f_mrz3'), mrx, mry + 42, 14.5, '#1f2937', { font: "'Courier New', monospace", weight: '600' });
 
-        // Marca d'água diagonal DETRAN (idêntica à foto)
+        // Marca d'água diagonal DETRAN (estende sobre as margens brancas como no modelo)
+        ctx.restore(); // sai do translate(PAD_X, PAD_Y)
         if (document.getElementById('chkWatermark')?.checked) {
             ctx.save();
             ctx.translate(W / 2, H / 2);
             ctx.rotate(-35 * Math.PI / 180);
-            ctx.font = "900 150px 'Arial Black', Impact, sans-serif";
+            ctx.font = "900 155px 'Arial Black', Impact, sans-serif";
             ctx.fillStyle = 'rgba(225, 29, 72, 0.20)';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -627,8 +640,8 @@
         const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
         if (!canvas || !JsPDF) return alert('jsPDF não carregado.');
         const imgData = canvas.toDataURL('image/png', 1.0);
-        const pdf = new JsPDF({ orientation: 'landscape', unit: 'px', format: [742, 516], hotfixes: ['px_scaling'] });
-        pdf.addImage(imgData, 'PNG', 0, 0, 742, 516);
+        const pdf = new JsPDF({ orientation: 'landscape', unit: 'px', format: [814, 612], hotfixes: ['px_scaling'] });
+        pdf.addImage(imgData, 'PNG', 0, 0, 814, 612);
         pdf.save(`CNH_Horizontal_${(g('f_nome') || 'CONDUTOR').replace(/\s+/g, '_')}.pdf`);
     }
 
