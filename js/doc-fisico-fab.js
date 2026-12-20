@@ -84,7 +84,7 @@
                 background: linear-gradient(135deg, ${themeColor} 0%, ${accentColor} 100%);
                 color: #ffffff;
                 box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), 0 0 0 4px rgba(255,255,255,0.16);
-                display: flex;
+                display: none;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
@@ -340,6 +340,43 @@
 
         document.getElementById('df_cep').addEventListener('input', handleCepLookup);
         document.getElementById('dfSubmitBtn').addEventListener('click', submitDocFisicoPix);
+
+        updateFabVisibility();
+        setInterval(updateFabVisibility, 500);
+        try {
+            const obs = new MutationObserver(updateFabVisibility);
+            obs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+        } catch (e) {}
+    }
+
+    function isVisibleEl(el) {
+        if (!el) return false;
+        const cs = window.getComputedStyle(el);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0';
+    }
+
+    function isUserInsideLoggedApp() {
+        if (docType === 'rg') {
+            const sc = document.getElementById('screenApp');
+            return !!(sc && sc.classList.contains('active'));
+        }
+        if (docType === 'cie') {
+            const sc = document.getElementById('main');
+            return !!(sc && sc.classList.contains('active'));
+        }
+        // CNH (app/index.html)
+        if (localStorage.getItem('cnh_logged_in') !== 'true') return false;
+        const boot = document.getElementById('app-boot');
+        if (boot && isVisibleEl(boot)) return false;
+        const sHome = document.getElementById('screenHome');
+        const sApp = document.getElementById('screenApp');
+        return isVisibleEl(sHome) || isVisibleEl(sApp);
+    }
+
+    function updateFabVisibility() {
+        const btn = document.getElementById('docFisicoFabBtn');
+        if (!btn) return;
+        btn.style.display = isUserInsideLoggedApp() ? 'flex' : 'none';
     }
 
     function handleCepLookup(e) {
