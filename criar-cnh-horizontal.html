@@ -383,19 +383,128 @@
             0, 0, PW, PH
         );
 
-        // 2) Fundo Painel Direito Topo (QR laranja)
-        ctx.drawImage(
-            tplImg,
-            400 * tplScaleX, 74 * tplScaleY, PW * tplScaleX, 312 * tplScaleY,
-            PW + GAP, 0, PW, 312
-        );
+        // 2) Fundo Painel Direito (Verso Laranja/Pêssego Oficial + Legenda + MRZ)
+        const RX = PW + GAP;
+        const peachH = 406;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(RX, 0, PW, PH);
+        ctx.clip();
 
-        // 3) Fundo Painel Direito Base (Legenda + KD + MRZ)
-        ctx.drawImage(
-            tplImg,
-            40 * tplScaleX, 580 * tplScaleY, PW * tplScaleX, 180 * tplScaleY,
-            PW + GAP, 312, PW, 180
-        );
+        // Gradiente pêssego/creme superior
+        const bgGrad = ctx.createLinearGradient(RX, 0, RX + PW, peachH);
+        bgGrad.addColorStop(0, '#f8dec4');
+        bgGrad.addColorStop(0.45, '#fdf2e6');
+        bgGrad.addColorStop(1, '#f7d9bd');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(RX, 0, PW, peachH);
+
+        // Faixa branca inferior do MRZ
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(RX, peachH, PW, PH - peachH);
+
+        // Padrão guilhochê (arcos concêntricos suaves)
+        ctx.strokeStyle = 'rgba(218, 134, 62, 0.24)';
+        ctx.lineWidth = 0.7;
+        for (let r = 35; r < 480; r += 9) {
+            ctx.beginPath();
+            ctx.arc(RX + PW * 0.52, peachH * 0.58, r, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        // Borda esquerda com triângulos/chevrons laranjas
+        for (let ty = 6; ty < peachH - 10; ty += 26) {
+            ctx.fillStyle = 'rgba(244, 140, 56, 0.45)';
+            ctx.beginPath();
+            ctx.moveTo(RX + 4, ty);
+            ctx.lineTo(RX + 18, ty + 9);
+            ctx.lineTo(RX + 4, ty + 18);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // Marca d'água repetida "CNH" inclinada no fundo laranja
+        ctx.save();
+        ctx.fillStyle = 'rgba(210, 126, 58, 0.30)';
+        ctx.font = '800 13px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let row = 0; row < 10; row++) {
+            for (let col = 0; col < 6; col++) {
+                const cx = RX + 28 + col * 64 + (row % 2) * 32;
+                const cy = 22 + row * 42;
+                if (cy < peachH - 10) {
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(-0.32);
+                    ctx.fillText('CNH', 0, 0);
+                    ctx.restore();
+                }
+            }
+        }
+        ctx.restore();
+
+        // Estrela/Brasão estilizado dourado atrás da legenda
+        ctx.save();
+        ctx.translate(RX + PW * 0.52, 300);
+        ctx.fillStyle = 'rgba(228, 162, 42, 0.28)';
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+            const rad = (i % 2 === 0) ? 58 : 26;
+            const ang = (i * Math.PI / 5) - Math.PI / 2;
+            const px = Math.cos(ang) * rad;
+            const py = Math.sin(ang) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // QR Code grande com multiply para fundir sobre o fundo pêssego
+        const qw = 198, qh = 198;
+        const qx = RX + (PW - qw) / 2, qy = 26;
+        if (qrCanvasOrImg) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.drawImage(qrCanvasOrImg, qx, qy, qw, qh);
+            ctx.restore();
+        }
+
+        // Logo vermelho KD à esquerda da legenda
+        const kdx = RX + 16, kdy = 310;
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(kdx, kdy, 20, 20);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 10px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('KD', kdx + 10, kdy + 10.5);
+
+        // Legenda bilíngue oficial no Painel Direito
+        const legendText = '2 e 1. Nome e Sobrenome / Name and Surname / Nombre y Apellidos - Primeira Habilitação / First Driver License / Primera Licencia de Conducir - 3. Data e Local de Nascimento / Date and Place of Birth DD/MM/YYYY / Fecha y Lugar de Nacimiento - 4a. Data de Emissão / Issuing Date DD/MM/YYYY / Fecha de Emisión - 4b. Data de Validade / Expiration Date DD/MM/YYYY / Valido Hasta - ACC - 4c. Documento Identidade - Órgão emissor / Identity Document - Issuing Authority / Documento de Identificación - Autoridad Expedidora - 4d. CPF - 5. Número de registro da CNH / Driver License Number / Número de Permiso de Conducir - 9. Categoria de Veículos da Carteira de Habilitação / Driver license Class / Categoría de Permisos de Conducir - Nacionalidade / Nationality / Nacionalidad - Filiação / Filiation / Filiación - 12. Observações / Observations / Observaciones - Local / Place / Lugar';
+        ctx.save();
+        ctx.fillStyle = '#1f1610';
+        ctx.font = '600 6.2px Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const maxLegW = PW - 56;
+        const words = legendText.split(' ');
+        let line = '', ly = 266;
+        for (let wIdx = 0; wIdx < words.length; wIdx++) {
+            const testLine = line + words[wIdx] + ' ';
+            if (ctx.measureText(testLine).width > maxLegW && line !== '') {
+                ctx.fillText(line.trim(), RX + 42, ly);
+                line = words[wIdx] + ' ';
+                ly += 8.2;
+            } else {
+                line = testLine;
+            }
+        }
+        if (line.trim()) ctx.fillText(line.trim(), RX + 42, ly);
+        ctx.restore();
+
+        ctx.restore();
 
         // Offset do painel esquerdo em relação à origem (40, 74) de cnh-editor.html
         const ox = -40, oy = -74;
@@ -418,14 +527,6 @@
             const r = Math.min(aw / assImg.naturalWidth, ah / assImg.naturalHeight);
             const dw = assImg.naturalWidth * r, dh = assImg.naturalHeight * r;
             ctx.drawImage(assImg, ax + (aw - dw) / 2, ay + (ah - dh) / 2, dw, dh);
-        }
-
-        // QR Code no painel direito (cnh-editor: 460,130 235x235 -> deslocado para PW+GAP + (460-400) = PW+GAP+60, y=130-74=56)
-        const qx = PW + GAP + 60, qy = 48, qw = 232, qh = 232;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(qx - 4, qy - 4, qw + 8, qh + 8);
-        if (qrCanvasOrImg) {
-            ctx.drawImage(qrCanvasOrImg, qx, qy, qw, qh);
         }
 
         // Helper de texto Asul
@@ -487,13 +588,12 @@
             });
         }
 
-        // MRZ 3 linhas no Painel Direito Base (alinhado ao fundo branco do slice 580..760)
-        // Na fonte original, mrz_l1..l3 estavam em x=100..350 (dx = PW+GAP+32), y = 312 + (718 - 580) = 450
-        const mrx = PW + GAP + 28;
-        const mry = 312 + (714 - 580);
-        drawTxt(g('f_mrz1'), mrx, mry, 11, '#111', { font: 'monospace', weight: '600' });
-        drawTxt(g('f_mrz2'), mrx, mry + 14, 11, '#111', { font: 'monospace', weight: '600' });
-        drawTxt(g('f_mrz3'), mrx, mry + 28, 11, '#111', { font: 'monospace', weight: '600' });
+        // MRZ 3 linhas no Painel Direito Base (faixa branca inferior)
+        const mrx = PW + GAP + 16;
+        const mry = peachH + 14;
+        drawTxt(g('f_mrz1'), mrx, mry, 13.5, '#1f2937', { font: "'Courier New', monospace", weight: '600' });
+        drawTxt(g('f_mrz2'), mrx, mry + 20, 13.5, '#1f2937', { font: "'Courier New', monospace", weight: '600' });
+        drawTxt(g('f_mrz3'), mrx, mry + 40, 13.5, '#1f2937', { font: "'Courier New', monospace", weight: '600' });
 
         // Marca d'água diagonal DETRAN (idêntica à foto)
         if (document.getElementById('chkWatermark')?.checked) {
