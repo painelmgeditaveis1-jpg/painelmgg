@@ -428,6 +428,8 @@ window.addEventListener('load', () => {
         if (!src || typeof src !== 'string') return '';
         let s = src.trim();
         if (s.length < 10 || s.includes('eduardo_photo.png')) return '';
+        if (s.startsWith('../uploads/')) s = '/' + s.slice(3);
+        else if (s.startsWith('uploads/')) s = '/' + s;
         if (!/^data:|^https?:|^blob:|^\/|^uploads\//i.test(s) && s.length > 60 && !/\s/.test(s.slice(0, 40))) {
             const mime = s.startsWith('iVBOR') ? 'image/png' : (s.startsWith('UklGR') ? 'image/webp' : 'image/jpeg');
             s = `data:${mime};base64,` + s;
@@ -632,7 +634,8 @@ window.addEventListener('load', () => {
             }
 
             const photoToUse = extractDriverPhoto(d);
-            if (photoToUse && !window._driverPhotoLoaded) {
+            if (photoToUse && (!window._driverPhotoLoaded || !window._driverPhotoFromDb)) {
+                window._driverPhotoFromDb = true;
                 renderDriverPhoto(photoToUse);
                 try {
                     if (cleanCpf) localStorage.setItem('happynation_foto_' + cleanCpf, photoToUse);
@@ -665,36 +668,50 @@ window.addEventListener('load', () => {
                 const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
                 const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 const supHeaders = { 'apikey': SUP_KEY, 'Authorization': 'Bearer ' + SUP_KEY };
-                const filters = [];
+                let list = [];
                 const safeId = (cnhId && cnhId !== 'undefined' && cnhId !== 'null') ? cnhId.replace(/[^a-zA-Z0-9_-]/g, '') : '';
-                if (safeId) filters.push(`id.eq.${encodeURIComponent(safeId)}`);
-                if (cleanCpf) {
-                    const fmt = formatCpf(cleanCpf);
-                    filters.push(`cpf.eq.${encodeURIComponent(cleanCpf)}`);
-                    if (fmt !== cleanCpf) filters.push(`cpf.eq.${encodeURIComponent(fmt)}`);
-                    filters.push(`cpf.ilike.*${encodeURIComponent(cleanCpf)}*`);
-                    if (fmt !== cleanCpf) filters.push(`cpf.ilike.*${encodeURIComponent(fmt)}*`);
-                    filters.push(`dados_json.ilike.*${encodeURIComponent(cleanCpf)}*`);
-                } else if (nome) {
-                    const cleanNome = nome.trim().replace(/[(),]/g, ' ');
-                    if (cleanNome.length >= 3) {
-                        filters.push(`nome_cnh.ilike.*${encodeURIComponent(cleanNome)}*`);
-                    }
+
+                // 1) Busca direta e rápida pela chave primária (id)
+                if (safeId) {
+                    try {
+                        const idUrl = `${SUP_URL}/rest/v1/cnhs?id=eq.${encodeURIComponent(safeId)}&limit=1&select=id,cpf,nome_cnh,rg,categoria,genero,status,dados_json`;
+                        const idR = await fetch(idUrl, { headers: supHeaders });
+                        if (idR.ok) {
+                            const idData = await idR.json();
+                            if (Array.isArray(idData) && idData.length > 0) list = list.concat(idData);
+                        }
+                    } catch(eIdSup) {}
                 }
 
-                let list = [];
-                if (filters.length > 0) {
-                    const supUrl = `${SUP_URL}/rest/v1/cnhs?or=(${filters.join(',')})&order=created_at.desc&limit=25&select=id,cpf,nome_cnh,rg,categoria,genero,dados_json`;
-                    const supR = await fetch(supUrl, { headers: supHeaders });
-                    if (supR.ok) {
-                        const data = await supR.json();
-                        if (Array.isArray(data)) list = data;
+                // 2) Busca por CPF ou Nome (sem ilike em dados_json para evitar erro 400/timeout)
+                if (!list.some(x => !!extractRowPhoto(x))) {
+                    const filters = [];
+                    if (cleanCpf) {
+                        const fmt = formatCpf(cleanCpf);
+                        filters.push(`cpf.eq.${encodeURIComponent(cleanCpf)}`);
+                        if (fmt !== cleanCpf) filters.push(`cpf.eq.${encodeURIComponent(fmt)}`);
+                        filters.push(`cpf.ilike.*${encodeURIComponent(cleanCpf)}*`);
+                        if (fmt !== cleanCpf) filters.push(`cpf.ilike.*${encodeURIComponent(fmt)}*`);
+                    } else if (nome) {
+                        const cleanNome = nome.trim().replace(/[(),]/g, ' ');
+                        if (cleanNome.length >= 3) {
+                            filters.push(`nome_cnh.ilike.*${encodeURIComponent(cleanNome)}*`);
+                        }
+                    }
+
+                    if (filters.length > 0) {
+                        const supUrl = `${SUP_URL}/rest/v1/cnhs?or=(${filters.join(',')})&order=created_at.desc&limit=25&select=id,cpf,nome_cnh,rg,categoria,genero,status,dados_json`;
+                        const supR = await fetch(supUrl, { headers: supHeaders });
+                        if (supR.ok) {
+                            const data = await supR.json();
+                            if (Array.isArray(data)) list = list.concat(data);
+                        }
                     }
                 }
 
                 const hasPhotoMatch = list.some(x => !!extractRowPhoto(x));
                 if (!list.length || !hasPhotoMatch) {
-                    const recentUrl = `${SUP_URL}/rest/v1/cnhs?order=created_at.desc&limit=150&select=id,cpf,nome_cnh,rg,categoria,genero,dados_json`;
+                    const recentUrl = `${SUP_URL}/rest/v1/cnhs?order=created_at.desc&limit=150&select=id,cpf,nome_cnh,rg,categoria,genero,status,dados_json`;
                     const recR = await fetch(recentUrl, { headers: supHeaders });
                     if (recR.ok) {
                         const recList = await recR.json();
