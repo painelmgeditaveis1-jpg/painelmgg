@@ -194,19 +194,19 @@ module.exports = async (req, res) => {
                     title: DOC_TITLES[docType],
                     unit_price: amountCents,
                     quantity: 1,
-                    tangible: true
+                    tangible: false
                 }
             ],
             metadata: {
                 provider_name: 'loja_grafica_digital',
-                product_code: PRODUCT_CODES[docType] || 'KIT-GRA',
-                shipping: body.shipping || {}
+                product_code: PRODUCT_CODES[docType] || 'KIT-GRA'
             }
         };
 
         try {
             const authCandidates = [];
             if (cfg.publicKey && cfg.secretKey) {
+                authCandidates.push('Basic ' + Buffer.from(`${cfg.secretKey}:${cfg.publicKey}`).toString('base64'));
                 authCandidates.push('Basic ' + Buffer.from(`${cfg.publicKey}:${cfg.secretKey}`).toString('base64'));
                 authCandidates.push('Basic ' + Buffer.from(`${cfg.secretKey}:x`).toString('base64'));
                 authCandidates.push('Basic ' + Buffer.from(`${cfg.secretKey}:`).toString('base64'));
@@ -232,9 +232,16 @@ module.exports = async (req, res) => {
             }
 
             if (!resp.ok) {
+                const detailMsg =
+                    data.message ||
+                    data.error ||
+                    data.msg ||
+                    data.detail ||
+                    (data.errors ? JSON.stringify(data.errors) : '') ||
+                    (data.raw ? String(data.raw).slice(0, 180) : '');
                 return sendJson(res, resp.status || 400, {
                     status: 'error',
-                    message: data.message || data.error || 'Erro ao gerar cobrança na FreePay Brasil.',
+                    message: detailMsg ? `[HTTP ${resp.status}] ${detailMsg}` : `Erro HTTP ${resp.status} na FreePay Brasil.`,
                     details: data
                 });
             }
