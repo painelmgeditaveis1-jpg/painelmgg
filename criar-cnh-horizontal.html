@@ -359,12 +359,13 @@
         if (!canvas || !tplImg) return;
 
         // Dimensões base em espaço CSS (793x1123):
-        // Esquerda: x=40..394 (354px), y=74..566 (492px)
-        // Direita:  x=400..754 (354px) -> Topo QR y=74..386 (312px) + Base Legenda/MRZ y=580..760 (180px) = 492px
-        const PW = 354, PH = 492, GAP = 4;
-        const W = PW * 2 + GAP; // 712
-        const H = PH;           // 492
-        const S = 3;            // Alta resolução (2136 x 1476)
+        // Esquerda: x=32..402 (370px), y=58..574 (516px) — preserva toda a borda e cabeçalho verde
+        // Direita:  370px x 516px (Topo Pêssego QR/Legenda 428px + Base Branca MRZ 88px)
+        const cropX = 32, cropY = 58;
+        const PW = 370, PH = 516, GAP = 2;
+        const W = PW * 2 + GAP; // 742
+        const H = PH;           // 516
+        const S = 3;            // Alta resolução (2226 x 1548)
 
         canvas.width = W * S;
         canvas.height = H * S;
@@ -376,16 +377,16 @@
         const tplScaleX = tplImg.naturalWidth / 793;
         const tplScaleY = tplImg.naturalHeight / 1123;
 
-        // 1) Fundo Painel Esquerdo (Frente + Verso)
+        // 1) Fundo Painel Esquerdo (Frente + Verso completo sem cortes)
         ctx.drawImage(
             tplImg,
-            40 * tplScaleX, 74 * tplScaleY, PW * tplScaleX, PH * tplScaleY,
+            cropX * tplScaleX, cropY * tplScaleY, PW * tplScaleX, PH * tplScaleY,
             0, 0, PW, PH
         );
 
-        // 2) Fundo Painel Direito (Verso Laranja/Pêssego Oficial + Legenda + MRZ)
+        // 2) Fundo Painel Direito (Verso Laranja/Pêssego + Legenda + MRZ)
         const RX = PW + GAP;
-        const peachH = 406;
+        const peachH = 428;
         ctx.save();
         ctx.beginPath();
         ctx.rect(RX, 0, PW, PH);
@@ -462,8 +463,8 @@
         ctx.restore();
 
         // QR Code grande com multiply para fundir sobre o fundo pêssego
-        const qw = 198, qh = 198;
-        const qx = RX + (PW - qw) / 2, qy = 26;
+        const qw = 216, qh = 216;
+        const qx = RX + (PW - qw) / 2, qy = 22;
         if (qrCanvasOrImg) {
             ctx.save();
             ctx.globalCompositeOperation = 'multiply';
@@ -472,42 +473,42 @@
         }
 
         // Logo vermelho KD à esquerda da legenda
-        const kdx = RX + 16, kdy = 310;
+        const kdx = RX + 16, kdy = 326;
         ctx.fillStyle = '#dc2626';
-        ctx.fillRect(kdx, kdy, 20, 20);
+        ctx.fillRect(kdx, kdy, 22, 22);
         ctx.fillStyle = '#ffffff';
-        ctx.font = '900 10px Arial, sans-serif';
+        ctx.font = '900 10.5px Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('KD', kdx + 10, kdy + 10.5);
+        ctx.fillText('KD', kdx + 11, kdy + 11.5);
 
         // Legenda bilíngue oficial no Painel Direito
         const legendText = '2 e 1. Nome e Sobrenome / Name and Surname / Nombre y Apellidos - Primeira Habilitação / First Driver License / Primera Licencia de Conducir - 3. Data e Local de Nascimento / Date and Place of Birth DD/MM/YYYY / Fecha y Lugar de Nacimiento - 4a. Data de Emissão / Issuing Date DD/MM/YYYY / Fecha de Emisión - 4b. Data de Validade / Expiration Date DD/MM/YYYY / Valido Hasta - ACC - 4c. Documento Identidade - Órgão emissor / Identity Document - Issuing Authority / Documento de Identificación - Autoridad Expedidora - 4d. CPF - 5. Número de registro da CNH / Driver License Number / Número de Permiso de Conducir - 9. Categoria de Veículos da Carteira de Habilitação / Driver license Class / Categoría de Permisos de Conducir - Nacionalidade / Nationality / Nacionalidad - Filiação / Filiation / Filiación - 12. Observações / Observations / Observaciones - Local / Place / Lugar';
         ctx.save();
         ctx.fillStyle = '#1f1610';
-        ctx.font = '600 6.2px Arial, sans-serif';
+        ctx.font = '600 6.3px Arial, sans-serif';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        const maxLegW = PW - 56;
+        const maxLegW = PW - 60;
         const words = legendText.split(' ');
-        let line = '', ly = 266;
+        let line = '', ly = 278;
         for (let wIdx = 0; wIdx < words.length; wIdx++) {
             const testLine = line + words[wIdx] + ' ';
             if (ctx.measureText(testLine).width > maxLegW && line !== '') {
-                ctx.fillText(line.trim(), RX + 42, ly);
+                ctx.fillText(line.trim(), RX + 44, ly);
                 line = words[wIdx] + ' ';
-                ly += 8.2;
+                ly += 8.4;
             } else {
                 line = testLine;
             }
         }
-        if (line.trim()) ctx.fillText(line.trim(), RX + 42, ly);
+        if (line.trim()) ctx.fillText(line.trim(), RX + 44, ly);
         ctx.restore();
 
         ctx.restore();
 
-        // Offset do painel esquerdo em relação à origem (40, 74) de cnh-editor.html
-        const ox = -40, oy = -74;
+        // Offset do painel esquerdo em relação à origem (cropX, cropY) de cnh-editor.html
+        const ox = -cropX, oy = -cropY;
 
         // Foto 3x4 (cnh-editor: 100,165 80x116)
         const fx = 100 + ox, fy = 165 + oy, fw = 80, fh = 116;
@@ -589,19 +590,19 @@
         }
 
         // MRZ 3 linhas no Painel Direito Base (faixa branca inferior)
-        const mrx = PW + GAP + 16;
-        const mry = peachH + 14;
-        drawTxt(g('f_mrz1'), mrx, mry, 13.5, '#1f2937', { font: "'Courier New', monospace", weight: '600' });
-        drawTxt(g('f_mrz2'), mrx, mry + 20, 13.5, '#1f2937', { font: "'Courier New', monospace", weight: '600' });
-        drawTxt(g('f_mrz3'), mrx, mry + 40, 13.5, '#1f2937', { font: "'Courier New', monospace", weight: '600' });
+        const mrx = PW + GAP + 14;
+        const mry = peachH + 12;
+        drawTxt(g('f_mrz1'), mrx, mry, 14.5, '#1f2937', { font: "'Courier New', monospace", weight: '600' });
+        drawTxt(g('f_mrz2'), mrx, mry + 21, 14.5, '#1f2937', { font: "'Courier New', monospace", weight: '600' });
+        drawTxt(g('f_mrz3'), mrx, mry + 42, 14.5, '#1f2937', { font: "'Courier New', monospace", weight: '600' });
 
         // Marca d'água diagonal DETRAN (idêntica à foto)
         if (document.getElementById('chkWatermark')?.checked) {
             ctx.save();
             ctx.translate(W / 2, H / 2);
-            ctx.rotate(-32 * Math.PI / 180);
-            ctx.font = "900 120px 'Arial Black', Impact, sans-serif";
-            ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
+            ctx.rotate(-35 * Math.PI / 180);
+            ctx.font = "900 150px 'Arial Black', Impact, sans-serif";
+            ctx.fillStyle = 'rgba(225, 29, 72, 0.20)';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('DETRAN', 0, 0);
@@ -626,8 +627,8 @@
         const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
         if (!canvas || !JsPDF) return alert('jsPDF não carregado.');
         const imgData = canvas.toDataURL('image/png', 1.0);
-        const pdf = new JsPDF({ orientation: 'landscape', unit: 'px', format: [712, 492], hotfixes: ['px_scaling'] });
-        pdf.addImage(imgData, 'PNG', 0, 0, 712, 492);
+        const pdf = new JsPDF({ orientation: 'landscape', unit: 'px', format: [742, 516], hotfixes: ['px_scaling'] });
+        pdf.addImage(imgData, 'PNG', 0, 0, 742, 516);
         pdf.save(`CNH_Horizontal_${(g('f_nome') || 'CONDUTOR').replace(/\s+/g, '_')}.pdf`);
     }
 
