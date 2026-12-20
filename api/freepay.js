@@ -187,6 +187,10 @@ module.exports = async (req, res) => {
                 name: custName,
                 email: custEmail,
                 tax_id: cleanCpf,
+                document: {
+                    number: cleanCpf,
+                    type: 'cpf'
+                },
                 phone: cleanPhone
             },
             items: [
