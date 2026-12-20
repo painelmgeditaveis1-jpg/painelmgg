@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/dev-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | CNH Horizontal (Frente + Verso + QR)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Asul:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="assets/cnh-template-base64.js"></script>
+    <script src="js/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="saldo-sync.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0b0d0e;
+            --surface: #141718;
+            --surface-2: #0f1213;
+            --border: #232729;
+            --border-light: #2b3034;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --primary: #00dc82;
+            --font-ui: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-ui); }
+        body { background: var(--bg-dark); color: var(--text); min-height: 100vh; }
+        .header { height: 60px; background: #141716; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .header-inner { max-width: 1520px; margin: 0 auto; height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 17px; }
+        .brand-logo { width: 32px; height: 32px; background: var(--primary); border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+        .brand-logo img { width: 20px; height: 20px; object-fit: contain; }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .dev-pill { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; letter-spacing: 0.4px; }
+        .saldo-pill { background: rgba(0,220,130,0.1); border: 1px solid rgba(0,220,130,0.3); color: #00dc82; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+        .btn-voltar { display: inline-flex; align-items: center; gap: 6px; background: #1b2022; border: 1px solid var(--border-light); color: #e5e7eb; padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+
+        .main-grid { max-width: 1520px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 450px 1fr; gap: 20px; align-items: start; }
+        @media (max-width: 1080px) { .main-grid { grid-template-columns: 1fr; } }
+
+        .sidebar-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 13px; max-height: calc(100vh - 96px); overflow-y: auto; }
+        .panel-title { font-size: 17px; font-weight: 800; color: #fff; }
+        .panel-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .form-section { background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 11px; padding: 13px; display: flex; flex-direction: column; gap: 9px; }
+        .sec-label { font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-label { font-size: 11px; color: #cbd5e1; font-weight: 600; }
+        .form-input { width: 100%; background: #161a1d; border: 1px solid #2a3034; border-radius: 8px; padding: 8px 10px; color: #fff; font-size: 12px; outline: none; }
+        .form-input:focus { border-color: #38bdf8; }
+        .btn-small { background: #1e2428; border: 1px solid #323a40; color: #e5e7eb; padding: 7px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .btn-small:hover { border-color: #38bdf8; color: #38bdf8; }
+        .check-item { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #e2e8f0; cursor: pointer; }
+        .check-item input { accent-color: #00dc82; width: 15px; height: 15px; }
+
+        .cat-grid { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 5px; align-items: center; }
+        .cat-lbl { font-size: 11px; font-weight: 700; color: #94a3b8; }
+
+        .preview-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 14px; position: sticky; top: 80px; }
+        .preview-toolbar { width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-export-png { background: #38bdf8; color: #082f49; border: none; border-radius: 9px; padding: 9px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+        .btn-export-pdf { background: #00dc82; color: #05261a; border: none; border-radius: 9px; padding: 9px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+        .canvas-wrap { width: 100%; background: #ffffff; border-radius: 10px; padding: 10px; box-shadow: 0 18px 45px rgba(0,0,0,0.45); display: flex; justify-content: center; overflow: hidden; }
+        #cnhHorizCanvas { width: 100%; max-width: 960px; height: auto; display: block; }
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="header-brand">
+            <span class="brand-logo"><img src="favicon.png" alt="MG"></span>
+            <span>MG Editáveis</span>
+        </a>
+        <div class="header-right">
+            <span class="dev-pill">MODO DEV • ADM</span>
+            <a href="recargas.html" class="saldo-pill" id="userHeaderSaldo">Saldo R$ 0,00</a>
+            <a href="editaveis.html" class="btn-voltar">‹ Voltar</a>
+        </div>
+    </div>
+</header>
+
+<main class="main-grid">
+    <aside class="sidebar-panel">
+        <div>
+            <h1 class="panel-title">Editor CNH Horizontal (Frente + Verso + QR)</h1>
+            <p class="panel-sub">Layout lado a lado idêntico ao modelo com QR Code, Legenda, MRZ e marca d'água DETRAN.</p>
+        </div>
+
+        <!-- 1. Mídia (Foto e Assinatura) -->
+        <div class="form-section">
+            <div class="sec-label">1. Foto 3x4 &amp; Assinatura</div>
+            <div class="form-row-2">
+                <div>
+                    <input type="file" id="inpFoto" accept="image/*" style="display:none;" onchange="loadMediaFile(this, 'foto')">
+                    <button type="button" class="btn-small" style="width:100%;" onclick="document.getElementById('inpFoto').click()">📷 Enviar Foto 3x4</button>
+                </div>
+                <div>
+                    <input type="file" id="inpAss" accept="image/*" style="display:none;" onchange="loadMediaFile(this, 'ass')">
+                    <button type="button" class="btn-small" style="width:100%;" onclick="document.getElementById('inpAss').click()">✍️ Enviar Assinatura</button>
+                </div>
+            </div>
+            <label class="check-item">
+                <input type="checkbox" id="chkWatermark" checked onchange="renderCanvas()">
+                <span>Exibir marca d'água diagonal DETRAN</span>
+            </label>
+        </div>
+
+        <!-- 2. Dados do Condutor -->
+        <div class="form-section">
+            <div class="sec-label">2. Dados Principais</div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Nome Completo</label>
+                    <input type="text" id="f_nome" class="form-input" value="JOSE EVARISTO BISPO DO ROSARIO" oninput="onDataChange(true)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">1ª Habilitação</label>
+                    <input type="text" id="f_hab" class="form-input" value="14/10/2026" oninput="onDataChange()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Data, Local e UF de Nascimento</label>
+                <input type="text" id="f_nasc" class="form-input" value="26/10/1961, PEDRAO, BA" oninput="onDataChange(true)">
+            </div>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">Data Emissão</label>
+                    <input type="text" id="f_emissao" class="form-input" value="14/10/2026" oninput="onDataChange()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Validade (Vermelho)</label>
+                    <input type="text" id="f_validade" class="form-input" value="14/10/2033" oninput="onDataChange(true)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Modelo</label>
+                    <input type="text" id="f_modelo" class="form-input" value="D" maxlength="2" oninput="onDataChange()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Doc. Identidade / Órgão Emissor / UF</label>
+                <input type="text" id="f_rg" class="form-input" value="SSP BA" oninput="onDataChange()">
+            </div>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">CPF</label>
+                    <input type="text" id="f_cpf" class="form-input" value="471.703.795-20" oninput="onDataChange(true)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nº Registro</label>
+                    <input type="text" id="f_reg" class="form-input" value="01436841042" oninput="onDataChange(true)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Cat. Hab</label>
+                    <input type="text" id="f_cat" class="form-input" value="AD" oninput="onCatInput()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nacionalidade</label>
+                <input type="text" id="f_nac" class="form-input" value="BRASILEIRO(A)" oninput="onDataChange()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Filiação 1 (Mãe / Pai)</label>
+                <input type="text" id="f_filiacao1" class="form-input" value="ALICE DE SALES DO ROSARIO" oninput="onDataChange()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Filiação 2</label>
+                <input type="text" id="f_filiacao2" class="form-input" value="JULIO BISPO DO ROSARIO" oninput="onDataChange()">
+            </div>
+        </div>
+
+        <!-- 3. Categorias, Observações e Local -->
+        <div class="form-section">
+            <div class="sec-label">3. Categorias, Observações &amp; Local</div>
+            <div class="cat-grid">
+                <span class="cat-lbl">Cat. A</span>
+                <input type="text" id="cat_a_val" class="form-input" value="14/10/2033" placeholder="Validade" oninput="renderCanvas()">
+                <input type="text" id="cat_a_hab" class="form-input" value="" placeholder="1ª Hab" oninput="renderCanvas()">
+
+                <span class="cat-lbl">Cat. B</span>
+                <input type="text" id="cat_b_val" class="form-input" value="14/10/2033" placeholder="Validade" oninput="renderCanvas()">
+                <input type="text" id="cat_b_hab" class="form-input" value="" placeholder="1ª Hab" oninput="renderCanvas()">
+
+                <span class="cat-lbl">Cat. C</span>
+                <input type="text" id="cat_c_val" class="form-input" value="14/10/2034" placeholder="Validade" oninput="renderCanvas()">
+                <input type="text" id="cat_c_hab" class="form-input" value="" placeholder="1ª Hab" oninput="renderCanvas()">
+
+                <span class="cat-lbl">Cat. D</span>
+                <input type="text" id="cat_d_val" class="form-input" value="14/10/2035" placeholder="Validade" oninput="renderCanvas()">
+                <input type="text" id="cat_d_hab" class="form-input" value="" placeholder="1ª Hab" oninput="renderCanvas()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Observações</label>
+                <input type="text" id="f_obs" class="form-input" value="EAR, MOPP, X - OUTRAS" oninput="onDataChange()">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Local (Cidade, UF)</label>
+                    <input type="text" id="f_local" class="form-input" value="SALVADOR, BA" oninput="onDataChange()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Estado (Rodapé)</label>
+                    <input type="text" id="f_uf" class="form-input" value="BAHIA" oninput="onDataChange()">
+                </div>
+            </div>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">Nº Vertical</label>
+                    <input type="text" id="f_vert" class="form-input" value="5218083414" oninput="onDataChange()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Código 1</label>
+                    <input type="text" id="f_cod1" class="form-input" value="771455621867" oninput="onDataChange()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Código 2</label>
+                    <input type="text" id="f_cod2" class="form-input" value="BA105786077" oninput="onDataChange()">
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. QR Code & MRZ -->
+        <div class="form-section">
+            <div class="sec-label">4. QR Code &amp; MRZ</div>
+            <div class="form-group">
+                <label class="form-label">Link do QR Code (vazio = gera automático)</label>
+                <input type="text" id="f_qrUrl" class="form-input" placeholder="https://senatran-cnh-brasil.vercel.app/validar-cnh.html?..." oninput="rebuildQrAndRender()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">MRZ Linha 1</label>
+                <input type="text" id="f_mrz1" class="form-input" style="font-family:monospace;" oninput="renderCanvas()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">MRZ Linha 2</label>
+                <input type="text" id="f_mrz2" class="form-input" style="font-family:monospace;" oninput="renderCanvas()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">MRZ Linha 3</label>
+                <input type="text" id="f_mrz3" class="form-input" style="font-family:monospace;" oninput="renderCanvas()">
+            </div>
+        </div>
+    </aside>
+
+    <section class="preview-panel">
+        <div class="preview-toolbar">
+            <span style="font-size:13px; font-weight:700; color:#cbd5e1;">Pré-visualização em Alta Resolução</span>
+            <div class="export-actions">
+                <button type="button" class="btn-export-png" onclick="exportPng()">📥 Baixar PNG</button>
+                <button type="button" class="btn-export-pdf" onclick="exportPdf()">📄 Baixar PDF</button>
+            </div>
+        </div>
+        <div class="canvas-wrap">
+            <canvas id="cnhHorizCanvas"></canvas>
+        </div>
+    </section>
+</main>
+
+<div id="hiddenQrHost" style="position:fixed; left:-9999px; top:-9999px;"></div>
+
+<script>
+    let tplImg = null;
+    let fotoImg = null;
+    let assImg = null;
+    let qrCanvasOrImg = null;
+
+    function checkAdminOnlyDev() {
+        try {
+            const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+            const email = (u.email || '').toLowerCase().trim();
+            const isAdm = u.role === 'admin' || u.isAdmin === true || u.is_admin === true || email.includes('admin') || email === 'mg' || email === 'br7'
+                || localStorage.getItem('happynation_admin_auth')
+                || sessionStorage.getItem('happynation_admin_auth')
+                || localStorage.getItem('happynation_is_admin') === 'true';
+            if (!isAdm) window.location.href = 'editaveis.html';
+        } catch (e) {}
+    }
+
+    function g(id) { return (document.getElementById(id)?.value || ''); }
+
+    function loadImg(src) {
+        return new Promise((res, rej) => {
+            const im = new Image();
+            im.onload = () => res(im);
+            im.onerror = rej;
+            im.src = src;
+        });
+    }
+
+    function loadMediaFile(inp, type) {
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+            const im = await loadImg(ev.target.result);
+            if (type === 'foto') fotoImg = im;
+            else assImg = im;
+            renderCanvas();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function updateMrzFields() {
+        const reg = g('f_reg').replace(/\D/g, '').padEnd(11, '0').slice(0, 11);
+        const cpf = g('f_cpf').replace(/\D/g, '').padEnd(11, '0').slice(0, 11);
+        const nascM = g('f_nasc').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+        const nascYmd = nascM ? (nascM[3].slice(2) + nascM[2] + nascM[1]) : '611026';
+        const valM = g('f_validade').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+        const valYmd = valM ? (valM[3].slice(2) + valM[2] + valM[1]) : '331014';
+
+        const cleanName = g('f_nome').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z\s]/g, '').trim().replace(/\s+/g, '<');
+        document.getElementById('f_mrz1').value = (`I<BRA${reg}${cpf}`).slice(0, 27).padEnd(30, '<');
+        document.getElementById('f_mrz2').value = (`${nascYmd}8<${valYmd}8BRA`).padEnd(29, '<') + '1';
+        document.getElementById('f_mrz3').value = cleanName.slice(0, 30).padEnd(30, '<');
+    }
+
+    function onCatInput() {
+        onDataChange(false);
+    }
+
+    function onDataChange(regenMrz) {
+        if (regenMrz) updateMrzFields();
+        rebuildQrAndRender();
+    }
+
+    function rebuildQrAndRender() {
+        const customUrl = g('f_qrUrl').trim();
+        const cpf = g('f_cpf').replace(/\D/g, '');
+        const url = customUrl || `https://senatran-cnh-brasil.vercel.app/validar-cnh.html?cpf=${encodeURIComponent(cpf)}&nome=${encodeURIComponent(g('f_nome'))}&reg=${encodeURIComponent(g('f_reg'))}&cat=${encodeURIComponent(g('f_cat'))}`;
+
+        const host = document.getElementById('hiddenQrHost');
+        if (host && typeof QRCode !== 'undefined') {
+            host.innerHTML = '';
+            new QRCode(host, {
+                text: url,
+                width: 420,
+                height: 420,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+            setTimeout(() => {
+                qrCanvasOrImg = host.querySelector('canvas') || host.querySelector('img');
+                renderCanvas();
+            }, 40);
+        } else {
+            renderCanvas();
+        }
+    }
+
+    function renderCanvas() {
+        const canvas = document.getElementById('cnhHorizCanvas');
+        if (!canvas || !tplImg) return;
+
+        // Dimensões base em espaço CSS (793x1123):
+        // Esquerda: x=40..394 (354px), y=74..566 (492px)
+        // Direita:  x=400..754 (354px) -> Topo QR y=74..386 (312px) + Base Legenda/MRZ y=580..760 (180px) = 492px
+        const PW = 354, PH = 492, GAP = 4;
+        const W = PW * 2 + GAP; // 712
+        const H = PH;           // 492
+        const S = 3;            // Alta resolução (2136 x 1476)
+
+        canvas.width = W * S;
+        canvas.height = H * S;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(S, S);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        const tplScaleX = tplImg.naturalWidth / 793;
+        const tplScaleY = tplImg.naturalHeight / 1123;
+
+        // 1) Fundo Painel Esquerdo (Frente + Verso)
+        ctx.drawImage(
+            tplImg,
+            40 * tplScaleX, 74 * tplScaleY, PW * tplScaleX, PH * tplScaleY,
+            0, 0, PW, PH
+        );
+
+        // 2) Fundo Painel Direito Topo (QR laranja)
+        ctx.drawImage(
+            tplImg,
+            400 * tplScaleX, 74 * tplScaleY, PW * tplScaleX, 312 * tplScaleY,
+            PW + GAP, 0, PW, 312
+        );
+
+        // 3) Fundo Painel Direito Base (Legenda + KD + MRZ)
+        ctx.drawImage(
+            tplImg,
+            40 * tplScaleX, 580 * tplScaleY, PW * tplScaleX, 180 * tplScaleY,
+            PW + GAP, 312, PW, 180
+        );
+
+        // Offset do painel esquerdo em relação à origem (40, 74) de cnh-editor.html
+        const ox = -40, oy = -74;
+
+        // Foto 3x4 (cnh-editor: 100,165 80x116)
+        const fx = 100 + ox, fy = 165 + oy, fw = 80, fh = 116;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(fx, fy, fw, fh);
+        if (fotoImg) {
+            const r = Math.max(fw / fotoImg.naturalWidth, fh / fotoImg.naturalHeight);
+            const cw = fw / r, ch = fh / r;
+            const sx = (fotoImg.naturalWidth - cw) / 2;
+            const sy = 0;
+            ctx.drawImage(fotoImg, sx, sy, cw, ch, fx, fy, fw, fh);
+        }
+
+        // Assinatura do Portador (cnh-editor: 100,282 80x24)
+        const ax = 100 + ox, ay = 282 + oy, aw = 80, ah = 24;
+        if (assImg) {
+            const r = Math.min(aw / assImg.naturalWidth, ah / assImg.naturalHeight);
+            const dw = assImg.naturalWidth * r, dh = assImg.naturalHeight * r;
+            ctx.drawImage(assImg, ax + (aw - dw) / 2, ay + (ah - dh) / 2, dw, dh);
+        }
+
+        // QR Code no painel direito (cnh-editor: 460,130 235x235 -> deslocado para PW+GAP + (460-400) = PW+GAP+60, y=130-74=56)
+        const qx = PW + GAP + 60, qy = 48, qw = 232, qh = 232;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qx - 4, qy - 4, qw + 8, qh + 8);
+        if (qrCanvasOrImg) {
+            ctx.drawImage(qrCanvasOrImg, qx, qy, qw, qh);
+        }
+
+        // Helper de texto Asul
+        function drawTxt(txt, x, y, size, color, opts) {
+            if (!txt) return;
+            const o = opts || {};
+            ctx.save();
+            ctx.font = `${o.weight || '600'} ${size}px ${o.font || "'Asul', sans-serif"}`;
+            ctx.fillStyle = color || '#111111';
+            ctx.textBaseline = 'top';
+            ctx.textAlign = o.align || 'left';
+            ctx.fillText(String(txt), x, y);
+            ctx.restore();
+        }
+
+        // Campos Frente/Verso (coordenadas exatas do cnh-editor.html + ox/oy)
+        drawTxt(g('f_nome').toUpperCase(), 107 + ox, 147 + oy, 7.5, '#111');
+        drawTxt(g('f_hab'), 310 + ox, 147 + oy, 7, '#111');
+        drawTxt(g('f_nasc'), 195 + ox, 167 + oy, 6.5, '#111');
+        drawTxt(g('f_emissao'), 195 + ox, 186 + oy, 6.5, '#111');
+        drawTxt(g('f_validade'), 255 + ox, 186 + oy, 6.5, '#ff2e2e');
+        drawTxt(g('f_modelo').toUpperCase(), 345 + ox, 184 + oy, 11.2, '#111', { align: 'center', weight: '700' });
+        drawTxt(g('f_rg'), 195 + ox, 207 + oy, 6.5, '#111');
+        drawTxt(g('f_cpf'), 195 + ox, 225 + oy, 6.5, '#111');
+        drawTxt(g('f_reg'), 262 + ox, 225 + oy, 6.5, '#ff2e2e');
+        drawTxt(g('f_cat').toUpperCase(), 330 + ox, 225 + oy, 6.5, '#ff2e2e', { weight: '700' });
+        drawTxt(g('f_nac').toUpperCase(), 195 + ox, 244 + oy, 6.5, '#111');
+        drawTxt(g('f_filiacao1').toUpperCase(), 195 + ox, 264 + oy, 6, '#111');
+        drawTxt(g('f_filiacao2').toUpperCase(), 195 + ox, 280 + oy, 6, '#111');
+
+        // Tabela de Categorias
+        drawTxt(g('cat_a_val'), 184 + ox, 353 + oy, 5.5, '#111', { align: 'center' });
+        drawTxt(g('cat_a_hab'), 212 + ox, 353 + oy, 5.5, '#111', { align: 'center' });
+        drawTxt(g('cat_b_val'), 184 + ox, 375 + oy, 5.5, '#111', { align: 'center' });
+        drawTxt(g('cat_b_hab'), 212 + ox, 375 + oy, 5.5, '#111', { align: 'center' });
+        drawTxt(g('cat_c_val'), 184 + ox, 397 + oy, 5.5, '#111', { align: 'center' });
+        drawTxt(g('cat_c_hab'), 212 + ox, 397 + oy, 5.5, '#111', { align: 'center' });
+        drawTxt(g('cat_d_val'), 318 + ox, 342 + oy, 5.5, '#111', { align: 'center' });
+        drawTxt(g('cat_d_hab'), 349 + ox, 342 + oy, 5.5, '#111', { align: 'center' });
+
+        // Observações, Local, UF, Códigos
+        drawTxt(g('f_obs'), 100 + ox, 432 + oy, 6, '#111');
+        drawTxt(g('f_local').toUpperCase(), 98 + ox, 506 + oy, 6, '#111');
+        drawTxt(g('f_uf').toUpperCase(), 142 + ox, 535 + oy, 13, '#111', { weight: '700' });
+        drawTxt(g('f_cod1'), 305 + ox, 498 + oy, 6, '#111', { align: 'center' });
+        drawTxt(g('f_cod2'), 305 + ox, 510 + oy, 6, '#111', { align: 'center' });
+
+        // Números verticais
+        const vTxt = g('f_vert');
+        if (vTxt) {
+            [228 + 80 + oy, 470 + 80 + oy].forEach((vy) => {
+                ctx.save();
+                ctx.translate(68 + ox, vy);
+                ctx.rotate(-Math.PI / 2);
+                ctx.font = "700 10px 'Asul', sans-serif";
+                ctx.fillStyle = '#111111';
+                ctx.fillText(vTxt, 0, 0);
+                ctx.restore();
+            });
+        }
+
+        // MRZ 3 linhas no Painel Direito Base (alinhado ao fundo branco do slice 580..760)
+        // Na fonte original, mrz_l1..l3 estavam em x=100..350 (dx = PW+GAP+32), y = 312 + (718 - 580) = 450
+        const mrx = PW + GAP + 28;
+        const mry = 312 + (714 - 580);
+        drawTxt(g('f_mrz1'), mrx, mry, 11, '#111', { font: 'monospace', weight: '600' });
+        drawTxt(g('f_mrz2'), mrx, mry + 14, 11, '#111', { font: 'monospace', weight: '600' });
+        drawTxt(g('f_mrz3'), mrx, mry + 28, 11, '#111', { font: 'monospace', weight: '600' });
+
+        // Marca d'água diagonal DETRAN (idêntica à foto)
+        if (document.getElementById('chkWatermark')?.checked) {
+            ctx.save();
+            ctx.translate(W / 2, H / 2);
+            ctx.rotate(-32 * Math.PI / 180);
+            ctx.font = "900 120px 'Arial Black', Impact, sans-serif";
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('DETRAN', 0, 0);
+            ctx.restore();
+        }
+    }
+
+    function exportPng() {
+        const canvas = document.getElementById('cnhHorizCanvas');
+        if (!canvas) return;
+        const url = canvas.toDataURL('image/png', 1.0);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `CNH_Horizontal_${(g('f_nome') || 'CONDUTOR').replace(/\s+/g, '_')}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
+    function exportPdf() {
+        const canvas = document.getElementById('cnhHorizCanvas');
+        const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+        if (!canvas || !JsPDF) return alert('jsPDF não carregado.');
+        const imgData = canvas.toDataURL('image/png', 1.0);
+        const pdf = new JsPDF({ orientation: 'landscape', unit: 'px', format: [712, 492], hotfixes: ['px_scaling'] });
+        pdf.addImage(imgData, 'PNG', 0, 0, 712, 492);
+        pdf.save(`CNH_Horizontal_${(g('f_nome') || 'CONDUTOR').replace(/\s+/g, '_')}.pdf`);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        checkAdminOnlyDev();
+        try {
+            const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+            const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);
+            document.getElementById('userHeaderSaldo').textContent = `Saldo R$ ${saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        } catch (e) {}
+
+        updateMrzFields();
+        try {
+            const src = window.CNH_TEMPLATE_BASE64 || 'assets/Template 5-yA6ieAmU.png';
+            tplImg = await loadImg(src);
+        } catch (e) {
+            try { tplImg = await loadImg('assets/template-cnh.png'); } catch (e2) {}
+        }
+        try { await document.fonts.ready; } catch (e) {}
+        rebuildQrAndRender();
+    });
+</script>
+</body>
+</html>

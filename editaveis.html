@@ -3123,6 +3123,56 @@
                 </div>
             </article>
 
+            <!-- 20. CNH HORIZONTAL (MODO DEV ADMIN) -->
+            <article class="doc-card card-crlv-em-desenvolvimento" data-category="cnh" data-name="cnh horizontal frente verso qr code detran" onclick="handleCnhHorizDev(event)" style="--card-accent:#22c55e; --card-glow:rgba(34,197,94,0.18); --card-icon-bg:rgba(34,197,94,0.1); --card-icon-border:rgba(34,197,94,0.3); --card-pill-bg:rgba(34,197,94,0.12); --card-pill-border:rgba(34,197,94,0.3); --card-btn-bg:#22c55e; --card-btn-glow:rgba(34,197,94,0.35); --card-border-hover:rgba(34,197,94,0.4);">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon-box" style="color:#22c55e; background:rgba(34,197,94,0.1); border-color:rgba(34,197,94,0.25);">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><circle cx="7" cy="10" r="2"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg>
+                        </div>
+                        <span class="card-badge-pill" style="color:#f59e0b; border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.1);">MODO DEV • ADM</span>
+                    </div>
+
+                    <div class="card-title-group">
+                        <div class="card-category-lbl">HABILITAÇÃO • LAYOUT HORIZONTAL</div>
+                        <h2 class="card-title">CNH Horizontal (Lado a Lado)</h2>
+                    </div>
+
+                    <p class="card-desc">
+                        Editor CNH lado a lado (Frente + Verso à esquerda, QR Code + Legenda + MRZ à direita) com marca d'água DETRAN opcional e exportação PNG/PDF.
+                    </p>
+
+                    <ul class="card-features">
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>MRZ automático, foto 3x4, assinatura, QR Code e categorias</span>
+                        </li>
+                        <li class="feature-item">
+                            <svg class="feature-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Exportação em alta resolução (PNG e PDF paisagem)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-footer">
+                    <div class="price-row">
+                        <div class="price-info">
+                            <span class="price-sub">Modo Homologação</span>
+                            <div class="price-main"><span class="price-currency" style="color:#22c55e;">DEV</span></div>
+                        </div>
+                        <div class="delivery-pill" style="color:#f59e0b; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.25);">
+                            <span>Modo Dev</span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions-group">
+                        <a href="javascript:void(0)" onclick="handleCnhHorizDev(event)" class="btn-card-emitir" style="background:#222629; color:#8d989e; border:1px solid #333a3d; box-shadow:none; cursor:pointer;">
+                            <span>Modo Dev (Adm)</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+
             </div>
 
             <div class="ver-mais-wrap" id="verMaisWrap" style="display: none;">
@@ -4622,6 +4672,19 @@
                 return true;
             }
             showToastDev('Resumo de Voo (Passagem)', 'Este módulo está em homologação (Modo Dev) restrito à administração.');
+            return false;
+        }
+
+        function handleCnhHorizDev(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (typeof isUserAdmin === 'function' && isUserAdmin()) {
+                window.location.href = 'criar-cnh-horizontal.html';
+                return true;
+            }
+            showToastDev('CNH Horizontal', 'Este módulo está em homologação (Modo Dev) restrito à administração.');
             return false;
         }
 
