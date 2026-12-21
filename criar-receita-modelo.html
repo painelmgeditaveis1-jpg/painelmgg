@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/security-guard.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/dev-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG Editáveis | Ficha / Receituário Estruturado (Modo Dev)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="js/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="saldo-sync.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0b0d0e;
+            --surface: #141718;
+            --surface-2: #0f1213;
+            --border: #232729;
+            --border-light: #2b3034;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --primary: #00dc82;
+            --font-ui: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg-dark); color: var(--text); font-family: var(--font-ui); min-height: 100vh; }
+        .header { height: 60px; background: #141716; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .header-inner { max-width: 1500px; margin: 0 auto; height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 17px; }
+        .brand-logo { width: 32px; height: 32px; background: var(--primary); border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+        .brand-logo img { width: 20px; height: 20px; object-fit: contain; }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .dev-pill { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; letter-spacing: 0.4px; }
+        .saldo-pill { background: rgba(0,220,130,0.1); border: 1px solid rgba(0,220,130,0.3); color: #00dc82; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+        .btn-voltar { display: inline-flex; align-items: center; gap: 6px; background: #1b2022; border: 1px solid var(--border-light); color: #e5e7eb; padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+
+        .main-grid { max-width: 1500px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 440px 1fr; gap: 20px; align-items: start; }
+        @media (max-width: 1080px) { .main-grid { grid-template-columns: 1fr; } }
+
+        .sidebar-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 13px; }
+        .panel-title { font-size: 17px; font-weight: 800; color: #fff; }
+        .panel-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .form-section { background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 11px; padding: 13px; display: flex; flex-direction: column; gap: 9px; }
+        .sec-label { font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-label { font-size: 11px; color: #cbd5e1; font-weight: 600; }
+        .form-input { width: 100%; background: #161a1d; border: 1px solid #2a3034; border-radius: 8px; padding: 8px 10px; color: #fff; font-size: 12px; outline: none; font-family: var(--font-ui); }
+        .form-input:focus { border-color: #38bdf8; }
+
+        .preview-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .preview-toolbar { width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .export-actions { display: flex; gap: 8px; }
+        .btn-export-png { background: #38bdf8; color: #082f49; border: none; border-radius: 9px; padding: 9px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+        .btn-export-pdf { background: #00dc82; color: #05261a; border: none; border-radius: 9px; padding: 9px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+
+        /* Folha A4 limpa (794 x 1123) */
+        .a4-scroll { width: 100%; overflow-x: auto; display: flex; justify-content: center; }
+        .a4-sheet {
+            width: 794px;
+            min-height: 1123px;
+            background: #ffffff;
+            color: #111111;
+            padding: 36px 32px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+            font-family: Arial, Helvetica, sans-serif;
+            flex-shrink: 0;
+        }
+
+        .doc-top-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .doc-main-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #000000;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+        .doc-sub-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: #000000;
+            text-transform: uppercase;
+            text-align: center;
+            margin-top: 4px;
+        }
+        .doc-code-box {
+            border: 1.4px solid #111111;
+            padding: 5px 18px;
+            font-size: 17px;
+            font-weight: 800;
+            color: #000000;
+            min-width: 220px;
+            text-align: center;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .two-col-boxes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        .info-box {
+            border: 1.4px solid #111111;
+            display: flex;
+            flex-direction: column;
+            min-height: 200px;
+        }
+        .box-header {
+            border-bottom: 1.4px solid #111111;
+            padding: 7px 10px;
+            font-size: 16px;
+            font-weight: 800;
+            text-align: center;
+            text-transform: uppercase;
+            color: #000000;
+        }
+        .box-body {
+            padding: 10px 12px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: #111111;
+            white-space: pre-wrap;
+        }
+
+        .main-content-box {
+            border: 1.4px solid #111111;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 520px;
+            margin-bottom: 24px;
+        }
+        .main-content-body {
+            padding: 14px 14px;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #111111;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+        }
+
+        .doc-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding-top: 8px;
+        }
+        .footer-note {
+            flex: 1;
+            font-size: 11px;
+            line-height: 1.45;
+            color: #222222;
+            white-space: pre-wrap;
+        }
+        .footer-qr-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .footer-qr-box {
+            width: 108px;
+            height: 108px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .footer-qr-code-txt {
+            font-size: 10px;
+            font-weight: 700;
+            color: #111111;
+            letter-spacing: 0.3px;
+        }
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="header-brand">
+            <span class="brand-logo"><img src="favicon.png" alt="MG"></span>
+            <span>MG Editáveis</span>
+        </a>
+        <div class="header-right">
+            <span class="dev-pill">MODO DEV • ADM</span>
+            <a href="recargas.html" class="saldo-pill" id="userHeaderSaldo">Saldo R$ 0,00</a>
+            <a href="editaveis.html" class="btn-voltar">‹ Voltar</a>
+        </div>
+    </div>
+</header>
+
+<main class="main-grid">
+    <aside class="sidebar-panel">
+        <div>
+            <h1 class="panel-title">Ficha / Documento Estruturado</h1>
+            <p class="panel-sub">Layout limpo em A4 (sem logotipos ou selos oficiais). Modo Dev restrito à administração.</p>
+        </div>
+
+        <div class="form-section">
+            <div class="sec-label">1. Cabeçalho</div>
+            <div class="form-group">
+                <label class="form-label">Título Principal</label>
+                <input type="text" id="m_titulo" class="form-input" value="FICHA DE ATENDIMENTO" oninput="syncDoc()">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Subtítulo</label>
+                    <input type="text" id="m_subtitulo" class="form-input" value="REGISTRO INTERNO" oninput="syncDoc()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Código de Controle</label>
+                    <input type="text" id="m_codigo" class="form-input" value="2610.6-29.1662002" oninput="syncDoc()">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="sec-label">2. Quadro Esquerdo (Responsável / Emitente)</div>
+            <div class="form-group">
+                <label class="form-label">Título do Quadro</label>
+                <input type="text" id="m_box1Title" class="form-input" value="RESPONSÁVEL" oninput="syncDoc()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Conteúdo</label>
+                <textarea id="m_box1Body" class="form-input" rows="4" oninput="syncDoc()">NOME: Responsável Padrão
+IDENTIFICAÇÃO: 000.000.000-00
+REGISTRO: 00000/UF
+ENDEREÇO: Rua Exemplo, 100, Centro - Cidade/UF</textarea>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="sec-label">3. Quadro Direito (Cliente / Destinatário)</div>
+            <div class="form-group">
+                <label class="form-label">Título do Quadro</label>
+                <input type="text" id="m_box2Title" class="form-input" value="DESTINATÁRIO" oninput="syncDoc()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Conteúdo</label>
+                <textarea id="m_box2Body" class="form-input" rows="4" oninput="syncDoc()">Nome: Cliente Exemplo
+Documento: 000.000.000-00
+Endereço: Rua Principal, 35, Bairro Exemplo, Cidade - UF</textarea>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="sec-label">4. Quadro Principal (Descrição / Itens)</div>
+            <div class="form-group">
+                <label class="form-label">Título da Seção</label>
+                <input type="text" id="m_mainTitle" class="form-input" value="DESCRIÇÃO / ORIENTAÇÕES" oninput="syncDoc()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Conteúdo</label>
+                <textarea id="m_mainBody" class="form-input" rows="5" oninput="syncDoc()">Item / Descrição: Produto ou Serviço Exemplo
+Especificação: Padrão
+Quantidade: 01 Unidade
+Observações: Seguir instruções conforme combinado.</textarea>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="sec-label">5. Rodapé &amp; QR Code</div>
+            <div class="form-group">
+                <label class="form-label">Texto de Rodapé</label>
+                <textarea id="m_footerTxt" class="form-input" rows="3" oninput="syncDoc()">Documento informativo gerado em 21/12/2026.
+Conferência interna pelo código ao lado.</textarea>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Código abaixo do QR</label>
+                    <input type="text" id="m_qrCodeTxt" class="form-input" value="REG-INT-004829" oninput="syncDoc()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Conteúdo do QR Code</label>
+                    <input type="text" id="m_qrData" class="form-input" value="REG-INT-004829" oninput="syncDoc()">
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <section class="preview-panel">
+        <div class="preview-toolbar">
+            <span style="font-size:13px; font-weight:700; color:#cbd5e1;">Pré-visualização A4 (794×1123)</span>
+            <div class="export-actions">
+                <button type="button" class="btn-export-png" onclick="exportPng()">📥 Baixar PNG</button>
+                <button type="button" class="btn-export-pdf" onclick="exportPdf()">📄 Baixar PDF</button>
+            </div>
+        </div>
+
+        <div class="a4-scroll">
+            <div class="a4-sheet" id="a4Sheet">
+                <div class="doc-top-row">
+                    <div>
+                        <div class="doc-main-title" id="v_titulo">FICHA DE ATENDIMENTO</div>
+                        <div class="doc-sub-title" id="v_subtitulo">REGISTRO INTERNO</div>
+                    </div>
+                    <div class="doc-code-box" id="v_codigo">2610.6-29.1662002</div>
+                </div>
+
+                <div class="two-col-boxes">
+                    <div class="info-box">
+                        <div class="box-header" id="v_box1Title">RESPONSÁVEL</div>
+                        <div class="box-body" id="v_box1Body"></div>
+                    </div>
+                    <div class="info-box">
+                        <div class="box-header" id="v_box2Title">DESTINATÁRIO</div>
+                        <div class="box-body" id="v_box2Body"></div>
+                    </div>
+                </div>
+
+                <div class="main-content-box">
+                    <div class="box-header" id="v_mainTitle">DESCRIÇÃO / ORIENTAÇÕES</div>
+                    <div class="main-content-body" id="v_mainBody"></div>
+                </div>
+
+                <div class="doc-footer">
+                    <div class="footer-note" id="v_footerTxt"></div>
+                    <div class="footer-qr-col">
+                        <div class="footer-qr-box" id="v_qrBox"></div>
+                        <div class="footer-qr-code-txt" id="v_qrCodeTxt">REG-INT-004829</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    function checkAdminOnlyDev() {
+        try {
+            const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+            const email = (u.email || '').toLowerCase().trim();
+            const isAdm = u.role === 'admin' || u.isAdmin === true || u.is_admin === true || email.includes('admin') || email === 'mg' || email === 'br7'
+                || localStorage.getItem('happynation_admin_auth')
+                || sessionStorage.getItem('happynation_admin_auth')
+                || localStorage.getItem('happynation_is_admin') === 'true';
+            if (!isAdm) window.location.href = 'editaveis.html';
+        } catch (e) {}
+    }
+
+    function g(id) { return document.getElementById(id)?.value || ''; }
+    function s(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+
+    function syncDoc() {
+        s('v_titulo', g('m_titulo'));
+        s('v_subtitulo', g('m_subtitulo'));
+        s('v_codigo', g('m_codigo'));
+        s('v_box1Title', g('m_box1Title'));
+        s('v_box1Body', g('m_box1Body'));
+        s('v_box2Title', g('m_box2Title'));
+        s('v_box2Body', g('m_box2Body'));
+        s('v_mainTitle', g('m_mainTitle'));
+        s('v_mainBody', g('m_mainBody'));
+        s('v_footerTxt', g('m_footerTxt'));
+        s('v_qrCodeTxt', g('m_qrCodeTxt'));
+
+        const qrBox = document.getElementById('v_qrBox');
+        const qrData = g('m_qrData').trim() || g('m_codigo').trim() || 'REG-INT';
+        if (qrBox && typeof QRCode !== 'undefined') {
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, {
+                text: qrData,
+                width: 104,
+                height: 104,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+    }
+
+    async function exportPng() {
+        const el = document.getElementById('a4Sheet');
+        if (!el || typeof html2canvas === 'undefined') return;
+        const canvas = await html2canvas(el, { scale: 2.5, backgroundColor: '#ffffff', useCORS: true });
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png', 1.0);
+        a.download = `Documento_${(g('m_codigo') || 'A4').replace(/[^a-zA-Z0-9_-]/g, '_')}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
+    async function exportPdf() {
+        const el = document.getElementById('a4Sheet');
+        const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+        if (!el || typeof html2canvas === 'undefined' || !JsPDF) return;
+        const canvas = await html2canvas(el, { scale: 2.5, backgroundColor: '#ffffff', useCORS: true });
+        const imgData = canvas.toDataURL('image/png', 1.0);
+        const pdf = new JsPDF({ orientation: 'portrait', unit: 'px', format: [794, 1123], hotfixes: ['px_scaling'] });
+        pdf.addImage(imgData, 'PNG', 0, 0, 794, 1123);
+        pdf.save(`Documento_${(g('m_codigo') || 'A4').replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        checkAdminOnlyDev();
+        try {
+            const u = JSON.parse((localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user')) || '{}');
+            const saldo = (window.MGSaldo && typeof window.MGSaldo.get === 'function') ? window.MGSaldo.get() : (parseFloat(u.saldo) || 0);
+            document.getElementById('userHeaderSaldo').textContent = `Saldo R$ ${saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        } catch (e) {}
+        syncDoc();
+    });
+</script>
+</body>
+</html>
