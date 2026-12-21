@@ -648,6 +648,51 @@
             color: #222222;
             margin-top: 1px;
         }
+        .cha-status-bar {
+            display: flex;
+            width: 340px;
+            margin-top: 24px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            line-height: 1;
+        }
+        .cha-status-bar-yellow {
+            flex: 1;
+            background: #f5d116;
+            color: #111111;
+            padding: 9px 10px;
+            text-align: left;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .cha-status-bar-gray {
+            background: #9ca3af;
+            color: #111111;
+            padding: 9px 14px;
+            text-align: center;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .cha-qr-legal-text {
+            width: 340px;
+            margin-top: 18px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            line-height: 1.42;
+            color: #111111;
+            text-align: left;
+        }
+        .cha-qr-vio-text {
+            width: 340px;
+            margin-top: 18px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11.5px;
+            line-height: 1.42;
+            color: #111111;
+            text-align: left;
+        }
 
         /* ─── MARCA D'ÁGUA DE PRÉVIA (DESAPARECE AO GERAR PDF) ─── */
         .cha-watermark-overlay {
@@ -1005,6 +1050,17 @@
                                     <div class="cha-qr-foot-sub">Autoridade Marítima Brasileira</div>
                                     <div class="cha-qr-foot-en">(Brazilian Maritime Authority)</div>
                                 </div>
+                            </div>
+                            <div class="cha-status-bar">
+                                <div class="cha-status-bar-yellow">DOCUMENTO DE IDENTIFICAÇÃO</div>
+                                <div class="cha-status-bar-gray">ATIVO</div>
+                            </div>
+                            <div class="cha-qr-legal-text">
+                                Esse documento digital pode ser utilizado para a sua identificação como condutor amador, não sendo necessária a apresentação de documento complementar, conforme a NORMAM-211/DPC e a NORMAM-212/DPC
+                            </div>
+                            <div class="cha-qr-vio-text">
+                                Verifique a autenticidade do QR Code com o app VIO<br>
+                                Check QR Code's authenticity with VIO app, available on Google and Apple app stores
                             </div>
                         </div>
                         </div><!-- /cha-sheet-inner -->
