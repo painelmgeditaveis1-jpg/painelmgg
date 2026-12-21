@@ -86,13 +86,13 @@ module.exports = async (req, res) => {
         try {
             if (req.body && typeof req.body === 'object') {
                 body = req.body;
+            } else if (typeof req.body === 'string' && req.body.trim()) {
+                body = JSON.parse(req.body);
             } else {
-                const raw = await new Promise((resolve) => {
-                    let buf = '';
-                    req.on('data', (c) => (buf += c));
-                    req.on('end', () => resolve(buf));
-                });
-                body = raw ? JSON.parse(raw) : {};
+                const chunks = [];
+                for await (const chunk of req) chunks.push(chunk);
+                const raw = Buffer.concat(chunks).toString('utf8');
+                if (raw && raw.trim()) body = JSON.parse(raw);
             }
         } catch (e) {
             body = {};
@@ -144,6 +144,8 @@ module.exports = async (req, res) => {
         };
 
         try {
+            const ac = new AbortController();
+            const timer = setTimeout(() => ac.abort(), 15000);
             const resp = await fetch(`${PROPIX_BASE}/deposit`, {
                 method: 'POST',
                 headers: {
@@ -152,8 +154,10 @@ module.exports = async (req, res) => {
                     'X-Client-ID': cfg.clientId,
                     'X-Client-Secret': cfg.clientSecret
                 },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(payload),
+                signal: ac.signal
             });
+            clearTimeout(timer);
 
             const text = await resp.text();
             let data = {};

@@ -445,9 +445,12 @@
         btn.textContent = 'Gerando cobrança PIX...';
 
         try {
+            const ac = new AbortController();
+            const timer = setTimeout(() => ac.abort(), 20000);
             const resp = await fetch('/api/propix?action=create_pix', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
+                signal: ac.signal,
                 body: JSON.stringify({
                     doc_type: docType,
                     customer: {
@@ -459,9 +462,12 @@
                     shipping: { cep, rua, numero: num, bairro, cidade }
                 })
             });
-            const res = await resp.json();
+            clearTimeout(timer);
+            const rawTxt = await resp.text();
+            let res = {};
+            try { res = rawTxt ? JSON.parse(rawTxt) : {}; } catch (eJson) { res = {}; }
             if (!resp.ok || res.status !== 'success' || !res.data) {
-                throw new Error((res && res.message) || 'Não foi possível gerar o PIX.');
+                throw new Error((res && res.message) || `Erro HTTP ${resp.status} ao gerar o PIX.`);
             }
 
             const pixCode = res.data.pix_code || '';
