@@ -79,65 +79,74 @@
             align-items: flex-start;
             justify-content: space-between;
             gap: 16px;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
+        }
+        .doc-title-block {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-end;
         }
         .doc-main-title {
-            font-size: 20px;
-            font-weight: 800;
+            font-size: 19px;
+            font-weight: 700;
             color: #000000;
             text-transform: uppercase;
-            letter-spacing: 0.2px;
+            letter-spacing: 0.1px;
+            line-height: 1.15;
         }
         .doc-sub-title {
-            font-size: 19px;
-            font-weight: 800;
+            font-size: 18px;
+            font-weight: 700;
             color: #000000;
             text-transform: uppercase;
-            text-align: center;
-            margin-top: 4px;
+            text-align: right;
+            margin-top: 6px;
+            line-height: 1.15;
         }
         .doc-code-box {
-            border: 1.4px solid #111111;
-            padding: 5px 18px;
-            font-size: 17px;
-            font-weight: 800;
+            border: 1.2px solid #000000;
+            padding: 4px 16px;
+            font-size: 16.5px;
+            font-weight: 700;
             color: #000000;
-            min-width: 220px;
+            min-width: 228px;
             text-align: center;
             font-family: Arial, Helvetica, sans-serif;
+            margin-top: -6px;
         }
 
         .two-col-boxes {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 22px;
+            gap: 8px;
+            margin-bottom: 28px;
         }
         .info-box {
-            border: 1.4px solid #111111;
+            border: 1.2px solid #000000;
             display: flex;
             flex-direction: column;
-            min-height: 200px;
+            min-height: 205px;
         }
         .box-header {
-            border-bottom: 1.4px solid #111111;
-            padding: 7px 10px;
-            font-size: 16px;
-            font-weight: 800;
+            border-bottom: 1.2px solid #000000;
+            padding: 6px 10px;
+            font-size: 16.5px;
+            font-weight: 700;
             text-align: center;
             text-transform: uppercase;
             color: #000000;
         }
         .box-body {
-            padding: 10px 12px;
-            font-size: 12.5px;
-            line-height: 1.5;
-            color: #111111;
+            padding: 8px 10px;
+            font-size: 12px;
+            line-height: 1.38;
+            color: #000000;
+            font-family: Arial, Helvetica, sans-serif;
             white-space: pre-wrap;
         }
 
         .main-content-box {
-            border: 1.4px solid #111111;
+            border: 1.2px solid #000000;
             flex: 1;
             display: flex;
             flex-direction: column;
@@ -145,12 +154,16 @@
             margin-bottom: 24px;
         }
         .main-content-body {
-            padding: 14px 14px;
+            padding: 16px 10px;
             font-size: 13px;
-            line-height: 1.55;
-            color: #111111;
+            line-height: 1.38;
+            color: #000000;
             font-family: 'Courier New', Courier, monospace;
             white-space: pre-wrap;
+        }
+        .main-content-body strong {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 700;
         }
 
         .doc-footer {
@@ -353,7 +366,7 @@ Conferência interna pelo código ao lado.</textarea>
         <div class="a4-scroll">
             <div class="a4-sheet" id="a4Sheet">
                 <div class="doc-top-row">
-                    <div>
+                    <div class="doc-title-block">
                         <div class="doc-main-title" id="v_titulo">FICHA DE ATENDIMENTO</div>
                         <div class="doc-sub-title" id="v_subtitulo">REGISTRO INTERNO</div>
                     </div>
