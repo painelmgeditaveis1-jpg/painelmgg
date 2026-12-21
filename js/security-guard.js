@@ -714,7 +714,7 @@
             const pwd = prompt('Digite a senha mestre de Administrador para desbloquear o acesso:');
             if (!pwd) return;
 
-            if (pwd === 'Comida12.@' || pwd === '840169') {
+            if (pwd === 'MG7171' || pwd === '840169') {
                 fetchClientIp().then(function(ip) {
                     if (ip && ip !== 'desconhecido') {
                         fetch(SUP_URL + '/rest/v1/ips_bloqueados?ip=eq.' + encodeURIComponent(ip), {

@@ -651,7 +651,7 @@
                 if (res && res.status === 'success') {
                     clearLockoutState();
                 } else {
-                    if (pwd === 'Comida12.@' || pwd === '840169') {
+                    if (pwd === 'MG7171' || pwd === '840169') {
                         clearLockoutState();
                     } else {
                         alert('Senha incorreta! Acesso não autorizado.');
@@ -659,7 +659,7 @@
                 }
             })
             .catch(() => {
-                if (pwd === 'Comida12.@' || pwd === '840169') {
+                if (pwd === 'MG7171' || pwd === '840169') {
                     clearLockoutState();
                 } else {
                     alert('Senha incorreta.');

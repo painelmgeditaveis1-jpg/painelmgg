@@ -27,8 +27,8 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
 
 -- Usuário Administrador Oficial MG Editáveis e Contas Iniciais
 INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `phone`, `saldo`, `role`, `status`) VALUES
-(1, 'MG Editáveis', 'admin@mgeditaveis.com.br', 'Comida12.@', '(21) 99882-1029', 9453.00, 'admin', 'approved'),
-(2, 'Administrador MG', 'MG', 'Comida12.@', '(21) 99882-1029', 9453.00, 'admin', 'approved')
+(1, 'MG Editáveis', 'admin@mgeditaveis.com.br', 'MG7171', '(21) 99882-1029', 9453.00, 'admin', 'approved'),
+(2, 'Administrador MG', 'MG', 'MG7171', '(21) 99882-1029', 9453.00, 'admin', 'approved')
 ON DUPLICATE KEY UPDATE 
   `nome` = VALUES(`nome`),
   `phone` = VALUES(`phone`),

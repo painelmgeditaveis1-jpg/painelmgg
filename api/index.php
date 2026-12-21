@@ -214,9 +214,9 @@ switch ($action) {
             jsonResponse('error', null, 'Preencha o e-mail e a senha.');
         }
 
-        // 1. Administrador Geral Oficial: Login MG | Senha: Comida12.@
+        // 1. Administrador Geral Oficial: Login MG | Senha: MG7171
         if ($cleanEmail === 'mg') {
-            if ($senha !== 'Comida12.@') {
+            if ($senha !== 'MG7171') {
                 jsonResponse('error', null, 'Senha de Administrador incorreta.');
             }
             $adminUser = [
@@ -2158,7 +2158,7 @@ switch ($action) {
     case 'desbloquear_meu_ip':
         $senha = trim($inputData['senha'] ?? '');
         $clientIp = getClientIp();
-        if ($senha === 'Comida12.@' || $senha === '840169' || $senha === 'admin') {
+        if ($senha === 'MG7171' || $senha === '840169' || $senha === 'admin') {
             if ($pdo) {
                 try {
                     $stmt = $pdo->prepare("DELETE FROM ips_bloqueados WHERE ip = ?");
