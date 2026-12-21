@@ -1,6 +1,6 @@
 /**
  * Botão Flutuante (Bolinha) + Modal de Solicitação de Documento Físico
- * Gateway exclusiva: FreePay Brasil (/api/freepay)
+ * Gateway exclusiva: ProPixBR (/api/propix)
  * Valores: RG R$ 120,00 | CNH R$ 180,00 | Carteira Estudante (CIE) R$ 450,00
  */
 (function () {
@@ -445,7 +445,7 @@
         btn.textContent = 'Gerando cobrança PIX...';
 
         try {
-            const resp = await fetch('/api/freepay?action=create_pix', {
+            const resp = await fetch('/api/propix?action=create_pix', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -506,7 +506,7 @@
                 if (pollTimer) clearInterval(pollTimer);
                 pollTimer = setInterval(async () => {
                     try {
-                        const stR = await fetch(`/api/freepay?action=check_status&id=${encodeURIComponent(txId)}`);
+                        const stR = await fetch(`/api/propix?action=check_status&id=${encodeURIComponent(txId)}`);
                         const stJ = await stR.json();
                         if (stJ && stJ.data && stJ.data.paid) {
                             clearInterval(pollTimer);

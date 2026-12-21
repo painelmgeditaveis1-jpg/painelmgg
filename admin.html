@@ -3689,34 +3689,34 @@
                         </div>
                     </div>
 
-                    <!-- Gateway FreePay Brasil (Documentos Físicos: RG R$ 120 / CNH R$ 180 / CIE R$ 450) -->
+                    <!-- Gateway ProPixBR (Documentos Físicos: RG R$ 120 / CNH R$ 180 / CIE R$ 450) -->
                     <div class="cfg-card" style="grid-column: 1 / -1; border-color: rgba(56, 189, 248, 0.38); background: rgba(56, 189, 248, 0.05);">
                         <div class="cfg-label">
-                            <span>Gateway PIX — FreePay Brasil (Documentos Físicos)</span>
+                            <span>Gateway PIX — ProPixBR (Documentos Físicos)</span>
                             <span style="font-size:11px; color:#38bdf8; font-weight:700;">RG R$ 120 • CNH R$ 180 • CIE R$ 450</span>
                         </div>
-                        <div class="cfg-subtext">Configure sua <strong>Public Key</strong> e <strong>Secret Key</strong> da FreePay Brasil (<code>api.freepaybrasil.com/v1</code>). Usada exclusivamente nos pedidos de documento físico nos apps. (FireBot continua apenas para recargas.)</div>
+                        <div class="cfg-subtext">Configure seu <strong>Client ID</strong> (<code>X-Client-ID</code>) e <strong>Client Secret</strong> (<code>X-Client-Secret</code>) da ProPixBR (<code>propixbr.com/app/api</code>). Usada exclusivamente nos pedidos de documento físico nos apps. (FireBot continua apenas para recargas.)</div>
                         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 10px;">
                             <div>
-                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Status FreePay (Físico)</label>
-                                <select class="cfg-input" id="cfgFreepayEnabledSel">
+                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Status ProPixBR (Físico)</label>
+                                <select class="cfg-input" id="cfgPropixEnabledSel">
                                     <option value="false">🔴 Desativado</option>
-                                    <option value="true">🟢 Ativo (FreePay Brasil)</option>
+                                    <option value="true">🟢 Ativo (ProPixBR)</option>
                                 </select>
                             </div>
                             <div>
-                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Public Key</label>
-                                <input type="text" class="cfg-input" id="cfgFreepayPublicKeyInp" placeholder="pk_live_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
+                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Client ID (X-Client-ID)</label>
+                                <input type="text" class="cfg-input" id="cfgPropixClientIdInp" placeholder="Seu Client ID da ProPixBR" style="font-family:monospace;">
                             </div>
                             <div>
-                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Secret Key</label>
-                                <input type="text" class="cfg-input" id="cfgFreepaySecretKeyInp" placeholder="sk_live_xxxxxxxxxxxxxxxx" style="font-family:monospace;">
+                                <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:4px; font-weight:600;">Client Secret (X-Client-Secret)</label>
+                                <input type="text" class="cfg-input" id="cfgPropixClientSecretInp" placeholder="Seu Client Secret da ProPixBR" style="font-family:monospace;">
                             </div>
                         </div>
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                            <button class="btn-save-cfg" onclick="saveFreepayConfig()">Salvar FreePay</button>
-                            <button class="btn-save-cfg" style="background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4);" onclick="testFreepayConnection()">Testar FreePay</button>
-                            <span id="freepayStatusTxt" style="font-size:12px; color:var(--text-secondary);"></span>
+                            <button class="btn-save-cfg" onclick="savePropixConfig()">Salvar ProPixBR</button>
+                            <button class="btn-save-cfg" style="background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4);" onclick="testPropixConnection()">Testar ProPixBR</button>
+                            <span id="propixStatusTxt" style="font-size:12px; color:var(--text-secondary);"></span>
                         </div>
                     </div>
                 </div>
@@ -11779,38 +11779,38 @@
             showToast('✅ Credenciais FireBot salvas e sincronizadas com o servidor!');
         }
 
-        async function saveFreepayConfig() {
-            const enabled = document.getElementById('cfgFreepayEnabledSel')?.value || 'false';
-            const pubKey = (document.getElementById('cfgFreepayPublicKeyInp')?.value || '').trim();
-            const secKey = (document.getElementById('cfgFreepaySecretKeyInp')?.value || '').trim();
-            if (enabled === 'true' && (!pubKey || !secKey)) {
-                showToast('⚠️ Informe Public Key e Secret Key da FreePay Brasil antes de ativar!');
+        async function savePropixConfig() {
+            const enabled = document.getElementById('cfgPropixEnabledSel')?.value || 'false';
+            const clientId = (document.getElementById('cfgPropixClientIdInp')?.value || '').trim();
+            const clientSecret = (document.getElementById('cfgPropixClientSecretInp')?.value || '').trim();
+            if (enabled === 'true' && (!clientId || !clientSecret)) {
+                showToast('⚠️ Informe Client ID e Client Secret da ProPixBR antes de ativar!');
                 return;
             }
-            localStorage.setItem('happynation_freepay_enabled', enabled);
-            if (pubKey) localStorage.setItem('happynation_freepay_public_key', pubKey);
-            if (secKey) localStorage.setItem('happynation_freepay_secret_key', secKey);
+            localStorage.setItem('happynation_propix_enabled', enabled);
+            if (clientId) localStorage.setItem('happynation_propix_client_id', clientId);
+            if (clientSecret) localStorage.setItem('happynation_propix_client_secret', clientSecret);
 
-            const st = document.getElementById('freepayStatusTxt');
-            if (st) st.textContent = '⏳ Salvando configurações FreePay...';
+            const st = document.getElementById('propixStatusTxt');
+            if (st) st.textContent = '⏳ Salvando configurações ProPixBR...';
             await Promise.all([
-                syncPriceToServer('freepay_enabled', enabled),
-                pubKey ? syncPriceToServer('freepay_public_key', pubKey) : Promise.resolve(),
-                secKey ? syncPriceToServer('freepay_secret_key', secKey) : Promise.resolve()
+                syncPriceToServer('propix_enabled', enabled),
+                clientId ? syncPriceToServer('propix_client_id', clientId) : Promise.resolve(),
+                clientSecret ? syncPriceToServer('propix_client_secret', clientSecret) : Promise.resolve()
             ]);
-            if (st) st.textContent = enabled === 'true' ? '✅ FreePay ativo para documentos físicos.' : '✅ Salvo (desativado).';
-            showToast('✅ Credenciais FreePay Brasil salvas!');
+            if (st) st.textContent = enabled === 'true' ? '✅ ProPixBR ativo para documentos físicos.' : '✅ Salvo (desativado).';
+            showToast('✅ Credenciais ProPixBR salvas!');
         }
 
-        async function testFreepayConnection() {
-            const st = document.getElementById('freepayStatusTxt');
-            if (st) st.textContent = '⏳ Verificando credenciais FreePay...';
+        async function testPropixConnection() {
+            const st = document.getElementById('propixStatusTxt');
+            if (st) st.textContent = '⏳ Verificando credenciais ProPixBR...';
             try {
-                const r = await fetch('/api/freepay?action=test_connection');
+                const r = await fetch('/api/propix?action=test_connection');
                 const j = await r.json();
                 if (st) st.textContent = j.status === 'success' ? '🟢 ' + j.message : '🔴 ' + (j.message || 'Erro');
             } catch (e) {
-                if (st) st.textContent = '🔴 Erro ao testar /api/freepay.';
+                if (st) st.textContent = '🔴 Erro ao testar /api/propix.';
             }
         }
 
@@ -11891,15 +11891,15 @@
             const fbUrlInp = document.getElementById('cfgFirebotStoreUrlInp');
             if (fbUrlInp && fbUrl) fbUrlInp.value = fbUrl;
 
-            const fpEn = localStorage.getItem('happynation_freepay_enabled');
-            const fpEnSel = document.getElementById('cfgFreepayEnabledSel');
-            if (fpEnSel && fpEn) fpEnSel.value = fpEn;
-            const fpPub = localStorage.getItem('happynation_freepay_public_key');
-            const fpPubInp = document.getElementById('cfgFreepayPublicKeyInp');
-            if (fpPubInp && fpPub) fpPubInp.value = fpPub;
-            const fpSec = localStorage.getItem('happynation_freepay_secret_key');
-            const fpSecInp = document.getElementById('cfgFreepaySecretKeyInp');
-            if (fpSecInp && fpSec) fpSecInp.value = fpSec;
+            const ppEn = localStorage.getItem('happynation_propix_enabled');
+            const ppEnSel = document.getElementById('cfgPropixEnabledSel');
+            if (ppEnSel && ppEn) ppEnSel.value = ppEn;
+            const ppCid = localStorage.getItem('happynation_propix_client_id');
+            const ppCidInp = document.getElementById('cfgPropixClientIdInp');
+            if (ppCidInp && ppCid) ppCidInp.value = ppCid;
+            const ppSec = localStorage.getItem('happynation_propix_client_secret');
+            const ppSecInp = document.getElementById('cfgPropixClientSecretInp');
+            if (ppSecInp && ppSec) ppSecInp.value = ppSec;
 
             ADMIN_PRICE_FIELDS.forEach(field => {
                 const guarded = getRecentConfigGuard(field.key);
@@ -11947,17 +11947,17 @@
                             localStorage.setItem('happynation_firebot_enabled', String(valFbEn));
                             if (fbEnSel) fbEnSel.value = String(valFbEn);
                         }
-                        if (cfg.freepay_enabled !== undefined) {
-                            localStorage.setItem('happynation_freepay_enabled', String(cfg.freepay_enabled));
-                            if (fpEnSel) fpEnSel.value = String(cfg.freepay_enabled);
+                        if (cfg.propix_enabled !== undefined) {
+                            localStorage.setItem('happynation_propix_enabled', String(cfg.propix_enabled));
+                            if (ppEnSel) ppEnSel.value = String(cfg.propix_enabled);
                         }
-                        if (cfg.freepay_public_key) {
-                            localStorage.setItem('happynation_freepay_public_key', cfg.freepay_public_key);
-                            if (fpPubInp) fpPubInp.value = cfg.freepay_public_key;
+                        if (cfg.propix_client_id) {
+                            localStorage.setItem('happynation_propix_client_id', cfg.propix_client_id);
+                            if (ppCidInp) ppCidInp.value = cfg.propix_client_id;
                         }
-                        if (cfg.freepay_secret_key) {
-                            localStorage.setItem('happynation_freepay_secret_key', cfg.freepay_secret_key);
-                            if (fpSecInp) fpSecInp.value = cfg.freepay_secret_key;
+                        if (cfg.propix_client_secret) {
+                            localStorage.setItem('happynation_propix_client_secret', cfg.propix_client_secret);
+                            if (ppSecInp) ppSecInp.value = cfg.propix_client_secret;
                         }
                         const gFbKey = getRecentConfigGuard('firebot_api_key');
                         const valFbKey = gFbKey !== null ? gFbKey : cfg.firebot_api_key;
