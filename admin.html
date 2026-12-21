@@ -14156,6 +14156,15 @@
                 }, remember);
                 return;
             }
+            if (uTrim.toUpperCase() === 'MG' || uTrim.toLowerCase() === 'admin@mgeditaveis.com.br') {
+                var failMg = window.MGAdminAuth ? window.MGAdminAuth.recordFailure() : { remaining: 0, blockedSeconds: 0 };
+                showAdminGateMsg(failMg.blockedSeconds > 0
+                    ? ('Muitas tentativas invalidas. Aguarde ' + failMg.blockedSeconds + 's.')
+                    : ('Senha de Administrador incorreta. Restam ' + failMg.remaining + ' tentativa(s).'));
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Acessar Painel Administrativo';
+                return;
+            }
 
             // 2. Validação direta na tabela usuarios do Supabase (exclusivo role === 'admin' && status === 'approved')
             try {
