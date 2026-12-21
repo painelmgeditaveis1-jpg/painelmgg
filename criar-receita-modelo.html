@@ -160,10 +160,58 @@
             gap: 16px;
             padding-top: 8px;
         }
+        .footer-badge-box {
+            width: 176px;
+            min-height: 76px;
+            background: #0d1f45;
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex-shrink: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .footer-badge-top {
+            font-size: 8.5px;
+            letter-spacing: 0.4px;
+            text-align: center;
+            color: #cbd5e1;
+            text-transform: uppercase;
+        }
+        .footer-badge-sub {
+            font-size: 11px;
+            font-weight: 800;
+            text-align: center;
+            color: #60a5fa;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .footer-badge-cols {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid rgba(255,255,255,0.16);
+            padding-top: 6px;
+        }
+        .footer-badge-left {
+            font-size: 10.5px;
+            font-weight: 800;
+            line-height: 1.1;
+            padding-right: 8px;
+            border-right: 1px solid rgba(255,255,255,0.28);
+            white-space: nowrap;
+        }
+        .footer-badge-right {
+            font-size: 8.5px;
+            line-height: 1.25;
+            color: #e2e8f0;
+        }
         .footer-note {
             flex: 1;
-            font-size: 11px;
-            line-height: 1.45;
+            font-size: 10.5px;
+            line-height: 1.42;
             color: #222222;
             white-space: pre-wrap;
         }
@@ -329,6 +377,14 @@ Conferência interna pelo código ao lado.</textarea>
                 </div>
 
                 <div class="doc-footer">
+                    <div class="footer-badge-box">
+                        <div class="footer-badge-top">REGISTRO ELETRÔNICO</div>
+                        <div class="footer-badge-sub">IDENTIFICADO</div>
+                        <div class="footer-badge-cols">
+                            <div class="footer-badge-left">DOC<br>A4</div>
+                            <div class="footer-badge-right">Controle Interno<br>Conferência QR</div>
+                        </div>
+                    </div>
                     <div class="footer-note" id="v_footerTxt"></div>
                     <div class="footer-qr-col">
                         <div class="footer-qr-box" id="v_qrBox"></div>
