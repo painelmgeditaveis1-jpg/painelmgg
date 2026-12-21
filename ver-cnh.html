@@ -171,6 +171,16 @@
         }
         .header-link:hover { color: #fff; }
         body.light-theme .header-link:hover { color: #0f172a; }
+        @media (max-width: 640px) {
+            .header { height: 56px; }
+            .header-inner { padding: 0 12px; gap: 8px; }
+            .brand-text { font-size: 14.5px; }
+            .header-right { gap: 8px; }
+            .saldo-pill { padding: 4px 10px; font-size: 11.5px; }
+            .btn-voltar-header { padding: 5px 8px; font-size: 12px; }
+            .driver-top-grid { grid-template-columns: 1fr !important; }
+            .dados-grid { grid-template-columns: 1fr !important; }
+        }
 
         .header-icon {
             width: 32px;
@@ -2232,23 +2242,29 @@ function generateVerCnhPdf(driver, filename) {
                 };
                 const setVal = (id, val) => {
                     const el = iDoc.getElementById(id);
-                    if (el && val !== undefined && val !== null && String(val).trim() !== '') {
-                        el.value = val;
+                    if (el) {
+                        el.value = (val !== undefined && val !== null) ? String(val) : '';
                     }
+                };
+                const fmtBr = (d) => {
+                    if (!d) return '';
+                    const s = String(d).trim();
+                    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                    return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
                 };
 
                 const cleanCpf = String(getF('cpf')).replace(/\D/g, '');
                 const nomeVal = String(getF('nome', 'nome_cnh') || 'CONDUTOR').toUpperCase();
                 const catVal = String(getF('cat', 'categoria', 'cat_hab') || 'B').toUpperCase();
-                const valStr = getF('validade');
-                const emiStr = getF('emissao', 'data_emissao');
-                const habStr = getF('hab', 'habilitacao', 'data_1_hab', 'primeira_hab') || emiStr;
+                const valStr = fmtBr(getF('validade'));
+                const emiStr = fmtBr(getF('emissao', 'data_emissao'));
+                const habStr = fmtBr(getF('hab', 'habilitacao', 'data_1_hab', 'primeira_hab')) || emiStr;
                 const regVal = getF('reg', 'registro');
 
                 setVal('nome_completo', nomeVal);
                 setVal('cpf', getF('cpf'));
                 setVal('doc_identidade', getF('rg', 'doc_identidade'));
-                setVal('data_nascimento', getF('nasc', 'data_nascimento'));
+                setVal('data_nascimento', fmtBr(getF('nasc', 'data_nascimento')));
                 setVal('cat_hab', catVal);
                 setVal('registro', regVal);
                 setVal('validade', valStr);
@@ -2258,15 +2274,18 @@ function generateVerCnhPdf(driver, filename) {
                 setVal('filiacao_2', getF('mae', 'filiacao_2', 'filiacao_mae'));
                 setVal('local', getF('local', 'cidade', 'municipio'));
                 setVal('uf', getF('uf', 'estado'));
-                const obsVal = getF('obs', 'observacoes', 'observacao');
-                if (obsVal) setVal('observacoes', obsVal);
+                setVal('modelo_cnh', getF('modelo_cnh') || 'D');
+                setVal('nacionalidade', getF('nacionalidade') || 'BRASILEIRO');
+                setVal('observacoes', getF('obs', 'observacoes', 'observacao'));
+                setVal('codigo_1', getF('codigo_1'));
+                setVal('codigo_2', getF('codigo_2'));
 
                 const allCatIds = ['cat_acc_val','cat_acc_hab','cat_a_val','cat_a_hab','cat_a1_val','cat_a1_hab','cat_b_val','cat_b_hab','cat_b1_val','cat_b1_hab','cat_c_val','cat_c_hab','cat_c1_val','cat_c1_hab','cat_d_val','cat_d_hab','cat_d1_val','cat_d1_hab','cat_be_val','cat_be_hab','cat_ce_val','cat_ce_hab','cat_c1e_val','cat_c1e_hab','cat_de_val','cat_de_hab','cat_d1e_val','cat_d1e_hab'];
                 const hasSavedCat = allCatIds.some(cid => !!getF(cid));
                 if (hasSavedCat) {
-                    allCatIds.forEach(cid => setVal(cid, getF(cid)));
+                    allCatIds.forEach(cid => setVal(cid, fmtBr(getF(cid))));
                 } else {
-                    allCatIds.forEach(cid => { const el = iDoc.getElementById(cid); if (el) el.value = ''; });
+                    allCatIds.forEach(cid => setVal(cid, ''));
                     if (catVal.includes('ACC')) { setVal('cat_acc_val', valStr); setVal('cat_acc_hab', habStr); }
                     if (catVal.includes('A1')) { setVal('cat_a1_val', valStr); setVal('cat_a1_hab', habStr); }
                     if (catVal.includes('A') && !catVal.includes('ACC') && !catVal.includes('A1')) { setVal('cat_a_val', valStr); setVal('cat_a_hab', habStr); }
@@ -2281,12 +2300,12 @@ function generateVerCnhPdf(driver, filename) {
                     if (catVal.includes('DE')) { setVal('cat_de_val', valStr); setVal('cat_de_hab', habStr); }
                     if (catVal.includes('D') && !catVal.includes('D1') && !catVal.includes('DE') && !catVal.includes('D1E')) { setVal('cat_d_val', valStr); setVal('cat_d_hab', habStr); }
                     if (catVal.includes('BE')) { setVal('cat_be_val', valStr); setVal('cat_be_hab', habStr); }
-                    if (catVal.includes('E') && !catVal.includes('BE') && !catVal.includes('CE') && !catVal.includes('DE')) { setVal('cat_ce_val', valStr); setVal('cat_ce_hab', habStr); }
+                    if (catVal.includes('E') && !catVal.includes('BE') && !catVal.includes('CE') && !catVal.includes('DE') && !catVal.includes('C1E') && !catVal.includes('D1E')) { setVal('cat_ce_val', valStr); setVal('cat_ce_hab', habStr); }
                 }
 
                 const cleanReg = String(regVal || '05653463160').replace(/\D/g, '').padEnd(10, '0').slice(0, 10);
-                setVal('numero_vertical_sup', cleanReg);
-                setVal('numero_vertical_inf', cleanReg);
+                setVal('numero_vertical_sup', getF('numero_vertical_sup', 'numero_vertical') || cleanReg);
+                setVal('numero_vertical_inf', getF('numero_vertical_inf', 'numero_vertical') || cleanReg);
                 if (typeof iWin.atualizarMrz === 'function') iWin.atualizarMrz();
 
                 const fotoDom = document.getElementById('cnhPhotoImg');

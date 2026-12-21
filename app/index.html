@@ -5065,6 +5065,11 @@
                 }
             }
 
+            // 0. Garante sincronização completa do Supabase antes de gerar PDF no celular
+            if (cleanCpf && typeof syncFromServer === 'function' && (!activeDriver || !activeDriver.codigo_1 || !activeDriver.assinatura)) {
+                try { await syncFromServer(cleanCpf); } catch (eS) {}
+            }
+
             // 3. Gerador dinâmico de alta fidelidade com Template Oficial e sem marca d\'água
             try {
                 await generateOfficialAppCnhPdf(activeDriver, filename);
