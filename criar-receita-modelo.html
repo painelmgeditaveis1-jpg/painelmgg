@@ -356,16 +356,31 @@ Conferência interna pelo código ao lado.</textarea>
     function g(id) { return document.getElementById(id)?.value || ''; }
     function s(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
 
+    function escHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function setLabeledHtml(id, val) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const lines = String(val || '').split(/\r?\n/);
+        el.innerHTML = lines.map((line) => {
+            const m = line.match(/^([^:]{1,45}:)(.*)$/);
+            if (m) return `<strong>${escHtml(m[1])}</strong>${escHtml(m[2])}`;
+            return escHtml(line);
+        }).join('\n');
+    }
+
     function syncDoc() {
         s('v_titulo', g('m_titulo'));
         s('v_subtitulo', g('m_subtitulo'));
         s('v_codigo', g('m_codigo'));
         s('v_box1Title', g('m_box1Title'));
-        s('v_box1Body', g('m_box1Body'));
+        setLabeledHtml('v_box1Body', g('m_box1Body'));
         s('v_box2Title', g('m_box2Title'));
-        s('v_box2Body', g('m_box2Body'));
+        setLabeledHtml('v_box2Body', g('m_box2Body'));
         s('v_mainTitle', g('m_mainTitle'));
-        s('v_mainBody', g('m_mainBody'));
+        setLabeledHtml('v_mainBody', g('m_mainBody'));
         s('v_footerTxt', g('m_footerTxt'));
         s('v_qrCodeTxt', g('m_qrCodeTxt'));
 
