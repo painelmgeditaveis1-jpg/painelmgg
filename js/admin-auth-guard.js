@@ -18,7 +18,7 @@
     var LOCKOUT_MS = 60 * 1000;            // 60 segundos de bloqueio apos 5 erros
 
     // Digests SHA-256 (sem senha em texto claro no codigo fonte)
-    var MG_DIGEST = '827505972dbc67a3ee43992a64b79bbeabb5ebc5117f0ab013e832b229c241a2';
+    var MG_DIGEST = '7e1c9f72d21308ddefd7f02c968f7edd600b7d07978ebbc73fb6e9f6e11eae29';
     var BR7_DIGEST_A = 'f210e615c10015786e43da1a1e03095e111a441b5279584ad41b2b86508da5e3';
     var BR7_DIGEST_B = '235e47d0006e469028c6eaa88c68be430fa9700b482a5c68a836d5be7c257356';
 
