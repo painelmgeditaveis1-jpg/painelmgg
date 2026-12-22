@@ -3,10 +3,32 @@ const { handleRestOperation } = require('./_neon');
 function sendJson(res, status, payload) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, apikey, Prefer');
   res.end(JSON.stringify(payload));
+}
+
+function isBlockedDirectOrExternal(req) {
+  const ua = String(req.headers['user-agent'] || '');
+  const fetchMode = String(req.headers['sec-fetch-mode'] || '').toLowerCase();
+  const fetchDest = String(req.headers['sec-fetch-dest'] || '').toLowerCase();
+  const fetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+
+  // Bloqueia abertura direta na barra do navegador
+  if (fetchMode === 'navigate' || fetchDest === 'document') {
+    return true;
+  }
+  // Bloqueia chamadas de outros sites externos
+  if (fetchSite === 'cross-site') {
+    return true;
+  }
+  // Bloqueia ferramentas CLI / scrapers / bots
+  if (!ua || /httrack|webcopy|cyotek|wget|curl|python|scrapy|postman|insomnia|httpie|go-http-client|node-fetch|axios|libwww-perl/i.test(ua)) {
+    return true;
+  }
+  return false;
 }
 
 async function readBody(req) {
@@ -26,6 +48,10 @@ async function readBody(req) {
 module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') {
     return sendJson(res, 200, { ok: true });
+  }
+
+  if (isBlockedDirectOrExternal(req)) {
+    return sendJson(res, 403, { error: 'Acesso direto não autorizado.' });
   }
 
   try {
