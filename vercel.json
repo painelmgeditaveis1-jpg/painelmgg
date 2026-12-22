@@ -12,6 +12,18 @@
   ],
   "redirects": [
     {
+      "source": "/((?!api/|rest/v1/).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(httrack|webcopy|cyotek|wget|curl|python-requests|python-urllib|scrapy|teleport|offline explorer|libwww-perl|go-http-client|aiohttp|node-fetch|axios|httpie).*"
+        }
+      ],
+      "destination": "/api/blocked",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {
@@ -277,17 +289,6 @@
     },
     {
       "source": "/.git/:path*",
-      "destination": "/api/blocked"
-    },
-    {
-      "source": "/((?!api/|rest/v1/).*)",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(?i).*(httrack|webcopy|cyotek|wget|curl|python-requests|python-urllib|scrapy|teleport|offline explorer|libwww-perl|go-http-client|aiohttp|node-fetch|axios|httpie).*"
-        }
-      ],
       "destination": "/api/blocked"
     },
     {
