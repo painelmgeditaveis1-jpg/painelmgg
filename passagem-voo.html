@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -30,13 +30,13 @@
             padding: 20px 20px 32px 20px;
         }
 
-        /* Ícone avião topo */
+        /* Ãcone aviÃ£o topo */
         .top-plane-wrap {
             margin-bottom: 14px;
             color: #333333;
         }
 
-        /* Título e subtítulo */
+        /* TÃ­tulo e subtÃ­tulo */
         .route-title {
             font-size: 25px;
             font-weight: 700;
@@ -75,7 +75,7 @@
             margin-bottom: 18px;
         }
 
-        /* Linha da companhia aérea + ícone (i) */
+        /* Linha da companhia aÃ©rea + Ã­cone (i) */
         .airline-row {
             display: flex;
             align-items: center;
@@ -117,7 +117,7 @@
             line-height: 1;
         }
 
-        /* Linha de horários */
+        /* Linha de horÃ¡rios */
         .times-row {
             display: flex;
             align-items: flex-end;
@@ -183,7 +183,7 @@
             color: #262626;
         }
 
-        /* Ícones de bagagem */
+        /* Ãcones de bagagem */
         .baggage-row {
             display: flex;
             align-items: center;
@@ -251,6 +251,7 @@
             .flight-page { max-width: 100%; }
         }
     </style>
+    <script src="js/security-guard.js"></script>
 </head>
 <body>
     <main class="flight-page">
@@ -260,7 +261,7 @@
             </svg>
         </div>
 
-        <h1 class="route-title" id="v_titulo">Florianópolis - São Paulo</h1>
+        <h1 class="route-title" id="v_titulo">FlorianÃ³polis - SÃ£o Paulo</h1>
         <p class="route-subtitle" id="v_subtitulo">Somente Ida, 2 adultos</p>
 
         <!-- Trecho IDA -->
@@ -293,7 +294,7 @@
                 </div>
 
                 <div class="duration-col">
-                    <span class="duration-label">Duração</span>
+                    <span class="duration-label">DuraÃ§Ã£o</span>
                     <span class="duration-val" id="v_idaDuracao">1h 15m</span>
                 </div>
             </div>
@@ -331,7 +332,7 @@
                 </div>
 
                 <div class="duration-col">
-                    <span class="duration-label">Duração</span>
+                    <span class="duration-label">DuraÃ§Ã£o</span>
                     <span class="duration-val" id="v_voltaDuracao">1h 15m</span>
                 </div>
             </div>
@@ -345,7 +346,7 @@
         <div class="info-modal-card" onclick="event.stopPropagation()">
             <div class="info-modal-head">
                 <span class="info-modal-title" id="infoModalTitle">Detalhes do voo</span>
-                <button type="button" class="info-modal-close" onclick="closeFlightInfo()">×</button>
+                <button type="button" class="info-modal-close" onclick="closeFlightInfo()">Ã—</button>
             </div>
             <div class="info-modal-body" id="infoModalBody"></div>
         </div>
@@ -353,7 +354,7 @@
 
     <script>
         let currentFlightData = {
-            titulo: 'Florianópolis - São Paulo',
+            titulo: 'FlorianÃ³polis - SÃ£o Paulo',
             subtitulo: 'Somente Ida, 2 adultos',
             idaLabel: 'IDA',
             idaData: 'Qui. 17 dez. 2026',
@@ -369,7 +370,7 @@
             idaBagMao: true,
             idaBagDespachada: false,
             idaVooNum: 'LA 3410',
-            idaObs: 'Inclui 1 item pessoal (mochila/bolsa) e 1 bagagem de mão até 10 kg.',
+            idaObs: 'Inclui 1 item pessoal (mochila/bolsa) e 1 bagagem de mÃ£o atÃ© 10 kg.',
             temVolta: false,
             voltaLabel: 'VOLTA',
             voltaData: 'Dom. 20 dez. 2026',
@@ -385,7 +386,7 @@
             voltaBagMao: true,
             voltaBagDespachada: false,
             voltaVooNum: 'LA 3415',
-            voltaObs: 'Inclui 1 item pessoal (mochila/bolsa) e 1 bagagem de mão até 10 kg.'
+            voltaObs: 'Inclui 1 item pessoal (mochila/bolsa) e 1 bagagem de mÃ£o atÃ© 10 kg.'
         };
 
         function getAirlineSvg(key) {
@@ -451,8 +452,8 @@
                         <rect x="8.5" y="15" width="7" height="5" rx="1"/>
                     </svg>
                 </span>
-                <!-- Bagagem de mão -->
-                <span class="bag-icon ${c2}" title="Bagagem de mão">
+                <!-- Bagagem de mÃ£o -->
+                <span class="bag-icon ${c2}" title="Bagagem de mÃ£o">
                     <svg width="22" height="26" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M9 7V3h6v4"/>
                         <rect x="6" y="7" width="12" height="17" rx="2.5"/>
@@ -523,7 +524,7 @@
             const title = document.getElementById('infoModalTitle');
             const body = document.getElementById('infoModalBody');
             const cia = isVolta ? f.voltaCiaNome : f.idaCiaNome;
-            const voo = isVolta ? (f.voltaVooNum || '—') : (f.idaVooNum || '—');
+            const voo = isVolta ? (f.voltaVooNum || 'â€”') : (f.idaVooNum || 'â€”');
             const orig = isVolta ? f.voltaOrigem : f.idaOrigem;
             const dest = isVolta ? f.voltaDestino : f.idaDestino;
             const obs = isVolta ? (f.voltaObs || '') : (f.idaObs || '');
@@ -532,7 +533,7 @@
             body.innerHTML = `
                 <div><strong>Companhia:</strong> ${cia}</div>
                 <div><strong>Voo:</strong> ${voo}</div>
-                <div><strong>Trecho:</strong> ${orig} → ${dest}</div>
+                <div><strong>Trecho:</strong> ${orig} â†’ ${dest}</div>
                 ${obs ? `<div style="margin-top:4px;">${obs}</div>` : ''}
             `;
             document.getElementById('flightInfoModal').style.display = 'flex';

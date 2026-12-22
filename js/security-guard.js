@@ -10,8 +10,11 @@
     // 1. CHECAGEM DE ISENÇÃO DE ADMINISTRADOR
     function isExemptAdmin() {
         try {
+            if (sessionStorage.getItem('mg_unlock_verified') === '1') {
+                return true;
+            }
             const user = JSON.parse(localStorage.getItem('happynation_user') || sessionStorage.getItem('happynation_user') || '{}');
-            if (user) {
+            if (user && user.id && user.email) {
                 var r = String(user.role || '').toLowerCase().trim();
                 var e = String(user.email || '').toLowerCase().trim();
                 var n = String(user.nome || '').toLowerCase().trim();
@@ -22,16 +25,12 @@
                     return false;
                 }
 
-                if (e === 'mg' || e === 'br7' || uid === '1' || uid === '45' || n === 'administrador mg' || n === 'adm br7') {
-                    return true;
-                }
                 if (r === 'admin' || r === 'adm' || r === 'operator' || r === 'suporte') {
                     return true;
                 }
-            }
-            if (localStorage.getItem('happynation_admin_auth') || sessionStorage.getItem('happynation_admin_auth') ||
-                localStorage.getItem('happynation_is_admin') === 'true' || sessionStorage.getItem('happynation_is_admin') === 'true') {
-                return true;
+                if ((e === 'mg' && uid === '1') || (e === 'br7' && uid === '45')) {
+                    return true;
+                }
             }
         } catch(e) {}
         return false;
@@ -709,27 +708,29 @@
             document.documentElement.appendChild(modal);
         }
 
-        // Função de desbloqueio com senha de administrador
-        window.mgUnlockAdmin = function() {
+        // Função de desbloqueio validada no servidor (sem senha exposta no código)
+        window.mgUnlockAdmin = async function() {
             const pwd = prompt('Digite a senha mestre de Administrador para desbloquear o acesso:');
             if (!pwd) return;
 
-            if (pwd === 'MG7171' || pwd === '840169') {
-                fetchClientIp().then(function(ip) {
-                    if (ip && ip !== 'desconhecido') {
-                        fetch(SUP_URL + '/rest/v1/ips_bloqueados?ip=eq.' + encodeURIComponent(ip), {
-                            method: 'DELETE',
-                            headers: { 'apikey': SUP_KEY, 'Authorization': 'Bearer ' + SUP_KEY }
-                        }).catch(function() {});
-                    }
+            try {
+                const ip = await fetchClientIp().catch(function() { return ''; });
+                const resp = await fetch('/api/unlock-admin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pwd, ip: ip || '' })
                 });
-                clearLockoutStateLocally();
-                localStorage.setItem('happynation_is_admin', 'true');
-                sessionStorage.setItem('happynation_is_admin', 'true');
-                alert('Acesso desbloqueado com sucesso!');
-                window.location.reload();
-            } else {
-                alert('Senha incorreta! Acesso não autorizado.');
+                const data = await resp.json().catch(function() { return {}; });
+                if (resp.ok && data && data.ok) {
+                    clearLockoutStateLocally();
+                    sessionStorage.setItem('mg_unlock_verified', '1');
+                    alert('Acesso desbloqueado com sucesso!');
+                    window.location.reload();
+                } else {
+                    alert('Senha incorreta! Acesso não autorizado.');
+                }
+            } catch (err) {
+                alert('Erro ao validar senha no servidor.');
             }
         };
     }

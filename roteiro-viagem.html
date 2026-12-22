@@ -1,20 +1,20 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Roteiro de Viagem — Planejamento</title>
+    <title>Roteiro de Viagem â€” Planejamento</title>
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Roteiro de Viagem — Resumo e Horários">
-    <meta property="og:description" content="Confira os detalhes planejados da viagem, participantes, deslocamento e previsão do tempo.">
+    <meta property="og:title" content="Roteiro de Viagem â€” Resumo e HorÃ¡rios">
+    <meta property="og:description" content="Confira os detalhes planejados da viagem, participantes, deslocamento e previsÃ£o do tempo.">
     <meta property="og:image" content="https://painel-mg-editaveis.vercel.app/assets/og-roteiro-viagem.jpg">
     <meta property="og:image:secure_url" content="https://painel-mg-editaveis.vercel.app/assets/og-roteiro-viagem.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="420">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Roteiro de Viagem — Resumo e Horários">
-    <meta name="twitter:description" content="Confira os detalhes planejados da viagem, participantes, deslocamento e previsão do tempo.">
+    <meta name="twitter:title" content="Roteiro de Viagem â€” Resumo e HorÃ¡rios">
+    <meta name="twitter:description" content="Confira os detalhes planejados da viagem, participantes, deslocamento e previsÃ£o do tempo.">
     <meta name="twitter:image" content="https://painel-mg-editaveis.vercel.app/assets/og-roteiro-viagem.jpg">
     <link rel="image_src" href="https://painel-mg-editaveis.vercel.app/assets/og-roteiro-viagem.jpg">
     <link rel="icon" type="image/png" href="favicon.png">
@@ -698,6 +698,7 @@
             .route-details { display: block !important; }
         }
     </style>
+    <script src="js/security-guard.js"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -708,32 +709,32 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
         <h1 id="viewHeaderTitle">Roteiro de Viagem</h1>
-        <button type="button" class="hero-icon-btn" onclick="showToast('Resumo informativo do seu roteiro de viagem.')" aria-label="Informações">
+        <button type="button" class="hero-icon-btn" onclick="showToast('Resumo informativo do seu roteiro de viagem.')" aria-label="InformaÃ§Ãµes">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         </button>
     </header>
 
-    <!-- BANNER INFORMATIVO (SEM PIX / SEM COBRANÇA) -->
+    <!-- BANNER INFORMATIVO (SEM PIX / SEM COBRANÃ‡A) -->
     <div class="status-banner" id="statusBannerBox">
         <div class="status-badge-icon">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
         <div>
             <div class="status-banner-title" id="viewStatusTitle">Roteiro organizado e confirmado</div>
-            <div class="status-banner-text" id="viewStatusNotes">Confira abaixo os horários planejados, bagagens por participante e a previsão do tempo no destino.</div>
+            <div class="status-banner-text" id="viewStatusNotes">Confira abaixo os horÃ¡rios planejados, bagagens por participante e a previsÃ£o do tempo no destino.</div>
         </div>
     </div>
 
-    <!-- DESTINO & CÓDIGO DO ROTEIRO -->
+    <!-- DESTINO & CÃ“DIGO DO ROTEIRO -->
     <section class="card-white">
         <h2 class="trip-dest-title">
             Sua viagem para <span class="trip-dest-highlight" id="viewDestinoTitulo">Gramado (POA)</span>
         </h2>
-        <div class="trip-dates" id="viewPeriodo">quinta-feira, 17/12/2026 até domingo, 20/12/2026</div>
+        <div class="trip-dates" id="viewPeriodo">quinta-feira, 17/12/2026 atÃ© domingo, 20/12/2026</div>
         <div class="trip-code-row">
-            <span>Código do roteiro:</span>
+            <span>CÃ³digo do roteiro:</span>
             <span class="trip-code-val" id="viewCodigo">RTV-4829</span>
-            <button type="button" class="copy-inline-btn" onclick="copyCodigo()" title="Copiar código">
+            <button type="button" class="copy-inline-btn" onclick="copyCodigo()" title="Copiar cÃ³digo">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             </button>
         </div>
@@ -781,7 +782,7 @@
             </button>
             <button type="button" class="quick-tile" onclick="window.print()">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
-                <span>Mais<br>opções</span>
+                <span>Mais<br>opÃ§Ãµes</span>
             </button>
         </div>
     </section>
@@ -825,15 +826,15 @@
                 <div class="rd-title" id="viewTrechoId">Trecho 4657</div>
                 <div class="rd-endpoints">
                     <div>
-                        <div class="rd-city-blue" id="viewOrigemNome">Florianópolis (FLN)<br>Terminal 1</div>
+                        <div class="rd-city-blue" id="viewOrigemNome">FlorianÃ³polis (FLN)<br>Terminal 1</div>
                     </div>
-                    <div style="color:#0056d2; padding-top:4px;">→</div>
+                    <div style="color:#0056d2; padding-top:4px;">â†’</div>
                     <div style="text-align:right;">
                         <div class="rd-city-blue" id="viewDestinoNome">Gramado (POA)</div>
                         <div class="rd-sub">Chegada <span id="viewChegadaInline">10:50</span></div>
                     </div>
                 </div>
-                <div class="rd-sub" id="viewResumoHorarios" style="color:#333; margin-top:4px;">Partida 09:45 · Embarque 09:00 · Fim 10:50</div>
+                <div class="rd-sub" id="viewResumoHorarios" style="color:#333; margin-top:4px;">Partida 09:45 Â· Embarque 09:00 Â· Fim 10:50</div>
 
                 <div class="rd-divider-dashed"></div>
 
@@ -841,7 +842,7 @@
                     <span>Embarque: <strong class="rd-strong-dark" id="viewEmbarqueHora">09:00</strong></span>
                     <span>Fim previsto: <strong class="rd-strong-dark" id="viewFimHora">10:50</strong></span>
                 </div>
-                <div class="rd-sub" id="viewTerminalPortao" style="margin-top:6px;">Terminal 1 · Portão 2</div>
+                <div class="rd-sub" id="viewTerminalPortao" style="margin-top:6px;">Terminal 1 Â· PortÃ£o 2</div>
 
                 <div class="rd-divider-dashed"></div>
 
@@ -870,11 +871,11 @@
             </button>
         </div>
 
-        <!-- PREVISÃO DO TEMPO -->
+        <!-- PREVISÃƒO DO TEMPO -->
         <div class="weather-widget">
             <div class="weather-head">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff8e1" stroke="#f5a623" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
-                <span>Previsão para sua viagem</span>
+                <span>PrevisÃ£o para sua viagem</span>
             </div>
             <div class="weather-main">
                 <div>
@@ -886,7 +887,7 @@
                         <circle cx="20" cy="20" r="9" fill="#FFD700"/>
                         <path d="M18 34h17a7 7 0 0 0 0-14 9 9 0 0 0-17-2 6 6 0 0 0 0 16z" fill="#E0E0E0"/>
                     </svg>
-                    <div class="weather-temp" id="viewClimaTemp">24°</div>
+                    <div class="weather-temp" id="viewClimaTemp">24Â°</div>
                 </div>
             </div>
         </div>
@@ -902,7 +903,7 @@
                     </span>
                     <div>
                         <div id="viewPixTitulo" style="font-size:14.5px; font-weight:700; color:#ffffff; line-height:1.2;">Pagamento via Pix</div>
-                        <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Confirmação imediata • Pix Copia e Cola</div>
+                        <div style="font-size:11px; color:#94a3b8; margin-top:2px;">ConfirmaÃ§Ã£o imediata â€¢ Pix Copia e Cola</div>
                     </div>
                 </div>
                 <div id="viewPixTimerPill" style="display:inline-flex; align-items:center; gap:5px; background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.4); color:#fbbf24; padding:5px 10px; border-radius:999px; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; flex-shrink:0;">
@@ -911,7 +912,7 @@
                 </div>
             </div>
 
-            <!-- Barra de progresso do cronômetro -->
+            <!-- Barra de progresso do cronÃ´metro -->
             <div style="width:100%; height:3px; background:#e2e8f0;">
                 <div id="viewPixTimerBar" style="width:100%; height:100%; background:linear-gradient(90deg, #10b981, #0ea5e9); transition:width 1s linear;"></div>
             </div>
@@ -931,14 +932,14 @@
 
                 <!-- Chave / Copia e Cola -->
                 <div style="margin-bottom:14px;">
-                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Chave / Código Pix</div>
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Chave / CÃ³digo Pix</div>
                     <div id="viewPixChaveBox" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:11px 13px; font-size:12.5px; font-weight:500; color:#1e293b; word-break:break-all; line-height:1.45; font-family:ui-monospace, SFMono-Regular, Menlo, monospace;"></div>
                 </div>
 
-                <!-- Botão Copiar -->
+                <!-- BotÃ£o Copiar -->
                 <button type="button" id="btnCopiarPixRoteiro" onclick="copiarPixRoteiro()" style="width:100%; border:0; outline:none; border-radius:12px; background:linear-gradient(135deg, #009e8c 0%, #00796b 100%); color:#ffffff; font-size:14.5px; font-weight:700; padding:13px 16px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 8px 18px rgba(0,121,107,0.26); transition:transform 0.15s ease, opacity 0.15s ease;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    <span id="btnCopiarPixLabel">Copiar código Pix</span>
+                    <span id="btnCopiarPixLabel">Copiar cÃ³digo Pix</span>
                 </button>
 
                 <div style="text-align:center; font-size:11px; color:#94a3b8; margin-top:10px;">
@@ -950,7 +951,7 @@
 
     </div>
 
-    <!-- TELA SECUNDÁRIA INFORMATIVA: GUIA & CHECKLIST DO ROTEIRO (SEM BUSCA DE RESERVA AÉREA) -->
+    <!-- TELA SECUNDÃRIA INFORMATIVA: GUIA & CHECKLIST DO ROTEIRO (SEM BUSCA DE RESERVA AÃ‰REA) -->
     <div class="guide-view" id="guideRoteiroView">
         <div class="guide-hero">
             <button type="button" class="guide-back-btn" onclick="openGuideView(false)">
@@ -976,7 +977,7 @@
                         <rect x="15" y="11.5" width="5.5" height="3" rx="1"/>
                         <path d="M6 17v-2.5h16V17"/>
                     </svg>
-                    <span>Hotéis</span>
+                    <span>HotÃ©is</span>
                 </button>
                 <button type="button" class="guide-tab-btn" onclick="switchGuideTab('ingressos', this)">
                     <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#36999f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1002,8 +1003,8 @@
             <div class="guide-checklist-body">
                 <div id="guideTabItems" style="display:flex; flex-direction:column; gap:8px;">
                     <label class="chk-item"><input type="checkbox" checked> <span>Documentos pessoais separados</span></label>
-                    <label class="chk-item"><input type="checkbox" checked> <span>Bagagens de mão e volumes conferidos</span></label>
-                    <label class="chk-item"><input type="checkbox"> <span>Horário de saída e apresentação revisados</span></label>
+                    <label class="chk-item"><input type="checkbox" checked> <span>Bagagens de mÃ£o e volumes conferidos</span></label>
+                    <label class="chk-item"><input type="checkbox"> <span>HorÃ¡rio de saÃ­da e apresentaÃ§Ã£o revisados</span></label>
                     <label class="chk-item"><input type="checkbox"> <span>Clima do destino verificado</span></label>
                 </div>
                 <button type="button" class="btn-green-roteiro" onclick="openGuideView(false)">Abrir resumo do roteiro</button>
@@ -1013,7 +1014,7 @@
         <div class="guide-cards">
             <div class="guide-item">
                 <div class="guide-illus">
-                    <!-- Ilustração vetorial: 2 malas azul-claro + nuvem -->
+                    <!-- IlustraÃ§Ã£o vetorial: 2 malas azul-claro + nuvem -->
                     <svg width="168" height="114" viewBox="0 0 168 114" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M118 46h28a11 11 0 0 0 0-22 14 14 0 0 0-27-3 9 9 0 0 0-1 18z" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
                         <line x1="22" y1="96" x2="132" y2="96" stroke="#2b5fa8" stroke-width="2.6" stroke-linecap="round"/>
@@ -1037,12 +1038,12 @@
                     </svg>
                 </div>
                 <h3>Organize suas bagagens</h3>
-                <p>Confira os limites de peso e o número de volumes de mão e despachados anotados no seu roteiro.</p>
+                <p>Confira os limites de peso e o nÃºmero de volumes de mÃ£o e despachados anotados no seu roteiro.</p>
             </div>
 
             <div class="guide-item">
                 <div class="guide-illus">
-                    <!-- Ilustração vetorial: Celular + avião de papel + check verde + nuvens -->
+                    <!-- IlustraÃ§Ã£o vetorial: Celular + aviÃ£o de papel + check verde + nuvens -->
                     <svg width="168" height="122" viewBox="0 0 168 122" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M50 34h20a7 7 0 0 0 0-14 9 9 0 0 0-17-2 6 6 0 0 0-3 16z" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.6"/>
                         <path d="M118 68h18a6 6 0 0 0 0-12 8 8 0 0 0-15-2 5 5 0 0 0-3 14z" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.6"/>
@@ -1052,7 +1053,7 @@
                         <rect x="64" y="31" width="40" height="59" fill="#ffffff"/>
                         <line x1="79" y1="26.5" x2="89" y2="26.5" stroke="#2b5fa8" stroke-width="1.6" stroke-linecap="round"/>
                         <circle cx="84" cy="96" r="3.2" fill="#ffffff" stroke="#2b5fa8" stroke-width="1.5"/>
-                        <!-- Avião de papel -->
+                        <!-- AviÃ£o de papel -->
                         <polygon points="71,48 96,43 85,57 80,52" fill="#67c3e8"/>
                         <polygon points="80,52 83,58 85,54" fill="#2b5fa8"/>
                         <!-- Linhas no celular -->
@@ -1065,12 +1066,12 @@
                     </svg>
                 </div>
                 <h3>Roteiro digital no celular</h3>
-                <p>Mantenha o código e os horários do seu planejamento salvos no celular para consulta rápida durante a viagem.</p>
+                <p>Mantenha o cÃ³digo e os horÃ¡rios do seu planejamento salvos no celular para consulta rÃ¡pida durante a viagem.</p>
             </div>
 
             <div class="guide-item">
                 <div class="guide-illus">
-                    <!-- Ilustração vetorial: 3 poltronas azul-claro + balão check verde -->
+                    <!-- IlustraÃ§Ã£o vetorial: 3 poltronas azul-claro + balÃ£o check verde -->
                     <svg width="174" height="120" viewBox="0 0 174 120" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <!-- Janelas de fundo -->
                         <rect x="44" y="42" width="14" height="22" rx="7" stroke="#e2e8f0" stroke-width="1.6"/>
@@ -1094,7 +1095,7 @@
                         <line x1="119" y1="80" x2="117" y2="94" stroke="#2b5fa8" stroke-width="2.2"/>
                         <line x1="137" y1="80" x2="139" y2="94" stroke="#2b5fa8" stroke-width="2.2"/>
                         <line x1="115" y1="94" x2="141" y2="94" stroke="#2b5fa8" stroke-width="2.2"/>
-                        <!-- Balão com check verde -->
+                        <!-- BalÃ£o com check verde -->
                         <g transform="rotate(10 92 24)">
                             <rect x="79" y="12" width="24" height="22" rx="4" fill="#ffffff" stroke="#5b87c2" stroke-width="1.8"/>
                             <circle cx="91" cy="23" r="6" fill="#6ec071"/>
@@ -1102,19 +1103,19 @@
                         </g>
                     </svg>
                 </div>
-                <h3>Preferência de assentos</h3>
-                <p>Revise os assentos e observações anotados para cada participante no resumo do seu deslocamento.</p>
+                <h3>PreferÃªncia de assentos</h3>
+                <p>Revise os assentos e observaÃ§Ãµes anotados para cada participante no resumo do seu deslocamento.</p>
             </div>
         </div>
 
         <div class="guide-help-box">
             <h4>Precisa revisar os detalhes?</h4>
-            <p>Volte à tela principal do roteiro para conferir os participantes, horários planejados e previsão do tempo.</p>
+            <p>Volte Ã  tela principal do roteiro para conferir os participantes, horÃ¡rios planejados e previsÃ£o do tempo.</p>
             <button type="button" class="guide-help-btn" onclick="openGuideView(false)">Ver meu roteiro</button>
         </div>
 
         <div class="disclaimer-foot">
-            Guia informativo de planejamento • Não constitui portal de companhia aérea ou consulta de bilhetes.
+            Guia informativo de planejamento â€¢ NÃ£o constitui portal de companhia aÃ©rea ou consulta de bilhetes.
         </div>
     </div>
 </div>
@@ -1129,12 +1130,12 @@
         headerTitle: 'Roteiro de Viagem',
         coverUrl: 'assets/capa-roteiro.jpg?v=2',
         statusTitle: 'Roteiro organizado e confirmado',
-        statusNotes: 'Confira abaixo os horários planejados, bagagens por participante e a previsão do tempo no destino.',
+        statusNotes: 'Confira abaixo os horÃ¡rios planejados, bagagens por participante e a previsÃ£o do tempo no destino.',
         destinoTitulo: 'Gramado (POA)',
-        periodo: 'quinta-feira, 17/12/2026 até domingo, 20/12/2026',
+        periodo: 'quinta-feira, 17/12/2026 atÃ© domingo, 20/12/2026',
         codigo: 'RTV-4829',
         origemSigla: 'FLN',
-        origemNome: 'Florianópolis (FLN) • Portão 2',
+        origemNome: 'FlorianÃ³polis (FLN) â€¢ PortÃ£o 2',
         destinoSigla: 'POA',
         destinoNome: 'Porto Alegre / Gramado (POA)',
         horaSaida: '09:45',
@@ -1144,7 +1145,7 @@
         embarqueHora: '09:00',
         tipoTrecho: 'Direto',
         trechoId: 'Trecho 4657',
-        terminalPortao: 'Terminal 1 · Portão 2',
+        terminalPortao: 'Terminal 1 Â· PortÃ£o 2',
         operadora: 'Trecho Regular',
         equipamento: 'A320',
         classeObs: 'Executivo',
@@ -1153,8 +1154,8 @@
         climaCondicao: 'Sol entre nuvens',
         climaTemp: '24',
         viajantes: [
-            { nome: 'João Carlos Soares', categoria: 'Participante Principal', doc: 'Doc: 100.***.***-35', bagMao: '1', bagDesp: '1' },
-            { nome: 'Angélica Fernandes', categoria: 'Acompanhante', doc: 'Doc: 033.***.***-20', bagMao: '1', bagDesp: '1' }
+            { nome: 'JoÃ£o Carlos Soares', categoria: 'Participante Principal', doc: 'Doc: 100.***.***-35', bagMao: '1', bagDesp: '1' },
+            { nome: 'AngÃ©lica Fernandes', categoria: 'Acompanhante', doc: 'Doc: 033.***.***-20', bagMao: '1', bagDesp: '1' }
         ]
     };
 
@@ -1181,7 +1182,7 @@
     function copyCodigo() {
         const c = document.getElementById('viewCodigo')?.textContent || '';
         if (!c) return;
-        navigator.clipboard.writeText(c).then(() => showToast('Código copiado: ' + c)).catch(() => {});
+        navigator.clipboard.writeText(c).then(() => showToast('CÃ³digo copiado: ' + c)).catch(() => {});
     }
 
     function shareRoteiro() {
@@ -1196,24 +1197,24 @@
     const GUIDE_TABS_DATA = {
         passagens: [
             'Documentos pessoais separados',
-            'Bagagens de mão e volumes conferidos',
-            'Horário de saída e apresentação revisados',
+            'Bagagens de mÃ£o e volumes conferidos',
+            'HorÃ¡rio de saÃ­da e apresentaÃ§Ã£o revisados',
             'Clima do destino verificado'
         ],
         hoteis: [
-            'Endereço da hospedagem salvo no celular',
-            'Horário de check-in e check-out anotados',
-            'Contato da recepção / anfitrião salvo'
+            'EndereÃ§o da hospedagem salvo no celular',
+            'HorÃ¡rio de check-in e check-out anotados',
+            'Contato da recepÃ§Ã£o / anfitriÃ£o salvo'
         ],
         ingressos: [
             'Ingressos e passeios salvos no celular',
-            'Pontos turísticos principais listados',
-            'Horários das atrações conferidos'
+            'Pontos turÃ­sticos principais listados',
+            'HorÃ¡rios das atraÃ§Ãµes conferidos'
         ],
         carros: [
-            'Trajeto até o ponto de partida conferido',
-            'Transporte ou locação no destino planejado',
-            'CNH e documentos em mãos'
+            'Trajeto atÃ© o ponto de partida conferido',
+            'Transporte ou locaÃ§Ã£o no destino planejado',
+            'CNH e documentos em mÃ£os'
         ]
     };
 
@@ -1288,8 +1289,8 @@
         setTxt('viewChegadaInline', d.horaChegada);
         setTxt('viewFimHora', d.horaChegada);
         setTxt('viewEmbarqueHora', d.embarqueHora);
-        setTxt('viewResumoHorarios', `Partida ${d.horaSaida || '--'} · Embarque ${d.embarqueHora || '--'} · Fim ${d.horaChegada || '--'}`);
-        setTxt('viewTerminalPortao', d.terminalPortao || 'Terminal 1 · Portão 2');
+        setTxt('viewResumoHorarios', `Partida ${d.horaSaida || '--'} Â· Embarque ${d.embarqueHora || '--'} Â· Fim ${d.horaChegada || '--'}`);
+        setTxt('viewTerminalPortao', d.terminalPortao || 'Terminal 1 Â· PortÃ£o 2');
         setTxt('viewOperadora', d.operadora || 'Trecho Regular');
         setTxt('viewEquipamento', d.equipamento || 'A320');
         setTxt('viewClasseCodigo', d.classeCodigo || 'Classe (Y)');
@@ -1300,7 +1301,7 @@
         setTxt('viewClimaCondicao', d.climaCondicao);
 
         const baseTemp = parseInt(String(d.climaTemp || '24').replace(/\D/g, ''), 10) || 24;
-        setTxt('viewClimaTemp', baseTemp + '°');
+        setTxt('viewClimaTemp', baseTemp + 'Â°');
 
         const pax = Array.isArray(d.viajantes) && d.viajantes.length ? d.viajantes : DEFAULT_ROTEIRO.viajantes;
         setTxt('viewPaxCount', `${pax.length} ${pax.length === 1 ? 'participante' : 'participantes'}`);
@@ -1328,7 +1329,7 @@
                         </div>
                     </div>
                     <div class="pax-bags">
-                        <span class="bag-badge" title="Bagagem de mão">${svgSmallBag} ${esc(p.bagMao ?? '1')}</span>
+                        <span class="bag-badge" title="Bagagem de mÃ£o">${svgSmallBag} ${esc(p.bagMao ?? '1')}</span>
                         <span class="bag-badge" title="Bagagem despachada">${svgBigBag} ${esc(p.bagDesp ?? '1')}</span>
                         <span class="bag-badge" title="Assento">${svgSeat}</span>
                     </div>
@@ -1508,10 +1509,10 @@
         const lbl = document.getElementById('btnCopiarPixLabel');
         const btn = document.getElementById('btnCopiarPixRoteiro');
         const markCopied = () => {
-            if (lbl) lbl.textContent = '✓ Código Pix copiado!';
+            if (lbl) lbl.textContent = 'âœ“ CÃ³digo Pix copiado!';
             if (btn) btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
             setTimeout(() => {
-                if (lbl) lbl.textContent = 'Copiar código Pix';
+                if (lbl) lbl.textContent = 'Copiar cÃ³digo Pix';
                 if (btn) btn.style.background = 'linear-gradient(135deg, #009e8c 0%, #00796b 100%)';
             }, 2500);
         };
@@ -1599,7 +1600,7 @@
 
         if (loaded) applyRoteiro(loaded);
 
-        // Se o roteiro estiver com a capa padrão estática, verifica se há capa padrão customizada salva no Supabase
+        // Se o roteiro estiver com a capa padrÃ£o estÃ¡tica, verifica se hÃ¡ capa padrÃ£o customizada salva no Supabase
         const curCover = (loaded && loaded.coverUrl) || '';
         if (!curCover || curCover === 'assets/capa-roteiro.jpg?v=2' || curCover === 'assets/capa-roteiro.jpg' || curCover.includes('photo-1483729558449')) {
             try {

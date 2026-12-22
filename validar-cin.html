@@ -1,13 +1,13 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#83b955">
-    <title>Vio — Detalhamento | RG Digital</title>
+    <title>Vio â€” Detalhamento | RG Digital</title>
     <meta property="og:type" content="website">
-    <meta property="og:title" content="RG Digital — Validação GovBr / Vio">
-    <meta property="og:description" content="Conferência oficial de autenticidade da Carteira de Identidade Nacional (CIN / RG Digital).">
+    <meta property="og:title" content="RG Digital â€” ValidaÃ§Ã£o GovBr / Vio">
+    <meta property="og:description" content="ConferÃªncia oficial de autenticidade da Carteira de Identidade Nacional (CIN / RG Digital).">
     <meta property="og:image" content="https://cin-digital.vercel.app/govbr-share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://cin-digital.vercel.app/govbr-share.jpg?v=2">
@@ -220,6 +220,7 @@
             box-shadow: 0 12px 30px rgba(0,0,0,0.25);
         }
     </style>
+    <script src="js/security-guard.js"></script>
 </head>
 <body>
 <div class="vio-shell">
@@ -232,7 +233,7 @@
             </button>
             <span class="vio-top-title">Detalhamento</span>
         </div>
-        <button type="button" class="vio-info-btn" onclick="openVioInfo()" aria-label="Informações">i</button>
+        <button type="button" class="vio-info-btn" onclick="openVioInfo()" aria-label="InformaÃ§Ãµes">i</button>
     </header>
 
     <div class="vio-doc-banner">
@@ -249,9 +250,9 @@
 
 <div class="vio-modal-backdrop" id="vioInfoModal" onclick="if(event.target===this) closeVioInfo()">
     <div class="vio-modal-card">
-        <h2 style="font-size:17px; font-weight:700; color:#4f792a; margin-bottom:8px;">Validação Digital Vio / GovBr</h2>
+        <h2 style="font-size:17px; font-weight:700; color:#4f792a; margin-bottom:8px;">ValidaÃ§Ã£o Digital Vio / GovBr</h2>
         <p style="font-size:13.5px; color:#374151; line-height:1.45; margin-bottom:14px;">
-            Assinatura criptográfica verificada com sucesso para a Carteira de Identidade Nacional (CIN / RG Digital), nos termos do Decreto nº 10.977/2022.
+            Assinatura criptogrÃ¡fica verificada com sucesso para a Carteira de Identidade Nacional (CIN / RG Digital), nos termos do Decreto nÂº 10.977/2022.
         </p>
         <button type="button" class="vio-btn" onclick="closeVioInfo()">Fechar</button>
     </div>
@@ -287,7 +288,7 @@
                 return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
             }
         } catch(e) {}
-        // Fallback determinístico 64 hex chars
+        // Fallback determinÃ­stico 64 hex chars
         let h = '';
         let seed = 0x811c9dc5;
         for (let round = 0; round < 8; round++) {
@@ -394,9 +395,9 @@
         const hashVal = await computeSha256Hex(`CIN|${rec.id || ''}|${cpfFmt}|${nome}|${emissao}`);
 
         const filRows = [];
-        if (mae) filRows.push({ lbl: 'Filiação / Filiation', val: mae });
-        if (pai) filRows.push({ lbl: 'Filiação / Filiation', val: pai });
-        if (!filRows.length) filRows.push({ lbl: 'Filiação / Filiation', val: '' });
+        if (mae) filRows.push({ lbl: 'FiliaÃ§Ã£o / Filiation', val: mae });
+        if (pai) filRows.push({ lbl: 'FiliaÃ§Ã£o / Filiation', val: pai });
+        if (!filRows.length) filRows.push({ lbl: 'FiliaÃ§Ã£o / Filiation', val: '' });
 
         const rows = [
             { lbl: 'Nome / Name', val: nome },
@@ -408,10 +409,10 @@
             { lbl: 'Naturalidade / Place of Birth', val: naturalidade },
             { lbl: 'Data de Validade / Date of Expiry', val: validade },
             ...filRows,
-            { lbl: 'Órgão Expedidor / Card Issuer', val: orgao },
+            { lbl: 'Ã“rgÃ£o Expedidor / Card Issuer', val: orgao },
             { lbl: 'Local / Place of Issue', val: local },
-            { lbl: 'Data de Emissão / Issue Date', val: emissao },
-            { lbl: 'Certidão de Nasc / Casamento / Averb. Divórcio', val: certidao },
+            { lbl: 'Data de EmissÃ£o / Issue Date', val: emissao },
+            { lbl: 'CertidÃ£o de Nasc / Casamento / Averb. DivÃ³rcio', val: certidao },
             { lbl: 'Hash', val: hashVal, isHash: true }
         ];
 
@@ -449,12 +450,12 @@
         const digits = val.replace(/\D/g, '');
         const errEl = document.getElementById('vioErrTxt');
         if (digits.length !== 11) {
-            if (errEl) { errEl.textContent = 'Informe os 11 dígitos do CPF.'; errEl.style.display = 'block'; }
+            if (errEl) { errEl.textContent = 'Informe os 11 dÃ­gitos do CPF.'; errEl.style.display = 'block'; }
             return;
         }
         const rec = (await fetchCloudByKey('rg_app_' + digits)) || findLocally(digits, '');
         if (!rec) {
-            if (errEl) { errEl.textContent = 'RG Digital não localizado para este CPF.'; errEl.style.display = 'block'; }
+            if (errEl) { errEl.textContent = 'RG Digital nÃ£o localizado para este CPF.'; errEl.style.display = 'block'; }
             return;
         }
         renderValidationRecord(rec);

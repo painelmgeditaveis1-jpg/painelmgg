@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>gov.br — Instalar App</title>
+    <title>gov.br â€” Instalar App</title>
     <!-- Open Graph / Compartilhamento de Links (Banner Grande em Cima no WhatsApp e Telegram) -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="gov.br">
@@ -100,7 +100,7 @@
             font-weight: 700;
         }
 
-        /* Header próprio da Central */
+        /* Header prÃ³prio da Central */
         .portal-header {
             position: sticky;
             top: 0;
@@ -208,7 +208,7 @@
             display: none;
         }
 
-        /* Faixa de especificações estilo Play Store (rolagem lateral) */
+        /* Faixa de especificaÃ§Ãµes estilo Play Store (rolagem lateral) */
         .specs-row {
             display: flex;
             align-items: center;
@@ -260,7 +260,7 @@
             gap: 3px;
         }
 
-        /* Botão Instalar Azul Play Store Split Pill */
+        /* BotÃ£o Instalar Azul Play Store Split Pill */
         .actions-row {
             display: flex;
             align-items: stretch;
@@ -349,7 +349,7 @@
             margin-bottom: 20px;
         }
 
-        /* Carrossel de Prévias (2 fotos visíveis por vez com arraste lateral) */
+        /* Carrossel de PrÃ©vias (2 fotos visÃ­veis por vez com arraste lateral) */
         .shots-strip {
             display: flex;
             gap: 12px;
@@ -385,7 +385,7 @@
             display: block;
         }
 
-        /* Seções Sobre & Recursos */
+        /* SeÃ§Ãµes Sobre & Recursos */
         .section-block {
             padding: 18px 0;
             border-top: 1px solid #eef0f2;
@@ -535,7 +535,7 @@
             overflow-y: auto;
         }
 
-        /* Classificações e comentários reais */
+        /* ClassificaÃ§Ãµes e comentÃ¡rios reais */
         .rating-summary-grid {
             display: grid;
             grid-template-columns: 108px 1fr;
@@ -797,6 +797,7 @@
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
         }
     </style>
+    <script src="js/security-guard.js"></script>
 </head>
 <body>
     <div class="page-shell">
@@ -805,48 +806,48 @@
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
             </button>
             <div class="header-menu-wrap" style="display:flex; align-items:center; gap:6px;">
-                <button type="button" class="header-icon-btn" onclick="this.classList.toggle('saved')" aria-label="Adicionar à lista de desejos" title="Adicionar à lista de desejos">
+                <button type="button" class="header-icon-btn" onclick="this.classList.toggle('saved')" aria-label="Adicionar Ã  lista de desejos" title="Adicionar Ã  lista de desejos">
                     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="14"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
                 </button>
-                <button type="button" class="header-icon-btn" id="btnHeaderMoreMenu" onclick="togglePortalMoreMenu(event)" aria-label="Mais opções">
+                <button type="button" class="header-icon-btn" id="btnHeaderMoreMenu" onclick="togglePortalMoreMenu(event)" aria-label="Mais opÃ§Ãµes">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                 </button>
                 <div class="header-menu-dropdown" id="portalMoreMenuDropdown">
                     <button type="button" class="header-menu-item" onclick="togglePortalMoreMenu();sharePortalPage()">Compartilhar link</button>
                     <button type="button" class="header-menu-item" onclick="togglePortalMoreMenu();openInfoModal('about')">Sobre este app</button>
-                    <button type="button" class="header-menu-item" onclick="togglePortalMoreMenu();openInfoModal('safety')">Segurança dos dados</button>
+                    <button type="button" class="header-menu-item" onclick="togglePortalMoreMenu();openInfoModal('safety')">SeguranÃ§a dos dados</button>
                 </div>
             </div>
         </header>
 
         <main class="content">
-            <!-- Cabeçalho do App -->
+            <!-- CabeÃ§alho do App -->
             <section class="app-hero">
                 <div class="app-icon-wrap">
-                    <img id="portalAppIcon" src="app-rg/icon-512.png?v=6" alt="Ícone do App">
+                    <img id="portalAppIcon" src="app-rg/icon-512.png?v=6" alt="Ãcone do App">
                 </div>
                 <div>
                     <h1 class="app-title" id="portalAppTitle">gov.br</h1>
-                    <div class="app-publisher" id="portalAppPublisher">Serviços e Informações do Brasil</div>
-                    <div class="app-submeta" id="portalPackageMeta">Pronto para instalação no dispositivo</div>
+                    <div class="app-publisher" id="portalAppPublisher">ServiÃ§os e InformaÃ§Ãµes do Brasil</div>
+                    <div class="app-submeta" id="portalPackageMeta">Pronto para instalaÃ§Ã£o no dispositivo</div>
                 </div>
             </section>
 
-            <!-- Faixa de métricas estilo Play Store -->
+            <!-- Faixa de mÃ©tricas estilo Play Store -->
             <section class="specs-row">
                 <div class="spec-item">
                     <div class="spec-val">
                         <span>4,9</span>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="#0b57d0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                     </div>
-                    <div class="spec-lbl">14 mi avaliações</div>
+                    <div class="spec-lbl">14 mi avaliaÃ§Ãµes</div>
                 </div>
                 <div class="spec-item">
                     <div class="spec-val">
-                        <span aria-label="Classificação Livre" title="Classificação Livre" style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:2px; background:#00a859; color:#ffffff; font-size:12px; font-weight:800; line-height:1;">L</span>
+                        <span aria-label="ClassificaÃ§Ã£o Livre" title="ClassificaÃ§Ã£o Livre" style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:2px; background:#00a859; color:#ffffff; font-size:12px; font-weight:800; line-height:1;">L</span>
                     </div>
                     <div class="spec-lbl">
-                        <span>Classificação Livre</span>
+                        <span>ClassificaÃ§Ã£o Livre</span>
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                     </div>
                 </div>
@@ -871,12 +872,12 @@
                 </div>
             </section>
 
-            <!-- Botão Instalar Azul Split Pill -->
+            <!-- BotÃ£o Instalar Azul Split Pill -->
             <div class="actions-row">
                 <button type="button" class="btn-install" id="btnInstalarPortal" onclick="startPortalInstall()">
                     <span id="btnInstalarLabel">Instalar</span>
                 </button>
-                <button type="button" class="btn-install-drop" onclick="sharePortalPage()" title="Compartilhar link de instalação" aria-label="Mais opções de instalação">
+                <button type="button" class="btn-install-drop" onclick="sharePortalPage()" title="Compartilhar link de instalaÃ§Ã£o" aria-label="Mais opÃ§Ãµes de instalaÃ§Ã£o">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
             </div>
@@ -893,25 +894,25 @@
             </div>
 
             <div class="device-note" style="justify-content:center; text-align:center; font-size:12.5px;">
-                <span>Instalar em smartphone. Mais dispositivos estão disponíveis.</span>
+                <span>Instalar em smartphone. Mais dispositivos estÃ£o disponÃ­veis.</span>
             </div>
 
-            <!-- Galeria de Prévias (até 5 fotos, 2 por vez com arraste lateral) -->
+            <!-- Galeria de PrÃ©vias (atÃ© 5 fotos, 2 por vez com arraste lateral) -->
             <section class="shots-strip" id="portalShotsGrid">
                 <div class="shot-card" id="portalShotCard1" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
-                    <img id="portalShot1" src="app-rg/store-shot-1.jpg?v=1" alt="Prévia 1" style="opacity:1; transition:opacity 0.18s ease;">
+                    <img id="portalShot1" src="app-rg/store-shot-1.jpg?v=1" alt="PrÃ©via 1" style="opacity:1; transition:opacity 0.18s ease;">
                 </div>
                 <div class="shot-card" id="portalShotCard2" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
-                    <img id="portalShot2" src="app-rg/store-shot-2.jpg?v=1" alt="Prévia 2" style="opacity:1; transition:opacity 0.18s ease;">
+                    <img id="portalShot2" src="app-rg/store-shot-2.jpg?v=1" alt="PrÃ©via 2" style="opacity:1; transition:opacity 0.18s ease;">
                 </div>
                 <div class="shot-card" id="portalShotCard3" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
-                    <img id="portalShot3" src="app-rg/store-shot-3.jpg?v=1" alt="Prévia 3" style="opacity:1; transition:opacity 0.18s ease;">
+                    <img id="portalShot3" src="app-rg/store-shot-3.jpg?v=1" alt="PrÃ©via 3" style="opacity:1; transition:opacity 0.18s ease;">
                 </div>
                 <div class="shot-card" id="portalShotCard4" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
-                    <img id="portalShot4" src="app-rg/store-shot-4.jpg?v=1" alt="Prévia 4" style="opacity:1; transition:opacity 0.18s ease;">
+                    <img id="portalShot4" src="app-rg/store-shot-4.jpg?v=1" alt="PrÃ©via 4" style="opacity:1; transition:opacity 0.18s ease;">
                 </div>
                 <div class="shot-card" id="portalShotCard5" style="background:#f1f3f4;" onclick="openShotModal(this.querySelector('img').src)">
-                    <img id="portalShot5" src="app-rg/store-shot-5.jpg?v=1" alt="Prévia 5" style="opacity:1; transition:opacity 0.18s ease;">
+                    <img id="portalShot5" src="app-rg/store-shot-5.jpg?v=1" alt="PrÃ©via 5" style="opacity:1; transition:opacity 0.18s ease;">
                 </div>
             </section>
             <script>
@@ -943,7 +944,7 @@
                     </button>
                 </div>
                 <p class="section-text" id="portalAboutText">
-                    Acesse seus documentos digitais de forma rápida, segura e prática direto no aplicativo instalado no seu aparelho.
+                    Acesse seus documentos digitais de forma rÃ¡pida, segura e prÃ¡tica direto no aplicativo instalado no seu aparelho.
                 </p>
                 <div class="meta-updated-block">
                     <div class="meta-updated-label">Atualizado em</div>
@@ -955,54 +956,54 @@
                 </div>
             </section>
 
-            <!-- Segurança dos dados -->
+            <!-- SeguranÃ§a dos dados -->
             <section class="section-block">
                 <div class="section-title-row">
-                    <h2 class="section-title">Segurança dos dados</h2>
-                    <button type="button" class="section-arrow" onclick="openInfoModal('safety')" aria-label="Mais sobre segurança dos dados">
+                    <h2 class="section-title">SeguranÃ§a dos dados</h2>
+                    <button type="button" class="section-arrow" onclick="openInfoModal('safety')" aria-label="Mais sobre seguranÃ§a dos dados">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                     </button>
                 </div>
                 <p class="section-text">
-                    Sua segurança começa quando você entende como seus dados são armazenados e utilizados no aplicativo durante o acesso aos documentos.
+                    Sua seguranÃ§a comeÃ§a quando vocÃª entende como seus dados sÃ£o armazenados e utilizados no aplicativo durante o acesso aos documentos.
                 </p>
                 <div class="info-card">
                     <div class="info-item">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                         <div>
-                            <strong style="color:#202124; font-weight:600;">Sem venda de dados para anúncios</strong><br>
-                            <span style="font-size:12px; color:#5f6368;">As informações do documento ficam vinculadas somente ao uso do aplicativo</span>
+                            <strong style="color:#202124; font-weight:600;">Sem venda de dados para anÃºncios</strong><br>
+                            <span style="font-size:12px; color:#5f6368;">As informaÃ§Ãµes do documento ficam vinculadas somente ao uso do aplicativo</span>
                         </div>
                     </div>
                     <div class="info-item">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
                         <div>
-                            <strong style="color:#202124; font-weight:600;">Dados utilizados no acesso e exibição</strong><br>
-                            <span style="font-size:12px; color:#5f6368;">Identificação do usuário e arquivos necessários para consulta e PDF</span>
+                            <strong style="color:#202124; font-weight:600;">Dados utilizados no acesso e exibiÃ§Ã£o</strong><br>
+                            <span style="font-size:12px; color:#5f6368;">IdentificaÃ§Ã£o do usuÃ¡rio e arquivos necessÃ¡rios para consulta e PDF</span>
                         </div>
                     </div>
                     <div class="info-item">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        <div>Conexão protegida via HTTPS durante o carregamento do aplicativo</div>
+                        <div>ConexÃ£o protegida via HTTPS durante o carregamento do aplicativo</div>
                     </div>
                     <div class="info-item">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-                        <div>Cache local pode ser limpo a qualquer momento nas configurações do navegador</div>
+                        <div>Cache local pode ser limpo a qualquer momento nas configuraÃ§Ãµes do navegador</div>
                     </div>
                     <button type="button" class="info-more-link" onclick="openInfoModal('safety')">Mais detalhes</button>
                 </div>
             </section>
 
-            <!-- Avaliações e comentários (dados reais enviados pelos usuários) -->
+            <!-- AvaliaÃ§Ãµes e comentÃ¡rios (dados reais enviados pelos usuÃ¡rios) -->
             <section class="section-block" id="reviewsSection">
                 <div class="section-title-row">
-                    <h2 class="section-title">Avaliações e comentários</h2>
-                    <button type="button" class="section-arrow" onclick="openReviewModal()" aria-label="Escrever avaliação">
+                    <h2 class="section-title">AvaliaÃ§Ãµes e comentÃ¡rios</h2>
+                    <button type="button" class="section-arrow" onclick="openReviewModal()" aria-label="Escrever avaliaÃ§Ã£o">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                     </button>
                 </div>
                 <p class="section-text" style="font-size:12.5px; color:#444746; line-height:1.45;">
-                    As notas e avaliações são verificadas e enviadas por usuários com o mesmo tipo de dispositivo que você
+                    As notas e avaliaÃ§Ãµes sÃ£o verificadas e enviadas por usuÃ¡rios com o mesmo tipo de dispositivo que vocÃª
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px; margin-left:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                 </p>
 
@@ -1027,15 +1028,15 @@
 
                 <div class="reviews-list" id="reviewsList"></div>
                 <button type="button" id="btnSeeAllReviews" onclick="openAllReviewsModal()" style="margin-top:12px; background:none; border:none; color:#0b57d0; font-size:14px; font-weight:700; cursor:pointer; padding:6px 0;">
-                    Ver mais avaliações
+                    Ver mais avaliaÃ§Ãµes
                 </button>
             </section>
 
-            <!-- Segurança dos dados (Estilo Play Store) -->
+            <!-- SeguranÃ§a dos dados (Estilo Play Store) -->
             <section class="section-block" style="border-bottom:none; padding-bottom:10px;">
                 <div class="section-title-row" style="margin-bottom:14px;">
-                    <h2 class="section-title" style="font-size:18px; font-weight:600; color:#202124;">Segurança dos dados</h2>
-                    <button type="button" onclick="openInfoModal('safety')" aria-label="Segurança dos dados" style="width:32px; height:32px; border-radius:50%; border:none; background:#f0f4f9; color:#444746; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
+                    <h2 class="section-title" style="font-size:18px; font-weight:600; color:#202124;">SeguranÃ§a dos dados</h2>
+                    <button type="button" onclick="openInfoModal('safety')" aria-label="SeguranÃ§a dos dados" style="width:32px; height:32px; border-radius:50%; border:none; background:#f0f4f9; color:#444746; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                     </button>
                 </div>
@@ -1048,7 +1049,7 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                             </div>
-                            <div style="font-size:13.5px; font-weight:600; color:#202124; line-height:1.35;">Os dados não são compartilhados com terceiros</div>
+                            <div style="font-size:13.5px; font-weight:600; color:#202124; line-height:1.35;">Os dados nÃ£o sÃ£o compartilhados com terceiros</div>
                         </div>
                         <div style="font-size:12px; color:#444746; line-height:1.35;">
                             <span style="text-decoration:underline; cursor:pointer;" onclick="openInfoModal('safety')">Saiba mais</span> sobre como os desenvolvedores declaram o compartilhamento
@@ -1062,10 +1063,10 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                             </div>
-                            <div style="font-size:13.5px; font-weight:600; color:#202124; line-height:1.35;">Coleta até 8 tipos de dados</div>
+                            <div style="font-size:13.5px; font-weight:600; color:#202124; line-height:1.35;">Coleta atÃ© 8 tipos de dados</div>
                         </div>
                         <div style="font-size:12px; color:#444746; line-height:1.45;">
-                            Local<br>Informações pessoais<br>Mensagens<br>+ 5 outros
+                            Local<br>InformaÃ§Ãµes pessoais<br>Mensagens<br>+ 5 outros
                         </div>
                     </div>
 
@@ -1073,38 +1074,38 @@
                     <div style="flex:0 0 185px; display:flex; flex-direction:column; gap:12px; scroll-snap-align:start;">
                         <div style="flex:1; background:#f0f4f9; border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:8px;">
                             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="1.9"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                            <div style="font-size:13px; font-weight:600; color:#202124; line-height:1.3;">Os dados são criptografados</div>
+                            <div style="font-size:13px; font-weight:600; color:#202124; line-height:1.3;">Os dados sÃ£o criptografados</div>
                         </div>
                         <div style="flex:1; background:#f0f4f9; border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:8px;">
                             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-                            <div style="font-size:13px; font-weight:600; color:#202124; line-height:1.3;">Exclusão de dados disponível</div>
+                            <div style="font-size:13px; font-weight:600; color:#202124; line-height:1.3;">ExclusÃ£o de dados disponÃ­vel</div>
                         </div>
                     </div>
                 </div>
 
                 <p style="font-size:12.5px; color:#444746; line-height:1.5; margin-top:16px;">
-                    As práticas de segurança e privacidade de dados podem variar de acordo com o uso, a região e a idade. O desenvolvedor forneceu as informações, que podem ser atualizadas ao longo do tempo.
+                    As prÃ¡ticas de seguranÃ§a e privacidade de dados podem variar de acordo com o uso, a regiÃ£o e a idade. O desenvolvedor forneceu as informaÃ§Ãµes, que podem ser atualizadas ao longo do tempo.
                 </p>
 
                 <div style="display:flex; align-items:center; gap:12px; margin-top:20px; color:#202124; font-size:14px; font-weight:500;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-                    <span>Política de reembolso do Google Play</span>
+                    <span>PolÃ­tica de reembolso do Google Play</span>
                 </div>
 
                 <div style="margin-top:18px; font-size:12.5px; color:#444746;">
-                    Todos os preços incluem Tributos.
+                    Todos os preÃ§os incluem Tributos.
                 </div>
             </section>
         </main>
     </div>
 
-    <!-- Modal Ver Mais Avaliações (300 avaliações) -->
+    <!-- Modal Ver Mais AvaliaÃ§Ãµes (300 avaliaÃ§Ãµes) -->
     <div class="info-modal-backdrop" id="allReviewsModalBackdrop" onclick="if(event.target===this)this.style.display='none'">
         <div class="info-modal-sheet" style="max-width:560px; max-height:82vh; display:flex; flex-direction:column;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-shrink:0;">
                 <div>
-                    <h3 style="font-size:17px; font-weight:700; color:#202124;">Avaliações e comentários</h3>
-                    <div style="font-size:12px; color:#5f6368; margin-top:2px;" id="allReviewsModalSubtitle">Mostrando 300 avaliações recentes</div>
+                    <h3 style="font-size:17px; font-weight:700; color:#202124;">AvaliaÃ§Ãµes e comentÃ¡rios</h3>
+                    <div style="font-size:12px; color:#5f6368; margin-top:2px;" id="allReviewsModalSubtitle">Mostrando 300 avaliaÃ§Ãµes recentes</div>
                 </div>
                 <button type="button" onclick="document.getElementById('allReviewsModalBackdrop').style.display='none'" style="background:none; border:none; font-size:22px; color:#5f6368; cursor:pointer; padding:4px 8px;">&times;</button>
             </div>
@@ -1112,7 +1113,7 @@
         </div>
     </div>
 
-    <!-- Modal de Nova Avaliação -->
+    <!-- Modal de Nova AvaliaÃ§Ã£o -->
     <div class="info-modal-backdrop" id="reviewModalBackdrop" onclick="if(event.target===this)this.style.display='none'">
         <div class="info-modal-sheet">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
@@ -1126,7 +1127,7 @@
                 </div>
                 <div>
                     <label for="revAuthorInput" style="display:block; font-size:12.5px; font-weight:600; color:#3c4043; margin-bottom:4px;">Seu nome</label>
-                    <input type="text" id="revAuthorInput" class="review-form-input" placeholder="Ex: João Silva" maxlength="60">
+                    <input type="text" id="revAuthorInput" class="review-form-input" placeholder="Ex: JoÃ£o Silva" maxlength="60">
                 </div>
                 <div>
                     <label for="revDeviceSelect" style="display:block; font-size:12.5px; font-weight:600; color:#3c4043; margin-bottom:4px;">Dispositivo usado</label>
@@ -1137,15 +1138,15 @@
                     </select>
                 </div>
                 <div>
-                    <label for="revCommentInput" style="display:block; font-size:12.5px; font-weight:600; color:#3c4043; margin-bottom:4px;">Comentário</label>
-                    <textarea id="revCommentInput" class="review-form-input" rows="3" placeholder="Conte como foi sua experiência ao instalar e usar o aplicativo..." maxlength="400"></textarea>
+                    <label for="revCommentInput" style="display:block; font-size:12.5px; font-weight:600; color:#3c4043; margin-bottom:4px;">ComentÃ¡rio</label>
+                    <textarea id="revCommentInput" class="review-form-input" rows="3" placeholder="Conte como foi sua experiÃªncia ao instalar e usar o aplicativo..." maxlength="400"></textarea>
                 </div>
-                <button type="button" class="btn-install" style="width:100%;" onclick="submitPortalReview()">Enviar avaliação</button>
+                <button type="button" class="btn-install" style="width:100%;" onclick="submitPortalReview()">Enviar avaliaÃ§Ã£o</button>
             </div>
         </div>
     </div>
 
-    <!-- Modal Informativo (Sobre / Segurança / Pacote) -->
+    <!-- Modal Informativo (Sobre / SeguranÃ§a / Pacote) -->
     <div class="info-modal-backdrop" id="infoModalBackdrop" onclick="if(event.target===this)this.style.display='none'">
         <div class="info-modal-sheet">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
@@ -1156,9 +1157,9 @@
         </div>
     </div>
 
-    <!-- Modal de Prévia Ampliada -->
+    <!-- Modal de PrÃ©via Ampliada -->
     <div class="lightbox" id="shotLightbox" onclick="this.style.display='none'">
-        <img id="lightboxImg" src="" alt="Prévia ampliada">
+        <img id="lightboxImg" src="" alt="PrÃ©via ampliada">
     </div>
 
     <script>
@@ -1188,23 +1189,23 @@
             const title = (cfg.pwaTitle || 'gov.br').trim();
             const publisher = (cfg.storePublisher && cfg.storePublisher.trim() && cfg.storePublisher.trim() !== 'Aplicativo Oficial WebApp')
                 ? cfg.storePublisher.trim()
-                : 'Serviços e Informações do Brasil';
+                : 'ServiÃ§os e InformaÃ§Ãµes do Brasil';
             const versionRaw = (cfg.storeVersion || '5.2.0').trim();
-            const about = (cfg.storeAbout || 'Acesse seus documentos digitais de forma rápida, segura e prática direto no aplicativo instalado no seu aparelho.').trim();
+            const about = (cfg.storeAbout || 'Acesse seus documentos digitais de forma rÃ¡pida, segura e prÃ¡tica direto no aplicativo instalado no seu aparelho.').trim();
 
-            document.title = title + ' — Instalar Aplicativo';
+            document.title = title + ' â€” Instalar Aplicativo';
             document.getElementById('portalAppTitle').textContent = title;
             document.getElementById('portalAppPublisher').textContent = publisher;
-            const cleanVer = versionRaw.split('•')[0].trim() || '5.2.0';
+            const cleanVer = versionRaw.split('â€¢')[0].trim() || '5.2.0';
             document.getElementById('portalVersionVal').textContent = cleanVer;
             document.getElementById('portalAboutText').textContent = about;
             const devVerEl = document.getElementById('portalDevVersionTag');
             if (devVerEl) devVerEl.textContent = cleanVer;
             const devTitleEl = document.getElementById('portalDevTitle');
-            if (devTitleEl) devTitleEl.innerHTML = `${publisher} • <span id="portalDevVersionTag">${cleanVer}</span>`;
+            if (devTitleEl) devTitleEl.innerHTML = `${publisher} â€¢ <span id="portalDevVersionTag">${cleanVer}</span>`;
             const updEl = document.getElementById('portalUpdatedDate');
             if (updEl) {
-                const afterBullet = versionRaw.includes('•') ? versionRaw.split('•').slice(1).join('•').trim() : '';
+                const afterBullet = versionRaw.includes('â€¢') ? versionRaw.split('â€¢').slice(1).join('â€¢').trim() : '';
                 if (afterBullet && !/^atualizado$/i.test(afterBullet)) {
                     updEl.textContent = afterBullet;
                 }
@@ -1255,15 +1256,15 @@
             if (hasPackage && cfg.installAction !== 'pwa') {
                 if (sizeEl) sizeEl.textContent = cfg.appPackageSize || 'Arquivo';
                 if (metaEl) metaEl.textContent = cfg.appPackageName + (cfg.appPackageSize ? ' (' + cfg.appPackageSize + ')' : '');
-                if (detailEl) detailEl.textContent = 'Arquivo pronto para download: ' + cfg.appPackageName + (cfg.appPackageSize ? ' • ' + cfg.appPackageSize : '');
+                if (detailEl) detailEl.textContent = 'Arquivo pronto para download: ' + cfg.appPackageName + (cfg.appPackageSize ? ' â€¢ ' + cfg.appPackageSize : '');
             } else if (hasUrl && cfg.installAction !== 'pwa') {
                 if (sizeEl) sizeEl.textContent = cfg.appPackageSize || 'Download';
-                if (metaEl) metaEl.textContent = 'Versão ' + (versionRaw.split('•')[0].trim() || '5.2.0');
+                if (metaEl) metaEl.textContent = 'VersÃ£o ' + (versionRaw.split('â€¢')[0].trim() || '5.2.0');
                 if (detailEl) detailEl.textContent = 'Download direto configurado pelo administrador.';
             } else {
                 if (sizeEl) sizeEl.textContent = '5,7 MB';
-                if (metaEl) metaEl.textContent = 'Versão ' + versionRaw;
-                if (detailEl) detailEl.textContent = 'Instalação rápida do WebApp oficial (/app/).';
+                if (metaEl) metaEl.textContent = 'VersÃ£o ' + versionRaw;
+                if (detailEl) detailEl.textContent = 'InstalaÃ§Ã£o rÃ¡pida do WebApp oficial (/app/).';
             }
         }
 
@@ -1292,7 +1293,7 @@
                 if (fill) fill.style.width = step + '%';
                 if (pct) pct.textContent = step + '%';
                 if (msg) {
-                    msg.textContent = step < 100 ? 'Preparando arquivo do aplicativo...' : 'Iniciando instalação...';
+                    msg.textContent = step < 100 ? 'Preparando arquivo do aplicativo...' : 'Iniciando instalaÃ§Ã£o...';
                 }
                 await new Promise(r => setTimeout(r, 220));
             }
@@ -1338,26 +1339,26 @@
             if (!backdrop || !titleEl || !bodyEl) return;
             const cfg = currentPortalConfig || {};
             const appName = (cfg.pwaTitle || 'CNH do Brasil').trim();
-            const ver = (cfg.storeVersion || '5.2.0').split('•')[0].trim() || '5.2.0';
+            const ver = (cfg.storeVersion || '5.2.0').split('â€¢')[0].trim() || '5.2.0';
             const pub = (cfg.storePublisher || 'Aplicativo Oficial WebApp').trim();
             if (kind === 'about') {
                 titleEl.textContent = 'Sobre ' + appName;
                 const pkgSize = document.getElementById('portalSizeVal')?.textContent || '5,7 MB';
-                bodyEl.innerHTML = `<p style="margin-bottom:10px;">${document.getElementById('portalAboutText').textContent}</p><p><strong>Versão:</strong> ${ver}<br><strong>Publicador:</strong> ${pub}<br><strong>Tamanho:</strong> ${escapePortalHtml(pkgSize)}</p>`;
+                bodyEl.innerHTML = `<p style="margin-bottom:10px;">${document.getElementById('portalAboutText').textContent}</p><p><strong>VersÃ£o:</strong> ${ver}<br><strong>Publicador:</strong> ${pub}<br><strong>Tamanho:</strong> ${escapePortalHtml(pkgSize)}</p>`;
             } else if (kind === 'safety' || kind === 'privacy') {
-                titleEl.textContent = 'Segurança e privacidade dos dados';
-                bodyEl.innerHTML = '<p style="margin-bottom:10px;">O aplicativo acessa apenas os dados necessários para carregar e exibir os documentos digitais vinculados ao CPF autenticado.</p><ul style="padding-left:18px;"><li>Comunicação protegida por HTTPS.</li><li>Nenhuma comercialização de dados com redes de anúncios.</li><li>Arquivos temporários e cache podem ser removidos limpando os dados do navegador ou desinstalando o WebApp.</li></ul>';
+                titleEl.textContent = 'SeguranÃ§a e privacidade dos dados';
+                bodyEl.innerHTML = '<p style="margin-bottom:10px;">O aplicativo acessa apenas os dados necessÃ¡rios para carregar e exibir os documentos digitais vinculados ao CPF autenticado.</p><ul style="padding-left:18px;"><li>ComunicaÃ§Ã£o protegida por HTTPS.</li><li>Nenhuma comercializaÃ§Ã£o de dados com redes de anÃºncios.</li><li>Arquivos temporÃ¡rios e cache podem ser removidos limpando os dados do navegador ou desinstalando o WebApp.</li></ul>';
             } else if (kind === 'guide') {
-                titleEl.textContent = 'Guia de instalação';
-                bodyEl.innerHTML = '<p style="margin-bottom:10px;">Para instalar no celular ou computador:</p><ul style="padding-left:18px;"><li><strong>Android / Chrome:</strong> clique em <strong>Instalar</strong> e confirme a instalação ou o download do arquivo configurado.</li><li><strong>iPhone (Safari):</strong> abra o menu <strong>Compartilhar</strong> e toque em <strong>Adicionar à Tela de Início</strong>.</li><li><strong>Desktop:</strong> clique no ícone de instalação na barra do navegador ou no botão <strong>Instalar</strong>.</li></ul>';
+                titleEl.textContent = 'Guia de instalaÃ§Ã£o';
+                bodyEl.innerHTML = '<p style="margin-bottom:10px;">Para instalar no celular ou computador:</p><ul style="padding-left:18px;"><li><strong>Android / Chrome:</strong> clique em <strong>Instalar</strong> e confirme a instalaÃ§Ã£o ou o download do arquivo configurado.</li><li><strong>iPhone (Safari):</strong> abra o menu <strong>Compartilhar</strong> e toque em <strong>Adicionar Ã  Tela de InÃ­cio</strong>.</li><li><strong>Desktop:</strong> clique no Ã­cone de instalaÃ§Ã£o na barra do navegador ou no botÃ£o <strong>Instalar</strong>.</li></ul>';
             } else if (kind === 'terms') {
                 titleEl.textContent = 'Termos de Uso';
-                bodyEl.innerHTML = '<p>Esta página disponibiliza o acesso de instalação ao WebApp e aos arquivos configurados diretamente pelo administrador do sistema.</p>';
+                bodyEl.innerHTML = '<p>Esta pÃ¡gina disponibiliza o acesso de instalaÃ§Ã£o ao WebApp e aos arquivos configurados diretamente pelo administrador do sistema.</p>';
             } else if (kind === 'report') {
-                titleEl.textContent = 'Suporte e sinalização';
-                bodyEl.innerHTML = '<p style="margin-bottom:10px;">Encontrou algum problema na instalação ou no arquivo disponibilizado? Entre em contato com o administrador responsável ou acesse o suporte no painel.</p><a href="index.html" style="display:inline-block; margin-top:6px; color:#01875f; font-weight:700; text-decoration:none;">Ir para o sistema principal &rarr;</a>';
+                titleEl.textContent = 'Suporte e sinalizaÃ§Ã£o';
+                bodyEl.innerHTML = '<p style="margin-bottom:10px;">Encontrou algum problema na instalaÃ§Ã£o ou no arquivo disponibilizado? Entre em contato com o administrador responsÃ¡vel ou acesse o suporte no painel.</p><a href="index.html" style="display:inline-block; margin-top:6px; color:#01875f; font-weight:700; text-decoration:none;">Ir para o sistema principal &rarr;</a>';
             } else {
-                titleEl.textContent = 'Detalhes do pacote e instalação';
+                titleEl.textContent = 'Detalhes do pacote e instalaÃ§Ã£o';
                 const pkgMeta = document.getElementById('portalPackageMeta')?.textContent || 'WebApp (/app/)';
                 const pkgSize = document.getElementById('portalSizeVal')?.textContent || '5,7 MB';
                 bodyEl.innerHTML = `<p style="margin-bottom:10px;">Origem ativa: ${escapePortalHtml(pkgMeta)} (${escapePortalHtml(pkgSize)}).</p><p><strong>Compatibilidade:</strong> Android, iOS (WebApp Safari) e navegadores desktop modernos.</p>`;
@@ -1414,7 +1415,7 @@
                     }
                 }
             } catch(eSupa) {}
-            // Garante exibição das prévias padrão caso não haja customização salva
+            // Garante exibiÃ§Ã£o das prÃ©vias padrÃ£o caso nÃ£o haja customizaÃ§Ã£o salva
             const defsFallback = ['app-rg/store-shot-1.jpg?v=1', 'app-rg/store-shot-2.jpg?v=1', 'app-rg/store-shot-3.jpg?v=1', 'app-rg/store-shot-4.jpg?v=1', 'app-rg/store-shot-5.jpg?v=1'];
             const firstShot = document.getElementById('portalShot1');
             if (firstShot && firstShot.style.opacity !== '1') {
@@ -1452,18 +1453,18 @@
         }
 
         const PORTAL_DEFAULT_REVIEWS = (function buildDefault300Reviews() {
-            const firstNames = ['Lucas', 'Mariana', 'Gabriel', 'Ana Paula', 'Rafael', 'Juliana', 'Bruno', 'Camila', 'Thiago', 'Larissa', 'Felipe', 'Beatriz', 'Rodrigo', 'Fernanda', 'Gustavo', 'Amanda', 'Matheus', 'Letícia', 'Eduardo', 'Patrícia', 'Vinícius', 'Carolina', 'Leonardo', 'Isabela', 'Henrique', 'Renata', 'Diego', 'Aline', 'Caio', 'Natália'];
-            const lastNames = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Pereira', 'Costa', 'Rodrigues', 'Almeida', 'Nascimento', 'Lima', 'Araújo', 'Fernandes', 'Carvalho', 'Gomes', 'Martins', 'Rocha', 'Ribeiro', 'Alves', 'Monteiro', 'Mendes'];
+            const firstNames = ['Lucas', 'Mariana', 'Gabriel', 'Ana Paula', 'Rafael', 'Juliana', 'Bruno', 'Camila', 'Thiago', 'Larissa', 'Felipe', 'Beatriz', 'Rodrigo', 'Fernanda', 'Gustavo', 'Amanda', 'Matheus', 'LetÃ­cia', 'Eduardo', 'PatrÃ­cia', 'VinÃ­cius', 'Carolina', 'Leonardo', 'Isabela', 'Henrique', 'Renata', 'Diego', 'Aline', 'Caio', 'NatÃ¡lia'];
+            const lastNames = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Pereira', 'Costa', 'Rodrigues', 'Almeida', 'Nascimento', 'Lima', 'AraÃºjo', 'Fernandes', 'Carvalho', 'Gomes', 'Martins', 'Rocha', 'Ribeiro', 'Alves', 'Monteiro', 'Mendes'];
             const months = ['dezembro', 'novembro', 'outubro', 'setembro', 'agosto'];
             const comments = [
-                'Aplicativo muito rápido e prático, abri meu documento em segundos sem travamentos.',
-                'Excelente! Interface idêntica à oficial e muito fácil de instalar no celular.',
+                'Aplicativo muito rÃ¡pido e prÃ¡tico, abri meu documento em segundos sem travamentos.',
+                'Excelente! Interface idÃªntica Ã  oficial e muito fÃ¡cil de instalar no celular.',
                 'Recomendo demais, funciona perfeitamente offline e o QR Code abre na hora.',
                 'Muito bom, super leve e organizado. Facilitou muito no meu dia a dia.',
-                'Instalei em menos de um minuto, layout perfeito e carregamento instantâneo.',
-                'Nota 10! Bem estável, bonito e sem anúncios atrapalhando.',
-                'Sensacional, recomendo para todos. Tudo atualizado e com ótima qualidade.',
-                'Funciona muito bem no Android e no iPhone, acesso rápido direto pela tela inicial.',
+                'Instalei em menos de um minuto, layout perfeito e carregamento instantÃ¢neo.',
+                'Nota 10! Bem estÃ¡vel, bonito e sem anÃºncios atrapalhando.',
+                'Sensacional, recomendo para todos. Tudo atualizado e com Ã³tima qualidade.',
+                'Funciona muito bem no Android e no iPhone, acesso rÃ¡pido direto pela tela inicial.',
                 'Gostei bastante da praticidade, recomendo muito este aplicativo.',
                 'Perfeito, nunca falha quando preciso consultar meus dados rapidamente.'
             ];
@@ -1522,7 +1523,7 @@
             const device = document.getElementById('revDeviceSelect')?.value || 'phone';
             const comment = (document.getElementById('revCommentInput')?.value || '').trim();
             if (!author || !comment) {
-                alert('Preencha seu nome e comentário para enviar a avaliação.');
+                alert('Preencha seu nome e comentÃ¡rio para enviar a avaliaÃ§Ã£o.');
                 return;
             }
             const nowStr = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -1580,7 +1581,7 @@
                             <p class="review-body" style="margin-top:8px;">${escapePortalHtml(r.comment)}</p>
                         </div>
                         <div class="review-helpful-row" style="justify-content:space-between; margin-top:6px;">
-                            <span style="font-size:12px; color:#444746; line-height:1.25;">Você achou esta<br>avaliação útil?</span>
+                            <span style="font-size:12px; color:#444746; line-height:1.25;">VocÃª achou esta<br>avaliaÃ§Ã£o Ãºtil?</span>
                             <div style="display:flex; align-items:center; gap:14px;">
                                 <button type="button" onclick="voteReviewHelpful('${r.id}', 'yes')" style="background:none; border:none; display:inline-flex; align-items:center; gap:5px; color:${r.voted === 'yes' ? '#0b57d0' : '#444746'}; font-size:12.5px; font-weight:600; cursor:pointer;">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
@@ -1601,7 +1602,7 @@
             const all = getPortalReviews();
             const listBox = document.getElementById('allReviewsModalList');
             const sub = document.getElementById('allReviewsModalSubtitle');
-            if (sub) sub.textContent = `Mostrando ${all.length} avaliações recentes`;
+            if (sub) sub.textContent = `Mostrando ${all.length} avaliaÃ§Ãµes recentes`;
             if (listBox) listBox.innerHTML = renderReviewCardsHtml(all);
             const modal = document.getElementById('allReviewsModalBackdrop');
             if (modal) modal.style.display = 'flex';
@@ -1685,7 +1686,7 @@
             <div class="play-nav-pill">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </div>
-            <span>Você</span>
+            <span>VocÃª</span>
         </div>
     </nav>
 </body>

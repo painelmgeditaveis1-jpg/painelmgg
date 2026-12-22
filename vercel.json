@@ -1,4 +1,15 @@
 {
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Referrer-Policy", "value": "same-origin" }
+      ]
+    }
+  ],
   "redirects": [
     {
       "source": "/",
@@ -260,6 +271,25 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/:path*\\.(sql|md|bak|log|env)",
+      "destination": "/api/blocked"
+    },
+    {
+      "source": "/.git/:path*",
+      "destination": "/api/blocked"
+    },
+    {
+      "source": "/((?!api/|rest/v1/).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(httrack|webcopy|cyotek|wget|curl|python-requests|python-urllib|scrapy|teleport|offline explorer|libwww-perl|go-http-client|aiohttp|node-fetch|axios|httpie).*"
+        }
+      ],
+      "destination": "/api/blocked"
+    },
     {
       "source": "/rest/v1/:table",
       "destination": "/api/db?table=:table"

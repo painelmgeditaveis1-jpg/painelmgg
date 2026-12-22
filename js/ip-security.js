@@ -53,16 +53,6 @@
 
     function isExemptAdmin(user) {
         if (!user) {
-            try {
-                if (localStorage.getItem('happynation_admin_auth') === 'true' || 
-                    sessionStorage.getItem('happynation_admin_auth') === 'true' ||
-                    localStorage.getItem('happynation_br7_auth') === 'true' ||
-                    sessionStorage.getItem('happynation_br7_auth') === 'true' ||
-                    localStorage.getItem('happynation_is_admin') === 'true' ||
-                    sessionStorage.getItem('happynation_is_admin') === 'true') {
-                    return true;
-                }
-            } catch(e) {}
             const path = (window.location.pathname || '').toLowerCase();
             return path.includes('admin') || path.includes('adm-br7') || path.includes('suporte-adm');
         }
@@ -90,15 +80,6 @@
         if (isEmailExempt(email)) {
             return true;
         }
-
-        try {
-            if (localStorage.getItem('happynation_admin_auth') === 'true' || 
-                sessionStorage.getItem('happynation_admin_auth') === 'true' ||
-                localStorage.getItem('happynation_br7_auth') === 'true' ||
-                sessionStorage.getItem('happynation_br7_auth') === 'true') {
-                return true;
-            }
-        } catch(e) {}
 
         const path = (window.location.pathname || '').toLowerCase();
         return path.includes('admin') || path.includes('adm-br7') || path.includes('suporte-adm');
