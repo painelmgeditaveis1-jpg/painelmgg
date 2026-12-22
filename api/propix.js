@@ -5,8 +5,7 @@
  * Uso exclusivo: Pedidos nos Apps (RG R$ 120,00 | CNH R$ 180,00 | CIE R$ 450,00)
  */
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://xidxdvweugbiihburrdt.supabase.co';
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
+const { dbRestFetch } = require('./_neon');
 const PROPIX_BASE = 'https://api.propixbr.com/api/v1';
 
 const DOC_PRICES_BRL = {
@@ -41,13 +40,8 @@ async function getProPixConfig() {
     };
 
     try {
-        const url = `${SUPABASE_URL}/rest/v1/configuracoes?select=chave,valor&chave=in.(propix_enabled,propix_client_id,propix_client_secret)`;
-        const res = await fetch(url, {
-            headers: {
-                apikey: SUPABASE_KEY,
-                Authorization: `Bearer ${SUPABASE_KEY}`
-            }
-        });
+        const url = `/rest/v1/configuracoes?select=chave,valor&chave=in.(propix_enabled,propix_client_id,propix_client_secret)`;
+        const res = await dbRestFetch(url);
         if (res.ok) {
             const rows = await res.json();
             if (Array.isArray(rows)) {

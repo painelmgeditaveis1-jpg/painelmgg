@@ -225,7 +225,6 @@
             color: #1d3a8a;
         }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -468,7 +467,7 @@
             // Sincroniza com o Supabase Cloud
             if (activeCpf) {
                 try {
-                    const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                    const SUP_URL = '';
                     const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                     const supR = await fetch(`${SUP_URL}/rest/v1/cnhs?select=*`, {
                         headers: { 'apikey': SUP_KEY, 'Authorization': 'Bearer ' + SUP_KEY }
@@ -530,7 +529,7 @@
             try {
                 if (window.supabase && !window._habRealtime) {
                     window._habRealtime = true;
-                    const _sb = window.supabase.createClient('https://xidxdvweugbiihburrdt.supabase.co', 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA');
+                    const _sb = window.supabase.createClient('', 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA');
                     _sb.channel('hab_realtime_sync')
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'cnhs' }, () => {
                             loadActiveCnhSlides();

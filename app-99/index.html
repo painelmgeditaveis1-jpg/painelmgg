@@ -13,7 +13,6 @@
     <link rel="icon" type="image/png" href="icon-99.png">
     <link rel="apple-touch-icon" href="icon-99.png">
     <link rel="manifest" href="manifest.json">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../js/supabase-client.js"></script>
     <title>99 Motorista</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3743,7 +3742,7 @@
         if (digits.length === 11) {
             if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
             try {
-                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_URL = '';
                 const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 const r = await fetch(`${SUP_URL}/rest/v1/configuracoes?chave=eq.${encodeURIComponent('app99_driver_' + digits)}&select=valor`, {
                     headers: { apikey: SUP_KEY, Authorization: `Bearer ${SUP_KEY}` }
@@ -4192,7 +4191,7 @@
                 const cpfDigits = String(curSess.cpf).replace(/\D/g, '');
                 if (cpfDigits.length !== 11) return false;
                 try {
-                    const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                    const SUP_URL = '';
                     const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                     const r = await fetch(`${SUP_URL}/rest/v1/configuracoes?chave=eq.${encodeURIComponent('app99_driver_' + cpfDigits)}&select=valor`, {
                         headers: { apikey: SUP_KEY, Authorization: `Bearer ${SUP_KEY}` },
@@ -4237,7 +4236,7 @@
                 if (cpfDigits.length !== 11 || _rtSub99) return;
                 try {
                     if (window.supabase && typeof window.supabase.createClient === 'function') {
-                        const rtClient = window.supabase.createClient('https://xidxdvweugbiihburrdt.supabase.co', 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA');
+                        const rtClient = window.supabase.createClient('', 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA');
                         _rtSub99 = rtClient.channel('n99-driver-watch-' + cpfDigits)
                             .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'configuracoes', filter: 'chave=eq.app99_driver_' + cpfDigits }, () => {
                                 revokeSession99(cpfDigits);

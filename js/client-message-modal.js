@@ -244,7 +244,7 @@
             const docDesc = (options && options.docDesc) || (options && options.title) || 'Documento Emitido';
             const docSub = (options && options.docSub) || 'Emissão Oficial';
 
-            fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/atividades', {
+            fetch('/rest/v1/atividades', {
                 method: 'POST',
                 headers: {
                     'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',

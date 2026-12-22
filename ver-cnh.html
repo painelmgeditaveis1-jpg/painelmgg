@@ -2,7 +2,6 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js"></script>
             <!-- Open Graph / Compartilhamento de Links (WhatsApp Banner Grande em Cima) -->
     <meta property="og:type" content="website">
@@ -1746,7 +1745,7 @@ function initPage() {
 
     // 5. Busca imediata no Supabase Cloud para garantir 100% foto e assinatura reais
     try {
-        const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+        const SUP_URL = '';
         const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
         const qParts = [];
         if (cnhIdForPhoto) qParts.push('id.eq.' + encodeURIComponent(cnhIdForPhoto));

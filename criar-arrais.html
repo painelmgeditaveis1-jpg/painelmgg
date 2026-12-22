@@ -2,7 +2,6 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js"></script>
     <script src="js/security-guard.js"></script>
     <script src="js/auth-guard.js"></script>
@@ -1541,7 +1540,7 @@
 
                 // Sincroniza na nuvem para validação oficial em qualquer dispositivo
                 try {
-                    const SUP_REST = 'https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes?on_conflict=chave';
+                    const SUP_REST = '/rest/v1/configuracoes?on_conflict=chave';
                     const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                     const postCha = (chave) => fetch(SUP_REST, {
                         method: 'POST',

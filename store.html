@@ -11,7 +11,6 @@
     <meta property="og:description" content="Catálogo de documentos físicos (CNH Física, RG Físico e impressos oficiais) com atendimento direto via WhatsApp.">
     <link rel="icon" type="image/png" href="favicon.png">
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js"></script>
     <script src="js/security-guard.js"></script>
     <script src="js/auth-guard.js"></script>
@@ -952,7 +951,7 @@
                             val = await window.MGSupabase.getConfig(cfgKey);
                         }
                         if (!val) {
-                            const r = await fetch(`https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes?chave=eq.${encodeURIComponent(cfgKey)}&select=valor`, {
+                            const r = await fetch(`/rest/v1/configuracoes?chave=eq.${encodeURIComponent(cfgKey)}&select=valor`, {
                                 headers: {
                                     'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
                                     'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA'
@@ -1153,7 +1152,7 @@
                         return;
                     }
                 }
-                const res = await fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes?chave=eq.mg_store_config&select=valor', {
+                const res = await fetch('/rest/v1/configuracoes?chave=eq.mg_store_config&select=valor', {
                     headers: {
                         'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
                         'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA'

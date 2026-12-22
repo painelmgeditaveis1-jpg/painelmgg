@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js"></script>
             <!-- Open Graph / Compartilhamento de Links (WhatsApp Banner Grande em Cima) -->
     <meta property="og:type" content="website">
@@ -2073,7 +2072,7 @@
                 }
 
                 // 2. Fallback direto REST fetch Supabase
-                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_URL = '';
                 const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 const res = await fetch(`${SUP_URL}/rest/v1/configuracoes?chave=in.(min_recharge,whatsapp,pix_key)`, {
                     headers: { 'apikey': SUP_KEY, 'Authorization': `Bearer ${SUP_KEY}` }

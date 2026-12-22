@@ -3053,7 +3053,7 @@ GABRIEL&lt;HENRIQUE&lt;MENDES&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
                 });
                 delete cloudPayload.dados;
                 const jsonStr = JSON.stringify(cloudPayload);
-                const SUPA_REST = 'https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes?on_conflict=chave';
+                const SUPA_REST = '/rest/v1/configuracoes?on_conflict=chave';
                 const SUPA_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 const postCfg = (chave) => fetch(SUPA_REST, {
                     method: 'POST',

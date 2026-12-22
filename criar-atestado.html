@@ -9,7 +9,6 @@
 
     <script src="js/security-guard.js"></script>
     <script src="js/auth-guard.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js"></script>
 
     <!-- Open Graph / Compartilhamento -->
@@ -3878,7 +3877,7 @@
                     if (adminActs.length > 50) adminActs = adminActs.slice(0, 50);
                     localStorage.setItem('happynation_admin_activities', JSON.stringify(adminActs));
 
-                    fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/atividades', {
+                    fetch('/rest/v1/atividades', {
                         method: 'POST',
                         headers: {
                             'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',

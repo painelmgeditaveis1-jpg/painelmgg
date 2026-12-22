@@ -2,7 +2,6 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js"></script>
             <!-- Open Graph / Compartilhamento de Links (WhatsApp Banner Grande em Cima) -->
     <meta property="og:type" content="website">
@@ -1993,7 +1992,7 @@ function loadUserCnhs(user) {
     renderTable();
 
     // 3. Sincronização direta e LEVE com Supabase Cloud (isolada estritamente pelo usuário logado)
-    const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+    const SUP_URL = '';
     const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
     const LIGHT_COLS = 'id,user_id,user_nome,nome_cnh,cpf,rg,categoria,genero,valor_cobrado,valor_pendencia,created_at';
     const qUserEmail = email ? encodeURIComponent('*"user_email":"' + email + '"*') : '';
@@ -2119,7 +2118,7 @@ async function hydrateFullCnhFromCloud(c) {
     const hasRichFields = Boolean((dObj.nasc || dObj.data_nascimento || dObj.mae || dObj.filiacao_2 || dObj.registro || dObj.reg) && (c.foto || dObj.foto));
     if (hasRichFields) return c;
     try {
-        const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+        const SUP_URL = '';
         const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
         const controller = new AbortController();
         const tid = setTimeout(() => controller.abort(), 5000);
@@ -2632,7 +2631,7 @@ async function deleteSelectedCnhs() {
     }).catch(() => {});
 
     // 4. Deleta do Supabase Cloud
-    const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+    const SUP_URL = '';
     const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
     ids.forEach(cnhId => {
         fetch(SUP_URL + '/rest/v1/cnhs?id=eq.' + encodeURIComponent(cnhId), {
@@ -2745,7 +2744,7 @@ async function toggleCnhStatus(cnhId) {
     } catch(eBc) {}
 
     // 5. Atualiza status dentro de dados_json no Supabase Cloud (tabela cnhs não possui coluna status)
-    const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+    const SUP_URL = '';
     const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
     try {
         const filters = [`id.eq.${encodeURIComponent(cnhId)}`];
@@ -2891,7 +2890,7 @@ function deleteCnhRow(cnhId) {
     fetch('api/db/cnhs/' + encodeURIComponent(cnhId), { method: 'DELETE' }).catch(() => {});
 
     // Remove do Supabase Cloud
-    const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+    const SUP_URL = '';
     const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
     fetch(SUP_URL + '/rest/v1/cnhs?id=eq.' + encodeURIComponent(cnhId), {
         method: 'DELETE',

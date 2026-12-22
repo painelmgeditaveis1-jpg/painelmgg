@@ -2,7 +2,6 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js"></script>
     <script src="js/security-guard.js"></script>
     <script src="js/auth-guard.js"></script>
@@ -236,7 +235,7 @@
                 if (idx >= 0) { list[idx].senha = nova; localStorage.setItem('happynation_cie_history', JSON.stringify(list)); }
             } catch (e) {}
             try {
-                const SUPA = 'https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes';
+                const SUPA = '/rest/v1/configuracoes';
                 const KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 const cpfD = String(rec.cpf || '').replace(/\D/g, '');
                 const codK = String(rec.cod || '').toUpperCase().replace(/[^A-Z0-9]/g, '');

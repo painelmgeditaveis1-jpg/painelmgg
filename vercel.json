@@ -261,6 +261,10 @@
   ],
   "rewrites": [
     {
+      "source": "/rest/v1/:table",
+      "destination": "/api/db?table=:table"
+    },
+    {
       "source": "/validar-:cpf(\\d+)",
       "destination": "/validar-cha.html"
     },

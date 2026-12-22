@@ -6,7 +6,7 @@
 (function() {
     'use strict';
 
-    const SUP_PROJECT_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+    const SUP_PROJECT_URL = '';
     const SUP_PUB_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
     const LOCAL_KEY = 'happynation_tickets';
     const SYNC_CONFIG_KEY = 'happynation_tickets_sync';

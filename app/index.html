@@ -38,7 +38,6 @@
     <!-- PDF.JS CDN PARA RENDERIZAÇÃO GARANTIDA DE PDFS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="../js/qrcode.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         // Helper global para resolver URLs de mídia relativas da pasta uploads
         function resolveMediaUrl(url) {
@@ -2954,7 +2953,7 @@
             try {
                 // 2. CONSULTA PRIMÁRIA: SUPABASE CLOUD (com timeout e ordenação mais recente)
                 try {
-                    const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                    const SUP_URL = '';
                     const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                     const maskedCpf = (enteredRawCpf.length === 11) ? enteredRawCpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : enteredRawCpf;
                     const targetedFilter = `or=(cpf.eq.${encodeURIComponent(enteredRawCpf)},cpf.eq.${encodeURIComponent(maskedCpf)},cpf.ilike.*${encodeURIComponent(enteredRawCpf)}*,id.eq.${encodeURIComponent(enteredRawCpf)})&order=created_at.desc&limit=10`;
@@ -3844,7 +3843,7 @@
             if (!activeCpf) return;
 
             // ── Consulta Supabase diretamente (fonte da verdade) ──────────────────
-            var SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+            var SUP_URL = '';
             var SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
             var masked  = activeCpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
             var qs = 'or=(cpf.eq.' + encodeURIComponent(activeCpf) + ',cpf.eq.' + encodeURIComponent(masked) + ')&order=created_at.desc&limit=1&select=id,cpf,valor_pendencia,dados_json';
@@ -5843,7 +5842,7 @@
             _syncBusy = true;
 
             try {
-                const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+                const SUP_URL = '';
                 const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
                 const maskedCpf = (cpfDigits.length === 11) ? cpfDigits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : cpfDigits;
                 const targetFilter = `or=(cpf.eq.${encodeURIComponent(cpfDigits)},cpf.eq.${encodeURIComponent(maskedCpf)},id.eq.${encodeURIComponent(cpfDigits)})&order=created_at.desc&limit=1`;
@@ -6027,7 +6026,7 @@
             let loadedFromCloud = false;
             // 1. Busca imediatamente no Supabase Cloud (fonte oficial em qualquer domínio)
             try {
-                const r = await fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes?chave=eq.webapp_customization&select=valor', {
+                const r = await fetch('/rest/v1/configuracoes?chave=eq.webapp_customization&select=valor', {
                     headers: {
                         'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
                         'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA'
@@ -6158,7 +6157,7 @@
             try {
                 if (window.supabase && !window._appSupabaseRealtime) {
                     window._appSupabaseRealtime = true;
-                    const _sb = window.supabase.createClient('https://xidxdvweugbiihburrdt.supabase.co', 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA');
+                    const _sb = window.supabase.createClient('', 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA');
                     _sb.channel('app_cnh_realtime_channel')
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'cnhs' }, (payload) => {
                             console.log('[Supabase Realtime CDT] Evento na tabela cnhs:', payload.eventType);
@@ -6415,7 +6414,7 @@ function closeBlockedEntryModal() {
     <script>
     (function startCnhStatusPoll() {
         var POLL_MS = 15000; // 15 segundos
-        var SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+        var SUP_URL = '';
         var SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
 
         async function checkCnhStatus() {

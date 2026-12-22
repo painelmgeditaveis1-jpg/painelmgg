@@ -4,8 +4,7 @@
  * Base URL: https://firebotbr.com/api/v1
  */
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://xidxdvweugbiihburrdt.supabase.co';
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
+const { dbRestFetch } = require('./_neon');
 const FIREBOT_BASE = 'https://firebotbr.com/api/v1';
 
 async function getFireBotConfig() {
@@ -16,12 +15,9 @@ async function getFireBotConfig() {
     };
 
     try {
-        const url = `${SUPABASE_URL}/rest/v1/configuracoes?select=chave,valor&chave=in.(firebot_enabled,firebot_api_key,firebot_store_url)`;
-        const res = await fetch(url, {
-            headers: {
-                apikey: SUPABASE_KEY,
-                Authorization: `Bearer ${SUPABASE_KEY}`
-            }
+        const url = `/rest/v1/configuracoes?select=chave,valor&chave=in.(firebot_enabled,firebot_api_key,firebot_store_url)`;
+        const res = await dbRestFetch(url, {
+            headers: {}
         });
         if (res.ok) {
             const rows = await res.json();
@@ -79,9 +75,7 @@ async function processPaidCharge({ chargeId, amountVal, userId, userNome, plan }
     let newSaldo = null;
     let planActivated = false;
 
-    const chkRes = await fetch(`${SUPABASE_URL}/rest/v1/recargas?select=id,status,user_id,valor,metodo&id=eq.${encodeURIComponent(chargeId)}&limit=1`, {
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-    });
+    const chkRes = await dbRestFetch(`/rest/v1/recargas?select=id,status,user_id,valor,metodo&id=eq.${encodeURIComponent(chargeId)}&limit=1`);
     const existing = chkRes.ok ? await chkRes.json() : [];
     const recRow = Array.isArray(existing) && existing.length > 0 ? existing[0] : null;
     const alreadyApproved = recRow && recRow.status === 'approved';
@@ -89,9 +83,7 @@ async function processPaidCharge({ chargeId, amountVal, userId, userNome, plan }
     const finalAmount = parseFloat(amountVal || (recRow && recRow.valor) || 0) || 0;
 
     if (alreadyApproved && targetUserId) {
-        const uChk = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=saldo&id=eq.${encodeURIComponent(String(targetUserId))}&limit=1`, {
-            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-        });
+        const uChk = await dbRestFetch(`/rest/v1/usuarios?select=saldo&id=eq.${encodeURIComponent(String(targetUserId))}&limit=1`);
         const uRows = uChk.ok ? await uChk.json() : [];
         if (Array.isArray(uRows) && uRows.length > 0) {
             newSaldo = parseFloat(uRows[0].saldo) || 0;
@@ -100,19 +92,15 @@ async function processPaidCharge({ chargeId, amountVal, userId, userNome, plan }
 
     if (!alreadyApproved && targetUserId) {
         const userIdEnc = encodeURIComponent(String(targetUserId));
-        const uRes = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id,saldo&id=eq.${userIdEnc}&limit=1`, {
-            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-        });
+        const uRes = await dbRestFetch(`/rest/v1/usuarios?select=id,saldo&id=eq.${userIdEnc}&limit=1`);
         const users = uRes.ok ? await uRes.json() : [];
         if (Array.isArray(users) && users.length > 0) {
             if (plan && plan.nome) {
                 const now = new Date();
                 const validade = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
-                await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${userIdEnc}`, {
+                await dbRestFetch(`/rest/v1/usuarios?id=eq.${userIdEnc}`, {
                     method: 'PATCH',
                     headers: {
-                        apikey: SUPABASE_KEY,
-                        Authorization: `Bearer ${SUPABASE_KEY}`,
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
@@ -133,9 +121,7 @@ async function processPaidCharge({ chargeId, amountVal, userId, userNome, plan }
                 let bonusIndicador = 0;
                 let pendingInd = null;
                 try {
-                    const indRes = await fetch(`${SUPABASE_URL}/rest/v1/indicacoes?select=*&indicado_id=eq.${userIdEnc}&status=eq.pendente&limit=1`, {
-                        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-                    });
+                    const indRes = await dbRestFetch(`/rest/v1/indicacoes?select=*&indicado_id=eq.${userIdEnc}&status=eq.pendente&limit=1`);
                     const indRows = indRes.ok ? await indRes.json() : [];
                     if (Array.isArray(indRows) && indRows.length > 0) {
                         pendingInd = indRows[0];
@@ -147,9 +133,7 @@ async function processPaidCharge({ chargeId, amountVal, userId, userNome, plan }
                     let cfgBIndicado = 20.0;
                     let cfgBIndicador = 40.0;
                     try {
-                        const cfgRes = await fetch(`${SUPABASE_URL}/rest/v1/configuracoes?select=chave,valor&chave=in.(ref_min_deposit,ref_bonus_indicado,ref_bonus_indicador)`, {
-                            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-                        });
+                        const cfgRes = await dbRestFetch(`/rest/v1/configuracoes?select=chave,valor&chave=in.(ref_min_deposit,ref_bonus_indicado,ref_bonus_indicador)`);
                         const cfgRows = cfgRes.ok ? await cfgRes.json() : [];
                         if (Array.isArray(cfgRows)) {
                             cfgRows.forEach(c => {
@@ -169,11 +153,9 @@ async function processPaidCharge({ chargeId, amountVal, userId, userNome, plan }
                     }
                 }
 
-                await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${userIdEnc}`, {
+                await dbRestFetch(`/rest/v1/usuarios?id=eq.${userIdEnc}`, {
                     method: 'PATCH',
                     headers: {
-                        apikey: SUPABASE_KEY,
-                        Authorization: `Bearer ${SUPABASE_KEY}`,
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({ saldo: newSaldo })
@@ -184,28 +166,22 @@ async function processPaidCharge({ chargeId, amountVal, userId, userNome, plan }
                     try {
                         if (pendingInd.indicador_id && bonusIndicador > 0) {
                             const indrEnc = encodeURIComponent(String(pendingInd.indicador_id));
-                            const rIndr = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id,saldo&id=eq.${indrEnc}&limit=1`, {
-                                headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-                            });
+                            const rIndr = await dbRestFetch(`/rest/v1/usuarios?select=id,saldo&id=eq.${indrEnc}&limit=1`);
                             const rIndrRows = rIndr.ok ? await rIndr.json() : [];
                             if (Array.isArray(rIndrRows) && rIndrRows.length > 0) {
                                 const newIndrSaldo = +((parseFloat(rIndrRows[0].saldo) || 0) + bonusIndicador).toFixed(2);
-                                await fetch(`${SUPABASE_URL}/rest/v1/usuarios?id=eq.${indrEnc}`, {
+                                await dbRestFetch(`/rest/v1/usuarios?id=eq.${indrEnc}`, {
                                     method: 'PATCH',
                                     headers: {
-                                        apikey: SUPABASE_KEY,
-                                        Authorization: `Bearer ${SUPABASE_KEY}`,
                                         'Content-Type': 'application/json'
                                     },
                                     body: JSON.stringify({ saldo: newIndrSaldo })
                                 });
                             }
                         }
-                        await fetch(`${SUPABASE_URL}/rest/v1/indicacoes?id=eq.${encodeURIComponent(String(pendingInd.id))}`, {
+                        await dbRestFetch(`/rest/v1/indicacoes?id=eq.${encodeURIComponent(String(pendingInd.id))}`, {
                             method: 'PATCH',
                             headers: {
-                                apikey: SUPABASE_KEY,
-                                Authorization: `Bearer ${SUPABASE_KEY}`,
                                 'Content-Type': 'application/json'
                             },
                             body: JSON.stringify({
@@ -224,21 +200,17 @@ async function processPaidCharge({ chargeId, amountVal, userId, userNome, plan }
 
     if (!alreadyApproved) {
         if (recRow) {
-            await fetch(`${SUPABASE_URL}/rest/v1/recargas?id=eq.${encodeURIComponent(chargeId)}`, {
+            await dbRestFetch(`/rest/v1/recargas?id=eq.${encodeURIComponent(chargeId)}`, {
                 method: 'PATCH',
                 headers: {
-                    apikey: SUPABASE_KEY,
-                    Authorization: `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ status: 'approved' })
             });
         } else {
-            await fetch(`${SUPABASE_URL}/rest/v1/recargas`, {
+            await dbRestFetch(`/rest/v1/recargas`, {
                 method: 'POST',
                 headers: {
-                    apikey: SUPABASE_KEY,
-                    Authorization: `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
@@ -412,11 +384,9 @@ module.exports = async function handler(req, res) {
 
             let recargaSaved = false;
             try {
-                const recRes = await fetch(`${SUPABASE_URL}/rest/v1/recargas`, {
+                const recRes = await dbRestFetch(`/rest/v1/recargas`, {
                     method: 'POST',
                     headers: {
-                        apikey: SUPABASE_KEY,
-                        Authorization: `Bearer ${SUPABASE_KEY}`,
                         'Content-Type': 'application/json',
                         Prefer: 'resolution=merge-duplicates'
                     },
@@ -449,9 +419,7 @@ module.exports = async function handler(req, res) {
             let remoteStatus = 'PENDING';
             let remoteAmount = 0;
             try {
-                const chkSup = await fetch(`${SUPABASE_URL}/rest/v1/recargas?select=id,status,valor&id=eq.${encodeURIComponent(chargeId)}&limit=1`, {
-                    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-                });
+                const chkSup = await dbRestFetch(`/rest/v1/recargas?select=id,status,valor&id=eq.${encodeURIComponent(chargeId)}&limit=1`);
                 const rows = chkSup.ok ? await chkSup.json() : [];
                 if (Array.isArray(rows) && rows.length > 0 && rows[0].status === 'approved') {
                     remoteStatus = 'PAID';

@@ -647,7 +647,7 @@
             scheduleNextFrame();
         }
 
-        const SUPABASE_CFG_URL = 'https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes?chave=in.(dominioQrCode,dominioQrAtestado,dominioQrReceita,dominioQrReservista,dominioApp)&select=chave,valor';
+        const SUPABASE_CFG_URL = '/rest/v1/configuracoes?chave=in.(dominioQrCode,dominioQrAtestado,dominioQrReceita,dominioQrReservista,dominioApp)&select=chave,valor';
         const SUPABASE_CFG_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
 
         const SYSTEM_QR_HOSTS = new Set([

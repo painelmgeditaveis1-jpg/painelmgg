@@ -2,7 +2,6 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js"></script>
     <script src="js/security-guard.js"></script>
     <script src="js/auth-guard.js"></script>
@@ -360,7 +359,7 @@
     }
 
     async function deleteDriverFromCloud99(itemsToDel) {
-        const SUP_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
+        const SUP_URL = '';
         const SUP_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
         for (const it of itemsToDel) {
             if (!it) continue;

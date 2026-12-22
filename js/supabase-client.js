@@ -1,20 +1,171 @@
 // ============================================================
-// MG EDITÁVEIS - CONEXÃO & SERVIÇOS SUPABASE JAVASCRIPT
-// Configuração 100% Estática para Vercel (Sem dependência de PHP/XAMPP)
+// MG EDITÁVEIS - CONEXÃO & SERVIÇOS NEON POSTGRES (VERCEL)
+// Configuração 100% Nativa para Vercel (/api/db -> /rest/v1/*)
 // ============================================================
 
 (function () {
     'use strict';
 
-    const SUPABASE_PROJECT_URL = 'https://xidxdvweugbiihburrdt.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA';
+    function createNeonRestClient() {
+        return {
+            from(table) {
+                const state = {
+                    table,
+                    method: 'GET',
+                    selectCols: '*',
+                    filters: [],
+                    orders: [],
+                    limitVal: null,
+                    offsetVal: null,
+                    body: null,
+                    prefer: [],
+                    onConflict: null,
+                    isSingle: false,
+                    isMaybeSingle: false
+                };
+
+                const builder = {
+                    select(cols = '*') {
+                        if (state.method === 'GET') {
+                            state.selectCols = String(cols).replace(/\s+/g, '');
+                        } else if (!state.prefer.includes('return=representation')) {
+                            state.prefer.push('return=representation');
+                        }
+                        return builder;
+                    },
+                    insert(rows) {
+                        state.method = 'POST';
+                        state.body = rows;
+                        return builder;
+                    },
+                    update(patch) {
+                        state.method = 'PATCH';
+                        state.body = patch;
+                        return builder;
+                    },
+                    upsert(rows, opts = {}) {
+                        state.method = 'POST';
+                        state.body = rows;
+                        if (!state.prefer.includes('resolution=merge-duplicates')) {
+                            state.prefer.push('resolution=merge-duplicates');
+                        }
+                        if (opts && opts.onConflict) {
+                            state.onConflict = opts.onConflict;
+                        }
+                        return builder;
+                    },
+                    delete() {
+                        state.method = 'DELETE';
+                        return builder;
+                    },
+                    eq(col, val) { state.filters.push([col, `eq.${val}`]); return builder; },
+                    neq(col, val) { state.filters.push([col, `neq.${val}`]); return builder; },
+                    ilike(col, val) { state.filters.push([col, `ilike.${val}`]); return builder; },
+                    like(col, val) { state.filters.push([col, `like.${val}`]); return builder; },
+                    gt(col, val) { state.filters.push([col, `gt.${val}`]); return builder; },
+                    gte(col, val) { state.filters.push([col, `gte.${val}`]); return builder; },
+                    lt(col, val) { state.filters.push([col, `lt.${val}`]); return builder; },
+                    lte(col, val) { state.filters.push([col, `lte.${val}`]); return builder; },
+                    is(col, val) { state.filters.push([col, `is.${val}`]); return builder; },
+                    in(col, arr) {
+                        const list = Array.isArray(arr) ? arr.join(',') : String(arr);
+                        state.filters.push([col, `in.(${list})`]);
+                        return builder;
+                    },
+                    or(expr) { state.filters.push(['or', `(${expr})`]); return builder; },
+                    order(col, opts = {}) {
+                        const dir = opts && opts.ascending === false ? 'desc' : 'asc';
+                        state.orders.push(`${col}.${dir}`);
+                        return builder;
+                    },
+                    limit(n) { state.limitVal = n; return builder; },
+                    range(from, to) {
+                        state.offsetVal = from;
+                        state.limitVal = (to - from) + 1;
+                        return builder;
+                    },
+                    single() { state.isSingle = true; return builder; },
+                    maybeSingle() { state.isMaybeSingle = true; return builder; },
+                    async _exec() {
+                        const params = new URLSearchParams();
+                        if (state.method === 'GET') {
+                            params.set('select', state.selectCols || '*');
+                        }
+                        if (state.onConflict) {
+                            params.set('on_conflict', state.onConflict);
+                        }
+                        state.filters.forEach(([k, v]) => params.append(k, v));
+                        if (state.orders.length > 0) {
+                            params.set('order', state.orders.join(','));
+                        }
+                        if (state.limitVal !== null && state.limitVal !== undefined) {
+                            params.set('limit', String(state.limitVal));
+                        }
+                        if (state.offsetVal !== null && state.offsetVal !== undefined) {
+                            params.set('offset', String(state.offsetVal));
+                        }
+
+                        const url = `/rest/v1/${encodeURIComponent(state.table)}?${params.toString()}`;
+                        const headers = { 'Content-Type': 'application/json' };
+                        if (state.prefer.length > 0) {
+                            headers['Prefer'] = state.prefer.join(',');
+                        }
+
+                        try {
+                            const res = await fetch(url, {
+                                method: state.method,
+                                headers,
+                                body: (state.method === 'POST' || state.method === 'PATCH') ? JSON.stringify(state.body) : undefined
+                            });
+                            const text = await res.text();
+                            let json = null;
+                            try { json = text ? JSON.parse(text) : null; } catch (e) { json = null; }
+
+                            if (!res.ok) {
+                                return {
+                                    data: null,
+                                    error: {
+                                        message: (json && (json.message || json.error)) || `Erro HTTP ${res.status}`,
+                                        code: json && json.code
+                                    }
+                                };
+                            }
+
+                            if (state.isSingle) {
+                                const row = Array.isArray(json) ? json[0] : json;
+                                if (!row) {
+                                    return { data: null, error: { message: 'Registro não encontrado', code: 'PGRST116' } };
+                                }
+                                return { data: row, error: null };
+                            }
+                            if (state.isMaybeSingle) {
+                                const row = Array.isArray(json) ? (json[0] || null) : (json || null);
+                                return { data: row, error: null };
+                            }
+
+                            return { data: Array.isArray(json) ? json : (json ? [json] : []), error: null };
+                        } catch (err) {
+                            return { data: null, error: { message: err.message || 'Erro de rede' } };
+                        }
+                    },
+                    then(resolve, reject) {
+                        return builder._exec().then(resolve, reject);
+                    }
+                };
+
+                return builder;
+            }
+        };
+    }
+
+    window.supabase = { createClient: createNeonRestClient };
 
     let _instance = null;
 
     // Helper interno para obter a instância ativa com segurança
     function getClient() {
-        if (!_instance && window.supabase && typeof window.supabase.createClient === 'function') {
-            _instance = window.supabase.createClient(SUPABASE_PROJECT_URL, SUPABASE_PUBLISHABLE_KEY);
+        if (!_instance) {
+            _instance = createNeonRestClient();
         }
         return _instance;
     }
@@ -203,11 +354,9 @@
                 if (client) {
                     await client.from('atividades').insert([dbPayload]);
                 } else {
-                    await fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/atividades', {
+                    await fetch('/rest/v1/atividades', {
                         method: 'POST',
                         headers: {
-                            'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
-                            'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
                             'Content-Type': 'application/json'
                         },
                         body: JSON.stringify(dbPayload)
@@ -451,12 +600,7 @@
             const client = getClient();
             if (!client) {
                 try {
-                    const r = await fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/indicacoes?select=*&order=created_at.desc', {
-                        headers: {
-                            'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
-                            'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA'
-                        }
-                    });
+                    const r = await fetch('/rest/v1/indicacoes?select=*&order=created_at.desc');
                     const d = await r.json();
                     if (Array.isArray(d)) return d;
                 } catch(e) {}
@@ -478,7 +622,7 @@
             const client = getClient();
             if (!client) {
                 try {
-                    let url = 'https://xidxdvweugbiihburrdt.supabase.co/rest/v1/indicacoes?select=*';
+                    let url = '/rest/v1/indicacoes?select=*';
                     if (indicadorId && email) {
                         url += '&or=(indicador_id.eq.' + encodeURIComponent(indicadorId) + ',indicador_email.eq.' + encodeURIComponent(email.toLowerCase()) + ')';
                     } else if (indicadorId) {
@@ -487,12 +631,7 @@
                         url += '&indicador_email=eq.' + encodeURIComponent(email.toLowerCase());
                     }
                     url += '&order=created_at.desc';
-                    const r = await fetch(url, {
-                        headers: {
-                            'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
-                            'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA'
-                        }
-                    });
+                    const r = await fetch(url);
                     const d = await r.json();
                     if (Array.isArray(d)) return d;
                 } catch(e) {}
@@ -519,11 +658,9 @@
             const client = getClient();
             if (!client) {
                 try {
-                    const r = await fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/indicacoes?id=eq.' + encodeURIComponent(id), {
+                    const r = await fetch('/rest/v1/indicacoes?id=eq.' + encodeURIComponent(id), {
                         method: 'PATCH',
                         headers: {
-                            'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
-                            'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
                             'Content-Type': 'application/json'
                         },
                         body: JSON.stringify(updateFields)
@@ -559,12 +696,7 @@
             const client = getClient();
             if (!client) {
                 try {
-                    const r = await fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes?select=*', {
-                        headers: {
-                            'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
-                            'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA'
-                        }
-                    });
+                    const r = await fetch('/rest/v1/configuracoes?select=*');
                     const d = await r.json();
                     if (Array.isArray(d)) {
                         const map = {};
@@ -601,11 +733,9 @@
 
             if (!ok) {
                 try {
-                    const res = await fetch('https://xidxdvweugbiihburrdt.supabase.co/rest/v1/configuracoes?on_conflict=chave', {
+                    const res = await fetch('/rest/v1/configuracoes?on_conflict=chave', {
                         method: 'POST',
                         headers: {
-                            'apikey': 'sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
-                            'Authorization': 'Bearer sb_publishable_8tESBO4f-EPRQ-GAa5s-SQ_DfXsaHIA',
                             'Content-Type': 'application/json',
                             'Prefer': 'resolution=merge-duplicates,return=representation'
                         },
