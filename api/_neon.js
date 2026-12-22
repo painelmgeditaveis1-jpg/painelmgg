@@ -78,6 +78,19 @@ function parseFilterExpr(col, expr, params) {
   const ident = sanitizeIdent(col);
   const str = String(expr);
 
+  if (str.startsWith('not.')) {
+    const innerExpr = str.slice(4);
+    if (innerExpr.startsWith('is.')) {
+      const val = innerExpr.slice(3).toLowerCase();
+      if (val === 'null') return `${ident} IS NOT NULL`;
+      if (val === 'true') return `${ident} IS NOT TRUE`;
+      if (val === 'false') return `${ident} IS NOT FALSE`;
+      throw new Error(`Valor NOT IS inválido: ${val}`);
+    }
+    const innerSql = parseFilterExpr(col, innerExpr, params);
+    return `NOT (${innerSql})`;
+  }
+
   if (str.startsWith('eq.')) {
     params.push(str.slice(3));
     return `${ident} = $${params.length}`;
@@ -117,13 +130,6 @@ function parseFilterExpr(col, expr, params) {
     if (val === 'false') return `${ident} IS FALSE`;
     throw new Error(`Valor IS inválido: ${val}`);
   }
-  if (str.startsWith('not.is.')) {
-    const val = str.slice(7).toLowerCase();
-    if (val === 'null') return `${ident} IS NOT NULL`;
-    if (val === 'true') return `${ident} IS NOT TRUE`;
-    if (val === 'false') return `${ident} IS NOT FALSE`;
-    throw new Error(`Valor NOT IS inválido: ${val}`);
-  }
   if (str.startsWith('in.(') && str.endsWith(')')) {
     const inner = str.slice(4, -1);
     if (!inner) return 'FALSE';
@@ -139,13 +145,7 @@ function parseFilterExpr(col, expr, params) {
   return `${ident} = $${params.length}`;
 }
 
-function parseOrExpr(orStr, params) {
-  let inner = String(orStr || '').trim();
-  if (inner.startsWith('(') && inner.endsWith(')')) {
-    inner = inner.slice(1, -1);
-  }
-  if (!inner) return null;
-
+function splitTopLevelCommas(inner) {
   const parts = [];
   let current = '';
   let depth = 0;
@@ -161,16 +161,32 @@ function parseOrExpr(orStr, params) {
     }
   }
   if (current.trim()) parts.push(current.trim());
+  return parts;
+}
 
+function parseLogicGroup(logicStr, joiner, params) {
+  let inner = String(logicStr || '').trim();
+  if (inner.startsWith('(') && inner.endsWith(')')) {
+    inner = inner.slice(1, -1);
+  }
+  if (!inner) return null;
+
+  const parts = splitTopLevelCommas(inner);
   const clauses = parts.map(part => {
+    if (/^and\s*\(/i.test(part) && part.endsWith(')')) {
+      return parseLogicGroup(part.slice(part.indexOf('(')), 'AND', params);
+    }
+    if (/^or\s*\(/i.test(part) && part.endsWith(')')) {
+      return parseLogicGroup(part.slice(part.indexOf('(')), 'OR', params);
+    }
     const dotIdx = part.indexOf('.');
-    if (dotIdx <= 0) throw new Error(`Expressão OR inválida: ${part}`);
+    if (dotIdx <= 0) throw new Error(`Expressão lógica inválida: ${part}`);
     const col = part.slice(0, dotIdx);
     const expr = part.slice(dotIdx + 1);
     return parseFilterExpr(col, expr, params);
-  });
+  }).filter(Boolean);
 
-  return clauses.length ? `(${clauses.join(' OR ')})` : null;
+  return clauses.length ? `(${clauses.join(` ${joiner} `)})` : null;
 }
 
 function buildWhere(queryParams, params) {
@@ -183,8 +199,11 @@ function buildWhere(queryParams, params) {
     for (const val of values) {
       if (val === undefined || val === null) continue;
       if (key === 'or') {
-        const orClause = parseOrExpr(val, params);
+        const orClause = parseLogicGroup(val, 'OR', params);
         if (orClause) clauses.push(orClause);
+      } else if (key === 'and') {
+        const andClause = parseLogicGroup(val, 'AND', params);
+        if (andClause) clauses.push(andClause);
       } else {
         clauses.push(parseFilterExpr(key, val, params));
       }
